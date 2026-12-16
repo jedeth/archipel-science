@@ -31,6 +31,11 @@
 #     python3 lancer.py commande "La boîte noire" applique
 #         imprime la commande, sans rien lancer.
 #
+#     python3 lancer.py reviser applique [--profil fin-de-3e] [--date AAAA-MM-JJ]
+#         (REVISION.md, tranche A4.) Le testeur ne joue pas une île : il révise ses cartes du
+#         jour, derrière la porte « Réviser ». Sur un serveur LOCAL seulement (TESTEUR_DATA),
+#         où le bâtisseur a semé des cartes gagnées la veille (semer_des_cartes.mjs).
+#
 # Le banc doit être ouvert et connecté (python3 /home/molina/testeur-eleve/banc.py etat).
 #
 # OÙ IL TOURNE (tranche U4, 16/12/2026). Par défaut, sur le serveur, comme ci-dessus. Sur un
@@ -109,6 +114,28 @@ def demande(ile, eleve, profil, date):
     base = f"{date}-{nom_de_fichier(ile)}-{eleve}"
     return (f"Joue l'île « {ile} ». Élève : {ELEVES[eleve]}. Profil : {profil} (ton sac : sac-{profil}.json). "
             f"Date : {date}. Ton carnet : {DOSSIER}/carnets/{base}.md ; ton rapport : {DOSSIER}/rapports/{base}.md. "
+            "Commence par lire ton mode d'emploi, le modèle de rapport et ton sac.")
+
+
+def demande_de_revision(eleve, profil, date):
+    """
+    Le message qui lance une séance de révision (REVISION.md, tranche A4). Il ne dit PAS comment
+    la révision marche : c'est ce qu'on veut savoir. Il dit seulement où aller, comment répondre
+    d'après le sac, et ce que le rapport doit trancher.
+    """
+    base = f"{date}-revision-{eleve}"
+    return (f"Aujourd'hui, tu ne joues pas une île. Tu as gagné des cartes les jours passés ; le jeu te propose de les "
+            f"revoir. Depuis l'accueil du jeu, ouvre la porte « Réviser » et fais ce que le jeu te propose pour tes cartes "
+            f"du jour, jusqu'à ce qu'il n'y en ait plus. Personne ne t'a expliqué comment ça marche : lis l'écran. "
+            f"Quand le jeu te demande si tu savais : si ce que la carte dit est dans ton sac, réponds « Je savais » ; "
+            f"si ce n'est pas dans ton sac, réponds « Je ne savais plus ». "
+            f"Élève : {ELEVES[eleve]}. Profil : {profil} (ton sac : sac-{profil}.json). Date : {date}. "
+            f"Ton carnet : {DOSSIER}/carnets/{base}.md ; ton rapport : {DOSSIER}/rapports/{base}.md. "
+            "Ton rapport n'a pas d'étapes : à la place, une section par écran que tu as vu (ce qu'il montre, ce qu'on peut "
+            "y toucher, ce que tu as compris et ce que tu as dû deviner), puis, pour chaque carte, son titre, ta réponse et "
+            "la notion de ton sac qui la justifie (ou « pas dans mon sac »), et ce que le jeu a dit ensuite. Termine par "
+            "ta réponse à cette question : un élève de fin de 3e à qui personne n'explique rien comprend-il quoi faire, "
+            "à chaque écran ? Garde les cinq problèmes en tête du rapport et les questions à la fin. "
             "Commence par lire ton mode d'emploi, le modèle de rapport et ton sac.")
 
 
@@ -251,14 +278,43 @@ def remettre_a_neuf():
     return [ligne for ligne in r.stdout.splitlines() if "remis à neuf" in ligne][0]
 
 
-def jouer(ile, eleve, profil, date, neuf):
+def journal_du_compte_test():
+    """Le journal du compte test sur le serveur local (TESTEUR_DATA) : son texte, ou « » s'il n'existe pas."""
+    fichier = Path(LIEUX["data"]) / "journal" / "test.jsonl"
+    return fichier.read_text(encoding="utf-8") if fichier.exists() else ""
+
+
+def preparer_la_revision():
+    """
+    Avant une séance de révision : on vérifie que des cartes ont été semées (semer_des_cartes.mjs)
+    dans un journal jamais effacé, puis le banc oublie ce que le jeu gardait : le testeur partira
+    de la question « Cet appareil est-il à toi ? », et recevra ses cartes du serveur.
+    """
+    if not LIEUX["data"]:
+        raise SystemExit("La révision ne se joue que sur un serveur local : donne TESTEUR_DATA (LISEZ-MOI.md, § 9).")
+    texte = journal_du_compte_test()
+    if "parcours-efface" in texte:
+        raise SystemExit("Le journal du compte test a été effacé : les cartes semées hier ne comptent plus. Repars d'un dossier de données neuf.")
+    semees = texte.count('"etape-traversee"')
+    if semees == 0:
+        raise SystemExit("Aucune carte semée : lance d'abord « node semer_des_cartes.mjs <données> <étapes…> ».")
+    code, texte = banc("vider")
+    if code != 0:
+        raise SystemExit("Le banc n'a pas pu se vider :\n" + texte)
+    return f"{semees} carte(s) semée(s) dans le compte test ; le banc est vidé."
+
+
+def jouer(ile, eleve, profil, date, neuf, revision=False):
     verifier_l_installation()
     code, etat = banc("etat")
     if code != 0 or ": connecté." not in etat:
         raise SystemExit("Le banc n'est pas prêt :\n" + etat)
+    if revision:
+        print(preparer_la_revision(), flush=True)
+        ile = "révision"
     if neuf:
         print(remettre_a_neuf(), flush=True)
-    texte = demande(ile, eleve, profil, date)
+    texte = demande_de_revision(eleve, profil, date) if revision else demande(ile, eleve, profil, date)
     print(f"Le testeur joue « {ile} » ({ELEVES[eleve]}), depuis {datetime.datetime.now():%H:%M}.", flush=True)
     # La séance du testeur ne doit pas se croire la fille d'une autre séance de Claude Code (le
     # bâtisseur lance parfois ce script depuis la sienne) : on retire ce qui le lui ferait croire.
@@ -299,10 +355,16 @@ def principal(arguments):
         p.add_argument("--date", default=datetime.date.today().isoformat())
         if nom == "jouer":
             p.add_argument("--neuf", action="store_true", help="remettre le compte test à neuf et vider le banc d'abord")
+    p = sous.add_parser("reviser")
+    p.add_argument("eleve", choices=sorted(ELEVES))
+    p.add_argument("--profil", default="fin-de-3e")
+    p.add_argument("--date", default=datetime.date.today().isoformat())
     a = lecteur.parse_args(arguments)
     if a.action == "installer":
         print(installer())
         return 0
+    if a.action == "reviser":
+        return jouer(None, a.eleve, a.profil, a.date, neuf=False, revision=True)
     if a.action == "commande":
         print(" ".join(json.dumps(m, ensure_ascii=False) if (" " in m or "{" in m) else m
                        for m in commande(demande(a.ile, a.eleve, a.profil, a.date))))

@@ -21,7 +21,9 @@ L'HISTOIRE QUE LE SCRIPT JOUE
                  propose la carte ; zoe la retourne et répond « Je savais ». Le fait est dans
                  le journal de l'appareil, pas sur le serveur ;
     puis         LE RÉSEAU REVIENT. Sans rien toucher, le fait arrive dans journal/zoe.jsonl ;
-    enfin        le parent ouvre sa page : « Révisions : 1 faite cette semaine · 0 due aujourd'hui. »
+    ensuite      avec le réseau, zoe revoit sa seconde carte : le fait part aussitôt, sans
+                 attendre qu'elle repasse par la carte du jeu (tranche A4) ;
+    enfin        le parent ouvre sa page : « Révisions : 2 faites cette semaine · 0 due aujourd'hui. »
 
 COMMENT LIRE LE SCRIPT
     - COUPER LE RÉSEAU : contexte.set_offline(True). Playwright coupe alors le réseau du
@@ -56,6 +58,7 @@ DATA = tempfile.mkdtemp(prefix="revision-hors-ligne-")   # les données jetables
 CLE_DU_CARNET = "jeu-physique:parcours:v1"      # la même que dans src/lib/progression.js
 CLE_DU_JOURNAL = "jeu-physique:journal:v1"      # la même que dans src/lib/journal.js
 CARTE = "boite1"                                # « La machine à nombres », île « La boîte noire »
+SECONDE = "boite2"                              # « Le portrait de la machine » : revue une fois le réseau revenu
 LE_JEU = "/jeu-physique/?retour=/exercices"
 
 if not (JEU / "dist" / "sw.js").exists():
@@ -139,15 +142,15 @@ try:
         # par une adresse du site qui n'est pas le jeu.
         pg.goto(ICI + "/api/compte")
         pg.evaluate("([cle, valeur]) => window.localStorage.setItem(cle, valeur)",
-                    [CLE_DU_CARNET, json.dumps({"traverses": [CARTE], "dernier": CARTE})])
+                    [CLE_DU_CARNET, json.dumps({"traverses": [CARTE, SECONDE], "dernier": SECONDE})])
         pg.goto(ICI + "/")
         pg.get_by_text("Oui, c'est le mien").click()
         pg.wait_for_timeout(1000)
         pg.goto(ICI + LE_JEU + "#liste")
         pg.reload()
         note(attendre(pg, lambda: "Prêt à jouer sans réseau." in texte(pg), 90), "« Prêt à jouer sans réseau. » : l'appareil a sa copie du jeu")
-        note(attendre(pg, lambda: [(f["fait"], f["sur"]) for f in faits_du_serveur()] == [("etape-traversee", CARTE)]),
-             "la carte gagnée est arrivée au serveur : " + str([(f["fait"], f["sur"]) for f in faits_du_serveur()]))
+        note(attendre(pg, lambda: sorted((f["fait"], f["sur"]) for f in faits_du_serveur()) == [("etape-traversee", CARTE), ("etape-traversee", SECONDE)]),
+             "les deux cartes gagnées sont arrivées au serveur : " + str([(f["fait"], f["sur"]) for f in faits_du_serveur()]))
         pg.goto(ICI + LE_JEU + "#reviser")
         pg.reload()
         pg.wait_for_selector("section.du-jour", timeout=20000)
@@ -165,7 +168,7 @@ try:
         pg.goto(ICI + LE_JEU + "#reviser")
         pg.wait_for_selector("section.du-jour", timeout=20000)
         bloc = pg.locator("section.du-jour")
-        note("Tes cartes du jour : 1" in bloc.inner_text(), "sans réseau, la porte « Réviser » s'ouvre : « Tes cartes du jour : 1 »")
+        note("Tes cartes du jour : 2" in bloc.inner_text(), "sans réseau, la porte « Réviser » s'ouvre : « Tes cartes du jour : 2 »")
         pg.screenshot(path=str(VUES / "revision-hors-ligne-1-entree.png"))
         bloc.get_by_role("button", name="Revoir", exact=True).click()
         pg.wait_for_selector(".revision .la-carte")
@@ -173,13 +176,17 @@ try:
         note(pg.locator(".la-carte .recto .figure svg > *").count() > 3, "le dessin de la carte vient de la copie")
         pg.get_by_role("button", name="Retourner", exact=True).click()
         pg.wait_for_timeout(900)
-        note("Une fonction est une machine" in pg.locator(".la-carte .verso").inner_text(), "le verso : la règle")
+        note("LA RÈGLE" in pg.locator(".la-carte .verso").inner_text().upper(), "le verso : la règle")
+        premiere = pg.locator(".la-carte .verso .titre").inner_text() if pg.locator(".la-carte .verso .titre").count() else ""
         pg.get_by_role("button", name="Je savais", exact=True).click()
         pg.wait_for_timeout(500)
-        note("On la revoit dans trois jours." in texte(pg) and "C'est tout pour aujourd'hui." in texte(pg), "« On la revoit dans trois jours. » « C'est tout pour aujourd'hui. »")
+        note("On la revoit dans trois jours." in texte(pg) and pg.get_by_role("button", name="Carte suivante", exact=True).count() == 1,
+             "« On la revoit dans trois jours. », et « Carte suivante » : il en reste une")
         pg.screenshot(path=str(VUES / "revision-hors-ligne-2-suite.png"))
         sur_l_appareil = [(f["sur"], f["resultat"]) for f in journal() if f["fait"] == "carte-revisee"]
-        note(sur_l_appareil == [(CARTE, "su")], "le fait est dans le journal de l'appareil : " + str(sur_l_appareil))
+        note(len(sur_l_appareil) == 1 and sur_l_appareil[0][1] == "su", "le fait est dans le journal de l'appareil : " + str(sur_l_appareil))
+        REVUE = sur_l_appareil[0][0] if sur_l_appareil else CARTE       # la carte revue sans réseau
+        AUTRE = SECONDE if REVUE == CARTE else CARTE                    # celle qui reste
         pg.wait_for_timeout(3000)        # on laisse au jeu le temps d'essayer de déposer : il ne peut pas
         note(revisions_du_serveur() == [], "et pas sur le serveur : " + str(revisions_du_serveur()))
         note(erreurs == [], "sans réseau, la page n'a signalé aucune erreur : " + str(erreurs))
@@ -188,20 +195,33 @@ try:
         print("3. LE RÉSEAU REVIENT : LE FAIT PART TOUT SEUL")
         ctx.set_offline(False)
         # Rien n'est touché ni rechargé : c'est le retour du réseau qui relance le dépôt (H3).
-        note(attendre(pg, lambda: revisions_du_serveur() == [(CARTE, "su", "zoe")], 40),
+        note(attendre(pg, lambda: revisions_du_serveur() == [(REVUE, "su", "zoe")], 40),
              "le fait « carte-revisee » est dans journal/zoe.jsonl, au nom de zoe : " + str(revisions_du_serveur()))
         rangee = [f for f in faits_du_serveur() if f["fait"] == "carte-revisee"]
         note(len(rangee) == 1 and rangee[0]["id"] == [f for f in journal() if f["fait"] == "carte-revisee"][0]["id"] and "recu" in rangee[0],
              "c'est le même fait (même identifiant), une seule fois, avec son heure d'arrivée")
+
+        # ------------------------------------------------------------ avec le réseau : la seconde carte
+        print("4. AVEC LE RÉSEAU : LA SECONDE CARTE PART AUSSITÔT (tranche A4)")
+        # Le testeur l'a montré le 16/12 : en ligne, une carte revue attendait, pour partir, que
+        # l'enfant repasse par la carte du jeu ou rouvre la page. Elle part maintenant à la réponse.
+        pg.get_by_role("button", name="Carte suivante", exact=True).click()
+        pg.wait_for_timeout(500)
+        pg.get_by_role("button", name="Retourner", exact=True).click()
+        pg.wait_for_timeout(900)
+        pg.get_by_role("button", name="Je ne savais plus", exact=True).click()
+        note(attendre(pg, lambda: revisions_du_serveur() == [(REVUE, "su", "zoe"), (AUTRE, "oublie", "zoe")], 15),
+             "sans quitter l'écran ni recharger, le second fait est sur le serveur : " + str(revisions_du_serveur()))
+        note("On la revoit demain." in texte(pg) and "C'est tout pour aujourd'hui." in texte(pg), "« On la revoit demain. » « C'est tout pour aujourd'hui. »")
         pg.goto("about:blank")
         pg.goto(ICI + LE_JEU + "#reviser")
         pg.wait_for_selector("section.du-jour", timeout=20000)
-        note("Rien à revoir aujourd'hui. Reviens demain." in pg.locator("section.du-jour").inner_text(), "la carte revue n'est plus proposée aujourd'hui")
+        note("Rien à revoir aujourd'hui. Reviens demain." in pg.locator("section.du-jour").inner_text(), "les cartes revues ne sont plus proposées aujourd'hui")
         pg.wait_for_timeout(3000)
-        note(len(revisions_du_serveur()) == 1, "une page rouverte ne dépose pas le fait une seconde fois")
+        note(len(revisions_du_serveur()) == 2, "une page rouverte ne dépose pas les faits une seconde fois")
 
         # ------------------------------------------------------------ la page du parent
-        print("4. LA PAGE DU PARENT : SA LIGNE « RÉVISIONS »")
+        print("5. LA PAGE DU PARENT : SA LIGNE « RÉVISIONS »")
         parent = nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, locale="fr-FR")
         r = parent.request.post(ICI + "/api/connexion", data={"identifiant": "parent", "motDePasse": "papa1234"})
         assert r.ok, r.text()
@@ -213,8 +233,8 @@ try:
         pp.get_by_role("button", name="zoe", exact=True).click()
         pp.wait_for_timeout(1500)
         ligne = pp.locator("#jeu-revisions").inner_text()
-        note(ligne == "Révisions : 1 faite cette semaine · 0 due aujourd’hui.", "zoe : « " + ligne + " »")
-        note("révisée : je savais" in pp.locator("#jeu-faits").inner_text(), "et la liste de ses faits dit la révision : « …révisée : je savais »")
+        note(ligne == "Révisions : 2 faites cette semaine · 0 due aujourd’hui.", "zoe : « " + ligne + " »")
+        note("révisée : je savais" in pp.locator("#jeu-faits").inner_text() and "révisée : je ne savais plus" in pp.locator("#jeu-faits").inner_text(), "et la liste de ses faits dit les deux révisions, avec les mots de l'enfant")
         pp.locator("#jeu-sciences").scroll_into_view_if_needed()
         pp.screenshot(path=str(VUES / "revision-hors-ligne-3-parent.png"), full_page=True)
         pp.locator("#jeu-sciences").screenshot(path=str(VUES / "revision-hors-ligne-4-parent-jeu.png"))

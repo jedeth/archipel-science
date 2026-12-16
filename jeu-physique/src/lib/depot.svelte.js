@@ -233,6 +233,14 @@ export const depot = {
     return lancer(QUI);
   },
 
+  // Déposer sans rien recevoir. Pour la révision (REVISION.md, tranche A4) : une carte revue
+  // part tout de suite dans le compte, sans attendre que le joueur repasse par la carte ; et
+  // rien n'arrive d'ailleurs pendant la séance, dont la liste de cartes ne bouge pas.
+  // Sans réseau, cela ne fait rien : le fait attend sur l'appareil, et part au retour (H3).
+  deposer() {
+    return lancer(DEPOSER);
+  },
+
   // Le joueur répond « Oui, c'est le mien » (ou touche « C'est mon appareil »).
   // On redemande d'abord à l'hôte qui joue : si le compte a changé depuis que la question
   // est affichée, on ne rattache pas l'appareil au mauvais enfant.

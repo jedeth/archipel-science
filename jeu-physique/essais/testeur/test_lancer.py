@@ -39,6 +39,47 @@ class LaDemande(unittest.TestCase):
         self.assertIn(D + "/rapports/2026-12-14-la-boite-noire-distrait.md", texte)
 
 
+class LaRevision(unittest.TestCase):
+    """La séance de révision (REVISION.md, tranche A4) : le message dit où aller, pas comment ça marche."""
+
+    def test_la_demande(self):
+        texte = lancer.demande_de_revision("applique", "fin-de-3e", "2026-12-16")
+        self.assertIn("la porte « Réviser »", texte)
+        self.assertIn("« Je savais »", texte)
+        self.assertIn("« Je ne savais plus »", texte)
+        self.assertIn("sac-fin-de-3e.json", texte)
+        self.assertIn(lancer.DOSSIER + "/rapports/2026-12-16-revision-applique.md", texte)
+        self.assertIn(lancer.DOSSIER + "/carnets/2026-12-16-revision-applique.md", texte)
+        self.assertIn("comprend-il quoi faire", texte)
+
+    def test_elle_n_explique_pas_la_mecanique(self):
+        # Ni le geste (retourner la carte), ni le bouton d'entrée, ni les intervalles, ni le troisième
+        # bouton : c'est au jeu de le dire, et au testeur de dire si le jeu le dit.
+        texte = lancer.demande_de_revision("applique", "fin-de-3e", "2026-12-16").lower()
+        for mot in ["retourn", "revoir »", "recto", "verso", "à moitié", "trois jours", "demain", "boîte à cartes", "carte suivante"]:
+            self.assertNotIn(mot, texte)
+
+    def test_sans_serveur_local_pas_de_revision(self):
+        from unittest import mock
+        with mock.patch.dict(lancer.LIEUX, {"data": None}), self.assertRaises(SystemExit) as refus:
+            lancer.preparer_la_revision()
+        self.assertIn("serveur local", str(refus.exception))
+
+    def test_un_journal_efface_ou_vide_est_refuse(self):
+        import tempfile
+        from unittest import mock
+        with tempfile.TemporaryDirectory() as data:
+            with mock.patch.dict(lancer.LIEUX, {"data": data}):
+                with self.assertRaises(SystemExit) as refus:
+                    lancer.preparer_la_revision()
+                self.assertIn("Aucune carte semée", str(refus.exception))
+                (Path(data) / "journal").mkdir()
+                (Path(data) / "journal" / "test.jsonl").write_text('{"fait":"etape-traversee"}\n{"fait":"parcours-efface"}\n', encoding="utf-8")
+                with self.assertRaises(SystemExit) as refus:
+                    lancer.preparer_la_revision()
+                self.assertIn("a été effacé", str(refus.exception))
+
+
 # Les lieux du serveur, donnés en toutes lettres : ces essais disent la même chose sur le
 # serveur, sur GitHub et sur un PC sous Windows (tranche U4, 16/12/2026).
 GARDE = Path("/root/.claude/testeur-eleve")

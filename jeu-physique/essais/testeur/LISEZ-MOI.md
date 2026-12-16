@@ -151,3 +151,18 @@ py -3.12 jeu-physique\essais\testeur\lancer.py jouer "La boîte noire" applique 
 ```
 
 Les essais : `py -3.12 -m unittest discover -s . -p "test_*.py"`, ici. Ils disent la même chose sur le serveur, sur GitHub et sur le PC : les lieux du serveur y sont écrits en toutes lettres, et ceux de Windows sont essayés à part (`SousWindows`, `LesLieux`, `LaPriseSousWindows`).
+
+## 9. Une séance de révision (REVISION.md, tranche A4)
+
+Ajouté le 16/12/2026. Le testeur ne joue pas une île : il ouvre la porte « Réviser » et revoit ses cartes du jour. **Sur un serveur local seulement** (`TESTEUR_DATA`), parce qu'il faut lui préparer des cartes gagnées la veille, ce qu'on ne fait jamais sur le site.
+
+```powershell
+# Un dossier de données NEUF (un compte remis à neuf a un journal effacé : les cartes d'hier n'y comptent plus).
+node jeu-physique\essais\testeur\semer_des_cartes.mjs C:\essai\donnees tri1 balance1 boite8 boite5
+py -3.12 jeu-physique\essais\testeur\lancer.py reviser applique
+```
+
+- `semer_des_cartes.mjs` ajoute au journal du compte `test` une étape traversée par carte, datée d'hier, par la fonction du serveur (`deposer`). Il refuse une étape sans carte de l'océan.
+- `lancer.py reviser` vérifie que des cartes sont semées, vide le banc (le jeu reposera « Cet appareil est-il à toi ? », et recevra les cartes du serveur), puis lance le testeur avec un message qui dit **où aller et comment répondre d'après son sac**, pas comment la révision marche : c'est ce qu'on veut savoir. Un essai (`LaRevision`) veille à ce que ce message ne dise ni « retourner », ni les intervalles, ni le troisième bouton.
+- **Le piège, rencontré le 16/12** : le Chrome du banc garde le journal de la partie d'avant. Branché tel quel sur un serveur neuf, il y dépose ses anciens faits, dont les « parcours effacé » des remises à neuf : les cartes semées hier passent alors avant un effacement, et le jeu dit « Rien à revoir aujourd'hui ». **Avant de changer de serveur : `banc.py vider`, puis `banc.py fermer`.** Avant de lancer, le journal du compte (`<données>/journal/test.jsonl`) ne doit contenir que les cartes semées.
+- La définition de l'agent n'a pas changé. Le rapport s'appelle `rapports/<date>-revision-<élève>.md`.
