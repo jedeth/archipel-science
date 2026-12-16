@@ -316,15 +316,18 @@ export const RELIEF = {
   hauteur: 90,         // la hauteur d'une tranche : son dessus (35) et son devant (55)
   devant: 55,          // la hauteur du devant, à la couleur de l'île
   biais: 20,           // de combien le dessus est décalé vers la droite : c'est le biais de l'isométrie
-  ciel: 45,            // au-dessus de la tranche du haut, la place où montent les tenons
+  ciel: 30,            // au-dessus de la tranche du haut, la place où montent les tenons
   premier: 100,        // le centre du premier tenon, depuis le bord gauche
   pas: 150,            // d'un tenon au suivant
-  // Le § 7 disait 110 de diamètre et 40 de haut ; Jérôme, le 16/12 au soir, les a vus plus gros
-  // que la tranche et a demandé 10 % de moins, « pour donner l'impression de la brique ».
-  diametre: 99,        // le diamètre d'un tenon (et d'un creux)
-  aplati: 20,          // le demi-petit axe de son ellipse : un cercle de 99 vu de biais fait 99 × 40
-  hauteurDuTenon: 36,  // de combien le tenon monte au-dessus de la tranche
-  base: 20,            // le centre de la base d'un tenon (ou d'un creux), sous le haut du dessus
+  // Le § 7 disait 110 de diamètre et 40 de haut. Jérôme, le 16/12 au soir, en regardant l'écran,
+  // a vu le tenon déborder de la tranche (son empreinte dépassait du dessus, 35 de profondeur),
+  // puis arriver « à fleur » de son bord, et a demandé deux fois 10 % de moins, « pour donner
+  // l'impression de la brique » : 72 de diamètre pour une tranche de 90. Son empreinte, 72 × 28,
+  // tient dans le dessus avec de la marge des deux côtés (de 3 à 31).
+  diametre: 72,        // le diamètre d'un tenon (et d'un creux)
+  aplati: 14,          // le demi-petit axe de son ellipse : un cercle de 72 vu de biais fait 72 × 28
+  hauteurDuTenon: 26,  // de combien le tenon monte au-dessus de la tranche (la même proportion qu'au § 7)
+  base: 17,            // le centre de la base d'un tenon (ou d'un creux), sous le haut du dessus
   opaciteDuBas: 0.4,   // la tranche du bas est translucide : on voit les creux, et ce qui est dessous
 };
 /** Le centre, depuis le bord gauche, du tenon (ou du creux) de rang donné (0 pour le premier). */
