@@ -62,6 +62,7 @@ export const DOMAINES = {
     // seconde à la terminale (audits/AUDIT-PHYSIQUE-CHIMIE-LYCEE.md) : il donnera leur précision
     // à toutes les briques « instrument ».
     mesure: "La mesure : incertitudes, étalonnage, comparaison à une référence",
+    materiaux: "Les matériaux : contrainte, déformation, rupture, fatigue, essais",
   },
   chimie: {
     matiere: "La matière : états, mélanges, séparations",
@@ -77,6 +78,7 @@ export const DOMAINES = {
     cinetique: "La vitesse des réactions",
     analyse: "L'analyse : spectroscopies, chromatographies",
     solide: "Le solide : cristaux, empilements",
+    procedes: "Les procédés : bilans, opérations unitaires, réacteurs, traitement de l'eau",
   },
   info: {
     algorithmes: "Les algorithmes : chercher, trier, parcourir",

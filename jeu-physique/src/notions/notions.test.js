@@ -121,7 +121,7 @@ describe("les talons", () => {
   const MESURE = ["variabilite-mesure", "incertitude-type", "incertitude-composee", "comparer-a-la-reference", "capteur-etalonnage", "monte-carlo-incertitudes"];
   const MESURE_JOUEE = ["variabilite-mesure", "capteur-etalonnage"];
 
-  it("145 talons : 50 en maths, 60 en physique, 35 en chimie, tous marqués, et eux seuls", () => {
+  it("278 talons : 56 en maths, 154 en physique, 68 en chimie, tous marqués, et eux seuls", () => {
     // 157 talons et 790 autres notions le 11 décembre 2026 ; le 14, trois notions de 4e en maths
     // (prefixes-unites, evenement-contraire, cas-egalite-triangles) ; puis tests-chimiques a reçu son étape
     // (tri12) et n'est plus un talon, et deux notions de 4e sont arrivées avec la leur (annee-lumiere,
@@ -130,8 +130,10 @@ describe("les talons", () => {
     // Le même jour encore, six talons de maths de seconde ont reçu leur étape (balance10, balance11, geants10,
     // sondage10, robot13, tresor13) : 50 talons de maths, 150 en tout. Puis quatre talons de physique-chimie de seconde
     // (chute12, circuit14, tri13, carbone12) : 60 en physique, 36 en chimie, 146 en tout.
-    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([50, 60, 35]);   // 35 en chimie depuis tri14, le même jour
-    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(145);
+    // Le 16 décembre 2026, les deux audits du 15 (métiers : 44 ; sciences appliquées : 90, moins effet-de-serre
+    // qui existait déjà) ajoutent 133 talons : 6 en maths, 94 en physique, 33 en chimie ; 278 en tout.
+    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([56, 154, 68]);
+    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(278);
     expect(LISTE.filter((n) => n.talon === false)).toHaveLength(829);   // 829 avec histogramme et ions-h-ho (15 décembre 2026) ; 827 avec identite (15 décembre 2026) ; 826 avec ressources-energie et signaux-information (15 décembre 2026) ; 824 avec rotation-revolution, proprietes-des-materiaux et pictogrammes-de-danger (15 décembre 2026) ; 821 avec fraction-quotient (15 décembre 2026) ; 820 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 817 avec les trois de la géométrie de 5e ; 813 avec corps-pur-melange, qui n'est plus un talon (14 décembre 2026) ; 814 avec effet-de-serre, notion neuve la nuit même ; 817 avec parallelogramme, angles-paralleles et hauteurs-triangle
     expect(notion("tests-chimiques")).toMatchObject({ talon: false, discipline: "chimie", cycle: "C4" });
     expect(notion("incertitude-type")).toMatchObject({ talon: true, discipline: "physique", cycle: "1re", sorte: "objet" });
@@ -147,9 +149,16 @@ describe("les talons", () => {
     expect(touches).toEqual([]);
   });
 
-  it("le domaine « mesure » de la physique porte les six notions de la mesure, et rien d'autre : quatre talons, deux jouées", () => {
+  it("le domaine « mesure » de la physique porte les six notions de la mesure du lycée, et les sept instruments des métiers depuis le 16 décembre 2026", () => {
     expect(DOMAINES.physique.mesure).toMatch(/incertitude/);
-    expect(LISTE.filter((n) => n.domaine === "mesure").map((n) => n.cle).sort()).toEqual([...MESURE].sort());
+    const METIERS = ["capteurs-industriels", "pont-de-wheatstone-jauge", "thermocouple-sonde-platine", "mesure-de-pression-niveau", "debitmetres", "thermographie-infrarouge", "controles-non-destructifs"];
+    expect(LISTE.filter((n) => n.domaine === "mesure").map((n) => n.cle).sort()).toEqual([...MESURE, ...METIERS].sort());
+    for (const cle of METIERS) expect(notion(cle)).toMatchObject({ discipline: "physique", talon: true });
+    expect(DOMAINES.physique.materiaux).toMatch(/contrainte/);
+    expect(DOMAINES.chimie.procedes).toMatch(/unitaires/);
+    expect(notion("reacteurs-continus")).toMatchObject({ domaine: "procedes", talon: true });
+    // Les quatre déplacements du 16 décembre 2026 (décision de Jérôme du 15) : manipulés en BTS, donc U1.
+    for (const cle of ["viscosite", "echantillonnage", "quantification", "amplificateur"]) expect(notion(cle).cycle).toBe("U1");
     for (const cle of MESURE) expect(notion(cle)).toMatchObject({ discipline: "physique", talon: !MESURE_JOUEE.includes(cle) });
   });
 

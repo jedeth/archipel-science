@@ -155,6 +155,13 @@ export const PAR_SORTE = {
     "bobine-inductance", "coordonnees-polaires", "enthalpie-physique", "moment-magnetique",
     "derivee-particulaire", "dipole-electrostatique", "activite-chimique", "conformations",
     "nombre-d-oxydation", "reacteurs-continus",
+    // ---- Talons (talons.js, 16/12/2026) : les métiers et les sciences appliquées
+    "reseau-triphase", "moteur-asynchrone", "air-humide", "machine-frigorifique", "vitesse-angulaire",
+    "fibre-optique", "grandeur-sinusoidale", "decibels-signal", "fonction-de-transfert", "amplificateur-operationnel",
+    "modulations-numeriques", "antenne", "fibre-optique-modes", "image-numerique", "fonctions-logiques-industrielles",
+    "grafcet", "automate-programmable", "reseaux-industriels", "supervision-industrielle", "vanne-de-reglage",
+    "echangeur-de-chaleur", "pompes-npsh-cavitation", "operations-unitaires", "tensioactifs-emulsions",
+    "contrainte-deformation", "transmissions-mecaniques", "hydraulique-pneumatique",
   ],
 
   operation: [
@@ -220,6 +227,12 @@ export const PAR_SORTE = {
     "changement-de-base", "integrales-a-parametre", "monte-carlo-incertitudes",
     "impedance-complexe", "stereodescripteurs", "etat-quasi-stationnaire", "oxydation-des-alcools",
     "protection-acetalisation", "diels-alder", "enolates-aldolisation", "esters-amides-peptides",
+    // ---- Talons (talons.js, 16/12/2026) : les métiers et les sciences appliquées
+    "representation-de-fresnel", "redressement-filtrage", "onduleur-hacheur", "traitement-de-l-eau", "ajustement-non-affine",
+    "section-d-un-solide", "filtre-numerique", "modulation", "transmission-bande-de-base", "numeration-binaire-hexadecimale",
+    "identification-d-un-procede", "analyse-des-risques-hazop-sil", "diagrammes-thermodynamiques", "extraction-industrielle",
+    "filtration-separation-solides", "sechage-evaporation", "cristallisation", "broyage-melange", "echange-d-ions-membranes",
+    "validation-de-methode", "titrages-complexometriques", "polymerisation", "activations-de-reaction",
   ],
 
   loi: [
@@ -262,7 +275,7 @@ export const PAR_SORTE = {
     "effet-venturi", "conservation-du-debit", "bernoulli", "navier-stokes", "portance",
     // ---- Physique : thermique
     "dilatation", "paliers-changement-d-etat", "equilibre-thermique", "energie-changement-d-etat",
-    "conduction-convection-rayonnement", "effet-de-serre", "agitation-thermique", "zero-absolu", "travail-chaleur",
+    "conduction-convection-rayonnement", "agitation-thermique", "zero-absolu", "travail-chaleur",
     "thermique-gaz-parfait", "premier-principe", "irreversibilite", "bilan-radiatif",
     "moteur-thermique", "entropie-statistique", "facteur-de-boltzmann", "corps-noir",
     "couleur-des-etoiles",
@@ -319,6 +332,20 @@ export const PAR_SORTE = {
     "dispersion-vitesse-de-groupe", "effet-de-peau", "reflexion-transmission-impedance",
     "van-der-waals", "controle-cinetique-thermodynamique", "relation-de-van-t-hoff",
     "pression-osmotique", "catalyse-organometallique",
+    // ---- Talons (talons.js, 16/12/2026) : les métiers et les sciences appliquées
+    "valeur-efficace", "puissance-active-reactive", "harmoniques-reseau", "loi-de-lenz", "point-de-fonctionnement",
+    "cycle-d-hysteresis", "regulation-tor-pid", "regime-transitoire", "pouvoir-calorifique", "effet-de-serre",
+    "conductance-thermique-paroi", "perte-de-charge", "tension-superficielle", "moment-d-une-force", "moteur-charge",
+    "attenuation-acoustique", "reverberation", "irradiance", "chaine-energetique", "eolienne-betz", "anode-sacrificielle",
+    "ciment-et-beton", "combustion-incomplete", "valorisation-des-dechets", "lineariser-combiner-sinusoides",
+    "interets-composes", "systeme-premier-ordre", "systeme-second-ordre", "analogies-electrique-thermique-mecanique",
+    "gabarit-de-filtre", "bruit-et-densite-spectrale", "codes-correcteurs", "ligne-de-transmission", "compatibilite-electromagnetique",
+    "boucle-de-regulation", "actions-p-i-d", "stabilite-boucle-fermee", "compromis-stabilite-precision-rapidite",
+    "regulations-complexes", "surete-de-fonctionnement", "bilan-matiere", "bilan-energie-procede", "loi-de-poiseuille",
+    "loi-de-jurin", "diagramme-de-clapeyron", "rectification-azeotrope", "station-d-epuration", "cycle-de-l-azote",
+    "colloides-stabilite", "rheologie", "mouillage-young-dupre", "transition-vitreuse-polymeres", "stereochimie-industrielle",
+    "nanomateriaux-cycle-de-vie", "module-d-young", "traction-flexion-torsion", "flambement", "fatigue-des-materiaux",
+    "lubrification-tribologie", "maintenance-preventive-predictive",
   ],
 
   instrument: [
@@ -343,6 +370,13 @@ export const PAR_SORTE = {
     "capteur-etalonnage", "triangulation-meridien", "age-de-la-terre", "conductimetrie",
     // ---- Talons (talons.js, 11/12/2026) : les talons de la prépa
     "calorimetrie", "pouvoir-rotatoire",
+    // ---- Talons (talons.js, 16/12/2026) : les métiers et les sciences appliquées
+    "protection-electrique", "chaine-de-mesure", "thermometres", "photometrie", "durete-de-l-eau", "convertisseurs-can-cna",
+    "composants-optoelectroniques", "colorimetrie", "capteurs-industriels", "pont-de-wheatstone-jauge",
+    "thermocouple-sonde-platine", "mesure-de-pression-niveau", "debitmetres", "analyseurs-industriels",
+    "diagramme-d-ostwald", "qualite-de-l-eau", "cartes-de-controle", "spectroscopie-uv-visible", "absorption-emission-atomiques",
+    "chromatographies-instrumentales", "essais-mecaniques", "vibrations-des-machines", "thermographie-infrarouge",
+    "controles-non-destructifs",
   ],
 };
 

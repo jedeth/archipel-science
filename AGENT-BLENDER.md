@@ -44,6 +44,22 @@ L'agent **ne lance jamais Blender**, et ne touche **qu'au dossier `blender/`**.
 
 Pour l'impression, le script vérifie que l'objet est **étanche** (une surface fermée, sans trou), condition pour qu'un trancheur comme Bambu Studio l'accepte. Le tranchage reste sur le PC de Jérôme.
 
+### 3 bis. Décision du 16 décembre 2026 : trois niveaux d'une même source
+
+Jérôme veut de l'interaction en temps réel (comme Unity), pas seulement des suites d'images, tout en gardant l'image fixe pour l'imprimé. La règle retenue, sans second moteur :
+
+| Niveau | Ce que c'est | Qui le fait | Où ça sert |
+|---|---|---|---|
+| l'image fixe | un rendu PNG de la scène (Blender, ou Three.js au moment de la fabrique, en Playwright) | le kit, comme aujourd'hui | la brique imprimée (`MOULE-DE-LA-BRIQUE.md`), la carte souvenir |
+| le clip | l'animation exportée dans le `.glb` (les actions Blender deviennent des clips glTF), rejouée au doigt | l'agent (export), `Figure3D.svelte` (lecture) | la brique à l'écran : on touche, ça bouge, ça revient |
+| la manipulation | le même `.glb` chargé dans Three.js (déjà dans le dépôt), avec **Rapier** (physique 3D en WebAssembly, le pendant de matter.js des ateliers) pour recalculer les positions en temps réel | le bâtisseur | l'atelier : on tire la masse, le ressort répond, Hooke se vérifie |
+
+Une seule scène Blender, trois usages. Les clips exportés sont rejoués, pas calculés ; le recalcul vient de Rapier dans la page. Pas d'Unity, de Godot ni de Babylon : lourds sur téléphone, et un second moteur à côté de Three. `<model-viewer>` (une balise qui affiche un `.glb` et le fait tourner) est une solution de repli acceptable pour une carte sans manipulation.
+
+**Quand Blender plutôt que le SVG au cran 3** : Claude le propose carte par carte, Jérôme tranche. Les cas qui le méritent : un volume ou une matière que le trait ne dit pas (la balance de torsion de Coulomb, le régulateur à boules de Watt, la colonne à distiller, l'échangeur à contre-courant, le moteur asynchrone, l'orbite autour de Gargantua) ; ce qui se manipule (le ressort, le pendule, le plan incliné de Galilée). Le reste reste en SVG.
+
+Conséquence sur les tranches : B4 (le premier `.glb` à tourner) devient **B4 : le `.glb` avec son clip, lu par `Figure3D.svelte`**, et une tranche **B7 : Rapier dans l'atelier, sur le ressort** s'ajoute après B6.
+
 ## 4. La boucle de retour : le colis
 
 **Un seul geste pour Jérôme**, depuis le dossier `blender/` de son PC :

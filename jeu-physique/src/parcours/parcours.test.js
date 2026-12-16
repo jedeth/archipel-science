@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { PARCOURS, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE, SIXIEME_MATHS, SIXIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
+import { PARCOURS, PARCOURS_EN_PREPARATION, PREMIERE_MATHS, PREMIERE_PHYSIQUE_CHIMIE, SECONDE_MATHS, SECONDE_PHYSIQUE_CHIMIE, QUATRIEME_MATHS, QUATRIEME_PHYSIQUE_CHIMIE, TROISIEME_MATHS, TROISIEME_PHYSIQUE_CHIMIE, CINQUIEME_MATHS, CINQUIEME_PHYSIQUE_CHIMIE, SIXIEME_MATHS, SIXIEME_PHYSIQUE_CHIMIE, etapesDuParcours, chapitreDeLEtape, classeDeLEtape, ileDeLEtape, disciplinesDuParcours, notionsPromises, notionsNonCouvertes, trousDuParcours, controlerLesParcours } from "./index.js";
 import { LISTE } from "../notions/notions.js";
 import { ENTRAINEMENTS, AVEC_LE_REPERE } from "../portes/chapitres.js";
 import { ILE_DE } from "../carte/monde.js";
@@ -355,5 +355,27 @@ describe("le parcours de 6e (15 décembre 2026)", () => {
       expect(ENTRAINEMENTS[chapitre.titre], chapitre.titre).toBeUndefined();
       expect(AVEC_LE_REPERE.has(chapitre.titre), chapitre.titre).toBe(false);
     }
+  });
+
+  it("la première, en préparation : deux parcours que le jeu ne lit pas encore (16 décembre 2026)", () => {
+    expect(PARCOURS_EN_PREPARATION).toHaveLength(2);
+    expect(PARCOURS).not.toContain(PREMIERE_MATHS);
+    expect(PREMIERE_MATHS.classe).toBe("1re");
+    expect(PREMIERE_MATHS.chapitres).toHaveLength(12);
+    expect(etapesDuParcours(PREMIERE_MATHS)).toHaveLength(44);
+    expect(notionsNonCouvertes(PREMIERE_MATHS)).toEqual([]);
+    expect(chapitreDeLEtape(PREMIERE_MATHS, "pente3").etapes).toEqual(["pente1", "pente2", "pente3", "pente4"]);
+    expect(disciplinesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
+    expect(PREMIERE_PHYSIQUE_CHIMIE.chapitres).toHaveLength(13);
+    expect(etapesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)).toHaveLength(61);
+    // Beer-Lambert se joue sur le dosage par la couleur (douzaine9), décision proposée dans PREMIERE.md § 2.3.
+    expect(notionsNonCouvertes(PREMIERE_PHYSIQUE_CHIMIE)).toEqual([]);
+    // Les étapes à créer portent une clé libre (ou une clé de la brume, dite en note), une notion et un titre.
+    for (const parcours of PARCOURS_EN_PREPARATION) for (const chapitre of parcours.chapitres) for (const a of chapitre.aCreer) {
+      expect(ILE_DE[a.cle], a.cle).toBeUndefined();
+      expect(a.notion.length).toBeGreaterThan(3);
+      expect(a.titre.length).toBeGreaterThan(5);
+    }
+    for (const etape of [...etapesDuParcours(PREMIERE_MATHS), ...etapesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)]) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
   });
 });
