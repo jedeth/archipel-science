@@ -198,4 +198,5 @@ L'audit a été fait en lisant le dépôt, le code et le serveur : rien n'a ét�
   - Recommandé : essayer H1 et H3 par le tunnel, puis les mettre en ligne ensemble.
 - **Le 16/12, la branche `hors-ligne-h3` est poussée sur GitHub** (avec H1, qu'elle contient), à la
   demande de Jérôme : « J'ai fait travailler claude.ai sur le projet, j'ai besoin que le dépôt GitHub soit
-  à jour pour faire la jonction de vos travaux. » Ni fusionnée ni en ligne ; aucune demande de fusion ouverte.
+  à jour pour faire la jonction de vos travaux. » Puis, à sa demande, la demande de fusion
+  ouverte : PR #66. Ni fusionnée ni en ligne.
