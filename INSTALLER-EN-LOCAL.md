@@ -261,5 +261,9 @@ note dans la tranche U0.
 
 Le prompt de la tranche **U0** (`USINE-A-CONTENU.md` § 3) installe l'usine. Il vérifie l'outillage,
 fait tourner le site en local, donne des yeux à Claude Code (des captures avec Playwright) et
-essaie Blender. Le coller dans Claude Code, ouvert à la racine du dépôt, une fois les §§ 1 à 3
-faits.
+essaie Blender. Le coller dans Claude Code, ouvert à la racine du dépôt, une fois les §§ 1 et 2
+faits : U0 installe lui-même les bibliothèques (§ 3) et dit ce qui manque de l'outillage.
+
+Un point du prompt U0 a vieilli : son étape 5 parle de la branche `figures-blender` et de la
+tranche B0. B0 est faite : la branche a été fusionnée le 13/12 (PR #61), puis supprimée. Il n'y a
+rien à rebaser.
