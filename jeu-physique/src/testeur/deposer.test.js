@@ -51,7 +51,8 @@ describe("le dossier du testeur", () => {
     for (const nom of FICHIERS_COPIES) {
       expect(readFileSync(join(dossier, nom), "utf8")).toBe(readFileSync(join(SOURCES, nom), "utf8"));
     }
-    expect(statSync(join(dossier, "banc.py")).mode & 0o111).not.toBe(0);
+    // Le droit de lancer le banc : Windows n'a pas ce droit-là, on ne le regarde pas sur le PC.
+    if (process.platform !== "win32") expect(statSync(join(dossier, "banc.py")).mode & 0o111).not.toBe(0);
     for (const d of ["captures", "carnets", "rapports"]) expect(statSync(join(dossier, d)).isDirectory()).toBe(true);
     expect(plan.lignes.join("\n")).toContain("303 notions");   // 303 avec histogramme et ions-h-ho (15 décembre 2026) ; 301 avec identite (15 décembre 2026) ; 300 avec ressources-energie et signaux-information (15 décembre 2026) ; 298 avec rotation-revolution, proprietes-des-materiaux et pictogrammes-de-danger (15 décembre 2026) ; 295 avec fraction-quotient (15 décembre 2026) ; 294 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 291 avec parallelogramme, angles-paralleles et hauteurs-triangle ; 288 avec effet-de-serre (14 décembre 2026, la nuit) ; 276 le 13 décembre 2026, puis trois notions de 4e le 14 (les préfixes, l'événement contraire, les cas d'égalité des triangles), puis l'année-lumière et les formes de l'énergie, du cycle 4, le même jour, puis les six notions de l'espace (l'île « La maquette »), le même jour
   });

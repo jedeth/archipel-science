@@ -20,6 +20,9 @@ des mises en ligne.
    serveur vers le PC : ni `olympiade/.env`, ni les données, ni les sauvegardes. Le PC part de
    données vides et de comptes de test locaux.
 
+Sur ce PC, Blender se lance en batch ; les captures sont dans `jeu-physique/essais/captures`
+(`USINE-LOCALE.md` : `py -3.12`, pas `python` ; Blender par son chemin complet).
+
 ## Les règles qui ne changent pas
 
 - Rien en ligne sans l'accord de Jérôme. Une carte n'est validée que par Jérôme.

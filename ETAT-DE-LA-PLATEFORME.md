@@ -224,7 +224,8 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 | `essai-3d` | en local seulement (18/11) : modèles moléculaires avec three.js ; pas dans `main` | **garder** : Jérôme la garde « pour plus tard » (15/12) |
 | `apres-le-15-12`, `hors-ligne-h1`, `hors-ligne-h3` | fusionnées le 16/12 par Jérôme (PR #66, `d4a7f8a`) : le journal du 15/12, la conception de la route A, H1 et H3 ; `hors-ligne-h3` est aussi sur GitHub | à supprimer quand Jérôme le demande |
 | `premiere-et-metiers` | le travail de claude.ai de la nuit du 15 au 16/12 (`PREMIERE.md` § 2 bis), arrivé par un bundle, poussé le 16/12 | **fusionnée** le 16/12 (PR #67, `862ebf7`), supprimée sur GitHub et en local |
-| `concordance-16-12` | ouverte le 16/12 depuis `862ebf7` : la tranche U-1 (le journal du 16/12, `INSTALLER-EN-LOCAL.md`, `CLAUDE.md`, `.nvmrc`, l'icône B, ces chiffres), poussée avec sa PR | à fusionner par Jérôme |
+| `concordance-16-12` | ouverte le 16/12 depuis `862ebf7` : la tranche U-1 (le journal du 16/12, `INSTALLER-EN-LOCAL.md`, `CLAUDE.md`, `.nvmrc`, l'icône B, ces chiffres), poussée avec sa PR | **fusionnée** le 16/12 (PR #68, `b2e154e`) |
+| `usine-locale` | ouverte le 16/12 sur le PC depuis `b2e154e` : la tranche U0 (`regarder.py`, `USINE-LOCALE.md`, les essais rendus portables sous Windows), en local seulement | à pousser et à fusionner par Jérôme |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 

@@ -9,7 +9,12 @@ import { creerApplication, ecrireAtomique } from '../serveur.js';
 
 const droits = (chemin) => fs.statSync(chemin).mode & 0o777;
 
-test('ecrireAtomique écrit un fichier lisible par son seul propriétaire', () => {
+// Windows n'a pas les droits 600 et 700 de Linux : Node y lit toujours 666. Ces deux essais
+// ne disent donc rien sur le PC ; ils tournent sur GitHub et sur le serveur, où vivent les
+// données des enfants. (16/12/2026, le travail sur le PC)
+const SAUTER = process.platform === 'win32' ? 'les droits 600 et 700 n’existent pas sous Windows' : false;
+
+test('ecrireAtomique écrit un fichier lisible par son seul propriétaire', { skip: SAUTER }, () => {
   const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'droits-'));
   const chemin = path.join(dossier, 'comptes.json');
   ecrireAtomique(chemin, '{}');
@@ -20,7 +25,7 @@ test('ecrireAtomique écrit un fichier lisible par son seul propriétaire', () =
   assert.equal(droits(chemin), 0o600);
 });
 
-test('les dossiers de données créés au démarrage sont fermés aux autres', () => {
+test('les dossiers de données créés au démarrage sont fermés aux autres', { skip: SAUTER }, () => {
   const dossierData = fs.mkdtempSync(path.join(os.tmpdir(), 'droits-'));
   fs.writeFileSync(path.join(dossierData, 'comptes.json'), '{"comptes":[]}');
   creerApplication({ dossierData, secret: 'x'.repeat(32) });

@@ -5,7 +5,7 @@
 // créés pour l'essai, et on regarde ce qu'il a laissé sur le disque. Aucun de
 // ces essais ne touche aux vraies données : tout vit dans le dossier temporaire
 // du système, et tout est retiré à la fin.
-import { test } from 'node:test';
+import { test as essaiDeNode } from 'node:test';
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
@@ -14,6 +14,12 @@ import path from 'node:path';
 
 const SCRIPT = path.join(import.meta.dirname, '..', 'outils', 'sauvegarde.sh');
 const QUARANTE_JOURS = 40 * 24 * 3600 * 1000;
+
+// Le script est fait pour le serveur (Linux) : sous Windows, il n'y a pas de « sh » à lancer.
+// Les essais de ce fichier y sont donc sautés ; ils tournent sur GitHub et sur le serveur.
+// (16/12/2026, le travail sur le PC)
+const SAUTER = process.platform === 'win32' ? 'sauvegarde.sh ne se lance que sous Linux' : false;
+const test = (nom, essai) => essaiDeNode(nom, { skip: SAUTER }, essai);
 
 /**
  * Prépare un dossier jetable, le prête à l'essai, puis le retire.

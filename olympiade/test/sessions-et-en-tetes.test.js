@@ -491,7 +491,9 @@ test('C5 : modifier un devoir refuse une date impossible, comme la création', a
 
 test('le dossier client ne contient que des pages, des styles, des modules, des données et des images', () => {
   const PERMIS = new Set(['.html', '.css', '.js', '.json', '.svg', '.png', '.jpg', '.jpeg', '.webp', '.ico']);
-  const CLIENT = path.join(path.dirname(new URL(import.meta.url).pathname), '..', 'client');
+  // import.meta.dirname : le dossier de ce fichier. (Le chemin tiré de l'adresse du fichier
+  // commençait par « /C:/… » sous Windows, et le dossier était introuvable. 16/12/2026)
+  const CLIENT = path.join(import.meta.dirname, '..', 'client');
   const intrus = [];
   const parcourir = (dossier) => {
     for (const entree of fs.readdirSync(dossier, { withFileTypes: true })) {
