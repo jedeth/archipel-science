@@ -58,13 +58,29 @@ Pas d'animation ajoutée dans cette tranche (le geste « retourner » du moule d
 
 | Tranche | Contenu | Essai |
 |---|---|---|
-| **A1** | le fait `carte-revisee` dans les règles du journal (`commun/`, et le serveur qui le réunit comme les autres) ; `src/revision/boite.js` et `boite.test.js` : les quatre cases, la remise à zéro, l'acquis, la limite de dix, le jour local, la reprise | essais unitaires ; `npm test` à la racine (le serveur accepte le fait, la réunion le garde) |
-| **A2** | `Revision.svelte`, le bloc dans la porte Réviser, l'écriture du fait ; une capture de chaque écran (entrée, recto, verso, suite) | essai navigateur `essais/revision.py` : gagner une carte, avancer l'horloge d'un jour (Playwright `clock`), la voir proposée, répondre « je savais », avancer de trois jours, la revoir, répondre « je ne savais plus », la voir le lendemain |
+| **A1** ✓ (16/12, `revision-a1-a2`) | le fait `carte-revisee` dans les règles du journal (`commun/`, et le serveur qui le réunit comme les autres) ; `src/revision/boite.js` et `boite.test.js` : les quatre cases, la remise à zéro, l'acquis, la limite de dix, le jour local, la reprise | essais unitaires ; `npm test` à la racine (le serveur accepte le fait, la réunion le garde) |
+| **A2** ✓ (16/12, 4 033 essais verts, 49 vérifications navigateur) | `Revision.svelte`, le bloc dans la porte Réviser, l'écriture du fait ; une capture de chaque écran (entrée, recto, verso, suite) | essai navigateur `essais/revision.py` : gagner une carte, avancer l'horloge d'un jour (Playwright `clock`), la voir proposée, répondre « je savais », avancer de trois jours, la revoir, répondre « je ne savais plus », la voir le lendemain |
 | **A3** | le hors-ligne : réviser sans réseau, le fait part au retour (route A, H3 : même mécanique, à vérifier avec un essai qui coupe le réseau) ; la page du parent : une ligne par enfant « révisions faites cette semaine / dues aujourd'hui » (rien de plus : le tableau de bord est V2-F) | essai navigateur hors ligne ; essai du serveur pour la ligne du parent |
 | **A4** | le testeur-élève joue une séance de révision avec son sac (une carte qu'il a dans le sac : « je savais » ; une qu'il n'a pas : « je ne savais plus ») et rend son rapport | le banc du testeur en local (U4 si pas encore fait, sinon directement) |
 | **A5**, plus tard | la récompense : une révision réussie allume la route de la carte (décision § 7) ; la révision hiérarchique (une carte haute de la rangée réussie fait avancer d'une demi-case les cartes du dessous : l'idée de Math Academy, « le crédit descend comme un éclair ») | — |
 
-Ordre : A1, A2, puis A3 et A4 en parallèle. A5 attend le moule et la décision.
+Ordre : A1, A2 (faites le 16/12), puis A3, puis U4 (le banc du testeur sous Windows) et A4. A5 attend le moule et la décision.
+
+### Le prompt de la reprise (A3, puis U4 et A4)
+
+```
+Lis CLAUDE.md, USINE-LOCALE.md, REVISION.md (ses § 5 et § 7 ont été mis à jour), journal/2026-12-16-revision-a1-a2.md, puis journal/2026-12-15-appli-hors-ligne.md (H3) et TESTEUR-ELEVE.md.
+
+Avant tout : les libellés restent « Je savais », « À moitié », « Je ne savais plus », et « Carte suivante » est gardé. Reprends les captures 3 et 4 de la révision après la correction de la consigne. Puis pousse usine-locale et ouvre sa PR, puis revision-a1-a2 (basée sur usine-locale) et ouvre la sienne : Jérôme fusionne, rien en ligne.
+
+A3, sur une branche revision-a3 partie de revision-a1-a2 : l'essai navigateur qui coupe le réseau (Playwright, context.set_offline) : réviser une carte sans réseau, revenir en ligne, vérifier sur le serveur local que le fait carte-revisee est arrivé, comme H3 le fait pour les autres faits. Puis la page du parent : une ligne par enfant « révisions faites cette semaine / dues aujourd'hui », calculée depuis les faits (la boîte), avec son essai côté serveur. Rien d'autre sur la page du parent : le tableau de bord est V2-F.
+
+U4, sur une branche testeur-windows partie de main : le banc du testeur-élève tourne sous Windows contre l'adresse locale (les 11 essais Python qui échouent : prise Unix, chemins du serveur). Pas de changement de ce que le testeur fait, seulement de là où il tourne. Essais Python verts, et un passage réel du testeur « appliqué » sur La boîte noire en local, comparé au rapport du 13/12.
+
+A4, après U4, sur revision-a3 : le testeur joue une séance de révision avec son sac : une carte qu'il a dans le sac, il répond « Je savais » ; une qu'il n'a pas, « Je ne savais plus » ; son rapport dit ce qu'il a vu et si la mécanique est jouable par un élève de fin de 3e sans explication.
+
+Après chaque tranche : npm test vert, le journal, commit, les captures regardées. À la fin : le résumé, les PR ouvertes, et les questions s'il y en a.
+```
 
 ## 6. Ce que Claude Code doit lire avant A1
 
@@ -72,7 +88,7 @@ Ordre : A1, A2, puis A3 et A4 en parallèle. A5 attend le moule et la décision.
 
 ## 7. Décisions à prendre (Jérôme), une seule avant A1
 
-1. **Avant A1** : les trois réponses s'appellent-elles « je savais / à moitié / je ne savais plus », ou autrement ? (C'est la seule chose que l'enfant lira cent fois.)
+1. ~~Avant A1 : les trois réponses~~ **Décidé le 16/12 à midi** : « Je savais », « À moitié », « Je ne savais plus », et « Carte suivante » quand il en reste. Seules les cartes de l'océan se révisent pour l'instant (le Chimiodex et les parenthèses attendent V2-E) ; la limite de dix compte les cartes déjà revues dans la journée.
 2. **Avant A5** : une révision réussie allume-t-elle la route de la carte, même si l'autre étape n'est pas traversée ? Je propose oui : savoir, c'est débloquer, c'est la mécanique du Chimiodex.
 3. **Plus tard** : les cartes du primaire et du collège révisent avec le recto ; celles du lycée auront une question écrite avec le moule (M2). Faut-il une question écrite aussi pour le collège, carte par carte, au fil de l'eau ?
 
