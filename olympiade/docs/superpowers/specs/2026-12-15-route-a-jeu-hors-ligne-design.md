@@ -100,14 +100,18 @@ passe**, avec seulement ce qui est déjà sur l'appareil. C'est une exception, a
 sa règle d'une heure. Écartés : un code local (il s'oublie et ne protège rien de plus) ; une limite
 de N heures (elle casse les trajets et les vacances).
 
-### D4. La mise à jour au prochain lancement — validée le 15/12
+### D4. La mise à jour au prochain lancement — validée le 15/12, sans le bouton depuis le 16/12
 
 La nouvelle version se télécharge en arrière-plan quand l'appareil est connecté : seuls les
 fichiers changés, en général 1 à 2 Mo (Giac, 6,5 Mo, ne se retélécharge pas). Elle s'ouvre au
 lancement suivant, jamais au milieu d'une étape. Sur la carte, une ligne l'annonce, avec « Ouvrir
 la nouvelle version ». En bas de la liste : « Version du jeu : 15/12, 54552c7 ».
 
-**Pas fait en H3, à décider par Jérôme (relevé à la relecture de H3) :** la ligne est là, le bouton
+**Décidé par Jérôme le 16/12 : on se passe du bouton** (« on s'en passe du bouton D4 »). Il ne sera
+pas fait ; la ligne reste (« Une nouvelle version du jeu est prête : elle s'ouvrira au prochain
+lancement. »), et fermer l'appli puis la rouvrir suffit. Ce qui avait été relevé :
+
+**Pas fait en H3 (relevé à la relecture de H3) :** la ligne est là, le bouton
 « Ouvrir la nouvelle version » non. Ouvrir la nouvelle version quand une autre page reste ouverte
 (la page des exercices dans un autre onglet) mêlerait deux versions dans cette page, ou la
 rechargerait au milieu d'un exercice. Proposé par Claude Code : s'en passer (fermer l'appli et la

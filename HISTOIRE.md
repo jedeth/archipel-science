@@ -25,6 +25,7 @@
 | 15-16/12 | **Le moule de la brique** : les tenons sur les bords ; décisions du 16 (A6, dès la seconde, talons en silhouette, Bricolage + Literata, vibration, Blender quand ça le mérite, Three.js + Rapier). Le ton : références lycée et science réelle. | `MOULE-DE-LA-BRIQUE.md` (Projet), canevas Design | `moule-brique.png` |
 | 16/12 | **Le plan V2** (`V2-PLAN-DE-REFONTE.md`) : une seule application, un seul monde, un seul fil (Aujourd'hui, le monde, mon album) ; la révision en premier chantier ; quinze jours planifiés. « Nature » remplace « sorte ». | `V2-PLAN-DE-REFONTE.md` (Projet) | — |
 | 16/12 | **L'usine à contenu** : le site en local sur le PC, Blender en batch, Playwright comme yeux de Claude Code, trois niveaux d'une même source (.glb). Prompt U0 écrit. | `USINE-A-CONTENU.md` (Projet), `AGENT-BLENDER.md` § 3 bis | — |
+| 16/12 | **La concordance et le passage en local** (tranche U-1, Claude Code sur le serveur) : `premiere-et-metiers` fusionnée (PR #67) ; le travail passe sur le PC de Jérôme, le serveur ne reçoit plus que des mises en ligne ; `INSTALLER-EN-LOCAL.md`, `CLAUDE.md` à la racine, `.nvmrc`, les sources de l'icône B dans le dépôt ; les chiffres recalculés (1 107 notions, 374 étapes jouables). En ligne : toujours `54552c7` (15/12). | `journal/2026-12-16-concordance-et-passage-en-local.md`, `INSTALLER-EN-LOCAL.md` | — |
 
 ## Les mots
 
@@ -32,4 +33,4 @@
 
 ## Prochaines lignes attendues
 
-La tranche U0 de l'usine ; H2 (l'icône du site installable) ; la fusion de `premiere-et-metiers` ; la tranche M0 du moule ; le concepteur des îles dans la brume ; l'audit de l'informatique (SNT, NSI, prépa).
+La tranche U0 de l'usine ; H2 (l'icône du site installable) ; la mise en ligne de la route A et de `premiere-et-metiers` ; la tranche M0 du moule ; le concepteur des îles dans la brume ; l'audit de l'informatique (SNT, NSI, prépa).
