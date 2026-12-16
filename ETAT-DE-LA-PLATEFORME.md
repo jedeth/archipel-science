@@ -115,34 +115,71 @@ src/notions/*.js, src/parcours/*.js   (notions, parcours de seconde)
 
 ---
 
-## 3. Le contenu en chiffres (calculés le 07/12/2026, mis à jour le 10/12, les notions le 11/12, les essais le 12/12)
+## 3. Le contenu en chiffres (calculés depuis le code le 16/12/2026, sur `main` à `862ebf7`)
+
+Les lignes marquées « non recalculé » gardent leur valeur et leur date d'avant. Les autres sont
+lues dans le code du jeu (`src/notions/`, `src/carte/`, `src/ocean/`, `src/parcours/`) par un
+script, pas recopiées des documents.
 
 | Quoi | Nombre | Détail |
 |---|---|---|
 | Mers | 4 | école, barre du bac, grand large, machines |
-| Archipels | 24 | 11 école, 1 barre, 8 grand large, 4 machines |
-| Îles prévues | 84 | 53 dessinées + 31 « dans la brume » |
-| Îles où l'on joue | **39** | 14 îles dessinées sont entièrement en chantier (« La boîte noire » se joue depuis le 09/12 ; le lot 5 du 10/12 n'ouvre pas d'île : ses étapes sont sur des îles où l'on jouait déjà) |
-| Étapes dessinées | 540 | |
-| Étapes **jouables** | **258** | voir le détail ci-dessous |
-| Cartes de l'océan | 294 | primaire 106 (toutes gagnables), collège 155 (**72** gagnables), lycée 33 (**24** gagnables depuis le 10/12) |
-| Cartes du Chimiodex | 49 | 18 se gagnent sur le sentier du labo |
-| Cartes des parenthèses | 11 | jouables seulement depuis l'appli, pas dans l'APK |
-| Notions | 947 | dont 157 **talons** (des notions des programmes sans étape, invisibles aux enfants, 11/12) ; maths 377, physique 266, chimie 183, informatique 121 ; 92 ponts ; chaque notion a sa sorte de brique |
-| Lanternes (liens entre étapes) | 119 | 28 à la main, 91 déduites |
-| Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement |
-| Parcours de seconde | 159 étapes | maths 11 chapitres / 75 étapes, physique-chimie 13 / 84 ; beaucoup de chapitres sans étape jouable |
+| Archipels | 24 | |
+| Îles prévues | **85** | 54 dessinées sur la carte + 31 seulement « dans la brume » (des étapes rêvées, sans île dessinée) |
+| Îles où l'on joue | **47** | sur les 54 dessinées ; 7 sont entièrement en chantier |
+| Étapes dessinées | **582** | et 297 étapes dans la brume (`etapes-en-brume.js`), hors carte |
+| Étapes **jouables** | **374** | le détail par classe est ci-dessous |
+| Cartes de l'océan | **353** | primaire 107 (toutes gagnables), collège 186 (**152** gagnables), lycée 60 (**59** gagnables) |
+| Cartes du Chimiodex | 49 | 18 se gagnent sur le sentier du labo ; non recalculé le 16/12 |
+| Cartes des parenthèses | 11 | jouables seulement depuis l'appli, pas dans l'APK ; non recalculé le 16/12 |
+| Notions | **1 107** | dont **278 talons** (des notions des programmes sans étape, invisibles aux enfants) : maths 56, physique 154, chimie 68 ; par classe : 1re 47, Tle 53, TleX 4, U1 121, U2 53. Par discipline : maths 398, physique 369, chimie 219, informatique 121. 94 ponts ; chaque notion a sa sorte de brique. 13 filières (`filieres.js`, une information) |
+| Lanternes (liens entre étapes) | **150** | 28 à la main, 122 déduites |
+| Olympiade | 24 gabarits | 12 vecteurs, 12 fonctions ; 3 chapitres d'entraînement seulement ; non recalculé le 16/12 |
+| Parcours | **10** + 2 en préparation | de la 6e à la seconde, en maths et en physique-chimie (`PARCOURS`) ; la première, maths et physique-chimie, dans `PARCOURS_EN_PREPARATION` (le jeu ne les lit pas encore). Le détail est ci-dessous |
 | Cartes **validées par Jérôme** | **0** | registre vide |
-| Essais automatiques | 4 402 | jeu 3 484 (dont les 16 du sac du testeur, tranche T1, et les 6 de l'outil qui prépare son dossier, tranche T2, le 13/12), appli 771, commun 42 ; et, en Python, les 54 essais du kit de figures 3D (`blender/`, sans Blender), que GitHub lance aussi depuis la tranche B0 (PR #61, fusionnée le 13/12), et les 51 du testeur élève (`jeu-physique/essais/testeur/` : le banc, la garde, le contrôle et le lanceur, tranches T2 et T3, sans navigateur ni Claude), lancés au même endroit (le jeu compté le 12/12 sur la branche `decouverte-semaine-2`, trois essais de plus pour le gel des réels, de la balance et de la logique ; depuis le 12/12, GitHub lance aussi les trois suites à chaque PR, `.github/workflows/essais.yml`, PR #59 ; 4 272 le 12/12 sur la tranche de la boîte noire, PR #58, six essais de plus pour la scène des ateliers ; 4 266 le 11/12 sur la tranche E4, fusionnée telle quelle le 12/12, registre d'E4 ; 4 021 le 10/12 après la tranche E2, `COLLEGE-ET-LYCEE.md` § 62 ; 3 935 après la tranche E1, § 60 ; 3 894 avant elle, sur une machine neuve, § 58) |
+| Essais automatiques | **4 863** | commun 53, appli 798, jeu 4 012 (le 16/12, sur `premiere-et-metiers`, puis sur `main`) ; et, en Python, les essais du kit de figures 3D (`blender/`) et ceux du banc du testeur (`jeu-physique/essais/testeur/`), que GitHub lance aussi (non recomptés) |
 
-Les 258 étapes jouables se répartissent ainsi :
+### Les 374 étapes jouables, par classe
 
-| Sorte | Nombre | Détail |
+La classe d'une étape est celle de sa notion principale (`classeDeLEtape`). La carte range le
+collège par cycle : C4 réunit la 5e, la 4e et la 3e ; C3 le CM1, le CM2 et la 6e ; C2 le CP, le CE1
+et le CE2.
+
+| Classe | Jouables | Dessinées |
 |---|---|---|
-| Moule | 196 | 100 du primaire, 72 du collège, 24 du lycée |
-| Épisodes sur mesure | 33 | ressort 11, eau 4, mesure 6, vague 6, air1, parts1 à 5 |
-| Labo du Chimiodex | 18 | |
-| Parenthèses | 11 | |
+| C2 | 3 | 3 |
+| C3 | 93 | 93 |
+| C4 | 171 | 207 |
+| 2de | 81 | 99 |
+| 1re | 18 | 84 |
+| Tle | 7 | 87 (et 2 en TleX) |
+| U1 | 0 | 6 |
+| U2 | 1 | 1 |
+| **Total** | **374** | **582** |
+
+### Les parcours
+
+Une étape peut servir dans plusieurs parcours : un parcours de seconde reprend des étapes du
+collège quand le programme les reprend.
+
+| Parcours | Chapitres | Étapes | Jouables | Trous (talons promis) |
+|---|---|---|---|---|
+| 6e, maths | 14 | 35 | 35 | 0 |
+| 6e, physique-chimie | 12 | 25 | 25 | 0 |
+| 5e, maths | 11 | 49 | 49 | 0 |
+| 5e, physique-chimie | 8 | 28 | 28 | 0 |
+| 4e, maths | 15 | 62 | 62 | 0 |
+| 4e, physique-chimie | 10 | 36 | 36 | 0 |
+| 3e, maths | 10 | 40 | 40 | 0 |
+| 3e, physique-chimie | 7 | 25 | 25 | 0 |
+| 2de, maths | 11 | 81 | 81 | 0 |
+| 2de, physique-chimie | 13 | 88 | 88 | 0 |
+| 1re, maths (en préparation) | 12 | 44 | 26 | 9 |
+| 1re, physique-chimie (en préparation) | 13 | 61 | 41 | 38 |
+
+Dans les dix parcours en service, toute notion promise est touchée par une étape qui se joue ;
+dans ceux de première, chaque notion promise qui n'est pas un talon est touchée par une étape
+dessinée, et 47 talons attendent leur étape.
 
 ---
 
@@ -186,7 +223,8 @@ Tout ce qui est sur `main` est en ligne. Le reste se range ainsi :
 |---|---|---|
 | `essai-3d` | en local seulement (18/11) : modèles moléculaires avec three.js ; pas dans `main` | **garder** : Jérôme la garde « pour plus tard » (15/12) |
 | `apres-le-15-12`, `hors-ligne-h1`, `hors-ligne-h3` | fusionnées le 16/12 par Jérôme (PR #66, `d4a7f8a`) : le journal du 15/12, la conception de la route A, H1 et H3 ; `hors-ligne-h3` est aussi sur GitHub | à supprimer quand Jérôme le demande |
-| `apres-le-16-12` | en local seulement, ouverte le 16/12 depuis `d4a7f8a` : ces documents (la fusion de la PR #66, D4 sans bouton) | part avec la tranche suivante |
+| `premiere-et-metiers` | le travail de claude.ai de la nuit du 15 au 16/12 (`PREMIERE.md` § 2 bis), arrivé par un bundle, poussé le 16/12 | **fusionnée** le 16/12 (PR #67, `862ebf7`), supprimée sur GitHub et en local |
+| `concordance-16-12` | ouverte le 16/12 depuis `862ebf7` : la tranche U-1 (le journal du 16/12, `INSTALLER-EN-LOCAL.md`, `CLAUDE.md`, `.nvmrc`, l'icône B, ces chiffres), poussée avec sa PR | à fusionner par Jérôme |
 
 Ménage du 07/12 : `remise-a-neuf` et `tranche-18-l3-registre` fusionnées ; 42 branches supprimées sur GitHub (toutes les fusionnées, plus `essai-3d`, dont une copie locale reste dans le clone) ; 17 branches locales supprimées. `conception-claude-web` fusionnée puis supprimée le même soir (`PARCOURS-ANALYTIQUE-FIL-NUMERIQUE.md` et son script `calculs-parcours-analytique/nombres_fil.py`).
 
@@ -194,7 +232,7 @@ Le 08/12, `audit-routes` et `sessions-et-en-tetes` ont été fusionnées (`abf44
 
 Le 15/12, sur les demandes de Jérôme, après la fusion des PR #63, #64 et #65 : supprimées sur GitHub et en local `planche-pour-le-parent`, `completer-seconde-4e`, `conferencier`, `testeur-sac` et la branche Dependabot de Capacitor (sa PR #37, fusionnée le 12/12) ; en local seulement `testeur-suite`, `contenu-ajouts-lycee`, `contenu-cartes-4-6`, `contenu-formes`, `contenu-python-robot`, `contenu-sondage-roue`, `contenu-son`, `contenu-tableau`, `ile-maquette`, `etapes-4e-maths`, `etapes-4e-pc`, avec tous leurs dossiers de travail. Un brouillon jamais commité (un premier état du monde de l'atome) est gardé dans `/home/molina/brouillons-gardes/`. Sur GitHub, il ne reste que `main`.
 
-Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/archipel-suite`, recréé le 15/12 pour `apres-le-15-12`, puis passé à `hors-ligne-h1` le même jour, puis à `hors-ligne-h3`, puis le 16/12 à `apres-le-16-12` (il a servi à `decouverte-semaine-2`, à `testeur-sac`, à `testeur-suite` puis à `conferencier`). Le jeu d'avant la semaine 2 est gardé hors du clone, dans `/home/molina/dist-jeu-avant-semaine-2`, et celui d'avant la PR #62 dans `/home/molina/dist-jeu-avant-pr62` (pour revenir en arrière sans reconstruire). Le dossier du testeur, `/home/molina/testeur-eleve/` (depuis le 13/12, tranche T2), est hors de git exprès : le testeur n'ouvre jamais le dépôt ; il se refait par `npm run testeur -- fin-de-3e /home/molina/testeur-eleve`.
+Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/archipel-suite`, recréé le 15/12 pour `apres-le-15-12`, puis passé à `hors-ligne-h1` le même jour, puis à `hors-ligne-h3`, puis le 16/12 à `concordance-16-12` (il a servi à `decouverte-semaine-2`, à `testeur-sac`, à `testeur-suite` puis à `conferencier`). Le jeu d'avant la semaine 2 est gardé hors du clone, dans `/home/molina/dist-jeu-avant-semaine-2`, et celui d'avant la PR #62 dans `/home/molina/dist-jeu-avant-pr62` (pour revenir en arrière sans reconstruire). Le dossier du testeur, `/home/molina/testeur-eleve/` (depuis le 13/12, tranche T2), est hors de git exprès : le testeur n'ouvre jamais le dépôt ; il se refait par `npm run testeur -- fin-de-3e /home/molina/testeur-eleve`.
 
 ---
 
@@ -256,7 +294,7 @@ Un seul dossier de travail est ouvert à côté du clone servi : `/home/molina/a
 ## 8. Décisions qui attendent Jérôme
 
 **L'appli hors ligne** (audit du 15/12, `journal/2026-12-15-appli-hors-ligne.md`) :
-- la route A est décidée (le jeu installable et utilisable hors ligne, sur PC et téléphone Android) ; sa conception est proposée (`olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`) : D2 à D6 validées le 15/12 (dont l'ouverture hors ligne sans mot de passe, exception à la règle d'une heure), D1 révisée par Jérôme (tout ce qui se joue, exercices compris), la révision validée le 15/12 ; **H1 faite le 15/12** (la copie pour jouer sans réseau, sur la branche `hors-ligne-h1`, relue et corrigée le même jour, fusionnée avec H3 le 16/12, pas en ligne ; registre `olympiade/docs/superpowers/plans/2026-12-15-route-a-h1-registre-execution.md`) ; décidé par Jérôme le 15/12 : l'icône B (avec l'étoile), et H3 avant H2 ; **H3 faite le 15/12** (rien ne se perd sans réseau, branche locale `hors-ligne-h3`, au-dessus de `hors-ligne-h1`, relue et corrigée le même jour ; poussée sur GitHub le 16/12 avec H1 et fusionnée par Jérôme le même jour (PR #66, `d4a7f8a`), pas en ligne ; registre `olympiade/docs/superpowers/plans/2026-12-15-route-a-h3-registre-execution.md`) ; le bouton « Ouvrir la nouvelle version » de D4 : on s'en passe (Jérôme, 16/12) ; à décider : quand mettre en ligne H1 et H3 (ensemble) ; puis H2 et H4 ;
+- la route A est décidée (le jeu installable et utilisable hors ligne, sur PC et téléphone Android) ; sa conception est proposée (`olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`) : D2 à D6 validées le 15/12 (dont l'ouverture hors ligne sans mot de passe, exception à la règle d'une heure), D1 révisée par Jérôme (tout ce qui se joue, exercices compris), la révision validée le 15/12 ; **H1 faite le 15/12** (la copie pour jouer sans réseau, sur la branche `hors-ligne-h1`, relue et corrigée le même jour, fusionnée avec H3 le 16/12, pas en ligne ; registre `olympiade/docs/superpowers/plans/2026-12-15-route-a-h1-registre-execution.md`) ; décidé par Jérôme le 15/12 : l'icône B (avec l'étoile), et H3 avant H2 ; **H3 faite le 15/12** (rien ne se perd sans réseau, branche locale `hors-ligne-h3`, au-dessus de `hors-ligne-h1`, relue et corrigée le même jour ; poussée sur GitHub le 16/12 avec H1 et fusionnée par Jérôme le même jour (PR #66, `d4a7f8a`), pas en ligne ; registre `olympiade/docs/superpowers/plans/2026-12-15-route-a-h3-registre-execution.md`) ; le bouton « Ouvrir la nouvelle version » de D4 : on s'en passe (Jérôme, 16/12) ; à décider : quand mettre en ligne H1 et H3 (ensemble, avec `premiere-et-metiers`, PR #67) ; puis H2 et H4, **depuis le PC** (`INSTALLER-EN-LOCAL.md` § 7) ;
 - pour l'APK, plus tard : la fabriquer sur GitHub ? une clé de signature fixe ; l'identifiant et le nom définitifs (aujourd'hui `fr.jeuphysique.essaigiac`, « Jeu de physique »).
 
 **Exploitation**, rapide :
@@ -323,6 +361,7 @@ La liste ci-dessous, du 07/12, reste pour mémoire. Par ordre de priorité :
 
 ## 10. Pour Claude, à chaque nouvelle séance
 
+- **Depuis le 16/12/2026, le travail se fait sur le PC de Jérôme** (`INSTALLER-EN-LOCAL.md`, `CLAUDE.md`) ; le serveur ne reçoit plus que des mises en ligne. Les lignes sur `sudo -u molina` et le Node de `/home/molina/.nvm` ne valent que sur le serveur.
 - Lire ce document, puis le **dernier paragraphe** de `COLLEGE-ET-LYCEE.md`.
 - Vérifier les chiffres avant de les citer : ils vieillissent vite.
 - **Dater avec `date` ou `git log`**, jamais en ajoutant un jour au dernier point de reprise.
