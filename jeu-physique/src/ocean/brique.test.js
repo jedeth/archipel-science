@@ -23,6 +23,8 @@ const M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7
   "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"];
 // Les neuf de la tranche M4b (PROCHAINE-TRANCHE.md du 16/12, 20 h 15) : le lot 2, la physique du lycée.
 const M4B = ["tambour2", "tambour3", "tambour4", "tambour5", "tambour7", "rayon9", "rayon10", "rayon11", "rayon14"];
+// Les huit de la tranche M4c (PROCHAINE-TRANCHE.md du 16/12, 22 h) : le lot 5, maths et informatique.
+const M4C = ["tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -354,22 +356,62 @@ describe("l'album par rangées : une rangée par lignée", () => {
     expect(album.rangees.find((r) => r.tete === "resolution-graphique").manque).toBe(1);
   });
 
-  it("le talon en bout de rangée : montré quand il manque au plus deux briques, invisible sinon", () => {
+  // La règle du talon (PROCHAINE-TRANCHE.md du 16/12, 22 h, § 2.2) : au moins une brique gagnée,
+  // au plus une à gagner. Avant M4c, « au plus deux à gagner » montrait des talons au-dessus de
+  // rangées de deux où rien n'était gagné.
+  it("le talon en bout de rangée : au moins une gagnée et au plus une à gagner ; invisible sinon", () => {
     // La première notion qui réclame « La parité d'une fonction » est un talon déclaré.
     const talon = quiReclame("parite-fonction")[0];
     expect(NOTIONS[talon].talon).toBe(true);
-    expect(talonEnBoutDeRangee("parite-fonction", 0).cle).toBe(talon);
-    expect(talonEnBoutDeRangee("parite-fonction", 0).phrase).toContain("c'est la prochaine");
-    expect(talonEnBoutDeRangee("parite-fonction", 2).phrase).toContain("tu es à 2 briques d'elle");
-    expect(talonEnBoutDeRangee("parite-fonction", TALON_VISIBLE_A + 1)).toBe(null);
+    expect(TALON_VISIBLE_A).toBe(1);
+    expect(talonEnBoutDeRangee("parite-fonction", 0, 2).cle).toBe(talon);
+    expect(talonEnBoutDeRangee("parite-fonction", 0, 2).phrase).toContain("c'est la prochaine");
+    expect(talonEnBoutDeRangee("parite-fonction", 1, 1).phrase).toContain("tu es à 1 brique d'elle");
+    expect(talonEnBoutDeRangee("parite-fonction", 2, 1)).toBe(null);   // deux à gagner : trop loin
+    expect(talonEnBoutDeRangee("parite-fonction", 1, 0)).toBe(null);   // rien de gagné
     // Personne ne réclame « Image et antécédent » : pas de talon, même la rangée finie.
-    expect(talonEnBoutDeRangee("image-antecedent", 0)).toBe(null);
-    // Dans l'album : la rangée de boite7 (il manque boite7 et boite2 : deux) a son talon ; pas celle de boite6 (il en manque trois).
+    expect(talonEnBoutDeRangee("image-antecedent", 0, 1)).toBe(null);
+  });
+
+  it("dans l'album : une rangée de deux sans rien de gagné ne montre rien", () => {
+    // La rangée de boite7 (boite7 sur boite2) : rien de gagné, pas de talon (M4b en montrait un).
     const album = rangeesDeLIle(boite, []);
-    expect(album.rangees.find((r) => r.tete === "parite-fonction").talon?.cle).toBe(talon);
-    expect(album.rangees.find((r) => r.tete === "fonction-cube-racine").talon).toBe(null);
-    // Un talon ne se montre jamais ailleurs qu'en bout d'une rangée presque finie : la grille n'en a pas.
-    expect(rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []).rangees[0].talon).toBe(null);
+    expect(album.rangees.find((r) => r.tete === "parite-fonction").briques).toHaveLength(2);
+    expect(album.rangees.find((r) => r.tete === "parite-fonction").talon).toBe(null);
+    expect(album.rangees.every((r) => r.talon === null)).toBe(true);
+  });
+
+  it("dans l'album : une rangée de trois dont deux gagnées le montre ; une rangée finie le montre (« la prochaine »)", () => {
+    // La rangée de boite6 : boite6, boite5, boite2. Deux gagnées, une à gagner.
+    const presque = rangeesDeLIle(boite, ["boite5", "boite2"]).rangees.find((r) => r.tete === "fonction-cube-racine");
+    expect(presque.briques).toHaveLength(3);
+    expect(presque.manque).toBe(1);
+    const suivante = quiReclame("fonction-cube-racine")[0];
+    if (NOTIONS[suivante]?.talon) {
+      expect(presque.talon?.cle).toBe(suivante);
+      expect(presque.talon.aCombien).toBe(1);
+    }
+    // La rangée de boite7, entièrement gagnée : son talon, « la prochaine ».
+    const finie = rangeesDeLIle(boite, ["boite7", "boite2"]).rangees.find((r) => r.tete === "parite-fonction");
+    expect(finie.manque).toBe(0);
+    expect(finie.talon?.cle).toBe(quiReclame("parite-fonction")[0]);
+    expect(finie.talon.aCombien).toBe(0);
+  });
+
+  // Les talons qui PEUVENT se montrer en bout d'une rangée des îles des lots 1, 2, 3 et 5 : leur
+  // nom tient sur une tranche (32 signes au plus), grâce au nom court s'il le faut.
+  it("le nom de chaque talon qui peut se montrer dans les îles des lots 1, 2, 3 et 5 tient en 32 signes", () => {
+    const iles = [...new Set(briques.map((carte) => carte.ile))];
+    const vus = [];
+    for (const ile of iles) {
+      for (const r of rangeesDeLIle(CARTES.filter((carte) => carte.ile === ile), []).rangees) {
+        const talon = talonEnBoutDeRangee(r.tete, 0, r.briques.length);
+        if (talon) vus.push(talon);
+      }
+    }
+    expect(vus.length).toBeGreaterThan(0);
+    expect(vus.filter((talon) => [...talon.titre].length > NOM_DU_TENON_AU_PLUS).map((talon) => talon.cle + " : " + talon.titre)).toEqual([]);
+    expect(nomCourt(NOTIONS["fonctions-hyperboliques"])).toBe("Fonctions hyperboliques");
   });
 
   it("les lignées de CARTES-POKEMON § 2 (la flèche, la chute, le son) se calculent depuis la carte des notions", () => {
@@ -442,14 +484,14 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a et M4b : les vingt-cinq cartes des lots 1, 2 et 3 sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B].sort());
+  it("M4a, M4b et M4c : les trente-trois cartes des lots 1, 2, 3 et 5 sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
   it("M4a : La boîte noire est la première île entièrement en briques ; Sous zéro et les autres restent mêlées", () => {
     expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === "boite"))).toBe(true);
-    for (const ile of ["zero", "racine", "recette", "balance", "robot", "tambour", "rayon"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
+    for (const ile of ["zero", "racine", "recette", "balance", "robot", "tambour", "rayon", "tresor", "compas", "des", "sondage", "python"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
     // Son album n'a plus de grille : toutes ses cartes sont rangées par lignée.
     expect(rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []).grille).toEqual([]);
   });
@@ -464,7 +506,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   it("M4a : les cinq formules sont celles des règles, et KaTeX sait les écrire", () => {
     const formules = Object.fromEntries(briques.filter((carte) => carte.formule).map((carte) => [carte.etape, carte.formule]));
     expect(formules).toEqual({ boite8: "(x-2)(x+3)", zero9: "|a-b|", balance8: "x^2 = a", recette9: "\\times 1{,}2", robot11: "A \\cap B \\qquad A \\cup B",
-      tambour2: "f = \\frac{1}{T}", rayon9: "n_1 \\sin i_1 = n_2 \\sin i_2" });
+      tambour2: "f = \\frac{1}{T}", rayon9: "n_1 \\sin i_1 = n_2 \\sin i_2",
+      tresor7: "xy' - x'y = 0", tresor11: "\\|\\vec u\\| = \\sqrt{x^2 + y^2}", tresor12: "ax + by + c = 0",
+      des11: "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)" });
     for (const [etape, latex] of Object.entries(formules)) {
       const rendu = katex.renderToString(latex, { throwOnError: true });
       expect(rendu, etape).toContain("katex");
@@ -493,6 +537,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
     "boite2", "boite3", "boite4", "boite5", "boite8", "boite9", "zero8", "robot11", "robot12",
     // M4b
     "tambour3", "tambour4", "tambour5", "tambour7", "rayon10", "rayon11", "rayon14",
+    // M4c
+    "tresor7", "sondage9",
   ];
   it("une règle de brique tient en 330 signes, sauf celles, listées, d'avant le moule ; aucune ne dépasse 410", () => {
     const longues = briques.filter((carte) => [...carte.regle].length > LONGUEURS.regle).map((carte) => carte.etape);

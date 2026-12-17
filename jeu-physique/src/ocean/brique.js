@@ -63,6 +63,9 @@ export const ETOILES_AU_PLUS = 4;
 // écrite avant le moule peut aller jusqu'à 410 (« regleExistante », PROCHAINE-TRANCHE.md du 16/12,
 // 20 h 15, réponse 2) ; au-delà, elle se raccourcit.
 export const LONGUEURS = { resume: 160, adresse: 140, regle: 330, regleExistante: 410, pastille: 280, pastilleEnPetit: 180 };
+// LA VIGNETTE (PROCHAINE-TRANCHE.md du 16/12, 22 h, § 2.1) : une brique rendue à moins de 240 px de
+// large n'écrit plus que son titre, ses étoiles et sa nature (Brique.svelte, taille "vignette" ou "auto").
+export const VIGNETTE_SOUS = 240;
 // Combien de tenons, au plus : ce que la brique réclame, ce qu'elle fournit.
 export const TENONS_AU_PLUS = { reclame: 3, fournit: 2 };
 
@@ -402,11 +405,15 @@ export function recouvrementDeLEmboitement() {
   Les briques s'emboîtent : le creux de l'une sur le tenon de l'autre. Les cartes à l'ancien
   moule gardent leur grille.
   Une brique de la rangée que l'enfant n'a pas encore gagnée se montre « à gagner » si son
-  étape se joue, en silhouette sinon ; et quand il reste au plus deux briques à gagner dans la
-  rangée, le TALON qui vient ensuite sur la carte des notions se montre en bout de rangée, gris,
-  « tu es à N briques ». Sinon les talons restent invisibles aux enfants.
+  étape se joue, en silhouette sinon ; et en bout d'une rangée PRESQUE FINIE, le TALON qui vient
+  ensuite sur la carte des notions se montre, gris, « tu es à N briques ». Sinon les talons restent
+  invisibles aux enfants.
+  LA RÈGLE PRÉCISE (PROCHAINE-TRANCHE.md du 16/12, 22 h, § 2.2, tranche M4c) : le talon se montre si
+  la rangée a AU MOINS UNE brique gagnée et AU PLUS UNE à gagner. (Avant M4c : « au plus deux à
+  gagner », qui laissait passer une rangée de deux où rien n'était gagné.)
 */
-export const TALON_VISIBLE_A = 2;     // le talon se montre quand il manque au plus deux briques
+export const TALON_VISIBLE_A = 1;          // le talon se montre quand il manque au plus une brique…
+export const TALON_GAGNEES_AU_MOINS = 1;   // … et qu'au moins une est gagnée
 
 /** Vrai si toutes les cartes d'une île sont au moule de la brique. */
 export function ileToutEnBriques(cartesDeLIle) {
@@ -415,12 +422,14 @@ export function ileToutEnBriques(cartesDeLIle) {
 
 /**
  * Le talon qui se montre en bout d'une rangée, ou null.
- * Reçoit : la clé de la notion en tête de la rangée ; combien de briques y manquent encore.
+ * Reçoit : la clé de la notion en tête de la rangée ; combien de briques y manquent encore ;
+ *          combien y sont gagnées.
  * Renvoie : ce que rend briqueDUnTalon, si la première notion qui réclame la tête est un talon
- *           déclaré et qu'il manque au plus TALON_VISIBLE_A briques ; null sinon.
+ *           déclaré, qu'il manque au plus TALON_VISIBLE_A briques et qu'au moins
+ *           TALON_GAGNEES_AU_MOINS sont gagnées ; null sinon.
  */
-export function talonEnBoutDeRangee(cle, manque) {
-  if (manque > TALON_VISIBLE_A) return null;
+export function talonEnBoutDeRangee(cle, manque, gagnees) {
+  if (manque > TALON_VISIBLE_A || !(gagnees >= TALON_GAGNEES_AU_MOINS)) return null;
   const suivante = quiReclame(cle)[0];
   if (suivante === undefined || !NOTIONS[suivante].talon) return null;
   return briqueDUnTalon(suivante, manque);
@@ -458,7 +467,7 @@ export function rangeesDeLIle(cartesDeLIle, traversees = [], jouables = null) {
       return { cle, carte, gagnee, etat: gagnee ? "gagnee" : jouable ? "a-gagner" : "silhouette" };
     });
     const manque = briques.filter((b) => !b.gagnee).length;
-    return { tete, briques, manque, talon: talonEnBoutDeRangee(tete, manque) };
+    return { tete, briques, manque, talon: talonEnBoutDeRangee(tete, manque, briques.length - manque) };
   });
   rangees.sort((a, b) => a.briques[0].carte.numero - b.briques[0].carte.numero);
   return { grille: cartesDeLIle.filter((carte) => !estUneBrique(carte)), rangees };

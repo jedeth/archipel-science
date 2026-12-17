@@ -60,7 +60,7 @@
   const Y = CIEL, H = CIEL + HAUTEUR, ARETE = CIEL + HAUTEUR - DEVANT;
   const X = placeDuTenon(0);
 
-  // Le titre n'est jamais coupé : écrit à 30 unités, jamais moins de 10 px à l'écran ; trop
+  // Le titre n'est jamais coupé : écrit à 30 unités, jamais moins de 12 px à l'écran (M4c) ; trop
   // long, il passe à la ligne, et la tranche grandit un peu avec lui (son dessin s'étire).
 </script>
 
@@ -121,25 +121,33 @@
     box-sizing: border-box;
     padding: calc(34 * var(--u)) calc(30 * var(--u)) calc(8 * var(--u)) calc(var(--debut) * var(--u));
     display: flex;
+    /* M4c : quand le titre, la distance d'un talon et les étoiles ne tiennent pas sur une ligne, la
+       distance et les étoiles passent dessous ; le titre ne se serre jamais au point de couper ses mots
+       (vu sur l'album du Trésor : « Le vecte / ur / norm / al »). */
+    flex-wrap: wrap;
     align-items: center;
-    gap: calc(12 * var(--u));
+    align-content: center;
+    gap: calc(6 * var(--u)) calc(12 * var(--u));
   }
   .titre {
     flex: 0 1 auto;
-    min-width: 0;
+    min-width: min-content;   /* jamais plus étroit que son plus long mot */
+    max-width: 100%;
     padding: max(1px, calc(4 * var(--u))) max(4px, calc(12 * var(--u)));
     background: #ffffff;
     border: max(1px, calc(3 * var(--u))) solid var(--encre-brique);
     border-radius: calc(12 * var(--u));
     color: var(--encre-brique);
-    font-size: max(10px, calc(30 * var(--u)));
+    font-size: max(12px, calc(30 * var(--u)));   /* 12 px au moins : aucun texte de l'album sous 12 px (M4c) */
     font-weight: 600;
     line-height: 1.1;
-    overflow-wrap: anywhere;
+    /* À la ligne entre deux mots ; un mot n'est coupé que s'il ne tient pas seul sur sa ligne
+       (M4b coupait n'importe où : « hyperboliq / ues »). */
+    overflow-wrap: break-word;
   }
   .grise .titre { color: #3d4145; }
   /* La distance d'un talon : en petit, à l'encre grise du talon, sur le papier. */
-  .distance { flex: none; padding: 0 calc(6 * var(--u)); background: #ffffff; border-radius: calc(8 * var(--u)); color: #3d4145; font-size: max(9px, calc(24 * var(--u))); font-weight: 600; white-space: nowrap; }
+  .distance { flex: none; padding: 0 calc(6 * var(--u)); background: #ffffff; border-radius: calc(8 * var(--u)); color: #3d4145; font-size: max(12px, calc(24 * var(--u))); font-weight: 600; white-space: nowrap; }
   /* Les étoiles, sur le devant de la tranche : à l'encre que ce devant demande. */
   .etoiles {
     flex: none;
@@ -147,7 +155,7 @@
     border-radius: calc(10 * var(--u));
     background: var(--k);
     color: var(--encre-des-etoiles);
-    font-size: max(9px, calc(26 * var(--u)));
+    font-size: max(12px, calc(26 * var(--u)));
     letter-spacing: calc(2 * var(--u));
     line-height: 1;
   }

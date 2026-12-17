@@ -183,7 +183,7 @@
                 aria-label={gagnee ? "Carte « " + carte.titre + " » : la voir en grand" : "Carte de l'étape " + etape.numero + ", pas encore gagnée"}
                 onclick={() => ouvrir(carte.etape)}
               >
-                <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} cachee={!gagnee} jouable={etape.construite} taille="petite" />
+                <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} cachee={!gagnee} jouable={etape.construite} taille="auto" />
                 <span class="legende">étape {etape.numero}</span>
               </button>
             </li>
@@ -223,7 +223,7 @@
       {:else if enGrand.gagnee}
         <CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} retournable bind:retournee />
       {:else}
-        <div class="petite-carte"><CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} cachee jouable={enGrand.etape.construite} {ileEnBriques} taille="petite" /></div>
+        <div class="petite-carte"><CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} cachee jouable={enGrand.etape.construite} {ileEnBriques} taille="auto" /></div>
         <p class="comment">
           Elle se gagne à l'étape {enGrand.etape.numero}, « {enGrand.etape.titre} ».
           {#if enGrand.etape.construite}Cette étape se joue sur la carte.{:else}Cette étape est en construction.{/if}

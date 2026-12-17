@@ -30,7 +30,7 @@
     cachee = false,                // true : la carte n'est pas encore gagnée
     retournable = false,           // true : les deux faces, et de quoi la retourner
     retournee = $bindable(false),  // true : c'est le verso qu'on voit
-    taille = "grande",             // pour une brique : "grande" ou "petite"
+    taille = "grande",             // pour une brique : "grande", "petite", "vignette" ou "auto" (Brique.svelte)
     jouable = true,                // pour une brique pas encore gagnée : son étape se joue-t-elle ?
     ileEnBriques = false,          // toutes les cartes de son île sont-elles au moule de la brique ?
     creuxOuverts = false,          // pour une brique posée sur une autre : sa tranche du bas laisse voir dessous

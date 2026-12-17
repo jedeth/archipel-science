@@ -42,6 +42,36 @@ M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "bo
        "zero8", "zero9", "racine9", "recette9", "balance8", "robot11", "robot12"]
 # Les neuf de la tranche M4b (PROCHAINE-TRANCHE.md du 16/12, 20 h 15) : le lot 2, la physique du lycée.
 M4B = ["tambour2", "tambour3", "tambour4", "tambour5", "tambour7", "rayon9", "rayon10", "rayon11", "rayon14"]
+# Les huit de la tranche M4c (PROCHAINE-TRANCHE.md du 16/12, 22 h) : le lot 5, maths et informatique.
+M4C = ["tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"]
+
+# M4c : le plus petit texte d'une partie de la page, en pixels. Chaque élément visible qui porte
+# directement des lettres, hors des dessins (svg) : sa taille de police. Rend [corps, texte] du plus petit.
+PLUS_PETIT_TEXTE = """(racines) => {
+  let min = [999, ''];
+  for (const racine of racines) for (const el of [racine, ...racine.querySelectorAll('*')]) {
+    // Ni les dessins, ni la face qu'on ne voit pas (« inert », derrière), ni l'intérieur d'une formule
+    // (KaTeX y pose des espaces vides de corps 1, qui ne sont pas du texte).
+    if (el.closest('svg') || el.closest('.face[inert]') || el.closest('.katex')) continue;
+    const s = getComputedStyle(el), r = el.getBoundingClientRect();
+    if (s.display === 'none' || s.visibility === 'hidden' || r.width === 0 || r.height === 0) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.replace(/[\\s\\u200b]/g, '') !== '')) continue;
+    const corps = parseFloat(s.fontSize);
+    if (corps < min[0]) min = [corps, el.className + ' « ' + el.textContent.trim().slice(0, 30) + ' »'];
+  }
+  return min;
+}"""
+
+# M4c : ce que montre une vignette. Le titre tient-il en deux lignes sans être coupé ; à quel corps.
+VIGNETTE = """(b) => {
+  const titre = b.querySelector('.face.recto .titre');
+  const lignes = Math.round(titre.scrollHeight / parseFloat(getComputedStyle(titre).lineHeight));
+  return { vignette: b.classList.contains('vignette'), corpsDuTitre: parseFloat(getComputedStyle(titre).fontSize),
+    lignes, coupe: titre.scrollHeight > titre.clientHeight + 1,
+    noms: b.querySelectorAll('.face.recto .nom, .face.recto .mot').length, resume: b.querySelectorAll('.face.recto .resume').length,
+    pied: b.querySelectorAll('.face.recto .pied').length, ile: b.querySelectorAll('.face.recto .entete .ile, .face.recto .entete .niveau').length,
+    etoiles: b.querySelectorAll('.face.recto .etoiles').length, cartouche: b.querySelectorAll('.face.recto .cartouche').length };
+}"""
 
 # M4b, la rangée repliée : pour chaque tranche d'un album, son titre est-il coupé (débordant, ou
 # caché), à quel corps, et quel est le plus faible contraste de ses écritures (titre, étoiles,
@@ -54,8 +84,12 @@ CONTROLER_LES_TRANCHES = """(liste) => {
   return liste.map((t) => {
     const titre = t.querySelector('.titre');
     const ecrits = [...t.querySelectorAll('.titre, .etoiles, .distance')];
-    return { texte: titre.textContent, corps: parseFloat(getComputedStyle(titre).fontSize),
-      coupe: titre.scrollWidth > titre.clientWidth + 1 || titre.scrollHeight > titre.clientHeight + 1 || getComputedStyle(titre).textOverflow === 'ellipsis',
+    // M4c : un mot du titre coupé en deux lignes (« vecte / ur ») compte comme un titre coupé.
+    const motCoupe = (() => { const n = titre.firstChild; if (!n || n.nodeType !== 3) return false; const r = document.createRange(); let i = 0;
+      for (const mot of n.textContent.split(' ')) { r.setStart(n, i); r.setEnd(n, i + mot.length); i += mot.length + 1;
+        if (mot && new Set([...r.getClientRects()].map((x) => Math.round(x.top))).size > 1) return true; } return false; })();
+    return { texte: titre.textContent, corps: parseFloat(getComputedStyle(titre).fontSize), motCoupe,
+      coupe: motCoupe || titre.scrollWidth > titre.clientWidth + 1 || titre.scrollHeight > titre.clientHeight + 1 || getComputedStyle(titre).textOverflow === 'ellipsis',
       contraste: Math.min(...ecrits.map(contraste)) };
   });
 }"""
@@ -98,7 +132,7 @@ MESURER = r"""
   });
   // Ce qui dépasse de la carte, en bas ou à droite : rien ne doit.
   let horsCarte = 0;
-  for (const el of brique.querySelectorAll('.carte *')) { if (!visible(el) || el.closest('svg')) continue; const r = el.getBoundingClientRect(); horsCarte = Math.max(horsCarte, r.bottom - carte.bottom, r.right - carte.right, carte.left - r.left, carte.top - r.top); }
+  for (const el of brique.querySelectorAll('.carte *')) { if (!visible(el) || el.closest('svg') || el.closest('.katex-mathml')) continue;   /* le MathML de KaTeX est caché (pour les lecteurs d'écran) */ const r = el.getBoundingClientRect(); horsCarte = Math.max(horsCarte, r.bottom - carte.bottom, r.right - carte.right, carte.left - r.left, carte.top - r.top); }
   return {
     rapport: carte.width / carte.height, largeur: carte.width,
     mesures, faibles, tenons, horsCarte,
@@ -413,10 +447,10 @@ try:
             page.wait_for_timeout(1500)
             feuilles = page.locator("[data-planche=briques] .feuille")
             cases = feuilles.evaluate_all("(liste) => liste.map((f) => [f.dataset.face, [...f.querySelectorAll('.case-a6')].map((c) => c.dataset.etape)])")
-            # Vingt-cinq briques depuis M4b : sept feuilles de rectos, chacune suivie de sa feuille de versos
+            # Trente-trois briques depuis M4c : neuf feuilles de rectos, chacune suivie de sa feuille de versos
             # (la dernière n'a qu'une brique). Seules les briques sortent : jamais une ancienne carte.
-            verifier("vingt-cinq briques : sept feuilles, chaque recto suivi de son verso, quatre cases chacune",
-                     [c[0] for c in cases] == ["rectos", "versos"] * 7 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B), [c[0] for c in cases])
+            verifier("trente-trois briques : neuf feuilles, chaque recto suivi de son verso, quatre cases chacune",
+                     [c[0] for c in cases] == ["rectos", "versos"] * 9 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C), [c[0] for c in cases])
             verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
                      all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
@@ -460,16 +494,21 @@ try:
             verifier("rien de gagné : têtes entières, étoiles vides (ni dos, ni silhouette : toutes ses étapes se jouent)",
                      page.locator(".rangees .carte-de-l-ocean").count() == 0 and page.locator(".rangees .brique.silhouette").count() == 0
                      and all(e.strip() == "☆☆☆" for e in page.locator(".rangees .etoiles").all_inner_texts()))
-            verifier("le talon en bout de rangée : seulement là où il manque au plus deux briques, en tranche grise",
-                     all(r["talon"] is None for r in rangees_reelles if r["manque"] > 2) and any(r["talon"] for r in rangees_reelles)
-                     and page.locator(".rangees [data-talon] .tranche-de-brique.talon").count() == sum(1 for r in rangees_reelles if r["talon"]), rangees_reelles)
+            # M4c, la règle du talon : au moins une brique gagnée, au plus une à gagner. Rien de gagné : aucun talon.
+            verifier("M4c : rien de gagné, aucun talon en bout de rangée (ni « Fonctions hyperboliques », ni « Le signe d'un trinôme »)",
+                     all(r["talon"] is None for r in rangees_reelles) and page.locator(".rangees [data-talon]").count() == 0, rangees_reelles)
             if nom_de_l_ecran == "telephone":
                 hauteur = page.evaluate("document.documentElement.scrollHeight")
                 verifier("M4b : repliée, La boîte noire tient en moins de quatre écrans de téléphone (moins de 3 400 px)", hauteur < 3400, hauteur)
             # Les tranches : aucun titre coupé (plus petit s'il faut, jamais « … » ni caché), 10 px au moins,
             # et le contraste de 4,5 pour 1 pour le titre et les étoiles.
             tranches = page.locator(".rangees .tranche-de-brique").evaluate_all(CONTROLER_LES_TRANCHES)
-            verifier("M4b : dans les tranches, aucun titre coupé, 10 px au moins", all(not t["coupe"] and t["corps"] >= 9.9 for t in tranches), [t for t in tranches if t["coupe"] or t["corps"] < 9.9][:3])
+            verifier("M4c : dans les tranches, aucun titre coupé, 12 px au moins", all(not t["coupe"] and t["corps"] >= 11.9 for t in tranches), [t for t in tranches if t["coupe"] or t["corps"] < 11.9][:3])
+            # M4c, la vignette : aucun texte de l'album sous 12 px ; ses têtes sont des vignettes.
+            plus_petit = page.locator(".rangees").evaluate_all(PLUS_PETIT_TEXTE)
+            verifier("M4c : aucun texte de l'album sous 12 px", plus_petit[0] >= 11.9, plus_petit)
+            tetes = page.locator(".rangees .rangee > .pose:not(.talon-de-bout) .brique").evaluate_all("(l) => l.map((b) => [b.classList.contains('vignette'), Math.round(b.getBoundingClientRect().width)])")
+            verifier("M4c : les têtes de l'album sont des vignettes (moins de 240 px)", all(v and w < 240 for v, w in tetes), tetes)
             verifier("M4b : les tranches se lisent, 4,5 pour 1", all(t["contraste"] >= 4.5 for t in tranches), [t for t in tranches if t["contraste"] < 4.5][:3])
             page.locator(".rangees").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-boite.png")
             # Déplier au doigt : les tranches deviennent des briques ; une seule rangée dépliée à la fois.
@@ -502,7 +541,12 @@ try:
             verifier("gagnées : boite1 entière, étoiles pleines ; boite2, en tranche, étoiles pleines", tuile1.locator(".etoiles").inner_text().strip() == "★★★"
                      and page.locator(".tranche-posee[data-etape=boite2] .etoiles").first.inner_text().strip() == "★★★")
             petite = tuile1.locator(".brique").evaluate(MESURER)
-            verifier("la petite brique de l'album ne déborde pas", petite["debordeMilieu"] <= 1 and petite["horsCarte"] <= 1 and all(not t["coupe"] for t in petite["tenons"]), petite["horsCarte"])
+            vig = tuile1.locator(".brique").evaluate(VIGNETTE)
+            verifier("M4c : la vignette de l'album ne déborde pas, se lit, et n'écrit ni noms de tenons, ni résumé, ni pied",
+                     petite["debordeMilieu"] <= 1 and petite["horsCarte"] <= 1 and petite["faibles"] == [] and vig["vignette"] and vig["noms"] == 0
+                     and vig["resume"] == 0 and vig["pied"] == 0 and vig["ile"] == 0 and vig["etoiles"] == 1 and vig["cartouche"] == 1, (petite["horsCarte"], petite["faibles"][:2], vig))
+            if nom_de_l_ecran == "telephone":
+                verifier("M4c : à 172 px, le titre de la vignette fait 14 px au moins, deux lignes au plus, sans « … »", vig["corpsDuTitre"] >= 14 and vig["lignes"] <= 2 and not vig["coupe"], vig)
             tuile1.scroll_into_view_if_needed()
             tuile1.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-tuile.png")
             tuile1.click()
@@ -540,6 +584,28 @@ try:
             if nom_de_l_ecran == "telephone":
                 page.locator(".fiche, main").first.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-tambour.png")
 
+            # M4c : les albums du Trésor et du Python (îles mêlées), toutes leurs étapes traversées, pour voir leurs
+            # briques en vignettes : la grille pour les anciennes cartes, les rangées pour les briques.
+            for ile in ["tresor", "python"]:
+                page.goto(BASE + "#ocean-ile-" + ile)
+                page.reload()
+                page.wait_for_selector(".rangees .rangee", timeout=30000 if DEV else 10000)
+                etapes_de_l_ile = page.evaluate("() => [...new Set([...document.querySelectorAll('.fiche [data-etape]')].map((e) => e.dataset.etape))]")
+                page.evaluate("([cle, valeur]) => { window.localStorage.clear(); window.localStorage.setItem(cle, valeur); }",
+                              ["jeu-physique:parcours:v1", json.dumps({"traverses": etapes_de_l_ile, "dernier": None})])
+                page.reload()
+                page.wait_for_selector(".rangees .rangee .brique", timeout=30000 if DEV else 10000)
+                page.wait_for_timeout(1500)
+                vignettes = page.locator(".rangees .brique").evaluate_all("(l) => l.map((b) => b.classList.contains('vignette'))")
+                petit_ile = page.locator(".rangees").evaluate_all(PLUS_PETIT_TEXTE)
+                tranches_ile = page.locator(".rangees .tranche-de-brique").evaluate_all(CONTROLER_LES_TRANCHES)
+                hors = page.locator(".rangees .brique").evaluate_all("(l) => l.map((b) => { const c = b.querySelector('.carte').getBoundingClientRect(); let h = 0; for (const e of b.querySelectorAll('.carte *')) { if (e.closest('svg')) continue; const r = e.getBoundingClientRect(); if (r.width && r.height) h = Math.max(h, r.bottom - c.bottom, r.right - c.right); } return h; })")
+                verifier(f"M4c : l'album de « {ile} », tout gagné : ses briques en vignettes, rien ne déborde, aucun texte sous 12 px, aucune tranche coupée",
+                         len(vignettes) > 0 and all(vignettes) and max(hors) <= 1 and petit_ile[0] >= 11.9 and all(not t["coupe"] for t in tranches_ile),
+                         (len(vignettes), round(max(hors), 1), petit_ile, [t["texte"] for t in tranches_ile if t["coupe"]]))
+                if nom_de_l_ecran == "telephone":
+                    page.locator(".fiche, main").first.screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-{ile}.png")
+
             # ---------------------------------------------------------- l'album d'une île toute en briques (M3)
             print("9. L'ALBUM PAR RANGÉES : UNE ÎLE FICTIVE TOUTE EN BRIQUES" + (" SANS ANIMATION" if sans else ""))
             page.goto(BASE + "#brique-boite1")
@@ -558,7 +624,7 @@ try:
                      and album.locator(".pose[data-etape=boite4] .etoiles").inner_text().strip() == "☆☆☆")
             verifier("le talon en bout de rangée : après boite7 (rangée finie) et boite8 (il en manque une), pas ailleurs",
                      par_tete["parite-fonction"]["talon"] == "fonctions-hyperboliques" and par_tete["tableau-de-signes"]["talon"] is not None
-                     and all(r["talon"] is None for r in rangees if int(r["manque"]) > 2) and par_tete["image-antecedent"]["talon"] is None, [(r["tete"], r["manque"], r["talon"]) for r in rangees])
+                     and all(r["talon"] is None for r in rangees if int(r["manque"]) > 1) and par_tete["image-antecedent"]["talon"] is None, [(r["tete"], r["manque"], r["talon"]) for r in rangees])
             verifier("le talon dit à combien de briques on est", "la prochaine" in album.locator("[data-talon=fonctions-hyperboliques]").inner_text())
             verifier("M4b : la démonstration déplie deux rangées (la fraîche et une autre), les autres restent repliées",
                      sum(1 for r in rangees if r["depliee"] == "true") == 2 and any(r["depliee"] == "false" for r in rangees) and par_tete["fonction-cube-racine"]["depliee"] == "true",
@@ -604,7 +670,11 @@ try:
                 page.get_by_role("button", name="Plan suivant").click()
                 page.wait_for_timeout(250)
             page.wait_for_timeout(800)
-            verifier("le conférencier : le plan de boite1 montre la petite brique", trouve and page.locator(".plan.histoire .brique.petite").count() == 1)
+            # M4c : le conférencier pose la brique en taille « auto » : la vignette sous 240 px, la petite au-delà.
+            if trouve:
+                cadre = page.locator(".plan.histoire .brique").evaluate("(b) => [b.getBoundingClientRect().width, b.classList.contains('vignette'), b.classList.contains('petite')]")
+            verifier("le conférencier : le plan de boite1 montre la vignette sous 240 px, la petite brique au-delà",
+                     trouve and ((cadre[0] < 240 and cadre[1]) or (cadre[0] >= 240 and cadre[2])), cadre if trouve else None)
             if trouve:
                 page.locator(".plan.histoire").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-conferencier.png")
             contexte.close()
@@ -614,7 +684,7 @@ finally:
         arreter_le_serveur(srv)
 
 # ---------------------------------------------------------- M4a : les seize briques, une par une
-print("=== M4a et M4b : LES VINGT-CINQ BRIQUES, UNE PAR UNE ===")
+print("=== M4a, M4b et M4c : LES TRENTE-TROIS BRIQUES, UNE PAR UNE ===")
 srv = None if DEV else lancer_le_serveur()
 try:
     with sync_playwright() as p:
@@ -623,7 +693,7 @@ try:
             contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
-            for etape in M4A + M4B:
+            for etape in M4A + M4B + M4C:
                 page.goto(BASE + "#brique-" + etape)
                 page.reload()
                 page.wait_for_selector("[data-brique=grande-recto] .dessin svg", timeout=30000 if DEV else 10000)
@@ -644,9 +714,18 @@ try:
                          and relief["creux"] == max(relief["nomsDuBas"], 1), relief)
                 verifier(ecart + " : le dessin au cran 3, sans dégradé ni ombre", page.locator("[data-brique=grande-recto] .dessin svg [fill^='url(']").count() == 0
                          and page.locator("[data-brique=grande-recto] .dessin svg ellipse[opacity]").count() == 0 and page.locator("[data-brique=grande-recto] .dessin svg > *").count() > 2)
+                # M4c : la même, en vignette de 172 px (la largeur d'une rangée de l'album sur un téléphone).
+                vm = page.locator("[data-brique=vignette] .brique").evaluate(MESURER)
+                vv = page.locator("[data-brique=vignette] .brique").evaluate(VIGNETTE)
+                petit_texte = page.locator("[data-brique=vignette] .brique").evaluate_all(PLUS_PETIT_TEXTE)
+                verifier(ecart + " : en vignette, rien ne déborde, le titre en deux lignes au plus à 14 px, aucun texte sous 12 px",
+                         vm["debordeMilieu"] <= 1 and vm["horsCarte"] <= 1 and vm["faibles"] == [] and vv["vignette"] and vv["lignes"] <= 2 and not vv["coupe"]
+                         and vv["corpsDuTitre"] >= 14 and petit_texte[0] >= 11.9 and vv["noms"] == 0 and vv["resume"] == 0,
+                         (round(vm["horsCarte"], 1), vm["faibles"][:2], vv["lignes"], vv["corpsDuTitre"], petit_texte))
                 if nom_de_l_ecran == "telephone":
                     page.locator("[data-brique=grande-recto] .brique").screenshot(path=f"{VUES}/brique-{etape}-recto.png")
                     page.locator("[data-brique=grande-verso] .brique").screenshot(path=f"{VUES}/brique-{etape}-verso.png")
+                    page.locator("[data-brique=vignette] .brique").screenshot(path=f"{VUES}/brique-{etape}-vignette.png")
             contexte.close()
         nav.close()
 finally:

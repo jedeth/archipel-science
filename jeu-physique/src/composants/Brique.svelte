@@ -13,6 +13,8 @@
       <Brique {carte} {figure} retournee />             (le verso, comme une image)
       <Brique {carte} {figure} retournable />           (les deux faces, et de quoi la retourner)
       <Brique {carte} taille="petite" />                (le petit format, 70 × 98 mm)
+      <Brique {carte} taille="vignette" />              (la vignette, pour un écran : moins de 240 px)
+      <Brique {carte} taille="auto" />                  (la vignette sous 240 px de large, la petite au-delà)
       <Brique {carte} etat="a-gagner" />                (étoiles vides)
       <Brique {carte} etat="silhouette" />              (le titre seul)
       <Brique etat="talon" talon={briqueDUnTalon(cle, 3)} />
@@ -31,8 +33,15 @@
   la largeur de la carte. La carte rapetisse ou grandit d'un bloc, comme une photo. Ses
   proportions sont celles d'une feuille A6 : 105 sur 148 mm, soit 800 sur 1127 unités.
 
-  DEUX TAILLES, UNE SEULE SOURCE. La grande (A6) montre tout. La petite (70 × 98 mm) coupe :
+  TROIS TAILLES, UNE SEULE SOURCE. La grande (A6) montre tout. La petite (70 × 98 mm) coupe :
   sa pastille s'arrête à 180 signes, et son verso n'a ni l'adresse ni les filières.
+  LA VIGNETTE (PROCHAINE-TRANCHE.md du 16/12, 22 h, § 2.1, tranche M4c) : à 172 px de large, la
+  petite brique était illisible (son résumé faisait cinq pixels). Toute brique rendue à moins de
+  240 px est donc une vignette : la tranche du haut et ses tenons SANS leurs noms, l'en-tête réduit
+  aux étoiles, le dessin, le cartouche de nature et le titre (deux lignes au plus, 14 px au moins à
+  172 px de large) ; ni résumé, ni pied ; la tranche du bas et ses creux, sans noms. Ouverte en
+  grand, la brique redevient la grande. Avec taille="auto", la brique mesure sa largeur et choisit :
+  la vignette sous 240 px, la petite au-delà. Le verso d'une vignette est celui de la petite.
 
   QUATRE ÉTATS (§ 3 du moule) : gagnee (étoiles pleines), a-gagner (étoiles vides),
   silhouette (le titre seul), talon (gris, en pointillé : personne ne l'a encore dessinée).
@@ -74,14 +83,14 @@
   import { ILE, formeDeLaCarte } from "../ocean/ocean.js";
   import { hote } from "../lib/hote.svelte.js";
   import {
-    ENCRE, PAPIER, GRIS_DU_TALON, ETOILES_AU_PLUS, LONGUEURS, RELIEF,
+    ENCRE, PAPIER, GRIS_DU_TALON, ETOILES_AU_PLUS, LONGUEURS, RELIEF, VIGNETTE_SOUS,
     briqueDeLaCarte, couper, meler, lisibleSur, encreSur, placeDuTenon,
   } from "../ocean/brique.js";
 
   let {
     carte = null,                  // une carte de CARTES (src/ocean/cartes.js) ; null pour un talon
     figure = null,                 // l'intérieur de son dessin, ou null s'il n'est pas encore chargé
-    taille = "grande",             // "grande" (A6) ou "petite" (70 × 98 mm)
+    taille = "grande",             // "grande" (A6), "petite" (70 × 98 mm), "vignette" (moins de 240 px) ou "auto"
     etat = "gagnee",               // "gagnee", "a-gagner", "silhouette" ou "talon"
     retournable = false,           // true : on peut la retourner, au doigt ou par son bouton
     retournee = $bindable(false),  // true : c'est le verso qu'on voit
@@ -94,7 +103,12 @@
 
   let estUnTalon = $derived(etat === "talon");
   let enSilhouette = $derived(etat === "silhouette");
-  let petite = $derived(taille === "petite");
+  // La largeur à l'écran, mesurée : pour taille="auto", elle choisit entre la vignette et la petite.
+  // Tant qu'elle n'est pas mesurée (0), on part de la vignette : c'est le cas le plus courant.
+  let largeur = $state(0);
+  let vignette = $derived(taille === "vignette" || (taille === "auto" && largeur < VIGNETTE_SOUS));
+  // La petite : demandée, ou la vignette pour son verso (le même texte, coupé de même).
+  let petite = $derived(taille === "petite" || taille === "auto" || vignette);
   // L'en-tête des cartes : ce que le parent a réglé chez l'hôte (la classe, par défaut).
   let enTete = $derived(hote.lecture?.enTeteDesCartes ?? "classe");
   let brique = $derived(carte ? briqueDeLaCarte(carte, enTete) : null);
@@ -194,7 +208,9 @@
   {@const ARETE = Y + HAUTEUR - DEVANT}             <!-- l'arête entre le dessus et le devant -->
   <!-- Trois creux et trois noms ne tiennent pas sur la tranche : les noms passent dessous, en
        petit (§ 2.1 de la tranche du 16/12). Deux noms longs aussi. -->
-  {@const nomsDessous = !haut && (tenons.length === 3 || (tenons.length === 2 && tenons.some((t) => [...t.nom].length > 22)))}
+  <!-- M4c : deux noms qui, ensemble, dépassent 40 signes (« La boîte à étiquette », « Encore, encore,
+       encore ») ne tiennent pas non plus. -->
+  {@const nomsDessous = !vignette && !haut && (tenons.length === 3 || (tenons.length === 2 && (tenons.some((t) => [...t.nom].length > 22) || tenons.reduce((n, t) => n + [...t.nom].length, 0) > 40)))}
   <div class="tranche {sens}" class:ouverte={!haut && creuxOuverts} class:noms-dessous={nomsDessous} data-tenons={tenons.length}>
     <svg class="relief" viewBox="0 0 800 {H}" preserveAspectRatio="none" aria-hidden="true">
       <!-- La dalle : le dessus (clair), le devant (la couleur de l'île), le côté (à l'ombre). -->
@@ -219,6 +235,8 @@
         {/if}
       {/each}
     </svg>
+    <!-- Une vignette n'écrit ni le mot ni les noms : à sa taille, ils feraient quatre pixels. -->
+    {#if !vignette}
     <span class="mot">{mot}</span>
     <!-- Les noms, à droite des tenons, dans le même ordre, jamais dessus. data-nombre : plus il y en a, plus ils sont écrits petit. -->
     <div class="noms" data-nombre={tenons.length} style="--debut: {placeDuTenon(Math.max(tenons.length, 1) - 1) + R + 14};">
@@ -235,13 +253,16 @@
         {/if}
       {/each}
     </div>
+    {/if}
   </div>
 {/snippet}
 
 <div
   class="brique"
-  class:petite
+  class:petite={petite && !vignette}
+  class:vignette
   class:talon={estUnTalon}
+  bind:clientWidth={largeur}
   class:silhouette={enSilhouette}
   style="--k: {k}; --k-pale: {kPale}; --k-clair: {kClair}; --k-sombre: {kSombre}; --k-translucide: {kTranslucide}; --k-texte: {kTexte}; --k-texte-pale: {kTextePale}; --mot-haut: {motDuHaut}; --mot-bas: {motDuBas}; --nature: {couleurDeNature}; --fond: {fond}; --gris: {gris};"
 >
@@ -260,9 +281,9 @@
         <div class="milieu">
           <!-- L'en-tête : l'île, le niveau, les étoiles. -->
           <div class="entete">
-            <span class="ile">{ile?.nom ?? "Sur la carte"}</span>
+            {#if !vignette}<span class="ile">{ile?.nom ?? "Sur la carte"}</span>{/if}
             {#if brique && !enSilhouette}
-              {#if brique.niveau}<span class="niveau">{brique.niveau}</span>{/if}
+              {#if brique.niveau && !vignette}<span class="niveau">{brique.niveau}</span>{/if}
               <!-- Les étoiles disent le niveau. Pleines : la brique est gagnée ; vides : à gagner. -->
               <span class="etoiles">{#each { length: ETOILES_AU_PLUS } as _, i}<span class:eteinte={i >= etoiles}>{etat === "gagnee" && i < etoiles ? "★" : "☆"}</span>{/each}</span>
             {/if}
@@ -279,14 +300,16 @@
               <div class="cartouche"><span class="icone" aria-hidden="true">{nature.icone}</span>{nature.nom}</div>
             {/if}
             <div class="titre">{titre}</div>
-            {#if estUnTalon}
+            {#if vignette}
+              <!-- La vignette s'arrête au titre. -->
+            {:else if estUnTalon}
               <p class="resume">{talon?.phrase}</p>
             {:else if !enSilhouette}
               <p class="resume">{brique.resume}</p>
             {/if}
           </div>
 
-          {#if brique && !enSilhouette}
+          {#if brique && !enSilhouette && !vignette}
             <div class="pied">
               <span>{[nature?.nom, brique.date].filter(Boolean).join(" · ")}</span>
               <span class="pied-droite">étape {carte.numero}</span>
@@ -666,6 +689,26 @@
   .petite .noms[data-nombre="1"] .nom { font-size: calc(28 * var(--u)); }
   .petite .pied { font-size: calc(24 * var(--u)); }
   .petite .mot { font-size: calc(22 * var(--u)); }
+
+  /* ---- La vignette (moins de 240 px de large) : peu de choses, écrites gros, avec un plancher en
+     pixels (la rangée de l'album fait 157 px sur un téléphone de 390). À 172 px, une unité
+     fait 0,215 px : le titre (68 unités) fait 14,6 px, les étoiles et le cartouche (58) 12,5 px. ---- */
+  .vignette .entete { justify-content: flex-end; }
+  .vignette .etoiles { font-size: max(12px, calc(58 * var(--u))); letter-spacing: 0; line-height: 1; }
+  .vignette .milieu { gap: calc(14 * var(--u)); padding: calc(14 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u)); }
+  .vignette .dessin { min-height: calc(200 * var(--u)); }
+  .vignette .cartouche { font-size: max(12px, calc(58 * var(--u))); letter-spacing: 0; text-transform: none; gap: calc(12 * var(--u)); }
+  .vignette .icone { font-size: max(12px, calc(54 * var(--u))); }
+  /* Le titre : deux lignes au plus. Au-delà, il finirait par « … » (l'essai vérifie qu'aucun n'en a besoin). */
+  .vignette .titre {
+    font-size: max(14px, calc(68 * var(--u)));
+    line-height: 1.08;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
 
   /* ---- Le bouton sous la brique ---- */
   .retourner {
