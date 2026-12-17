@@ -198,6 +198,16 @@ function dixLachers({ releve, x = 40, reglages, objectif, alt }) {
 }
 const RELEVE = { cle: "releve", nom: "Le relevé" };
 
+// De plus en plus vite (chute6, la première, P1, 17 décembre 2026) : le monde de la pente, mode « crans ». Le
+// curseur est l'instant t, de 0 à 2 s, sur la glissière du bas : x = 40 + 240 × t ÷ 2.
+function lesCrans({ t = 0, reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "pente", vue: [320, 280], pente: { mode: "crans" }, corps: [{ id: "t", forme: "disque", x: Math.round(40 + 120 * t), y: 256, r: 11, classe: "p", nom: "l'instant" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const ASTRE = { cle: "planete", nom: "L'astre" };
+
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
   chute1: {
@@ -839,6 +849,85 @@ export const ETAPES = {
     ],
   },
 
+  // ---- Étape 6 (première, 17 décembre 2026, P1) : de plus en plus vite, dans le monde de la pente, mode « crans »
+  chute6: {
+    accroche: [
+      "Une bille tombe, sans air. Sa position, en fonction du temps, dessine une courbe qui se creuse.",
+      "La loupe lit la pente de cette courbe : c'est la vitesse. Puis on lit la pente de la vitesse.",
+      "Que vaut cette pente de la pente ?",
+    ],
+    figure: lesCrans({ t: 0.5, alt: "Trois repères empilés : la position de la bille selon le temps, une courbe qui se creuse ; sa vitesse, une droite qui monte ; son accélération, une droite plate." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Elle grandit, comme la vitesse" },
+        { id: "b", texte: "Elle reste la même : 9,8 m/s²" },
+        { id: "c", texte: "Elle est nulle : la bille tombe régulièrement" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La vitesse grandit, mais toujours du même pas : 9,8 m/s de plus chaque seconde. La pente de la vitesse ne change pas : c'est l'accélération, 9,8 m/s².",
+        b: "Gagné. La vitesse est une droite qui monte : sa pente ne change pas. C'est l'accélération, la même à chaque instant : 9,8 m/s² sur la Terre.",
+        c: "La bille ne tombe pas régulièrement : elle va de plus en plus vite. Sa vitesse change, de 9,8 m/s chaque seconde : l'accélération vaut 9,8 m/s², pas zéro.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Avancer dans le temps",
+        figure: lesCrans({ t: 0, alt: "Les trois repères et l'instant qu'on avance, de 0 à 2 s. Le compteur écrit la position, la vitesse et l'accélération." }),
+        texte: "La position d = 4,9 t² se creuse ; sa pente, la vitesse v = 9,8 t, monte en droite ; la pente de cette droite, l'accélération, reste à 9,8 m/s². La loupe s'applique deux fois : la pente de la pente.",
+      },
+      {
+        bouton: "Changer d'astre",
+        figure: lesCrans({ t: 0, reglages: [ASTRE], alt: "Les trois repères, avec un réglage de l'astre : la Terre, Mars ou la Lune." }),
+        texte: "Sur Mars, l'accélération vaut 3,7 m/s² ; sur la Lune, 1,6 m/s². La droite des vitesses y monte moins vite, mais elle reste une droite : l'accélération est constante, celle de l'astre.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis Mars, et avance jusqu'à l'instant où la bille va à 3,7 m/s.",
+        figure: lesCrans({
+          t: 0, reglages: [ASTRE],
+          objectif: { corps: "t", mode: "arreter", reglages: { planete: 2 }, mesure: { cle: "vitesse", min: 3.69, max: 3.71 } },
+          alt: "Les trois repères de la chute, avec le réglage de l'astre ; ils s'ouvrent sur la Terre.",
+        }),
+        reussi: "Oui : à t = 1 s, v = 3,7 × 1 = 3,7 m/s. Sur Mars, la bille gagne 3,7 m/s chaque seconde.",
+        rate: "Choisis Mars, puis avance l'instant : la vitesse grandit de 3,7 m/s à chaque seconde.",
+      },
+      {
+        type: "nombre",
+        consigne: "Sur la Terre, la position vaut d = 4,9 t². Quelle est la vitesse de la bille, en m/s, à t = 1,5 s ?",
+        attendu: 14.7,
+        unite: "m/s",
+        reussi: "Oui : la vitesse est la dérivée de la position, v = 9,8 t, soit 9,8 × 1,5 = 14,7 m/s.",
+        rate: "La vitesse est la pente de la position : la dérivée de 4,9 t² est 9,8 t.",
+        indices: {
+          "11.025": "11,025 m, c'est la position, 4,9 × 1,5². La vitesse en est la dérivée : 9,8 t.",
+          "7.35": "Tu as calculé 4,9 × 1,5. La dérivée de 4,9 t² est 2 × 4,9 × t = 9,8 t.",
+          "9.8": "9,8 m/s², c'est l'accélération. La vitesse, à 1,5 s, vaut 9,8 × 1,5.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Une balle lancée vers le haut s'arrête un instant au sommet. Un élève dit : là, son accélération est nulle aussi. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : au sommet, plus rien ne bouge" },
+          { id: "b", texte: "Non : la vitesse change toujours, 9,8 m/s² vers le bas" },
+          { id: "c", texte: "Non : elle vaut le double au sommet" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La vitesse est nulle un instant, mais elle change : positive avant, négative après. L'accélération dit ce changement, et il ne s'arrête jamais : 9,8 m/s² vers le bas.",
+          b: "Oui. Une vitesse nulle n'est pas une vitesse qui ne change pas. Au sommet, la droite des vitesses passe par zéro, mais sa pente reste 9,8 m/s², vers le bas.",
+          c: "L'accélération ne dépend pas de l'instant : la droite des vitesses a la même pente partout, 9,8 m/s², au sommet comme ailleurs.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'accélération", texte: "La pente de la vitesse, a = Δv ÷ Δt, en m/s² : la dérivée de la vitesse, donc la dérivée de la dérivée de la position. En chute libre sur la Terre : 9,8 m/s²." },
+      { mot: "La chute libre", texte: "Une chute sans air : l'accélération est la même pour tous les corps, celle de l'astre. Galilée l'a montrée au plan incliné." },
+    ],
+  },
   // ---- Étape 11 (seconde) : la flèche de la vitesse ------------------------------------------
   chute11: {
     accroche: [

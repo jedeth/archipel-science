@@ -17,6 +17,8 @@ export const RESUMES = {
   chute4: "Une bille tombe, et l'écran garde une image tous les dixièmes de seconde. Mesure le chemin parcouru d'une image à la suivante. Les écarts grandissent, mais pas n'importe comment : quelle suite de nombres vois-tu apparaître ?",
   // Étape 5, « La pente qui ralentit le temps » (collège)
   chute5: "Une chute va trop vite pour tes yeux et pour ton chronomètre. Fais plutôt rouler la bille sur une longue planche à peine penchée : tout se passe au ralenti. Est-ce encore la même loi que pour la chute, ou une autre ?",
+  // Étape 6, « De plus en plus vite »
+  chute6: "Tu sais mesurer la vitesse de la bille entre deux images. Elle augmente, c'est sûr. Mais de combien gagne-t-elle à chaque dixième de seconde : toujours autant, ou de plus en plus ?",
   // Étape 7, « Le boulet et le mât » (collège)
   chute7: "Un bateau file sur l'eau. Du haut du mât, un marin lâche une bouteille. Pendant la chute, le bateau continue d'avancer. Où la bouteille touche-t-elle le pont : au pied du mât, ou plus en arrière ? Parie, puis lâche-la.",
   // Étape 11, « La flèche de la vitesse » (la seconde, 12 décembre 2026 ; jouable le 14)
@@ -36,6 +38,8 @@ export const PICTOS = {
   chute4: '<line class="t" x1="6" y1="2" x2="6" y2="22"/><circle class="c" cx="15" cy="3.5" r="2"/><circle class="c" cx="15" cy="6.5" r="2"/><circle class="c" cx="15" cy="11" r="2"/><circle class="p" cx="15" cy="19.5" r="3"/>',
   // Une planche à peine penchée, et la bille qui y roule, photographiée trois fois.
   chute5: '<path class="t" d="M2 13L22 19"/><circle class="c" cx="5" cy="10.5" r="2"/><circle class="c" cx="10" cy="12" r="2"/><circle class="p" cx="18" cy="14.5" r="3"/><path class="t" d="M1.5 22h21"/>',
+  // Trois courbes empilées : une qui se creuse, une droite qui monte, une droite plate.
+  chute6: '<path class="t" d="M3 8Q12 8 21 2"/><path class="t" d="M3 15L21 10"/><path class="t" d="M3 20h18"/>',
   // Un mât sur sa coque, et la bouteille tombée à son pied.
   chute7: '<path class="t" d="M12 3v13"/><path class="p" d="M3 16h18l-3 5H6Z"/><circle class="c" cx="15" cy="13.5" r="2.2"/><circle class="c" cx="15" cy="7" r="1.5" opacity="0.5"/>',
   // Trois images d'une balle lancée, et une flèche qui part de celle du milieu.

@@ -44,10 +44,12 @@ import { ATOME } from "./atome.js";
 // Et la mole (l'île « La douzaine du chimiste », douzaine2 à 6 et douzaine9).
 import { MOLE } from "./mole.js";
 // Et l'ardoise (six étapes neuves de seconde en maths : balance10, balance11, geants10, sondage10, robot13, tresor13).
+// Et la pente (17 décembre 2026, la première, P1 : pente3 à pente6 et chute6, la dérivation).
+import { PENTE } from "./pente.js";
 import { ARDOISE } from "./ardoise.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE, ardoise: ARDOISE };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE, ardoise: ARDOISE, pente: PENTE };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {
