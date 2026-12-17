@@ -35,4 +35,6 @@ export const NOMS_COURTS = {
   "fonctions-hyperboliques": "Fonctions hyperboliques",
   "vecteur-normal": "Le vecteur normal",
   "monte-carlo-incertitudes": "Incertitudes par simulation",
+  // M4d (PROCHAINE-TRANCHE.md du 17/12, 11 h 15) : le tenon du bas de douzaine2.
+  "compter-en-pesant": "Compter en pesant",
 };

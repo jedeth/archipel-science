@@ -25,6 +25,8 @@ const M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7
 const M4B = ["tambour2", "tambour3", "tambour4", "tambour5", "tambour7", "rayon9", "rayon10", "rayon11", "rayon14"];
 // Les huit de la tranche M4c (PROCHAINE-TRANCHE.md du 16/12, 22 h) : le lot 5, maths et informatique.
 const M4C = ["tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"];
+// Les douze de la tranche M4d (PROCHAINE-TRANCHE.md du 17/12, 11 h 15) : le lot 4, la chimie.
+const M4D = ["tableau7", "tableau8", "tableau9", "tableau10", "coeur9", "coeur10", "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -65,7 +67,7 @@ describe("la brique : les petits outils", () => {
     "pression-ecrase", "pression-profondeur", "pression-altitude", "conduction-convection-rayonnement",
     "loi-des-noeuds-mailles", "champ-magnetique", "synthese-additive", "variabilite-mesure",
     "capteur-etalonnage", "etats-de-la-matiere", "conservation-masse-etat", "dissolution",
-    "atome-presque-vide", "classification-periodique", "compter-en-pesant", "dilution-ph",
+    "atome-presque-vide", "classification-periodique", "dilution-ph",
     "classement-des-metaux", "reaction-exo-endothermique", "sauvegardes-3-2-1",
   ];
   it("les notions qui ont une carte et un nom de plus de 32 signes sans « court » : la liste exacte", () => {
@@ -484,14 +486,14 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a, M4b et M4c : les trente-trois cartes des lots 1, 2, 3 et 5 sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C].sort());
+  it("M4a à M4d : les quarante-cinq cartes des lots 1 à 5 sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
   it("M4a : La boîte noire est la première île entièrement en briques ; Sous zéro et les autres restent mêlées", () => {
     expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === "boite"))).toBe(true);
-    for (const ile of ["zero", "racine", "recette", "balance", "robot", "tambour", "rayon", "tresor", "compas", "des", "sondage", "python"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
+    for (const ile of ["zero", "racine", "recette", "balance", "robot", "tambour", "rayon", "tresor", "compas", "des", "sondage", "python", "tableau", "coeur", "douzaine"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
     // Son album n'a plus de grille : toutes ses cartes sont rangées par lignée.
     expect(rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []).grille).toEqual([]);
   });
@@ -508,7 +510,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
     expect(formules).toEqual({ boite8: "(x-2)(x+3)", zero9: "|a-b|", balance8: "x^2 = a", recette9: "\\times 1{,}2", robot11: "A \\cap B \\qquad A \\cup B",
       tambour2: "f = \\frac{1}{T}", rayon9: "n_1 \\sin i_1 = n_2 \\sin i_2",
       tresor7: "xy' - x'y = 0", tresor11: "\\|\\vec u\\| = \\sqrt{x^2 + y^2}", tresor12: "ax + by + c = 0",
-      des11: "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)" });
+      des11: "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
+      tableau10: "^{14}_{6}\\text{C}", coeur10: "E = mc^2", douzaine2: "n = \\dfrac{N}{N_A}", douzaine3: "m = n \\times M", douzaine4: "C = \\dfrac{n}{V}" });
     for (const [etape, latex] of Object.entries(formules)) {
       const rendu = katex.renderToString(latex, { throwOnError: true });
       expect(rendu, etape).toContain("katex");
@@ -519,12 +522,17 @@ describe("les cartes « moule: brique » de la fabrique", () => {
     expect(briques.filter((carte) => carte.image !== undefined)).toEqual([]);
   });
 
-  it("une brique a un résumé et une adresse, aux longueurs du moule", () => {
+  // M4d : six textes du lot 4 dépassent les longueurs du moule ; Jérôme a décidé le 17/12 de les garder mot pour mot,
+  // tels que claude.ai les a écrits (journal 2026-12-17-brique-m4d.md). Ils sont listés ici, avec leur longueur, pour
+  // que la liste ne grandisse pas en silence ; aucun autre texte ne dépasse.
+  const RESUMES_LONGS_ADMIS = { tableau7: 170, coeur9: 161, douzaine3: 178, douzaine4: 162, douzaine6: 161, douzaine9: 184 };
+  const ADRESSES_LONGUES_ADMISES = { coeur9: 147, douzaine3: 144 };
+  it("une brique a un résumé et une adresse, aux longueurs du moule (sauf les textes admis du lot 4)", () => {
     for (const carte of briques) {
       expect(carte.resume, carte.etape).toMatch(/\S/);
       expect(carte.adresse, carte.etape).toMatch(/\S/);
-      expect([...carte.resume].length, carte.etape + " : résumé").toBeLessThanOrEqual(LONGUEURS.resume);
-      expect([...carte.adresse].length, carte.etape + " : adresse").toBeLessThanOrEqual(LONGUEURS.adresse);
+      expect([...carte.resume].length, carte.etape + " : résumé").toBeLessThanOrEqual(RESUMES_LONGS_ADMIS[carte.etape] ?? LONGUEURS.resume);
+      expect([...carte.adresse].length, carte.etape + " : adresse").toBeLessThanOrEqual(ADRESSES_LONGUES_ADMISES[carte.etape] ?? LONGUEURS.adresse);
       if (carte.pastille) expect([...carte.pastille].length, carte.etape + " : pastille").toBeLessThanOrEqual(LONGUEURS.pastille);
     }
   });

@@ -16,7 +16,7 @@
   C'est la tranche du haut de Brique.svelte, seule, aux mêmes mesures (RELIEF, brique.js) : le
   dessus clair, le devant à la couleur de l'île, le côté à l'ombre, et sur le dessus le tenon de
   ce qu'elle fournit, au même endroit que sur la brique entière, pour que les tenons des tranches
-  s'alignent sous la tête. Le titre est écrit à droite du tenon, dans une étiquette blanche comme
+  s'alignent sous la tête. Le nom de sa notion (nom court, M4d) est écrit à droite du tenon, dans une étiquette blanche comme
   les noms des tenons ; les étoiles à droite du titre. Le titre n'est JAMAIS coupé : trop long,
   il est écrit plus petit (ajuster, plus bas).
 
@@ -40,7 +40,9 @@
   let pale = $derived(!grise && (cachee || etat === "a-gagner"));
   let brique = $derived(carte ? briqueDeLaCarte(carte) : null);
   let ile = $derived(ILE[carte?.ile ?? cleDeLIle] ?? null);
-  let titre = $derived(cachee ? "?" : estUnTalon ? (talon?.titre ?? "") : carte.titre);
+  // Le nom écrit sur la tranche : celui de la NOTION, par son nom court, comme sur un tenon, pas le titre de la carte
+  // (PROCHAINE-TRANCHE.md du 17/12, 11 h 15, réponse 3 : « Le portrait de la machine » se lit « La courbe d'une fonction »).
+  let titre = $derived(cachee ? "?" : estUnTalon ? (talon?.titre ?? "") : (brique?.fournit[0] ?? carte.titre));
   // Le tenon du haut : ce que la brique fournit. Une silhouette, une carte cachée ou un talon
   // déclaré n'en disent rien : un creux vide, en pointillé, comme sur la brique entière.
   let avecTenon = $derived(!grise && !cachee ? (brique?.fournit.length ?? 0) > 0 : estUnTalon && (talon?.fournit?.length ?? 0) > 0);
