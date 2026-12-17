@@ -32,6 +32,8 @@ const M4E = ["chute11", "chaud13", "circuit12", "circuit13", "balance10", "balan
   "chute12", "circuit14", "tri13", "carbone12", "robot10"];
 // Les cinq de la première, tranche P1 (PROCHAINE-TRANCHE.md du 17/12, 14 h 10) : la dérivation.
 const P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"];
+// Les six de la première, tranche P2 (PROCHAINE-TRANCHE.md du 17/12, 16 h 30) : la trigonométrie.
+const P2 = ["roue2", "roue3", "roue4", "roue5", "roue6", "roue7"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -486,8 +488,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a à M4e et P1 : les soixante cartes de seconde et les cinq de la dérivation sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1].sort());
+  it("M4a à M4e, P1 et P2 : les soixante cartes de seconde et les onze de première sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
@@ -500,7 +502,7 @@ describe("les cartes « moule: brique » de la fabrique", () => {
 
   it("M4a : l'en-tête dit la classe de la CARTE, « Lycée · seconde », jamais celle de sa notion", () => {
     // Depuis P1 (17/12), les cartes de première disent « Lycée · première ».
-    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe(P1.includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
+    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe([...P1, ...P2].includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
     // « Le portrait de la machine » : sa notion est du cycle 4, la carte est de seconde.
     expect(notionPrincipale("boite2").cycle).toBe("C4");
     expect(classeDeLaCarte(CARTES.find((carte) => carte.etape === "boite2"))).toBe("seconde");
@@ -516,7 +518,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       chaud13: "Q = m \\times L", circuit13: "U = R \\times I", sondage10: "\\bar{x} = \\dfrac{\\sum n_i x_i}{\\sum n_i}",
       tresor13: "\\det(\\vec u, \\vec v) = ad - bc",
       pente3: "f'(a)=\\lim_{h\\to 0}\\dfrac{f(a+h)-f(a)}{h}", pente4: "(x^n)'=n\\,x^{\\,n-1}", pente5: "f'(x)>0 \\Rightarrow f \\text{ croissante}",
-      pente6: "f'(x)=0", chute6: "a=\\dfrac{\\mathrm{d}v}{\\mathrm{d}t}=v'(t)" });
+      pente6: "f'(x)=0", chute6: "a=\\dfrac{\\mathrm{d}v}{\\mathrm{d}t}=v'(t)",
+      roue2: "180^\\circ = \\pi\\ \\text{rad}", roue3: "M=(\\cos x\\,;\\,\\sin x)", roue4: "\\cos\\dfrac{\\pi}{4}=\\sin\\dfrac{\\pi}{4}=\\dfrac{\\sqrt2}{2}",
+      roue5: "\\cos^2 x+\\sin^2 x=1", roue6: "f(x+T)=f(x)", roue7: "f(x)=a\\sin(bx+c)" });
     for (const [etape, latex] of Object.entries(formules)) {
       const rendu = katex.renderToString(latex, { throwOnError: true });
       expect(rendu, etape).toContain("katex");
@@ -534,7 +538,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const RESUMES_LONGS_ADMIS = { tableau7: 170, coeur9: 161, douzaine3: 178, douzaine4: 162, douzaine6: 161, douzaine9: 184,
     circuit13: 163, robot13: 167, tresor13: 162, chute12: 163, circuit14: 161, tri13: 163, carbone12: 165, robot10: 166 };
   const ADRESSES_LONGUES_ADMISES = { coeur9: 147, douzaine3: 144,
-    circuit12: 145, balance11: 164, robot13: 155, chute12: 148, circuit14: 144, carbone12: 149, robot10: 145 };
+    circuit12: 145, balance11: 164, robot13: 155, chute12: 148, circuit14: 144, carbone12: 149, robot10: 145,
+    // P2 : deux adresses du brief, gardées mot pour mot.
+    roue5: 144, roue7: 149 };
   it("une brique a un résumé et une adresse, aux longueurs du moule (sauf les textes admis des lots 4 et 6 à 9)", () => {
     for (const carte of briques) {
       expect(carte.resume, carte.etape).toMatch(/\S/);
