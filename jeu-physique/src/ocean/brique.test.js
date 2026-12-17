@@ -30,6 +30,8 @@ const M4D = ["tableau7", "tableau8", "tableau9", "tableau10", "coeur9", "coeur10
 // Les quinze de la tranche M4e (PROCHAINE-TRANCHE.md du 17/12, 12 h 10) : les lots 6 à 9, la fin de la seconde.
 const M4E = ["chute11", "chaud13", "circuit12", "circuit13", "balance10", "balance11", "geants10", "sondage10", "robot13", "tresor13",
   "chute12", "circuit14", "tri13", "carbone12", "robot10"];
+// Les cinq de la première, tranche P1 (PROCHAINE-TRANCHE.md du 17/12, 14 h 10) : la dérivation.
+const P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -60,7 +62,7 @@ describe("la brique : les petits outils", () => {
     "systeme-graphique", "cercle-report-longueur", "somme-angles-triangle", "triangle-rectangle-cercle",
     "triangles-semblables", "construire-racines", "patron-pyramide-cone", "unites-longueur", "aire-triangle",
     "volume-pave", "volume-cone-pyramide", "latitude-longitude", "milieu-distance-repere", "produit-vecteur-reel",
-    "suite-recurrence", "vitesse-instantanee", "dichotomie-numerique", "correlation-causalite", "harmoniques",
+    "suite-recurrence", "dichotomie-numerique", "correlation-causalite", "harmoniques",
     "relativite-du-mouvement", "chute-carre-du-temps", "force-vecteur", "poids-masse", "actions-contact-distance",
     "energie-mecanique", "formes-conversions-energie", "signaux-information", "tour-de-la-terre", "orbite-chute",
     "pression-ecrase", "pression-profondeur", "pression-altitude", "conduction-convection-rayonnement",
@@ -484,8 +486,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a à M4e : les soixante cartes des lots 1 à 9 sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E].sort());
+  it("M4a à M4e et P1 : les soixante cartes de seconde et les cinq de la dérivation sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
@@ -497,7 +499,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   });
 
   it("M4a : l'en-tête dit la classe de la CARTE, « Lycée · seconde », jamais celle de sa notion", () => {
-    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe("Lycée · seconde");
+    // Depuis P1 (17/12), les cartes de première disent « Lycée · première ».
+    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe(P1.includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
     // « Le portrait de la machine » : sa notion est du cycle 4, la carte est de seconde.
     expect(notionPrincipale("boite2").cycle).toBe("C4");
     expect(classeDeLaCarte(CARTES.find((carte) => carte.etape === "boite2"))).toBe("seconde");
@@ -511,7 +514,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       des11: "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
       tableau10: "^{14}_{6}\\text{C}", coeur10: "E = mc^2", douzaine2: "n = \\dfrac{N}{N_A}", douzaine3: "m = n \\times M", douzaine4: "C = \\dfrac{n}{V}",
       chaud13: "Q = m \\times L", circuit13: "U = R \\times I", sondage10: "\\bar{x} = \\dfrac{\\sum n_i x_i}{\\sum n_i}",
-      tresor13: "\\det(\\vec u, \\vec v) = ad - bc" });
+      tresor13: "\\det(\\vec u, \\vec v) = ad - bc",
+      pente3: "f'(a)=\\lim_{h\\to 0}\\dfrac{f(a+h)-f(a)}{h}", pente4: "(x^n)'=n\\,x^{\\,n-1}", pente5: "f'(x)>0 \\Rightarrow f \\text{ croissante}",
+      pente6: "f'(x)=0", chute6: "a=\\dfrac{\\mathrm{d}v}{\\mathrm{d}t}=v'(t)" });
     for (const [etape, latex] of Object.entries(formules)) {
       const rendu = katex.renderToString(latex, { throwOnError: true });
       expect(rendu, etape).toContain("katex");
