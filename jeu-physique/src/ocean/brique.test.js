@@ -27,6 +27,9 @@ const M4B = ["tambour2", "tambour3", "tambour4", "tambour5", "tambour7", "rayon9
 const M4C = ["tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"];
 // Les douze de la tranche M4d (PROCHAINE-TRANCHE.md du 17/12, 11 h 15) : le lot 4, la chimie.
 const M4D = ["tableau7", "tableau8", "tableau9", "tableau10", "coeur9", "coeur10", "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9"];
+// Les quinze de la tranche M4e (PROCHAINE-TRANCHE.md du 17/12, 12 h 10) : les lots 6 à 9, la fin de la seconde.
+const M4E = ["chute11", "chaud13", "circuit12", "circuit13", "balance10", "balance11", "geants10", "sondage10", "robot13", "tresor13",
+  "chute12", "circuit14", "tri13", "carbone12", "robot10"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -51,24 +54,19 @@ describe("la brique : les petits outils", () => {
   // Les notions qui ont une carte et dont le nom court dépasse 32 signes, sans « court » : la
   // liste exacte. Une notion qui reçoit son nom court en sort ; aucune n'y entre sans qu'on le voie.
   const ATTENDENT_UN_NOM_COURT = [
-    "entiers", "fraction-droite-graduee", "fraction-d-une-quantite", "addition-fractions",
-    "division-fractions", "addition-relatifs", "soustraction-relatifs", "regles-puissances",
-    "estimation", "triangle-3-4-5", "carres-parfaits", "encadrer-racine", "operations-sur-inegalites",
-    "arrondir-chiffres-significatifs", "proportionnalite", "coefficient-proportionnalite", "echelle",
-    "produit-en-croix", "isoler-une-variable", "inconnue-des-deux-cotes", "systeme-graphique",
-    "cercle-report-longueur", "somme-angles-triangle", "triangle-rectangle-cercle",
-    "triangles-semblables", "construire-racines", "patron-pyramide-cone", "unites-longueur",
-    "aire-triangle", "volume-pave", "volume-cone-pyramide", "latitude-longitude",
-    "milieu-distance-repere", "produit-vecteur-reel", "suite-recurrence", "vitesse-instantanee",
-    "dichotomie-numerique", "correlation-causalite", "moyenne-ponderee", "disjonction-des-cas",
-    "harmoniques", "relativite-du-mouvement", "vitesse-positions", "chute-carre-du-temps",
-    "force-vecteur", "poids-masse", "actions-contact-distance", "energie-mecanique",
-    "formes-conversions-energie", "signaux-information", "tour-de-la-terre", "orbite-chute",
+    "entiers", "fraction-droite-graduee", "fraction-d-une-quantite", "addition-fractions", "division-fractions",
+    "addition-relatifs", "soustraction-relatifs", "regles-puissances", "triangle-3-4-5", "carres-parfaits",
+    "encadrer-racine", "coefficient-proportionnalite", "echelle", "produit-en-croix", "inconnue-des-deux-cotes",
+    "systeme-graphique", "cercle-report-longueur", "somme-angles-triangle", "triangle-rectangle-cercle",
+    "triangles-semblables", "construire-racines", "patron-pyramide-cone", "unites-longueur", "aire-triangle",
+    "volume-pave", "volume-cone-pyramide", "latitude-longitude", "milieu-distance-repere", "produit-vecteur-reel",
+    "suite-recurrence", "vitesse-instantanee", "dichotomie-numerique", "correlation-causalite", "harmoniques",
+    "relativite-du-mouvement", "chute-carre-du-temps", "force-vecteur", "poids-masse", "actions-contact-distance",
+    "energie-mecanique", "formes-conversions-energie", "signaux-information", "tour-de-la-terre", "orbite-chute",
     "pression-ecrase", "pression-profondeur", "pression-altitude", "conduction-convection-rayonnement",
-    "loi-des-noeuds-mailles", "champ-magnetique", "synthese-additive", "variabilite-mesure",
-    "capteur-etalonnage", "etats-de-la-matiere", "conservation-masse-etat", "dissolution",
-    "atome-presque-vide", "classification-periodique", "dilution-ph",
-    "classement-des-metaux", "reaction-exo-endothermique", "sauvegardes-3-2-1",
+    "champ-magnetique", "synthese-additive", "etats-de-la-matiere", "conservation-masse-etat", "dissolution",
+    "atome-presque-vide", "classification-periodique", "dilution-ph", "classement-des-metaux",
+    "reaction-exo-endothermique", "sauvegardes-3-2-1",
   ];
   it("les notions qui ont une carte et un nom de plus de 32 signes sans « court » : la liste exacte", () => {
     const longues = LISTE.filter((n) => aUneCarte(n.cle) && [...nomCourt(n)].length > NOM_DU_TENON_AU_PLUS).map((n) => n.cle);
@@ -486,14 +484,14 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a à M4d : les quarante-cinq cartes des lots 1 à 5 sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D].sort());
+  it("M4a à M4e : les soixante cartes des lots 1 à 9 sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
   it("M4a : La boîte noire est la première île entièrement en briques ; Sous zéro et les autres restent mêlées", () => {
     expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === "boite"))).toBe(true);
-    for (const ile of ["zero", "racine", "recette", "balance", "robot", "tambour", "rayon", "tresor", "compas", "des", "sondage", "python", "tableau", "coeur", "douzaine"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
+    for (const ile of ["zero", "racine", "recette", "balance", "robot", "tambour", "rayon", "tresor", "compas", "des", "sondage", "python", "tableau", "coeur", "douzaine", "chute", "chaud", "circuit", "geants", "tri", "carbone"]) expect(ileToutEnBriques(CARTES.filter((carte) => carte.ile === ile)), ile).toBe(false);
     // Son album n'a plus de grille : toutes ses cartes sont rangées par lignée.
     expect(rangeesDeLIle(CARTES.filter((carte) => carte.ile === "boite"), []).grille).toEqual([]);
   });
@@ -511,7 +509,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       tambour2: "f = \\frac{1}{T}", rayon9: "n_1 \\sin i_1 = n_2 \\sin i_2",
       tresor7: "xy' - x'y = 0", tresor11: "\\|\\vec u\\| = \\sqrt{x^2 + y^2}", tresor12: "ax + by + c = 0",
       des11: "P(A \\cup B) = P(A) + P(B) - P(A \\cap B)",
-      tableau10: "^{14}_{6}\\text{C}", coeur10: "E = mc^2", douzaine2: "n = \\dfrac{N}{N_A}", douzaine3: "m = n \\times M", douzaine4: "C = \\dfrac{n}{V}" });
+      tableau10: "^{14}_{6}\\text{C}", coeur10: "E = mc^2", douzaine2: "n = \\dfrac{N}{N_A}", douzaine3: "m = n \\times M", douzaine4: "C = \\dfrac{n}{V}",
+      chaud13: "Q = m \\times L", circuit13: "U = R \\times I", sondage10: "\\bar{x} = \\dfrac{\\sum n_i x_i}{\\sum n_i}",
+      tresor13: "\\det(\\vec u, \\vec v) = ad - bc" });
     for (const [etape, latex] of Object.entries(formules)) {
       const rendu = katex.renderToString(latex, { throwOnError: true });
       expect(rendu, etape).toContain("katex");
@@ -525,9 +525,12 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   // M4d : six textes du lot 4 dépassent les longueurs du moule ; Jérôme a décidé le 17/12 de les garder mot pour mot,
   // tels que claude.ai les a écrits (journal 2026-12-17-brique-m4d.md). Ils sont listés ici, avec leur longueur, pour
   // que la liste ne grandisse pas en silence ; aucun autre texte ne dépasse.
-  const RESUMES_LONGS_ADMIS = { tableau7: 170, coeur9: 161, douzaine3: 178, douzaine4: 162, douzaine6: 161, douzaine9: 184 };
-  const ADRESSES_LONGUES_ADMISES = { coeur9: 147, douzaine3: 144 };
-  it("une brique a un résumé et une adresse, aux longueurs du moule (sauf les textes admis du lot 4)", () => {
+  // M4e : le brief du 17/12 à 12 h 10 demande de garder ses textes et de lister nommément ceux qui dépassent.
+  const RESUMES_LONGS_ADMIS = { tableau7: 170, coeur9: 161, douzaine3: 178, douzaine4: 162, douzaine6: 161, douzaine9: 184,
+    circuit13: 163, robot13: 167, tresor13: 162, chute12: 163, circuit14: 161, tri13: 163, carbone12: 165, robot10: 166 };
+  const ADRESSES_LONGUES_ADMISES = { coeur9: 147, douzaine3: 144,
+    circuit12: 145, balance11: 164, robot13: 155, chute12: 148, circuit14: 144, carbone12: 149, robot10: 145 };
+  it("une brique a un résumé et une adresse, aux longueurs du moule (sauf les textes admis des lots 4 et 6 à 9)", () => {
     for (const carte of briques) {
       expect(carte.resume, carte.etape).toMatch(/\S/);
       expect(carte.adresse, carte.etape).toMatch(/\S/);
@@ -547,6 +550,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
     "tambour3", "tambour4", "tambour5", "tambour7", "rayon10", "rayon11", "rayon14",
     // M4c
     "tresor7", "sondage9",
+    // M4e
+    "carbone12",
   ];
   it("une règle de brique tient en 330 signes, sauf celles, listées, d'avant le moule ; aucune ne dépasse 410", () => {
     const longues = briques.filter((carte) => [...carte.regle].length > LONGUEURS.regle).map((carte) => carte.etape);

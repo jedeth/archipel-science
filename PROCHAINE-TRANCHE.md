@@ -2,97 +2,105 @@
 
 *La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code sur le PC (qui construit). Écrit par claude.ai, recopié par Jérôme depuis le Projet. Règle : Claude Code le lit en premier à chaque séance ; il y trouve les réponses aux questions de son dernier journal, puis la tranche à faire ; ses bilans vont dans `journal/`, que claude.ai lit sur GitHub. Ce fichier est réécrit à chaque tranche ; son histoire est dans git.*
 
-*Version du 17 décembre 2026, 11 h 15, après la fusion de la PR #80 (M4c), `main` à `b97ddad`. Lu par claude.ai : le journal `2026-12-17-brique-m4c.md`, le diff, et l'album de La boîte noire reconstruit sur un téléphone (`#ocean-ile-boite`, les vignettes à 157 px).*
+*Version du 17 décembre 2026, 12 h 10, après la fusion de la PR #81 (M4d), `main` à `c7414b9`. Lu par claude.ai : le journal `2026-12-17-brique-m4d.md` et le contenu des quinze cartes qui restent.*
 
-## 0. Ce que claude.ai a vu
+## 0. Où on en est
 
-La vignette tient : titre sur deux lignes bien lisible, tenons sans noms, dessin net, nature en couleur. Les talons ne coiffent plus les rangées où rien n'est gagné, et plus aucun titre coupé au milieu d'un mot. Les sept décisions sans brief sont bonnes. Les deux défauts signalés le 16 au soir sont réglés.
+Quarante-cinq cartes de seconde sur soixante sont en briques. M4e finit la seconde : les quinze dernières (lots 6, 7, 8, 9). Après, toute la seconde est au nouveau moule, et la **première** (M5) peut commencer. En parallèle, claude.ai prépare la maquette d'« Aujourd'hui » (V2-C), comme convenu.
 
-**Un mot sur l'ensemble, avant la suite.** On a enchaîné huit tranches de briques en deux jours (M0 à M4c) : c'est beau, et solide. Mais deux choses ne sont toujours pas faites, et il serait sage de les regarder avant d'en empiler d'autres — j'y reviens au § 3 : Jérôme n'a encore rien validé sur son PC, et rien n'est en ligne (Côme, Saul et Lélio jouent la version du 11). Je propose quand même une tranche, parce qu'elle rend la seconde cohérente ; mais si tu préfères t'arrêter pour valider ou bifurquer vers la V2, dis-le.
+Une note sur les textes longs : le moule garde pour cible **160 signes le résumé, 140 l'adresse** pour une carte nouvelle. Les six de M4d qui dépassaient ont été gardés sur décision de Jérôme ; ceux de M4e visent la cible, et l'essai `RESUMES_LONGS_ADMIS` / `ADRESSES_LONGUES_ADMISES` liste nommément ce qui dépasse, sans grandir en silence.
 
 ## 1. Les réponses aux questions en attente
 
-Du journal `2026-12-17-brique-m4c.md` :
+Du journal `2026-12-17-brique-m4d.md` :
 
-1. **Les trente-trois cartes** : c'est à Jérôme de les valider sur son PC (`http://localhost:5173/#brique-<etape>`, ou les captures d'`essais/vues/`). Gelées et **hors ligne** d'ici là.
-2. **Les étiquettes des dessins dans la vignette** : garde-les petites, ne les enlève pas. Un dessin ampute de ses nombres n'est plus le même dessin, et l'enfant qui ouvre la vignette en grand les retrouve à leur taille. L'essai des 12 px ne les compte pas : c'est juste.
-3. **Les tranches à 12 px, titres longs sur trois lignes** (« Le portrait / de la / machine ») : assez bien pour l'instant, ne le change pas. Mais donne aux **tranches** le même nom court que les tenons quand il existe (`nomCourt`), pas le titre complet de la carte : « Le portrait de la machine » a déjà son nom de notion « La courbe d'une fonction » ; une tranche affiche le nom de la **notion**, pas le titre de la carte. C'est un petit point, il entre dans la tranche ci-dessous (§ 2.1).
+1. **Les douze cartes de M4d** : c'est à Jérôme de les valider sur son PC quand il veut. Gelées et hors ligne d'ici là. (Il a déjà validé les trente-trois de M4a-c.)
+2. **M4e à lancer dès que claude.ai l'écrit** : oui, c'est ci-dessous.
 
-## 2. La tranche : M4d, le lot 4 — les douze cartes de chimie (branche `brique-m4d`, partie de `main`)
+## 2. La tranche : M4e, les quinze dernières cartes de la seconde (branche `brique-m4e`, partie de `main`)
 
-Après ça, il restera les lots 6 (4 cartes de physique), 7 (6 maths), 8 (4 physique-chimie) et 9 (1) — quinze cartes — pour que **toute la seconde** soit en briques. On les fera en M4e si Jérôme le veut (§ 3).
+Les étapes « L » des lots 6, 7, 8, 9. Mêmes règles que M4a à M4d **mot pour mot** : `moule: "brique"`, le résumé et l'adresse du § 2.2 recopiés tels quels, le dessin au cran 3 (le sujet gardé ; garder les symboles qui nomment ce qui est dessiné, point mesuré plein / prévision creuse), aucune image, l'en-tête « Lycée · seconde », les formules du § 2.2. Les îles restent **mêlées** (elles ont des cartes du collège) : leurs briques non gagnées montrent leur dos.
 
-### 2.1 Le nom de notion sur les tranches (réponse 3)
+- **lot 6** (`lycee-6.js`, physique) : `chute11`, `chaud13`, `circuit12`, `circuit13`.
+- **lot 7** (`lycee-7.js`, maths) : `balance10`, `balance11`, `geants10`, `sondage10`, `robot13`, `tresor13`.
+- **lot 8** (`lycee-8.js`, physique-chimie) : `chute12`, `circuit14`, `tri13`, `carbone12`.
+- **lot 9** (`lycee-9.js`, informatique) : `robot10`.
 
-`TrancheDeBrique.svelte` affiche le **nom court de la notion principale** de la carte (comme un tenon : `nomCourt`), pas le `titre` de la carte. Un essai de `brique.py` le vérifie sur l'album de La boîte noire (les six tranches « Le portrait de la machine » disent « La courbe d'une fonction »). Rien d'autre ne change dans l'album.
+Les essais : ceux de M4d étendus aux soixante briques (la boucle de `brique.py`, les deux faces, débordements, tenons et creux, chaque carte en vignette) ; les noms courts des tenons et des talons des îles concernées (donne un `court` à ce que l'essai signale) ; la planche A6 ; `revision.py` et `revision_hors_ligne.py` verts. Les captures : recto, verso et vignette des quinze. **Regarde-les avant d'écrire le journal.** Au journal : la liste Blender du lot (`chute11` le vecteur vitesse sur la chronophotographie, et `carbone12` le schéma de Lewis en volume, sont les candidats), sans rien faire.
 
-### 2.2 Le lot 4 au moule de la brique
+Note : après M4e, **La boîte noire reste la seule île entièrement en briques** (toutes ses cartes sont de seconde) ; les autres gardent leurs cartes de collège à l'ancien moule. On ne retire donc pas encore `CarteDeLOcean.svelte`.
 
-Les douze cartes de niveau « L » de `lycee-4.js` : `tableau7`, `tableau8`, `tableau9`, `tableau10`, `coeur9`, `coeur10`, `douzaine2`, `douzaine3`, `douzaine4`, `douzaine5`, `douzaine6`, `douzaine9`. Mêmes règles que M4a, M4b et M4c **mot pour mot** : `moule: "brique"`, le résumé et l'adresse du § 2.3 recopiés tels quels, le dessin au cran 3 (le sujet gardé, le trait changé ; les décisions 3 et 4 de M4a — garder les symboles qui nomment ce qui est dessiné, point mesuré plein / prévision creuse — sont la règle), aucune image, l'en-tête « Lycée · seconde ». Les formules du § 2.3. Ces trois îles (Le grand tableau, Le cœur de l'atome, La douzaine du chimiste) restent **mêlées** : leurs briques non gagnées montrent leur dos, c'est la règle de M3.
+`npm test` vert, journal `2026-12-17-brique-m4e.md`, PR, pas de mise en ligne. Supprime `brique-m4d` après sa fusion.
 
-Les essais : ceux de M4c étendus aux quarante-cinq briques (la boucle de `brique.py`, le contraste des deux faces, débordements, tenons et creux, chaque carte en vignette) ; la planche A6 de chaque île mêlée ne sort que ses briques ; `revision.py` et `revision_hors_ligne.py` verts. Les captures : recto, verso et vignette des douze, et l'album du Grand tableau (mêlé, pour voir collège et lycée côte à côte). **Regarde-les toutes avant d'écrire le journal.** Au journal : la liste Blender du lot 4 (le noyau en grappe, l'atome en couches et le cristal de sel sont des candidats sérieux — un volume que le trait rend mal), sans rien faire.
+### 2.1 Le nom de notion sur les tranches, pour les îles de M4e
 
-`npm test` vert, journal `2026-12-17-brique-m4d.md`, PR, pas de mise en ligne. Supprime `brique-m4c` après sa fusion.
+Rien de neuf à coder : la tranche prend déjà le nom court de la notion (M4d). Vérifie seulement, dans `brique.py`, que les albums de deux îles mêlées de M4e (La chute et Le circuit) affichent sur leurs tranches le nom de la notion, pas le titre de la carte.
 
-### 2.3 Les résumés, adresses et formules du lot 4
+### 2.2 Les résumés, adresses et formules
 
 Chaque résumé ≤ 160 signes, chaque adresse ≤ 140. Ce qui est dit est admis au programme ; aucune référence inventée.
 
-- **`tableau7` · Les pelures de l'oignon**
-  - résumé : Les électrons se rangent par couches autour du noyau : 2 au plus sur la première, 8 sur la deuxième. Ceux de la dernière couche, les électrons de valence, font la chimie.
-  - adresse : Une diode qui éclaire ta chambre émet sa lumière quand un électron de valence saute d'une couche à l'autre dans son cristal.
-- **`tableau8` · Huit, le nombre du bonheur**
-  - résumé : Un gaz noble a huit électrons sur sa dernière couche et ne réagit presque pas. Pour l'imiter, un atome en gagne ou en perd : il devient un ion, chargé + ou −.
-  - adresse : Le sel de déneigement, le chlorure de calcium, est fait d'ions ; sur la route, ils abaissent la température où l'eau gèle.
-- **`tableau9` · Le sel de table**
-  - résumé : Le sel n'a pas de molécules : des ions Na⁺ et Cl⁻ s'empilent en cubes, chacun entouré de six voisins de signe opposé. C'est ce qui le rend dur et cassant.
-  - adresse : Un adoucisseur d'eau échange les ions calcium de l'eau dure contre des ions sodium retenus sur une résine : moins de tartre dans les tuyaux.
-- **`tableau10` · Les faux jumeaux**
-  - résumé : Deux isotopes sont des atomes du même élément, même nombre de protons Z, mais pas le même nombre de neutrons : même case du tableau, masse différente.
-  - adresse : La datation au carbone 14 compte dans un os les atomes de cet isotope, qui disparaît lentement : leur proportion donne l'âge.
-  - formule : `^{14}_{6}\text{C}`
-- **`coeur9` · Casser les gros**
-  - résumé : Un neutron casse un noyau d'uranium 235 en deux morceaux et libère deux ou trois neutrons, qui cassent d'autres noyaux : une réaction en chaîne, et de l'énergie.
-  - adresse : Une centrale nucléaire règle cette réaction en chaîne avec des barres qui avalent les neutrons ; sa chaleur fait la vapeur qui tourne les turbines.
-- **`coeur10` · Coller les petits**
-  - résumé : Dans la fusion, deux petits noyaux se collent en un plus gros. La masse perdue devient de l'énergie, E = mc². C'est ce qui fait briller le Soleil.
-  - adresse : Le réacteur ITER, en construction à Cadarache, chauffe un gaz à 150 millions de degrés pour coller des noyaux d'hydrogène, comme le Soleil.
-  - formule : `E = mc^2`
-- **`douzaine2` · Le paquet géant**
-  - résumé : Une mole est un paquet de 6,02 × 10²³ entités, le nombre d'Avogadro. La quantité de matière n compte les paquets : n = N ÷ 6,02 × 10²³, en moles.
-  - adresse : On ne compte pas les atomes un par un, on les pèse : 18 g d'eau, c'est une mole, soit 602 000 milliards de milliards de molécules.
-  - formule : `n = \dfrac{N}{N_A}`
-- **`douzaine3` · Le poids du paquet**
-  - résumé : La masse molaire M est la masse d'une mole, en g/mol ; celle d'une molécule est la somme de celles de ses atomes, lues sur le tableau. On passe de la masse aux moles : m = n × M.
-  - adresse : Pour fabriquer un médicament, on pèse chaque ingrédient d'après sa masse molaire, pour que les molécules réagissent dans les bonnes proportions.
-  - formule : `m = n \times M`
-- **`douzaine4` · Paquets par litre**
-  - résumé : La concentration en quantité de matière compte les moles de soluté dans un litre de solution : C = n ÷ V, en mol/L. Diluer, c'est ajouter de l'eau sans changer n.
-  - adresse : Une poche de perfusion affiche la concentration de chaque produit en mol/L ou g/L, pour que la dose reçue par le patient soit exacte.
-  - formule : `C = \dfrac{n}{V}`
-- **`douzaine5` · La recette exacte**
-  - résumé : Une équation de réaction est une recette : CH₄ + 2 O₂ → CO₂ + 2 H₂O. Les coefficients ajustent les quantités pour qu'aucun atome n'apparaisse ni ne disparaisse.
-  - adresse : Le pot catalytique d'une voiture équilibre ses réactions pour transformer les gaz brûlés du moteur en CO₂, eau et azote, moins toxiques.
-- **`douzaine6` · Le pain qui manque**
-  - résumé : Un sandwich, c'est 2 pains et 1 jambon. Avec 6 pains et 5 jambons : 3 sandwichs, 2 jambons de reste. Le pain est le réactif limitant, celui qui s'épuise d'abord.
-  - adresse : Une usine dose ses réactifs pour que le plus cher soit le limitant : rien de précieux ne reste inutilisé au fond de la cuve.
-- **`douzaine9` · La couleur qui dose**
-  - résumé : Plus une solution colorée est concentrée, plus sa teinte est foncée. Pour trouver une concentration inconnue, on la compare à une gamme étalon, ou on mesure la lumière qu'elle absorbe.
-  - adresse : Une bandelette de test, piscine ou santé, se lit par sa couleur comparée à une échelle : plus la teinte est foncée, plus c'est concentré.
+- **`chute11` · La flèche de la vitesse**
+  - résumé : Le vecteur vitesse pointe dans le sens du mouvement ; sa longueur est la valeur de la vitesse. Sur une chronophotographie, on le trace d'un point au suivant.
+  - adresse : Le pilote d'un drone compare à chaque instant le vecteur vitesse voulu et le vecteur réel, et incline les hélices pour corriger l'écart.
+- **`chaud13` · Le prix du glaçon**
+  - résumé : Changer d'état coûte de l'énergie sans changer la température : Q = m × L. Fondre un gramme de glace demande 334 J, pris à ce qui est autour.
+  - adresse : Un glaçon refroidit un verre surtout en fondant : il vole à la boisson 334 J par gramme, bien plus qu'en se réchauffant d'un degré.
+  - formule : `Q = m \times L`
+- **`circuit12` · Ce qui entre ressort**
+  - résumé : Loi des nœuds : à un carrefour, l'intensité qui arrive égale celle qui repart. Loi des mailles : sur une boucle, les tensions se compensent. Rien ne se perd.
+  - adresse : Une multiprise partage le courant entre ses prises selon la loi des nœuds ; trop d'appareils, trop d'intensité dans le fil, le disjoncteur coupe.
+- **`circuit13` · La carte d'identité du dipôle**
+  - résumé : La caractéristique d'un dipôle est la courbe de l'intensité I selon la tension U. Une résistance donne une droite, U = R × I, la loi d'Ohm ; une diode, une courbe.
+  - adresse : Le chargeur d'un téléphone suit la caractéristique de la batterie pour savoir quand ralentir : la courbe change à mesure qu'elle se remplit.
+  - formule : `U = R \times I`
+- **`balance10` · Changer de vedette**
+  - résumé : Isoler une lettre, c'est la laisser seule d'un côté du signe égal, en faisant la même chose des deux côtés. De U = R × I, diviser par R donne I = U ÷ R.
+  - adresse : Un tableur qui calcule la mensualité d'un prêt isole l'inconnue dans la formule ; tu changes le taux, il en déduit le reste.
+- **`balance11` · Le sens qui se retourne**
+  - résumé : On garde le sens d'une inégalité en ajoutant un nombre, ou en multipliant par un nombre positif. Par un nombre négatif, le sens se retourne : −2 × 2 > −2 × 5.
+  - adresse : Un solveur d'inéquations, dans un logiciel de calcul, applique cette règle : multiplier les deux côtés par un négatif retourne le signe, sinon le résultat est faux.
+- **`geants10` · Les chiffres qui comptent**
+  - résumé : Les chiffres significatifs sont ceux écrits à partir du premier non nul : 0,0734 en a trois. Un résultat n'est pas plus précis que la moins précise des mesures.
+  - adresse : Une balance de cuisine donne trois chiffres ; annoncer un gâteau à 253,7 g après l'avoir pesé à 254 g invente une précision qu'elle n'a pas.
+- **`sondage10` · Les notes qui pèsent plus**
+  - résumé : Dans une moyenne pondérée, chaque valeur compte autant de fois que son coefficient, et l'on divise par la somme des coefficients : (2×16 + 10 + 7) ÷ 4 = 12,25.
+  - adresse : La note du bac est une moyenne pondérée : chaque épreuve a son coefficient, et les matières à gros coefficient pèsent plus dans le total.
+  - formule : `\bar{x} = \dfrac{\sum n_i x_i}{\sum n_i}`
+- **`robot13` · Un cas, puis l'autre**
+  - résumé : Pour prouver une propriété pour tous les entiers, on les range en cas qui n'oublient personne et on la prouve dans chacun : n(n+1) est pair, que n soit pair ou impair.
+  - adresse : Un programme qui doit traiter toutes les entrées sans faute se teste de même : vide, négatif, zéro, très grand — on couvre les cas pour n'en oublier aucun.
+- **`tresor13` · Le parallélogramme écrasé**
+  - résumé : Le déterminant de u(a ; b) et v(c ; d) vaut ad − bc. Sa valeur absolue est l'aire du parallélogramme qu'ils tendent ; nul, les vecteurs sont colinéaires, écrasés.
+  - adresse : Un logiciel de dessin calcule l'aire d'un triangle par un déterminant ; nul, les trois points sont alignés et il n'y a pas de triangle.
+  - formule : `\det(\vec u, \vec v) = ad - bc`
+- **`chute12` · Dix lâchers, dix temps**
+  - résumé : Mesurer dix fois la même chose donne dix valeurs : la variabilité. La moyenne estime la valeur cherchée, l'écart-type dit la dispersion ; un histogramme la montre.
+  - adresse : Une usine mesure sans cesse ses pièces et suit moyenne et écart-type : si la dispersion grandit, une machine se dérègle, on l'arrête avant le rebut.
+- **`circuit14` · La courbe qui donne la température**
+  - résumé : Un capteur change une grandeur en une autre, facile à mesurer : la résistance d'une thermistance baisse quand elle chauffe. On l'étalonne, puis on lit sa courbe.
+  - adresse : Le thermomètre d'un four est une thermistance : l'électronique mesure sa résistance et lit sur la courbe d'étalonnage la température à afficher.
+- **`tri13` · Allonger le sirop**
+  - résumé : Diluer, c'est ajouter du solvant : le soluté ne change pas, le volume grandit, la concentration baisse d'autant. Dix fois plus de volume, dix fois moins concentré.
+  - adresse : On boit un sirop une part pour sept d'eau ; un laboratoire dilue de même un échantillon trop concentré pour que l'appareil puisse le lire.
+- **`carbone12` · Des points et des traits**
+  - résumé : Le schéma de Lewis dessine les électrons de valence : un trait entre deux atomes est un doublet liant, deux électrons partagés ; un trait seul, un doublet non liant.
+  - adresse : Un logiciel de chimie part du schéma de Lewis d'une molécule pour prévoir sa forme et comment elle se fixera sur sa cible, un médicament par exemple.
+- **`robot10` · La recette nommée**
+  - résumé : Une fonction est une recette nommée : def carre(c): l'écrit une fois, avec un paramètre ; carre(20) l'appelle autant qu'on veut. return rend un résultat réutilisable.
+  - adresse : Chaque bouton d'une appli appelle une fonction écrite une fois — « envoyer », « payer » — réemployée partout, plutôt que recopiée à chaque écran.
 
-## 3. Ce qui attend la décision de Jérôme
+## 3. En parallèle, côté claude.ai
 
-Deux décisions mûres, maintenant que la seconde est à moitié en briques :
+Je prépare la **maquette d'« Aujourd'hui »** (V2-C, le fil unique de l'écran d'accueil de la V2 : ce que l'enfant voit en ouvrant l'appli — sa séance du jour, ses révisions dues, une découverte). Elle arrivera comme un canevas Design, pour qu'on en discute avant de la coder. Rien à faire pour Claude Code là-dessus.
 
-- **Valider, et peut-être mettre Côme sur la brique.** Rien n'a été vu sur ton PC ni montré aux enfants depuis le 11. Les 33 cartes (bientôt 45) sont belles sur mes captures, mais c'est toi qui dois les ouvrir (`http://localhost:5173/#ocean-ile-boite`) et juger. Si elles te plaisent, on peut viser une **première mise en ligne de la seconde en briques pour Côme** — après H2 (l'icône du site installable) — plutôt que d'attendre que les cinq disciplines soient refaites. Ce serait la première fois qu'un enfant voit le nouveau moule.
-- **Continuer les cartes, ou passer à la colonne vertébrale de la V2 ?** Après M4d, il reste 15 cartes de seconde (M4e) pour finir, puis la première (M5). Mais le plan V2 (`V2-PLAN-DE-REFONTE.md`) a à peine commencé : seule la révision (V2-A) est faite. La vraie refonte — **un seul monde** (V2-D), **un seul fil « Aujourd'hui »** (V2-C) — attend. Mon conseil : **finir la seconde (M4e) pendant que je prépare la maquette d'« Aujourd'hui »**, puis attaquer V2-D ensemble. Mais tu peux vouloir bifurquer tout de suite vers V2-D ; dis-le et je réécris cette tranche.
+## 4. Ce qui attend la décision de Jérôme
 
-Le reste, en file :
-- **Blender** : B3 (`Gravure.svelte`), l'œil qui accommode puis la fibre (lot 2), et peut-être le noyau en grappe (lot 4) ; claude.ai écrit la tranche quand Jérôme le dit.
-- **Les images sourcées** du lot 1 (liste du 16/12, 19 h 30) : à choisir d'un tap, avec le registre des crédits, dans une tranche V2-G.
-- **A5** : une révision réussie allume-t-elle la route ? (`REVISION.md` § 7, décision 2.)
-- **La mise en ligne de `main`** : depuis le serveur, à ta demande (`UN-SEUL-DEPOT.md`).
+- **Valider les cartes** (M4d, puis M4e) sur le PC. Rien en ligne avant.
+- **Après M4e** : la **première** (M5, au rythme des tranches P1 à P6 de `PREMIERE.md`), ou V2-D (un seul monde) ? Mon conseil tient : M5 pendant qu'on regarde la maquette d'« Aujourd'hui », puis V2-D.
+- **Blender** : B3 (`Gravure.svelte`) — l'œil qui accommode, la fibre, et le noyau en grappe ; claude.ai écrit la tranche quand Jérôme le dit.
+- **Les images sourcées** du lot 1, **A5** (la révision allume-t-elle la route ?), **H2** (l'icône du site installable), **la mise en ligne de `main`** : en file, à ta demande.
 
-## 4. À la fin
+## 5. À la fin
 
-Le bilan dans `journal/`, un commit, la PR ouverte, et dans le journal une rubrique « Questions à Jérôme » : claude.ai y répondra dans la prochaine version de ce fichier.
+Le bilan dans `journal/`, un commit, la PR ouverte, la rubrique « Questions à Jérôme ». **Et si la tranche a changé la structure du dépôt** (un dossier, un rôle de fichier, une brique d'architecture nouvelle), mets `ARCHITECTURE.md` à jour dans le même mouvement, comme tu tiens `HISTOIRE.md` : c'est le plan du dépôt, il doit rester juste. M4e ne change rien à la structure ; rien à y faire cette fois.

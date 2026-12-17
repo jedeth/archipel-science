@@ -37,4 +37,17 @@ export const NOMS_COURTS = {
   "monte-carlo-incertitudes": "Incertitudes par simulation",
   // M4d (PROCHAINE-TRANCHE.md du 17/12, 11 h 15) : le tenon du bas de douzaine2.
   "compter-en-pesant": "Compter en pesant",
+  // M4e (PROCHAINE-TRANCHE.md du 17/12, 12 h 10) : les tenons et les talons des lots 6 à 9.
+  "vitesse-positions": "La vitesse par les positions",
+  "proportionnalite": "La proportionnalité",
+  "loi-des-noeuds-mailles": "Les nœuds et les mailles",
+  "isoler-une-variable": "Isoler une lettre",
+  "operations-sur-inegalites": "Opérer sur une inégalité",
+  "arrondir-chiffres-significatifs": "Les chiffres significatifs",
+  "estimation": "Estimer un ordre de grandeur",
+  "moyenne-ponderee": "La moyenne pondérée",
+  "disjonction-des-cas": "La disjonction des cas",
+  "variabilite-mesure": "La variabilité d'une mesure",
+  "capteur-etalonnage": "Le capteur et son étalonnage",
+  "cartes-de-controle": "Les cartes de contrôle",
 };
