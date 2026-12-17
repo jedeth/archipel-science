@@ -383,7 +383,7 @@ describe("le parcours de 6e (15 décembre 2026)", () => {
 // P1, la première (17 décembre 2026, PROCHAINE-TRANCHE.md de 14 h 10, § 2.5) : la dérivation se joue, mais
 // ses étapes restent dans les parcours EN PRÉPARATION, que les écrans des enfants ne lisent pas.
 describe("P1, la dérivation : jouable, mais dans les parcours en préparation seulement", () => {
-  const P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"];
+  const P1 = ["pente3", "pente4", "pente5", "pente6", "chute6", "roue2", "roue3", "roue4", "roue5", "roue6", "roue7"];   // et P2, la trigonométrie (17/12)
   it("les cinq étapes sont dans les parcours de première, jamais dans un parcours que le jeu montre", () => {
     const enPreparation = PARCOURS_EN_PREPARATION.flatMap(etapesDuParcours);
     const montres = PARCOURS.flatMap(etapesDuParcours);
