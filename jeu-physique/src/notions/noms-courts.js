@@ -30,4 +30,9 @@ export const NOMS_COURTS = {
   "colinearite": "La colinéarité",
   "coordonnees-vecteur": "Les coordonnées d'un vecteur",
   "equation-cartesienne-droite": "L'équation d'une droite",
+  // M4c (PROCHAINE-TRANCHE.md du 16/12, 22 h, § 2.2) : les talons qui peuvent se montrer en bout
+  // d'une rangée des lots 1, 2, 3 et 5. Leur nom s'écrit sur une tranche.
+  "fonctions-hyperboliques": "Fonctions hyperboliques",
+  "vecteur-normal": "Le vecteur normal",
+  "monte-carlo-incertitudes": "Incertitudes par simulation",
 };

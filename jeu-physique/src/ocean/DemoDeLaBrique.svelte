@@ -102,6 +102,15 @@
       </div>
     </section>
 
+    <!-- La vignette (M4c) : à la largeur d'une rangée de l'album sur un téléphone, 172 px. -->
+    <section data-planche="vignette">
+      <h2>La vignette (moins de 240 px de large) : le titre, la nature, les étoiles, le dessin</h2>
+      <div class="rang deux">
+        <div class="pose vignette" data-brique="vignette"><Brique {carte} {figure} taille="vignette" /></div>
+        <div class="pose vignette" data-brique="vignette-a-gagner"><Brique {carte} {figure} taille="auto" etat="a-gagner" /></div>
+      </div>
+    </section>
+
     <section data-planche="etats">
       <h2>Les quatre états : gagnée, à gagner, silhouette, talon</h2>
       <div class="rang quatre">
@@ -185,6 +194,8 @@
   /* La petite brique est montrée plus étroite : à peu près à sa taille imprimée. */
   .rang.deux.etroit { grid-template-columns: repeat(auto-fit, minmax(240px, 340px)); }
   .rang.quatre { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+  /* La vignette : à la largeur d'une rangée de l'album sur un téléphone de 390 px. */
+  .pose.vignette { width: 172px; }
   .pose p { margin: 6px 0 0; font-size: 13px; color: var(--encre-douce); text-align: center; }
   .boutons { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 8px; }
   .petit-bouton { min-height: 44px; padding: 0 14px; border: 2px solid var(--action); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; }

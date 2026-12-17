@@ -138,7 +138,7 @@
         </div>
       {:else if plan.genre === "histoire"}
         <div class="plan histoire">
-          <div class="carte"><CarteDuJeu carte={plan.carte} figure={figures?.[plan.etape] ?? null} taille="petite" /></div>
+          <div class="carte"><CarteDuJeu carte={plan.carte} figure={figures?.[plan.etape] ?? null} taille="auto" /></div>
           <div class="mots">
             <p class="intitule">{plan.intitule}</p>
             <h2>{plan.titre}</h2>

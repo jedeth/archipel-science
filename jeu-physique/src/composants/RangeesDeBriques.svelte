@@ -13,8 +13,11 @@
     - une brique pas encore gagnée : « à gagner » (entière, étoiles vides) si son étape se
       joue, en silhouette (le titre seul) sinon ; mais dans une île qui mêle les deux moules,
       son dos, comme ses voisines (CarteDuJeu.svelte, « ileEnBriques ») ;
-    - en bout de rangée, quand il manque au plus deux briques : le talon qui vient ensuite
-      sur la carte des notions, gris, « tu es à N briques ». Sinon, pas de talon.
+    - en bout de rangée, quand au moins une brique est gagnée et qu'il en manque au plus une
+      (M4c) : le talon qui vient ensuite sur la carte des notions, gris, « tu es à 1 brique ».
+      Sinon, pas de talon.
+  Les briques entières de l'album sont des VIGNETTES (Brique.svelte, M4c) : une rangée fait
+  moins de 240 px de large, la petite brique y serait illisible.
 
   L'EMBOÎTEMENT. « derniere » est l'étape que l'enfant vient de traverser. Si sa brique est en
   tête d'une rangée qui a quelque chose dessous, elle arrive LEVÉE et descend sur la rangée
@@ -161,7 +164,7 @@
       aria-label={brique.gagnee ? "Brique « " + brique.carte.titre + " » : la voir en grand" : "Brique de l'étape " + brique.carte.numero + ", pas encore gagnée"}
       onclick={() => (pliable && !ouverte ? basculer(rangee.tete) : auOuvrir?.(brique.carte.etape))}
     >
-      <CarteDuJeu carte={brique.carte} figure={figures?.[brique.carte.etape] ?? null} cachee={!brique.gagnee} jouable={brique.etat !== "silhouette"} {ileEnBriques} taille="petite" creuxOuverts={dessousVisible} />
+      <CarteDuJeu carte={brique.carte} figure={figures?.[brique.carte.etape] ?? null} cachee={!brique.gagnee} jouable={brique.etat !== "silhouette"} {ileEnBriques} taille="vignette" creuxOuverts={dessousVisible} />
     </button>
   </div>
 {/snippet}
