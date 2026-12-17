@@ -44,6 +44,8 @@ M4A = ["boite1", "boite2", "boite3", "boite4", "boite5", "boite6", "boite7", "bo
 M4B = ["tambour2", "tambour3", "tambour4", "tambour5", "tambour7", "rayon9", "rayon10", "rayon11", "rayon14"]
 # Les huit de la tranche M4c (PROCHAINE-TRANCHE.md du 16/12, 22 h) : le lot 5, maths et informatique.
 M4C = ["tresor7", "tresor11", "tresor12", "compas12", "des11", "sondage9", "python7", "python12"]
+# Les douze de la tranche M4d (PROCHAINE-TRANCHE.md du 17/12, 11 h 15) : le lot 4, la chimie.
+M4D = ["tableau7", "tableau8", "tableau9", "tableau10", "coeur9", "coeur10", "douzaine2", "douzaine3", "douzaine4", "douzaine5", "douzaine6", "douzaine9"]
 
 # M4c : le plus petit texte d'une partie de la page, en pixels. Chaque élément visible qui porte
 # directement des lettres, hors des dessins (svg) : sa taille de police. Rend [corps, texte] du plus petit.
@@ -447,10 +449,10 @@ try:
             page.wait_for_timeout(1500)
             feuilles = page.locator("[data-planche=briques] .feuille")
             cases = feuilles.evaluate_all("(liste) => liste.map((f) => [f.dataset.face, [...f.querySelectorAll('.case-a6')].map((c) => c.dataset.etape)])")
-            # Trente-trois briques depuis M4c : neuf feuilles de rectos, chacune suivie de sa feuille de versos
+            # Quarante-cinq briques depuis M4d : douze feuilles de rectos, chacune suivie de sa feuille de versos
             # (la dernière n'a qu'une brique). Seules les briques sortent : jamais une ancienne carte.
-            verifier("trente-trois briques : neuf feuilles, chaque recto suivi de son verso, quatre cases chacune",
-                     [c[0] for c in cases] == ["rectos", "versos"] * 9 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C), [c[0] for c in cases])
+            verifier("quarante-cinq briques : douze feuilles, chaque recto suivi de son verso, quatre cases chacune",
+                     [c[0] for c in cases] == ["rectos", "versos"] * 12 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D), [c[0] for c in cases])
             verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
                      all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
@@ -509,6 +511,11 @@ try:
             verifier("M4c : aucun texte de l'album sous 12 px", plus_petit[0] >= 11.9, plus_petit)
             tetes = page.locator(".rangees .rangee > .pose:not(.talon-de-bout) .brique").evaluate_all("(l) => l.map((b) => [b.classList.contains('vignette'), Math.round(b.getBoundingClientRect().width)])")
             verifier("M4c : les têtes de l'album sont des vignettes (moins de 240 px)", all(v and w < 240 for v, w in tetes), tetes)
+            # M4d : une tranche écrit le nom court de sa NOTION, pas le titre de la carte.
+            noms_boite2 = page.locator(".rangees .tranche-posee[data-etape=boite2] .titre").all_inner_texts()
+            verifier("M4d : les tranches de boite2 disent « La courbe d'une fonction », pas « Le portrait de la machine »",
+                     len(noms_boite2) >= 5 and all(n.strip() == "La courbe d'une fonction" for n in noms_boite2)
+                     and not any("Le portrait de la machine" in t for t in page.locator(".rangees .tranche-posee").all_inner_texts()), noms_boite2)
             verifier("M4b : les tranches se lisent, 4,5 pour 1", all(t["contraste"] >= 4.5 for t in tranches), [t for t in tranches if t["contraste"] < 4.5][:3])
             page.locator(".rangees").screenshot(path=f"{VUES}/brique-{nom_de_l_ecran}-album-boite.png")
             # Déplier au doigt : les tranches deviennent des briques ; une seule rangée dépliée à la fois.
@@ -586,7 +593,7 @@ try:
 
             # M4c : les albums du Trésor et du Python (îles mêlées), toutes leurs étapes traversées, pour voir leurs
             # briques en vignettes : la grille pour les anciennes cartes, les rangées pour les briques.
-            for ile in ["tresor", "python"]:
+            for ile in ["tresor", "python", "tableau"]:   # M4d : et Le grand tableau (collège et lycée côte à côte)
                 page.goto(BASE + "#ocean-ile-" + ile)
                 page.reload()
                 page.wait_for_selector(".rangees .rangee", timeout=30000 if DEV else 10000)
@@ -684,7 +691,7 @@ finally:
         arreter_le_serveur(srv)
 
 # ---------------------------------------------------------- M4a : les seize briques, une par une
-print("=== M4a, M4b et M4c : LES TRENTE-TROIS BRIQUES, UNE PAR UNE ===")
+print("=== M4a à M4d : LES QUARANTE-CINQ BRIQUES, UNE PAR UNE ===")
 srv = None if DEV else lancer_le_serveur()
 try:
     with sync_playwright() as p:
@@ -693,7 +700,7 @@ try:
             contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
-            for etape in M4A + M4B + M4C:
+            for etape in M4A + M4B + M4C + M4D:
                 page.goto(BASE + "#brique-" + etape)
                 page.reload()
                 page.wait_for_selector("[data-brique=grande-recto] .dessin svg", timeout=30000 if DEV else 10000)

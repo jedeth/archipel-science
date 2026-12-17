@@ -51,7 +51,7 @@ describe("la fabrique de l'océan", () => {
     const { FIGURES } = await import("./figures.js");
     const { CARTES } = await import("./cartes.js");
     const briques = CARTES.filter((carte) => carte.moule === "brique");
-    expect(briques.length).toBe(33);   // les lots 1 et 3 (M4a), le lot 2 (M4b), puis le lot 5 (M4c)
+    expect(briques.length).toBe(45);   // les lots 1 et 3 (M4a), le lot 2 (M4b), le lot 5 (M4c), puis le lot 4 (M4d)
     for (const carte of briques) {
       const dessin = FIGURES[carte.etape];
       expect(dessin, carte.etape).not.toMatch(/url\(#/);             // ni dégradé ni fond de papier (P.fond, P.lum, P.pave)
