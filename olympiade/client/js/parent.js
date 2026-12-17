@@ -104,7 +104,32 @@ async function recharger() {
   rendreSessions();
   rendreJeuDeSciences();
   rendreEnTete();
+  rendreEnPreparation();
   rendreDevoirs();
+}
+
+// ── Les étapes en préparation (17/12/2026) ───────────────────────────────────
+
+/** Coche la case si l'enfant choisi voit les étapes en préparation (décochée par défaut). */
+function rendreEnPreparation() {
+  $('choix-en-preparation').checked = etat.progression?.montrerEnPreparation === true;
+  $('etat-en-preparation').textContent = '';
+}
+
+/** Le parent coche ou décoche : le serveur le range ; la page dit si c'est fait. */
+async function changerLEnPreparation() {
+  const valeur = $('choix-en-preparation').checked;
+  const eleve = etat.eleve;
+  $('etat-en-preparation').textContent = 'Enregistrement…';
+  try {
+    await api(`/api/parent/en-preparation/${eleve}`, { method: 'POST', body: JSON.stringify({ montrerEnPreparation: valeur }) });
+    if (etat.progression) { if (valeur) etat.progression.montrerEnPreparation = true; else delete etat.progression.montrerEnPreparation; }
+    $('etat-en-preparation').textContent = `Enregistré : ${eleve} le verra à sa prochaine ouverture du jeu.`;
+  } catch (erreur) {
+    // Refusé (pas encore de partie, réseau) : la case revient au réglage connu, et la page dit pourquoi.
+    $('choix-en-preparation').checked = etat.progression?.montrerEnPreparation === true;
+    $('etat-en-preparation').textContent = `Non enregistré : ${erreur.message}`;
+  }
 }
 
 // ── L'en-tête des cartes du jeu (tranche M4b) ────────────────────────────────
@@ -536,6 +561,8 @@ async function demarrer() {
   $('formulaire-devoir').addEventListener('submit', donnerDevoir);
   $('choix-en-tete').addEventListener('change', changerLEnTete);
   $('formulaire-en-tete').addEventListener('submit', (evenement) => evenement.preventDefault());
+  $('choix-en-preparation').addEventListener('change', changerLEnPreparation);
+  $('formulaire-en-preparation').addEventListener('submit', (evenement) => evenement.preventDefault());
   rendreFormulaire();
   rendreReinitialisation();
   etat.eleves = await api('/api/parent/eleves');

@@ -135,3 +135,25 @@ describe("les étapes en construction", () => {
     expect(etatsDuJeu(["coeur1", "coeur2"]).coeur3).toBe("ouvert");
   });
 });
+
+// Les étapes en préparation (17 décembre 2026, PROCHAINE-TRANCHE.md de 16 h 30, correctif C).
+import { ETAPES_EN_PREPARATION, masquerLesEtapesEnPreparation } from "./chantiers.js";
+import { cacherLesEtapesEnPreparation } from "../lib/hote.js";
+describe("les étapes en préparation, cachées à un enfant", () => {
+  it("ce sont les étapes du lycée que seuls des parcours en préparation citent ; pas celles du collège", () => {
+    expect(ETAPES_EN_PREPARATION).toEqual(expect.arrayContaining(["pente3", "pente4", "pente5", "pente6", "chute6"]));
+    for (const id of ["pente1", "pente2", "ep1", "air6", "chute11"]) expect(ETAPES_EN_PREPARATION, id).not.toContain(id);
+  });
+  it("une étape en préparation est sur le sentier pour le parent, pas pour l'enfant", () => {
+    const pente = LIGNES.find((ligne) => ligne.cle === "pente");
+    masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(false, null));   // le parent : pas d'hôte
+    expect(etapesJouables(pente).map((e) => e.id)).toContain("pente3");
+    masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(true, { montrerEnPreparation: false }));   // un enfant
+    expect(etapesJouables(pente).map((e) => e.id)).not.toContain("pente3");
+    expect(etapesJouables(pente).map((e) => e.id)).toContain("pente2");
+    expect(estEnConstruction("pente3")).toBe(true);
+    masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(true, { montrerEnPreparation: true }));   // un enfant à qui le parent les a ouvertes
+    expect(estEnConstruction("pente3")).toBe(false);
+    masquerLesEtapesEnPreparation(false);
+  });
+});
