@@ -17,6 +17,13 @@
 <script>
   // onMount : une fonction de Svelte qui lance du code une fois le composant affiché.
   import { onMount } from "svelte";
+  // Les étapes en préparation (17 décembre 2026, correctif C) : cachées à un enfant tant que le parent
+  // ne les lui ouvre pas. Décidé ICI, avant que les écrans ne se dessinent, puis à chaque lecture.
+  import { hote } from "./lib/hote.svelte.js";
+  import { cacherLesEtapesEnPreparation } from "./lib/hote.js";
+  import { masquerLesEtapesEnPreparation } from "./carte/chantiers.js";
+  masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(hote.present, hote.lecture));
+  $effect(() => { masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(hote.present, hote.lecture)); });
   import Accueil from "./episodes/Accueil.svelte";
   import Carte from "./carte/Carte.svelte";
   import Ocean from "./ocean/Ocean.svelte";
@@ -92,7 +99,6 @@
   import { estDuMoule } from "./episodes/moule/moule.js";
   import { gesteDeLEtape } from "./carte/parentheses.js";
   import { estEnConstruction } from "./carte/chantiers.js";
-  import { hote } from "./lib/hote.svelte.js";
   // LE DÉPÔT DU JOURNAL (4 décembre 2026) : le jeu confie le journal du joueur à l'appli
   // qui l'a ouvert, et lui demande une fois si l'appareil est le sien (voir lib/depot.js).
   import { depot } from "./lib/depot.svelte.js";

@@ -132,3 +132,25 @@ export function ouVaLaFleche(action, curseur, rang, nombreDeChamps) {
 export function effacementBloque(action, avant, apres) {
   return action.sorte === "commande" && action.nom === "deleteBackward" && avant === apres && avant !== "" && !/[0-9]/.test(avant);
 }
+
+/*
+  LE PAVÉ DE LA CALCULATRICE (17 décembre 2026, PROCHAINE-TRANCHE.md de 16 h 30, correctif B) : celui des
+  nombres exacts, avec une rangée de plus en haut, π, cos, sin, tan et les parenthèses, et « = » à la
+  place de Valider. La calculatrice (Calculatrice.svelte) le donne à SaisieMath.
+
+    [ π ][cos][sin][tan][ ( ) ]
+    … les cinq rangées des nombres exacts, « = » au bout …
+*/
+const RANGEE_DE_LA_CALCULATRICE = Object.freeze([
+  touche("pi", "π", "pi", { sorte: "poser", latex: "\\pi" }),
+  touche("cos", "cos", "cosinus", { sorte: "poser", latex: "\\cos\\left(#0\\right)" }),
+  touche("sin", "sin", "sinus", { sorte: "poser", latex: "\\sin\\left(#0\\right)" }),
+  touche("tan", "tan", "tangente", { sorte: "poser", latex: "\\tan\\left(#0\\right)" }),
+  touche("parentheses-haut", "( )", "parenthèses", { sorte: "poser", latex: "\\left(#0\\right)" }),
+]);
+const DERNIERE = PAVE_NOMBRES_EXACTS[PAVE_NOMBRES_EXACTS.length - 1];
+export const PAVE_CALCULATRICE = Object.freeze([
+  RANGEE_DE_LA_CALCULATRICE,
+  ...PAVE_NOMBRES_EXACTS.slice(0, -1),
+  Object.freeze([...DERNIERE.filter((t) => t.action.sorte !== "valider"), touche("valider", "=", "calculer", { sorte: "valider" }, 2)]),
+]);

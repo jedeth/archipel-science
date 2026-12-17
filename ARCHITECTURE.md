@@ -1,0 +1,37 @@
+# Le plan du dépôt
+
+*Créé le 17 décembre 2026 (tranche « confort et P2 », `PROCHAINE-TRANCHE.md` de 16 h 30), à tenir à jour comme `HISTOIRE.md` : quand une tranche ajoute un dossier, change le rôle d'un fichier ou une brique d'architecture, elle met cette page à jour dans le même mouvement. Pour le reste, la carte d'entrée est `ETAT-DE-LA-PLATEFORME.md` ; la règle du travail, `CLAUDE.md`.*
+
+## Les trois morceaux
+
+| Dossier | Ce que c'est |
+|---|---|
+| `jeu-physique/` | **Le jeu de sciences** : Svelte 5 et Vite, la carte des îles, l'océan des cartes, les étapes, les ateliers. Sert aussi de site installable, hors ligne. Essais : `npm test` (vitest), et les essais navigateur de `jeu-physique/essais/` (Playwright, Python). |
+| `olympiade/` | **L'appli de la famille** (Express) : les comptes, la page du parent, l'exerciseur d'algèbre, la progression et le journal du jeu. Elle sert le jeu sous `/jeu-physique/`. Son propre `CLAUDE.md` et `REPRISE.md`. |
+| `commun/` | Ce que l'appli et le jeu partagent : le cœur de l'engin adaptatif, les règles du journal, la boîte de révision, les titres du jeu (fabriqués), les valeurs de l'en-tête des cartes. |
+
+Et autour : `journal/` (les décisions), `audits/`, `decouverte/`, `blender/` (l'agent Blender), `chimiodex/`, `veille/`, des documents de conception à la racine.
+
+## Le jeu, `jeu-physique/src/`
+
+- `App.svelte` : l'aiguillage des écrans. Depuis le 17/12, il décide **avant** tout dessin si les étapes en préparation sont cachées (correctif C : `masquerLesEtapesEnPreparation`, `carte/chantiers.js`, d'après `cacherLesEtapesEnPreparation`, `lib/hote.js`).
+- `carte/` : la carte des îles, ce qui se joue (`chantiers.js`) et les lignes de chaque île (`iles/<île>.js` pour les étapes jouables, `.suite.js` pour les autres).
+- `ocean/` : les cartes à collectionner. `cartes.js`, `figures.js` et `catalogue.js` sont **fabriqués** par `outils/ocean/fabriquer.mjs` à partir de `outils/ocean/sources/` (les lots `lycee-1.js` à `lycee-11.js`, etc.) : on ne les retouche jamais à la main. `brique.js` déduit ce que porte une carte au moule de la brique.
+- `episodes/` : les épisodes faits à la main (le ressort, l'eau…) et `episodes/moule/`, qui joue toutes les autres étapes à partir de leur **fiche** (`moule/contenus/<île>.js`) ; une étape du lycée ne se joue que si elle est inscrite dans `FICHES_DU_LYCEE` (`moule/moule.js`).
+- `ateliers/` : l'atelier (`Atelier.svelte`, un canevas) et ses **mondes** (`ateliers/mondes/`, un fichier par monde, branché dans `mondes/index.js`). Depuis le 17/12 :
+  - le canevas dessine à sa **taille affichée × la densité de l'écran** (correctif A) ;
+  - un monde peut avoir une fonction `preparer()`, que l'atelier appelle une fois, en arrière-plan, pour demander à **Giac** ce qui doit être vrai (correctifs D et E) ;
+  - **`mondes/pente.js`** (la dérivation, P1) et **`mondes/roue.js`** (la trigonométrie, P2) s'en servent : dérivées, valeurs exactes, identité cos² + sin² = 1.
+- `clavier/` : le clavier mathématique (MathLive, `SaisieMath.svelte`, `Pave.svelte`, les pavés de `touches.js`) et, depuis le 17/12, **la calculatrice** (`Calculatrice.svelte`, `calculatrice.js`) : exacte par Giac, décimale à la demande, proposée ou retirée par chaque défi (clé `calculatrice`).
+- `lib/giac.js` : la seule porte vers Giac (Xcas en WebAssembly, `public/vendor/giac/`), hors ligne. **`lib/giac-pour-les-essais.js`** charge le même Giac sous Node, pour que les essais comparent au vrai Giac.
+- `lib/hote.js`, `hote.svelte.js` : ce que le jeu lit chez l'appli qui l'a ouvert (la progression, l'en-tête des cartes, `montrerEnPreparation`).
+- `notions/` : la carte des notions (notions, étapes, sortes, noms courts, talons, filières). `parcours/` : les parcours par classe (`PARCOURS` montrés, `PARCOURS_EN_PREPARATION` non).
+- `revision/`, `seance/`, `portes/`, `recherche/`, `registre/`, `conferencier/`, `imprimer/`, `hors-ligne/` : la révision des cartes, « Ma séance », les portes d'entrée, la recherche, le registre des défis, le film d'un chapitre, la planche à imprimer, le site hors ligne.
+
+## L'appli, `olympiade/`
+
+`serveur.js` (les routes : `docs/routes.md`), `client/` (servi tel quel), `prive/parent.html` (la page du parent, servie au seul rôle parent), `data/` (hors git en production). Le parent y règle, par enfant, l'en-tête des cartes du jeu et, depuis le 17/12, « montrer les étapes en préparation » (`POST /api/parent/en-preparation/:eleve`).
+
+## La règle de vérité
+
+Toute vérité algébrique ou analytique du jeu, et toute réponse tapée par l'enfant, passent par **Giac**. Le codage en dur ne sert que de repli, tant que Giac se charge, et les essais le comparent au vrai Giac.

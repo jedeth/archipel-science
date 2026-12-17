@@ -75,6 +75,9 @@
   // Les mondes à curseur du 10 décembre (circuit, aimant, optique) : chacun dans son fichier de mondes/,
   // qui dit ses modes, ses mesures, son axe et son dessin (voir mondes/index.js).
   const MONDE = MONDES_A_CURSEUR[figure.monde] ?? null;
+  // Un monde qui a besoin de Giac (la pente, la roue) le prépare une fois, en arrière-plan : le dessin
+  // n'attend pas, et prend les réponses de Giac dès qu'elles arrivent (17 décembre 2026, correctifs D et E).
+  if (typeof MONDE?.preparer === "function") MONDE.preparer().catch(() => {});
   const DONNEE = MONDE !== null ? figure[MONDE.monde] : null;
   const MODE_DU_MONDE = DONNEE?.mode ?? null;
   let etatDuMonde = {};          // ce qui y vit entre deux images (l'angle du moteur, la vitesse de l'aimant…), déclaré avant construireLeMonde()
@@ -1184,9 +1187,21 @@
   // ---- La boucle --------------------------------------------------------------------------
   $effect(() => {
     if (!canevas) return;
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    canevas.width = LARGEUR * dpr;
-    canevas.height = HAUTEUR * dpr;
+    // LA RÉSOLUTION (17 décembre 2026, PROCHAINE-TRANCHE.md de 16 h 30, correctif A). Le tampon du canevas
+    // suit sa taille RÉELLEMENT affichée, multipliée par la densité de l'écran (jusqu'à 3) : avant, il était
+    // accroché à LARGEUR, puis agrandi par le navigateur, et le trait était flou sur un écran de PC. Le
+    // repère du dessin ne change pas : dessiner() met l'échelle canevas.width ÷ LARGEUR, et le doigt se lit
+    // en proportion de la boîte affichée (pointDuDoigt). Un ResizeObserver suit les changements de taille.
+    const dimensionner = () => {
+      const dpr = Math.min(3, window.devicePixelRatio || 1);
+      const large = canevas.clientWidth || LARGEUR;
+      const w = Math.max(1, Math.round(large * dpr)), h = Math.max(1, Math.round((large * HAUTEUR / LARGEUR) * dpr));
+      if (canevas.width !== w) canevas.width = w;
+      if (canevas.height !== h) canevas.height = h;
+    };
+    dimensionner();
+    const observateur = typeof ResizeObserver === "function" ? new ResizeObserver(dimensionner) : null;
+    observateur?.observe(canevas);
     let vivant = true, avant = performance.now(), reste = 0;
     const image = (maintenant) => {
       if (!vivant) return;
@@ -1203,13 +1218,13 @@
     requestAnimationFrame(image);
     const essai = () => reussir();
     racine.addEventListener("atelier-reussir", essai);
-    return () => { vivant = false; racine?.removeEventListener("atelier-reussir", essai); };
+    return () => { vivant = false; observateur?.disconnect(); racine?.removeEventListener("atelier-reussir", essai); };
   });
 </script>
 
 <div class="atelier" bind:this={racine} data-atelier role="group" aria-label={figure.alt}>
   <!-- Le canevas se manipule au doigt ; sa description est portée par le groupe. -->
-  <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR} style:max-width={Math.round(LARGEUR * 1.2) + "px"}
+  <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR} style:max-width={Math.round(LARGEUR * 2) + "px"}
           onpointerdown={attraper} onpointermove={trainer} onpointerup={lacher} onpointercancel={lacher}></canvas>
   <div class="commandes">
     {#each figure.reglages ?? [] as r, rang (r.cle)}

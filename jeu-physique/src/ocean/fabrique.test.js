@@ -51,7 +51,7 @@ describe("la fabrique de l'océan", () => {
     const { FIGURES } = await import("./figures.js");
     const { CARTES } = await import("./cartes.js");
     const briques = CARTES.filter((carte) => carte.moule === "brique");
-    expect(briques.length).toBe(65);   // les lots 1 et 3 (M4a), 2 (M4b), 5 (M4c), 4 (M4d), 6 à 9 (M4e) : toute la seconde ; puis la dérivation de première (P1)
+    expect(briques.length).toBe(71);   // et les six de la trigonométrie (P2)   // les lots 1 et 3 (M4a), 2 (M4b), 5 (M4c), 4 (M4d), 6 à 9 (M4e) : toute la seconde ; puis la dérivation de première (P1)
     for (const carte of briques) {
       const dessin = FIGURES[carte.etape];
       expect(dessin, carte.etape).not.toMatch(/url\(#/);             // ni dégradé ni fond de papier (P.fond, P.lum, P.pave)

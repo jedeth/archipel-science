@@ -506,3 +506,17 @@ describe("l'en-tête des cartes, réglé par le parent", () => {
     expect(derniereLecture(carnet).enTeteDesCartes).toBe("les-deux");
   });
 });
+
+// Les étapes en préparation (17 décembre 2026, correctif C) : le réglage du parent se lit, et ne se lit que vrai.
+import { lireLaReponse as lire, cacherLesEtapesEnPreparation } from "./hote.js";
+describe("le réglage « montrer les étapes en préparation »", () => {
+  it("se lit quand il vaut true, et seulement alors", () => {
+    expect(lire({ montrerEnPreparation: true }).montrerEnPreparation).toBe(true);
+    for (const v of [false, "true", 1, undefined]) expect(lire({ montrerEnPreparation: v })).not.toHaveProperty("montrerEnPreparation");
+  });
+  it("cache les étapes à un enfant connecté, pas au jeu ouvert seul, pas à un enfant à qui le parent les a ouvertes", () => {
+    expect(cacherLesEtapesEnPreparation(true, null)).toBe(true);
+    expect(cacherLesEtapesEnPreparation(true, { montrerEnPreparation: true })).toBe(false);
+    expect(cacherLesEtapesEnPreparation(false, null)).toBe(false);
+  });
+});

@@ -202,7 +202,17 @@ export function lireLaReponse(corps) {
       comptes.push([nom, { justes, sur: dernieres.length }]);
     }
   }
-  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature), enTeteDesCartes: lireLEnTete(corps.enTeteDesCartes) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature), enTeteDesCartes: lireLEnTete(corps.enTeteDesCartes), ...(corps.montrerEnPreparation === true ? { montrerEnPreparation: true } : {}) };
+}
+
+/**
+  Faut-il cacher les étapes en préparation (17 décembre 2026, correctif C) ?
+  Reçoit : present, vrai si une appli a ouvert le jeu (un enfant y est connecté) ; la lecture de l'hôte.
+  Renvoie : true pour un enfant à qui le parent n'a pas ouvert ces étapes ; false sans hôte (le jeu
+  ouvert seul, le parent) ou quand le réglage « montrerEnPreparation » est coché.
+*/
+export function cacherLesEtapesEnPreparation(present, lecture) {
+  return present === true && lecture?.montrerEnPreparation !== true;
 }
 
 /**
@@ -242,7 +252,7 @@ export function derniereLecture(stockage) {
     Number.isInteger(compte.justes) && Number.isInteger(compte.sur) &&
     compte.sur >= 1 && compte.sur <= FENETRE && compte.justes >= 0 && compte.justes <= compte.sur,
   ).map(([nom, compte]) => [nom, { justes: compte.justes, sur: compte.sur }]);
-  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature), enTeteDesCartes: lireLEnTete(note.enTeteDesCartes) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature), enTeteDesCartes: lireLEnTete(note.enTeteDesCartes), ...(note.montrerEnPreparation === true ? { montrerEnPreparation: true } : {}) };
 }
 
 /**

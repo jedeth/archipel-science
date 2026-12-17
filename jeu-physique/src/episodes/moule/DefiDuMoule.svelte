@@ -24,6 +24,8 @@
   import Choix from "../../composants/Choix.svelte";
   import Figure from "./Figure.svelte";
   import { jugerLeDefi } from "./moule.js";
+  import Calculatrice from "../../clavier/Calculatrice.svelte";
+  import { calculatriceProposee } from "../../clavier/calculatrice.js";
 
   let {
     defi,            // le défi de la fiche
@@ -38,6 +40,9 @@
   let touches = $state([]);      // « ranger » et « cocher » : les ids touchés
 
   let reussi = $derived(verdict?.juste === true);
+  // La calculatrice (17 décembre 2026, correctif B) : un tiroir qu'on ouvre à la demande, si le défi la propose.
+  const avecCalculatrice = calculatriceProposee(defi);
+  let calculatriceOuverte = $state(false);
 
   // ---- « choix » ------------------------------------------------------------------------
   function choisir(reponse) {
@@ -110,7 +115,16 @@
       <button type="submit" class="bouton-principal valider" disabled={reussi || saisie.trim() === ""}>Valider</button>
     </form>
 
-  {:else if defi.type === "ranger"}
+  {/if}
+
+  {#if avecCalculatrice}
+    <button type="button" class="bouton-secondaire calculatrice" aria-expanded={calculatriceOuverte} onclick={() => (calculatriceOuverte = !calculatriceOuverte)}>
+      {calculatriceOuverte ? "Fermer la calculatrice" : "Calculatrice"}
+    </button>
+    {#if calculatriceOuverte}<div class="tiroir"><Calculatrice /></div>{/if}
+  {/if}
+
+  {#if defi.type === "ranger"}
     <p class="ecran-note">Touche-les dans l'ordre, du premier au dernier.</p>
     <div class="liste">
       {#each defi.elements as element (element.id)}

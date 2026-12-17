@@ -51,6 +51,8 @@ M4E = ["chute11", "chaud13", "circuit12", "circuit13", "balance10", "balance11",
        "chute12", "circuit14", "tri13", "carbone12", "robot10"]
 # Les cinq de la première, P1 (PROCHAINE-TRANCHE.md du 17/12, 14 h 10) : la dérivation, en-tête « Lycée · première ».
 P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"]
+# Et les six de P2 (17/12, 16 h 30) : la trigonométrie, « Lycée · première » aussi.
+P2 = ["roue2", "roue3", "roue4", "roue5", "roue6", "roue7"]
 
 # M4c : le plus petit texte d'une partie de la page, en pixels. Chaque élément visible qui porte
 # directement des lettres, hors des dessins (svg) : sa taille de police. Rend [corps, texte] du plus petit.
@@ -457,7 +459,7 @@ try:
             # Soixante-cinq briques depuis P1 : dix-sept feuilles de rectos, chacune suivie de sa feuille de versos
             # (la dernière n'a qu'une brique). Seules les briques sortent : jamais une ancienne carte.
             verifier("soixante-cinq briques : dix-sept feuilles, chaque recto suivi de son verso, quatre cases chacune",
-                     [c[0] for c in cases] == ["rectos", "versos"] * 17 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D + M4E + P1), [c[0] for c in cases])
+                     [c[0] for c in cases] == ["rectos", "versos"] * 18 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D + M4E + P1 + P2), [c[0] for c in cases])
             verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
                      all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
@@ -714,7 +716,7 @@ try:
             contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
-            for etape in M4A + M4B + M4C + M4D + M4E + P1:
+            for etape in M4A + M4B + M4C + M4D + M4E + P1 + P2:
                 page.goto(BASE + "#brique-" + etape)
                 page.reload()
                 page.wait_for_selector("[data-brique=grande-recto] .dessin svg", timeout=30000 if DEV else 10000)
@@ -727,7 +729,7 @@ try:
                          and all(not t["coupe"] for t in recto["tenons"]), (recto["debordeMilieu"], verso["debordeDos"], [t["texte"] for t in recto["tenons"] if t["coupe"]]))
                 verifier(ecart + " : contraste 4,5 pour 1 sur les deux faces", recto["faibles"] == [] and verso["faibles"] == [], (recto["faibles"] + verso["faibles"])[:3])
                 verifier(ecart + " : le résumé et l'adresse sont là, en entier", page.locator("[data-brique=grande-recto] .resume").count() == 1
-                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and ("Lycée · première" if etape in P1 else "Lycée · seconde") in recto["texte"])
+                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and ("Lycée · première" if etape in P1 + P2 else "Lycée · seconde") in recto["texte"])
                 relief = page.locator("[data-brique=grande-recto] .face.recto").evaluate("""(f) => ({ tenons: f.querySelectorAll('.tranche.haut .tenon:not(.creux)').length,
                     creux: f.querySelectorAll('.tranche.bas .tenon.creux').length, nomsDuHaut: f.querySelectorAll('.tranche.haut .nom').length,
                     nomsDuBas: f.querySelectorAll('.tranche.bas .nom').length })""")

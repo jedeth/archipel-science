@@ -29,6 +29,7 @@ import { LIGNES } from "./episodes.js";
 import { LIGNES_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
 import { CARTES } from "../ocean/cartes.js";
 import { SUR_MESURE, ETAPES_DU_MOULE } from "../episodes/moule/moule.js";
+import { PARCOURS, PARCOURS_EN_PREPARATION, etapesDuParcours } from "../parcours/parcours.js";
 
 // Les étapes qui se jouent : celles qui ont leur épisode à elles, et celles que le moule
 // joue (toutes les cartes du primaire, plus les étapes du collège qui ont leur fiche).
@@ -65,7 +66,30 @@ for (const ligne of LIGNES) {
  * Renvoie : true si l'étape est dessinée sur la carte mais pas encore codée.
  */
 export function estEnConstruction(id) {
-  return EN_CONSTRUCTION.includes(id);
+  return EN_CONSTRUCTION.includes(id) || CACHEES.has(id);
+}
+
+// ---- Les étapes en préparation (17 décembre 2026, PROCHAINE-TRANCHE.md de 16 h 30, correctif C) ----
+// Une étape du LYCÉE (une carte « L ») qui ne figure que dans des parcours en préparation (la
+// première : la dérivation, la trigonométrie…) est cachée à un enfant : pour lui, elle est « en
+// construction », comme si sa fiche n'existait pas. Le parent, qui ouvre le jeu sans compte d'enfant,
+// la voit ; un réglage de sa page peut l'ouvrir à un enfant (« montrerEnPreparation », lu chez l'hôte).
+// POURQUOI « DU LYCÉE » : la règle à la lettre (« tous ses parcours sont en préparation ») cachait aussi
+// vingt-neuf étapes du primaire et du collège, déjà jouées par les enfants (ep1, air6, pente1…), que
+// seuls les parcours de première citent. Celles-là restent.
+const MONTREES = new Set(PARCOURS.flatMap(etapesDuParcours));
+const NIVEAU_DE_LA_CARTE = new Map(CARTES.map((carte) => [carte.etape, carte.niveau]));
+export const ETAPES_EN_PREPARATION = [...new Set(PARCOURS_EN_PREPARATION.flatMap(etapesDuParcours))]
+  .filter((id) => !MONTREES.has(id) && NIVEAU_DE_LA_CARTE.get(id) === "L" && !EN_CONSTRUCTION.includes(id));
+// Les étapes cachées en ce moment : aucune, tant que masquerLesEtapesEnPreparation ne le demande pas.
+let CACHEES = new Set();
+/**
+ * Cache (ou montre) les étapes en préparation. Reçoit : true pour les cacher (un enfant qui ne les a
+ * pas ouvertes), false pour les montrer (le parent, le jeu ouvert seul, ou un enfant à qui le parent
+ * les a ouvertes). À appeler AVANT que les écrans ne se dessinent (App.svelte), puis à chaque lecture.
+ */
+export function masquerLesEtapesEnPreparation(oui) {
+  CACHEES = oui ? new Set(ETAPES_EN_PREPARATION) : new Set();
 }
 
 /**
@@ -92,7 +116,7 @@ export function etapesJouables(ligne) {
  */
 export function sansLesChantiers(etats) {
   const corriges = { ...etats };
-  for (const id of EN_CONSTRUCTION) {
+  for (const id of [...EN_CONSTRUCTION, ...CACHEES]) {
     if (id in corriges) corriges[id] = "envue";
   }
   for (const ligne of LIGNES) {
@@ -100,7 +124,7 @@ export function sansLesChantiers(etats) {
     if (construites === undefined) continue;
     let avant = null;        // l'étape construite précédente, sur ce sentier
     for (const episode of ligne.episodes) {
-      if (!construites.includes(episode.id)) continue;
+      if (!construites.includes(episode.id) || CACHEES.has(episode.id)) continue;
       if (episode.id in corriges && corriges[episode.id] !== "traverse") {
         corriges[episode.id] = avant === null || corriges[avant] === "traverse" ? "ouvert" : "envue";
       }

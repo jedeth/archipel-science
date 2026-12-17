@@ -771,6 +771,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       const validees = p.validees && typeof p.validees === 'object' && !Array.isArray(p.validees) ? p.validees : {};
       const remiseANeuf = neuveDepuis(p); // lue avant que p soit remplacé ; '' s'il n'y en a pas eu
       const enTete = p.enTeteDesCartes;   // lu avant que p soit remplacé
+      const enPreparation = p.montrerEnPreparation;   // de même (17/12/2026)
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
@@ -778,6 +779,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       };
       // L'en-tête des cartes est un réglage du parent, pas une tentative : il reste.
       if (typeof enTete === 'string') p.enTeteDesCartes = enTete;
+      // De même, le réglage « montrer les étapes en préparation » (17/12/2026).
+      if (enPreparation === true) p.montrerEnPreparation = true;
       // La date d'une remise à neuf (outils/compte.js) suit la progression : sans
       // elle, un appareil resté sur une copie d'avant ramènerait ses anciennes
       // étapes dorées. Un compte qui n'en a pas n'en reçoit pas.
@@ -827,6 +830,31 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     p.modifieLe = date;
     ecrireAtomique(chemin, JSON.stringify(p, null, 2));
     res.json({ ok: true, enTeteDesCartes: valeur, modifieLe: date });
+  });
+
+  /**
+   * Les étapes en préparation du jeu (17/12/2026, PROCHAINE-TRANCHE.md de 16 h 30, correctif C) : le
+   * jeu cache à un enfant les étapes du lycée que seuls des parcours en préparation contiennent
+   * (la dérivation, la trigonométrie de première…), tant que le parent ne les lui ouvre pas. Rangé
+   * dans la progression, clé `montrerEnPreparation` (un booléen), daté comme l'en-tête des cartes,
+   * pour que l'appareil de l'enfant reprenne la version du serveur. 409 avant la première partie.
+   */
+  app.post('/api/parent/en-preparation/:eleve', (req, res) => {
+    const valeur = req.body?.montrerEnPreparation;
+    if (typeof valeur !== 'boolean') return res.status(400).json({ erreur: 'Réglage inconnu.' });
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.status(409).json({ erreur: 'L’enfant doit d’abord avoir joué une fois.' });
+    let p;
+    try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return res.status(500).json({ erreur: 'Progression illisible.' });
+    const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : '';
+    let date = new Date().toISOString();
+    if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
+    // Faux : la clé disparaît (la progression d'un enfant qui ne l'a jamais eue reste la même).
+    if (valeur) p.montrerEnPreparation = true; else delete p.montrerEnPreparation;
+    p.modifieLe = date;
+    ecrireAtomique(chemin, JSON.stringify(p, null, 2));
+    res.json({ ok: true, montrerEnPreparation: valeur, modifieLe: date });
   });
 
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).
