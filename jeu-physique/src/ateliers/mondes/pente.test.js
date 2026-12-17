@@ -110,3 +110,26 @@ describe("le monde de la pente, dans une fiche", () => {
     }
   });
 });
+
+// Le correctif D (17 décembre 2026) : Giac est la source de vérité de la règle. On charge le vrai Giac
+// (giac-pour-les-essais.js) et on compare ses dérivées à la règle écrite à la main.
+describe("Giac, source de vérité de la règle (correctif D)", () => {
+  it("diff de Giac et la règle à la main s'accordent, pour les trois courbes et la chute", async () => {
+    const { giacPourLesEssais } = await import("../../lib/giac-pour-les-essais.js");
+    const { preparer, oublierGiac, versUneFonction, TEXTES_POUR_GIAC } = await import("./pente.js");
+    const demander = await giacPourLesEssais();
+    expect(await demander("diff(x^2,x)")).toBe("2*x");
+    expect(await demander("diff(x^3-3*x,x)")).toBe("3*x^2-3");
+    const giac = await preparer(demander);
+    expect(Object.keys(giac.courbes).sort()).toEqual(Object.keys(TEXTES_POUR_GIAC).sort());
+    for (const [k, c] of Object.entries(COURBES)) for (const x of [0.5, 1, 1.5, 2]) expect(giac.courbes[k].f(x), c.nom + " en " + x).toBeCloseTo(c.derivee(x), 12);
+    expect(giac.chute.textes).toEqual(["g*t", "g"]);
+    // Une fois Giac passé, le compteur le dit, et les nombres ne changent pas.
+    expect(mesurer("loupe", 16 / 24, { grossissement: 16 }).lignes).toEqual(["a = 1,00", "pente lue (× 16) : 2,06", "f′(a) par Giac : 2,00"]);
+    expect(chute(9.8, 1)).toEqual({ position: 4.9, vitesse: 9.8, acceleration: 9.8 });
+    // Une écriture hors de l'alphabet permis n'est jamais exécutée.
+    expect(versUneFonction("alert(1)")).toBe(null);
+    oublierGiac();
+    expect(mesurer("loupe", 16 / 24, { grossissement: 16 }).lignes[2]).toBe("f′(a) calculé : 2,00");
+  }, 60000);
+});

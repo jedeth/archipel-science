@@ -24,9 +24,13 @@
                       l'instant t ; le réglage « astre » change g (la Terre 9,8, Mars 3,7, la Lune 1,6 m/s²).
 
   L'ORIGINE DES VALEURS. La pente LUE (au zoom) n'est jamais la pente CALCULÉE (par la règle) : le
-  compteur écrit les deux, comme la période lue et calculée du ressort. Les fiches comptent sur ces
-  nombres ; Giac n'intervient pas dans le dessin (le monde est synchrone) : les défis se jugent sur ces
-  mesures, et pente.test.js vérifie les règles de dérivation qu'il emploie.
+  compteur écrit les deux, comme la période lue et calculée du ressort.
+  GIAC EST LA SOURCE DE VÉRITÉ DE LA RÈGLE (PROCHAINE-TRANCHE.md du 17/12, 16 h 30, correctif D). Au
+  chargement de l'atelier, preparer() demande à Giac la dérivée de chaque courbe (diff(x^2,x) → 2*x), et
+  celles de la chute (diff(g*t^2/2,t), puis encore diff) ; il les garde en mémoire, traduites en
+  fonctions, pour que le curseur reste instantané. Le compteur écrit alors « f′(a) par Giac ». Tant que
+  Giac n'a pas répondu (il se charge après la page, ou hors d'un navigateur), la règle écrite à la main
+  sert de repli. pente.test.js charge le vrai Giac et vérifie que ses dérivées et la règle s'accordent.
   ACCESSIBILITÉ : le curseur se prend au clavier comme tous les curseurs de l'atelier (Atelier.svelte), et
   il s'arrête par crans ; le zoom est un réglage à quatre paliers, jamais un glissé continu : rien ne
   bouge tout seul, et rien à figer sous prefers-reduced-motion.
@@ -55,7 +59,45 @@ export const COURBES = {
   2: { nom: "x³ − 3x", f: (x) => x ** 3 - 3 * x, derivee: (x) => 3 * x * x - 3, de: -2.4, a: 2.4 },   // −1 et 1 tombent sur un cran (tous les 0,2)
   3: { nom: "√x", f: (x) => Math.sqrt(x), derivee: (x) => 1 / (2 * Math.sqrt(x)), de: 0.25, a: 4 },
 };
-const courbe = (k) => COURBES[k] ?? COURBES[1];
+// Les mêmes courbes, écrites pour Giac.
+export const TEXTES_POUR_GIAC = { 1: "x^2", 2: "x^3-3*x", 3: "sqrt(x)" };
+// Ce que Giac a rendu, une fois preparer() passé : { texte, f } par courbe, et pour la chute.
+const DE_GIAC = { courbes: {}, chute: null };
+// La courbe k, avec la dérivée de Giac si on l'a déjà (sinon la règle écrite à la main).
+const courbe = (k) => {
+  const c = COURBES[k] ?? COURBES[1], g = DE_GIAC.courbes[k];
+  return g ? { ...c, derivee: g.f, deGiac: true } : c;
+};
+/**
+ * Traduit une expression rendue par Giac en fonction JavaScript d'une ou deux variables.
+ * N'accepte que des nombres, les variables, + − * / ^ ( ) et sqrt, sin, cos, exp, ln : rien d'autre
+ * ne peut être exécuté. Renvoie null si l'expression sort de cet alphabet.
+ */
+export function versUneFonction(expression, variables = ["x"]) {
+  const texte = String(expression).split("=")[0].trim();
+  const reste = texte.replace(/sqrt|sin|cos|exp|ln/g, "").replace(new RegExp(variables.join("|"), "g"), "");
+  if (!/^[0-9.+\-*/^() ]*$/.test(reste)) return null;
+  const js = texte.replace(/\^/g, "**").replace(/sqrt/g, "Math.sqrt").replace(/\bsin\b/g, "Math.sin").replace(/\bcos\b/g, "Math.cos").replace(/\bexp\b/g, "Math.exp").replace(/\bln\b/g, "Math.log");
+  // Une écriture que JavaScript refuse (−x**2, par exemple) : null, et la règle à la main reste.
+  try { return new Function(...variables, "return " + js + ";"); } catch { return null; }
+}
+/**
+ * Demande à Giac les dérivées du monde et les garde. « demander » : une fonction (commande) → promesse
+ * de la réponse (demanderAGiac dans le jeu, le vrai Giac sous Node dans les essais). Sans erreur
+ * même si Giac manque : la règle à la main reste.
+ */
+export async function preparer(demander) {
+  for (const [k, texte] of Object.entries(TEXTES_POUR_GIAC)) {
+    const reponse = await demander("simplify(diff(" + texte + ",x))"), f = versUneFonction(reponse);
+    if (f) DE_GIAC.courbes[k] = { texte: reponse, f };
+  }
+  const vitesse = await demander("simplify(diff(g*t^2/2,t))"), acceleration = await demander("simplify(diff(" + vitesse + ",t))");
+  const fv = versUneFonction(vitesse, ["g", "t"]), fa = versUneFonction(acceleration, ["g", "t"]);
+  if (fv && fa) DE_GIAC.chute = { vitesse: fv, acceleration: fa, textes: [vitesse, acceleration] };
+  return DE_GIAC;
+}
+/** Oublie ce que Giac a rendu (pour les essais). */
+export function oublierGiac() { DE_GIAC.courbes = {}; DE_GIAC.chute = null; }
 /** La pente LUE à la loupe : le taux (f(a + h) − f(a)) ÷ h, avec h = 1 ÷ zoom. */
 export function penteLue(k, a, zoom = 1) {
   const c = courbe(k), h = 1 / zoom;
@@ -79,7 +121,9 @@ const CRANS_DE_LA_BOITE = (L) => L * 2;   // le curseur va de 0 à L ÷ 2, tous 
 export const ASTRES = { 1: { nom: "la Terre", g: 9.8 }, 2: { nom: "Mars", g: 3.7 }, 3: { nom: "la Lune", g: 1.6 } };
 const astre = (k) => ASTRES[k] ?? ASTRES[1];
 export const DUREE = 2, CRANS_DU_TEMPS = 20;
-export const chute = (g, t) => ({ position: (g * t * t) / 2, vitesse: g * t, acceleration: g });
+export const chute = (g, t) => (DE_GIAC.chute
+  ? { position: (g * t * t) / 2, vitesse: DE_GIAC.chute.vitesse(g, t), acceleration: DE_GIAC.chute.acceleration(g, t) }
+  : { position: (g * t * t) / 2, vitesse: g * t, acceleration: g });
 
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 // Le curseur : une glissière, en bas, sous les dessins.
@@ -106,7 +150,7 @@ function mesures(r, mode, s) {
   if (mode === "loupe") {
     const lue = penteLue(r.fx, a, r.grossissement), ecart = Math.abs(lue - p);
     return { a, pente: lue, derivee: p, ecart, zoom: r.grossissement, jauge: null,
-      lignes: ["a = " + nombre(a, 2), "pente lue (× " + r.grossissement + ") : " + nombre(lue, 2), "f′(a) calculé : " + nombre(p, 2)] };
+      lignes: ["a = " + nombre(a, 2), "pente lue (× " + r.grossissement + ") : " + nombre(lue, 2), (c.deGiac ? "f′(a) par Giac : " : "f′(a) calculé : ") + nombre(p, 2)] };
   }
   const points = Math.round(Math.min(1, Math.max(0, s)) * CRANS) + 1;
   if (mode === "signes") {
@@ -250,4 +294,6 @@ export const PENTE = {
   monde: "pente", nom: "le monde de la pente",
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
   regler: reglages, mesures, geometrie, ajuster, dessiner,
+  // Au chargement de l'atelier (Atelier.svelte) : les dérivées par Giac, une fois, en arrière-plan.
+  preparer: () => import("../../lib/giac.js").then(({ demanderAGiac }) => preparer(demanderAGiac)),
 };

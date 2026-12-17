@@ -75,6 +75,9 @@
   // Les mondes à curseur du 10 décembre (circuit, aimant, optique) : chacun dans son fichier de mondes/,
   // qui dit ses modes, ses mesures, son axe et son dessin (voir mondes/index.js).
   const MONDE = MONDES_A_CURSEUR[figure.monde] ?? null;
+  // Un monde qui a besoin de Giac (la pente, la roue) le prépare une fois, en arrière-plan : le dessin
+  // n'attend pas, et prend les réponses de Giac dès qu'elles arrivent (17 décembre 2026, correctifs D et E).
+  if (typeof MONDE?.preparer === "function") MONDE.preparer().catch(() => {});
   const DONNEE = MONDE !== null ? figure[MONDE.monde] : null;
   const MODE_DU_MONDE = DONNEE?.mode ?? null;
   let etatDuMonde = {};          // ce qui y vit entre deux images (l'angle du moteur, la vitesse de l'aimant…), déclaré avant construireLeMonde()
