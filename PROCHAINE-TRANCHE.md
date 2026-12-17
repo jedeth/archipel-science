@@ -2,123 +2,145 @@
 
 *La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code sur le PC (qui construit). Écrit par claude.ai, recopié par Jérôme depuis le Projet. Règle : Claude Code le lit en premier à chaque séance ; il y trouve les réponses aux questions de son dernier journal, puis la tranche à faire ; ses bilans vont dans `journal/`, que claude.ai lit sur GitHub. Ce fichier est réécrit à chaque tranche ; son histoire est dans git.*
 
-*Version du 17 décembre 2026, 14 h 10, après la fusion de la PR #82 (M4e), `main` à `1af7c97` — toute la seconde est en briques. Cette tranche n'a rien à recopier : claude.ai écrit le contenu (le monde, les cartes, les fiches), comme pour les premières îles.*
+*Version du 17 décembre 2026, 16 h 30, après la fusion de la PR #83 (P1, la dérivation), `main` à `e435cb8`. Jérôme a validé les cinq étapes `pente3` → `chute6`, et a choisi « tout en une tranche ». Grosse tranche : quatre correctifs de confort, puis P2 (la trigonométrie). Une branche, une PR ; Claude Code peut commiter par morceaux pour que le diff se lise.*
 
-## 0. Où on en est, et ce qui change
+## 0. Les réponses aux questions de P1
 
-M5 est la première tranche de la **première** : la tranche **P1 de `PREMIERE.md`, la dérivation** (île La pente, étapes `pente3` à `pente6`, plus `chute6`). Contrairement à M4, rien n'est prêt à recopier : ces étapes n'ont ni carte, ni fiche, et le monde d'atelier « pente » n'existe pas. Tout est écrit ci-dessous. **On revient à l'écriture des premières îles** : une chaîne de questions, un carnet qui se transmet, l'origine de chaque valeur, Giac qui vérifie, l'histoire au bout, les jonctions interdisciplinaires. Le format des cartes reste le moule de la brique.
+1. **Les cinq étapes de la dérivation sont validées** par Jérôme. Elles restent hors ligne jusqu'à sa mise en ligne.
+2. **Cacher les étapes en préparation à Côme** : oui — c'est le correctif C ci-dessous.
+3. **P2 ensuite** : oui, dans cette tranche (partie E), avec Giac câblé dès la conception du monde « roue ».
 
-## 1. Les trois décisions, tranchées par Jérôme le 17/12
+Et le sujet de fond que Jérôme a soulevé : **Giac**. Sa remarque est juste. « Le monde ne peut pas appeler Giac » est inexact : Giac exécute n'importe quelle commande (`diff`, `simplify`, `sontEgales`). Si aucun atelier ne l'appelle, c'est un choix, pas une impossibilité. On corrige la doctrine : **toute vérité algébrique ou analytique, et toute réponse tapée par l'enfant, passent par Giac** ; le codage en dur n'est admis que pour lire un nombre sur une courbe fixe, et encore, recoupé par Giac (correctif D).
 
-1. **Les niveaux : oui, suivre le programme.** Descendre en première `photon`, `effet-photoelectrique`, `niveaux-d-energie` (déjà dans la brume, `grains1`-`grains3` : les sortir de la brume, pas les créer), `spectroscopie-infrarouge` et `rendement` ; laisser le reste en terminale (dont la 2e loi de Newton). Règle inscrite : **le cycle d'une notion est le niveau où elle est jouable au plus tôt, pas celui du programme.** Ça ne concerne pas P1 (ce sont des notions de physique-chimie des tranches suivantes) : applique-le quand tu construiras ces étapes, ou comme un petit nettoyage de cycles à part ; **ne retarde pas P1 pour ça.**
-2. **`beer-lambert` sur `douzaine9`** : déjà fait en P0.
-3. **Deux mondes neufs (pente, roue) : oui.** P1 construit **le monde « pente »** (ci-dessous). Le monde « roue » viendra avec la tranche de La grande roue (trigonométrie), pas ici.
+## 1. La tranche : « confort + P2 » (branche `confort-et-p2`, partie de `main`)
 
-Et le point que Claude Code a soulevé : **les cartes de première sont au moule de la brique**, directement. Confirmé.
+### A. La résolution des canevas (pour tous les ateliers)
 
-## 2. La tranche : P1, la dérivation (branche `premiere-p1`, partie de `main`)
+Le défaut : dans `Atelier.svelte`, `canevas.width = LARGEUR × dpr` avec `dpr = Math.min(2, devicePixelRatio)`. La résolution est accrochée à `LARGEUR` (une dimension pensée pour le téléphone), pas à la taille réellement affichée, puis l'image est agrandie (`max-width: LARGEUR × 1,2`) : d'où l'aspect flou sur un écran de PC.
 
-Cinq étapes, une île (La pente) plus une jonction physique (La chute). Son `jeu` est déjà écrit dans le catalogue : « Une courbe et une loupe. On zoome jusqu'à ce que la courbe devienne droite, on lit sa pente, on la reporte. »
+À faire : dimensionner le tampon du canevas à **sa taille affichée réelle × `devicePixelRatio`** (mesurer `clientWidth`/`clientHeight`, via `ResizeObserver` pour suivre les changements), sans plafond déraisonnable (3 suffit), et mettre `ctx.scale` en conséquence pour garder le repère logique `LARGEUR × HAUTEUR` inchangé — aucun calcul de dessin ne change. Autoriser un affichage plus grand sur grand écran (lever le `max-width` serré) puisque le rendu suivra. Vérifie sur le ressort (un atelier physique) et sur la pente (un monde) que rien n'a bougé, captures à l'appui ; le trait doit être net.
 
-### 2.1 Le monde « pente » (`src/ateliers/mondes/pente/`)
+### B. La calculatrice adossée à Giac
 
-Deux repères empilés, liés.
+Nouveau composant `Calculatrice.svelte`, monté à partir de l'existant : le pavé mathématique (`clavier/` : `Pave`, `ChampMath`, `SaisieMath`, MathLive) pour la saisie, Giac pour le calcul.
 
-- **En haut, la courbe de f** (donnée par l'étape). Une **loupe** (un cadre) posée sur un point d'abscisse `a`, qu'on fait glisser ; un curseur **zoom**. Plus on zoome, plus le morceau sous la loupe se redresse en droite. Quand c'est droit, le jeu lit sa pente (Δy/Δx sur le petit morceau) et l'affiche : c'est **f′(a)**.
-- **En bas, un second repère, vide au départ.** Chaque pente lue en `a` y pose le point `(a, f′(a))`. En glissant la loupe sur tout le domaine, on construit **la courbe des pentes** : la fonction dérivée.
-- **Giac vérifie** : la pente lue ; l'équation de la tangente `y = f′(a)(x−a) + f(a)` ; le signe de f′ ; et, quand le joueur tape une dérivée, que `(xⁿ)′ = n·xⁿ⁻¹`.
-- **Origine des valeurs** : la pente est tantôt **lue** (au zoom), tantôt **calculée** (par la règle), et le jeu compare — comme la période lue/calculée du Ressort.
-- **Réglages** : la fonction affichée, le point `a`, le zoom, et un mode « deux crans » (pour `chute6` : la courbe du haut est la position dans le temps, sa pente est la vitesse, la pente de la vitesse est l'accélération).
-- **Accessibilité** : la loupe est un vrai curseur au clavier ; chaque pente lue est annoncée ; `prefers-reduced-motion` fige le zoom par paliers au lieu d'un glissé continu.
+- **Exacte par défaut** : fractions, √, π, puissances rendus exacts par Giac (`simplify`), avec un bouton « valeur décimale » (`evalf`). C'est ce qui la distingue d'une calculette ordinaire.
+- **À la demande** : un bouton « calculatrice » dans l'étape ouvre un tiroir ; tactile et clavier.
+- **Réglable par défi** : un champ `calculatrice: true | false` sur un défi (défaut : proposée dans les défis qui demandent un calcul, **retirée** là où le calcul mental est le but — l'Olympiade, les ordres de grandeur). L'auteur décide.
+- Essais : Giac rend `1/3 + 1/6 → 1/2`, `sqrt(2)*sqrt(2) → 2`, `cos(pi/6) → sqrt(3)/2` ; le basculement exact/décimal ; la calculatrice absente quand `calculatrice: false`. Giac est déjà embarqué et marche hors ligne (il sert déjà dans ep3b).
 
-C'est le dispositif commun aux cinq étapes. Il généralise à la main ce que l'épisode ep4 du Ressort faisait pour un seul cas.
+### C. Le réglage « cacher les étapes en préparation »
 
-### 2.2 Le fil des cinq étapes (la chaîne de questions, le carnet)
+Aujourd'hui une étape qui se joue apparaît sur le sentier de son île même si son parcours est dans `PARCOURS_EN_PREPARATION`. À faire : **une étape dont tous les parcours sont en préparation est masquée du sentier pour un compte enfant** ; le parent la voit (aperçu). Un réglage de la page parent, par enfant — « montrer les étapes en préparation à <enfant> » — permet d'en ouvrir une au cas par cas (défaut : masqué). Ainsi, après la prochaine mise en ligne, Côme ne verra pas `pente3`-`chute6` ni `roue2`-`roue7` tant que Jérôme ne les aura pas fait passer. Essai : une étape en préparation est dans `etapesDuSentier` pour le parent, pas pour l'enfant.
 
-| Étape | Notion | Porte reçue → question | Ce qu'elle emporte au carnet |
+### D. Le retrofit Giac du monde « pente »
+
+Dans `pente.js`, la dérivée de chaque courbe est écrite à la main (`2x`, `3x²−3`, `1/(2√x)`). À faire : **Giac devient la source de vérité de la règle.** Au chargement de l'atelier (async), pour chaque courbe, `diff(fx, x)` donne la dérivée ; on la met en cache pour que le curseur reste synchrone et instantané. Le compteur affiche toujours « pente lue » (le taux au zoom) et « f′(a) » (maintenant la valeur de Giac). L'essai `pente.test.js` compare la dérivée codée à **`diff` de Giac** (plus seulement au taux numérique) ; retire du commentaire du fichier la phrase « le monde ne peut pas le faire ». Même principe pour `chute6` : la vitesse et l'accélération comme dérivées, confirmées par Giac.
+
+### E. P2 — la trigonométrie (le monde « roue », roue2 → roue7)
+
+Le monde « roue » est neuf, **et il appelle Giac dès sa conception** (les valeurs remarquables et l'identité cos²+sin² sont des vérités que Giac tranche ; une réponse tapée passe par `sontEgales`).
+
+#### E.1 Le monde « roue » (`src/ateliers/mondes/roue.js`)
+
+Son `jeu`, déjà au catalogue : « Une grande roue qu'on fait tourner à la main. La hauteur de la nacelle se trace toute seule à côté. On règle la taille, la vitesse, le départ, et on regarde la vague changer. »
+
+- À gauche, **une roue de rayon réglable**, une nacelle, qu'on fait tourner au doigt (l'angle `θ` est le curseur). À droite, **la hauteur de la nacelle se trace en fonction de l'angle (ou du temps)** : la vague du sinus se construit sous les yeux.
+- Réglages selon l'étape : le rayon (amplitude), la vitesse de rotation (période), l'angle de départ (phase), et l'unité d'angle (degré/radian).
+- **Giac** : vérifie une conversion degré↔radian ; confirme une valeur remarquable tapée (`sontEgales("cos(pi/6)", "sqrt(3)/2")`) ; confirme l'identité (`simplify("cos(x)^2+sin(x)^2-1") → 0`). Chargé une fois, mis en cache.
+- Les modes, un par étape : `radian` (roue2), `cercle` (roue3), `valeurs` (roue4), `identite` (roue5), `vague` (roue6), `reglages` (roue7). Mêmes fonctions pures testables qu'en pente, plus les appels Giac aux moments de vérité.
+- `roue1` (la nacelle, collège) se joue déjà ; on ne la touche pas.
+
+#### E.2 Le fil des six étapes
+
+| Étape | Notion | Porte reçue → question | Carnet |
 |---|---|---|---|
-| `pente3` Le nombre de la pente | nombre dérivé | « le zoom donne une droite : sa pente, en un seul nombre ? » | f′(a) en un point |
-| `pente4` La courbe des pentes | fonction dérivée | « ce nombre change selon l'endroit : peut-on le suivre partout ? » | f′ la fonction ; (x²)′ = 2x |
-| `pente5` Monter, descendre | signe de la dérivée, variations | « la courbe des pentes, quand est-elle au-dessus, au-dessous de zéro ? » | le signe de f′ gouverne les variations |
-| `pente6` La plus grande boîte | optimisation | « là où la pente s'annule, un sommet — à quoi ça sert ? » | f′(x)=0 au maximum |
-| `chute6` De plus en plus vite | accélération | « la vitesse d'une chute, comment grandit-elle ? » | l'accélération, pente de la vitesse |
+| `roue2` Le tour en rayons | radian | « compter un tour en degrés est arbitraire : une mesure naturelle ? » | un tour = 2π rad |
+| `roue3` Le cercle de rayon un | cercle trigonométrique | « la nacelle tourne : où sont le cosinus et le sinus sur le cercle ? » | (cos x ; sin x) |
+| `roue4` Les angles par cœur | valeurs remarquables | « pour quels angles la hauteur est-elle une valeur exacte ? » | 1/2, √2/2, √3/2 |
+| `roue5` Toujours un | cos² + sin² = 1 | « cosinus et sinus sont-ils liés ? » | l'identité de Pythagore |
+| `roue6` La vague qui revient | fonctions périodiques | « la roue revient à sa place : la hauteur aussi ? » | période 2π |
+| `roue7` Plus haut, plus vite, plus tôt | amplitude, période, phase | « trois réglages, et toutes les vagues ? » | a·sin(bx + c) |
 
-`pente3` reçoit le carnet de `pente2` (la tangente) et de `pente1` (la vitesse à un instant). `chute6` reçoit la machine à pentes et la chute du collège (la distance en carré du temps).
+`roue2` reçoit le carnet de `roue1` (le sinus comme hauteur) et de `La mesure` (π, le cercle). `roue8` (dériver sinus et cosinus) est en terminale : elle attend, et elle **tapera** une dérivée → Giac.
 
-### 2.3 Les cartes (au moule de la brique)
+#### E.3 Les cartes (au moule de la brique, en-tête « Lycée · première »)
 
-Chaque résumé ≤ 160 signes, adresse ≤ 140, règle ≤ 330. Les pastilles sont **« à vérifier »** au sens de `CADRAGE.md` : rien n'entre dans une carte avant que Claude Code ait recoupé la source. Aucune référence inventée. Les dessins sont au cran 3 (deux couleurs, un seul sujet, point mesuré plein / prévision creuse).
+Résumé ≤ 160, adresse ≤ 140, règle ≤ 330. Pastilles « à vérifier » (CADRAGE.md), aucune réf inventée, dessins au cran 3. **Pokémon est déjà pris sur deux cartes du Hasard : ne pas le réutiliser ici** (noté par Claude Code en P1).
 
-- **`pente3` · Le nombre de la pente** — nature : un objet (un nombre)
-  - résumé : En un point, on zoome sur la courbe jusqu'à ce qu'elle devienne droite : la pente de cette droite est un nombre, le nombre dérivé f′(a).
-  - adresse : Le compteur de vitesse d'une voiture affiche un nombre dérivé : la pente, à cet instant précis, de la courbe de la distance parcourue.
-  - règle : Le nombre dérivé de f en a, noté f′(a), est la pente de la tangente à la courbe au point d'abscisse a. On l'approche par le taux (f(a+h)−f(a))/h quand h devient petit. Positif, la courbe monte ; négatif, elle descend ; nul, elle est plate.
-  - formule : `f'(a)=\lim_{h\to 0}\dfrac{f(a+h)-f(a)}{h}`
-  - pastille : Lagrange donne à la dérivée sa notation f′ dans la Théorie des fonctions analytiques (1797) ; Fermat cherchait déjà les tangentes par sa méthode « de maximis et minimis » vers 1636.
-  - dessin : une courbe, une loupe carrée sur un point, le même morceau zoomé en droite à côté, la pente Δy/Δx notée.
-- **`pente4` · La courbe des pentes** — nature : un objet (une fonction)
-  - résumé : En glissant la loupe tout le long de f, chaque pente lue se pose dans un second repère : elle dessine f′, la courbe des pentes de f.
-  - adresse : Un logiciel de retouche photo accentue les contours en dérivant la lumière : la pente est grande là où l'image change vite.
-  - règle : La fonction dérivée f′ associe à chaque x le nombre dérivé f′(x) ; on la lit comme la courbe des pentes de f. Pour les fonctions de référence, on la calcule : la dérivée de x² est 2x, celle de xⁿ est n·xⁿ⁻¹, celle d'une constante est nulle.
-  - formule : `(x^n)'=n\,x^{\,n-1}`
-  - pastille : Leibniz publie le calcul des différences — le dx, le dy — dans les Acta Eruditorum (1684) ; Newton l'avait développé de son côté dès les années 1660.
-  - dessin : deux repères empilés, la courbe de x² en haut, la droite 2x en bas, trois pentes reportées par des pointillés.
-- **`pente5` · Monter, descendre** — nature : une loi
-  - résumé : Au-dessus de zéro, f′ fait monter f ; au-dessous, elle la fait descendre ; là où elle s'annule, f fait un sommet ou un creux.
-  - adresse : Un régulateur de chauffage lit le signe de la dérivée de la température : elle monte encore, il coupe ; elle redescend, il rallume.
-  - règle : Le signe de f′ gouverne les variations de f : où f′>0, f croît ; où f′<0, f décroît. On dresse le tableau de signes de f′, et le tableau de variations de f s'en déduit ; les sommets et les creux sont là où f′ change de signe.
-  - formule : `f'(x)>0 \Rightarrow f \text{ croissante}`
-  - pastille : Rolle démontre en 1691 qu'entre deux racines d'une fonction sa dérivée s'annule — l'ancêtre du lien entre pente nulle et sommet.
-  - dessin : une courbe avec un sommet et un creux ; dessous, le tableau de signes de f′ (+ 0 − 0 +) et les flèches de variation.
-  - jonction : le tableau des signes de la seconde (`boite8`) revient, appliqué à f′.
-- **`pente6` · La plus grande boîte** — nature : une opération
-  - résumé : Pour trouver le plus grand volume ou le moindre coût, on cherche où la pente s'annule : au sommet, f′(x)=0. C'est l'optimisation.
-  - adresse : Une usine d'emballage cherche la boîte qui tient le plus avec le moins de carton : elle résout f′(x)=0, exactement comme ici.
-  - règle : Optimiser, c'est chercher le maximum ou le minimum d'une grandeur qui dépend d'une variable. On l'écrit comme une fonction, on dérive, on résout f′(x)=0, et le tableau de variations dit si le point trouvé est un sommet (maximum) ou un creux (minimum).
-  - formule : `f'(x)=0`
-  - pastille : Kepler, devant le prix du vin de ses noces en 1613, calcule la forme de tonneau qui tient le plus (Nova stereometria doliorum, 1615) — l'optimisation avant la dérivée.
-  - dessin : une feuille de carton, des carrés découpés aux coins, la boîte pliée ; à côté, la courbe V(x) avec son maximum marqué (point plein), tangente horizontale.
-- **`chute6` · De plus en plus vite** — nature : un objet (une grandeur)
-  - résumé : La vitesse d'une chute est la pente de la courbe position-temps ; l'accélération, la pente de la vitesse. En chute libre elle est constante : g ≈ 9,8 m/s².
-  - adresse : L'accéléromètre d'un téléphone mesure l'accélération : il compte les pas, détecte une chute et sait dans quel sens tourner l'écran.
-  - règle : L'accélération mesure comment la vitesse change : a = Δv/Δt, en m/s². C'est la dérivée de la vitesse, donc la pente de la pente de la position. En chute libre, sans air, elle est la même pour tous les corps : g ≈ 9,8 m/s², ce que Galilée a montré au plan incliné.
-  - formule : `a=\dfrac{\mathrm{d}v}{\mathrm{d}t}=v'(t)`
-  - pastille : Galilée établit que la chute est uniformément accélérée — la distance croît comme le carré du temps — dans les Discorsi (1638), après ses plans inclinés.
-  - dessin : trois courbes empilées reliées par la loupe — position(t) en parabole, vitesse(t) en droite montante, accélération(t) constante ; la pente descend d'un cran à l'autre.
-  - jonction : la chute du collège (le carré du temps) et le monde « pente » appliqué deux fois.
+- **`roue2` · Le tour en rayons** — nature : un objet
+  - résumé : On mesure un angle non en degrés mais en rayons posés le long du cercle : un tour entier vaut 2π radians, un demi-tour π. C'est la mesure des maths.
+  - adresse : Le moteur d'un bras robot reçoit ses angles en radians ; c'est l'unité dans laquelle tournent tous les calculs de sa trajectoire.
+  - règle : Le radian mesure un angle par la longueur d'arc qu'il découpe sur un cercle de rayon 1. Un tour, de longueur 2π, vaut 2π radians ; 180° valent π, 90° valent π/2. On passe des degrés aux radians en multipliant par π/180.
+  - formule : `180^\circ = \pi\ \text{rad}`
+  - pastille : Le mot « radian » apparaît en 1873 chez James Thomson, frère de Lord Kelvin ; mesurer l'angle par l'arc est bien plus ancien.
+  - dessin : un cercle de rayon 1, un arc de longueur 1 égal au rayon (= 1 radian), le tour marqué 2π.
+- **`roue3` · Le cercle de rayon un** — nature : un objet
+  - résumé : Sur un cercle de rayon 1, un point qui tourne a pour hauteur le sinus de l'angle, pour abscisse le cosinus. Tout l'angle se lit sur ce cercle.
+  - adresse : Un jeu vidéo fait tourner un personnage avec cosinus et sinus : l'abscisse et la hauteur d'un point sur le cercle de rayon un.
+  - règle : Le cercle trigonométrique a pour centre O et rayon 1. À un angle x, orienté depuis l'axe des abscisses, on associe le point de coordonnées (cos x ; sin x) : le cosinus est l'abscisse, le sinus la hauteur, et ni l'un ni l'autre ne dépasse 1.
+  - formule : `M=(\cos x\,;\,\sin x)`
+  - pastille : Euler fixe le cercle de rayon 1 comme cadre du sinus et du cosinus (Introductio in analysin infinitorum, 1748).
+  - dessin : le cercle de rayon 1, un rayon faisant l'angle x, le point projeté, sa hauteur (sin) et son abscisse (cos) marquées.
+- **`roue4` · Les angles qu'on connaît par cœur** — nature : un objet
+  - résumé : Pour quelques angles — 0, π/6, π/4, π/3, π/2 — cosinus et sinus valent exactement 1/2, √2/2, √3/2 ou 1. On les connaît par cœur.
+  - adresse : Une calculatrice donne cos(π/6) ≈ 0,866 ; le cercle, lui, en donne la valeur exacte, √3/2 — la vérité, pas l'arrondi.
+  - règle : Les angles 0, π/6 (30°), π/4 (45°), π/3 (60°) et π/2 (90°) ont des cosinus et sinus exacts, qui se retrouvent sur le cercle par Pythagore. Par exemple cos(π/4) = sin(π/4) = √2/2, et cos(π/3) = 1/2. On les range dans un tableau.
+  - formule : `\cos\dfrac{\pi}{4}=\sin\dfrac{\pi}{4}=\dfrac{\sqrt2}{2}`
+  - pastille : Ces valeurs viennent des tables de cordes de l'Antiquité ; Ptolémée les dresse dans l'Almageste, au IIe siècle.
+  - dessin : le cercle avec les cinq angles et leur (cos, sin) exact ; le triangle 45° et le triangle 30-60 à côté.
+  - jonction : Pythagore (seconde) donne ces valeurs exactes ; **Giac les confirme quand l'enfant les tape**.
+- **`roue5` · Toujours un** — nature : une loi
+  - résumé : Pour tout angle, cosinus au carré plus sinus au carré font 1 : c'est le théorème de Pythagore appliqué au point qui tourne sur le cercle de rayon 1.
+  - adresse : Pour qu'un déplacement garde la même vitesse dans un jeu, le code impose cos²+sin²=1 : la direction reste de longueur un, quel que soit l'angle.
+  - règle : Sur le cercle de rayon 1, le point (cos x ; sin x) est à distance 1 de l'origine. Pythagore donne alors cos²x + sin²x = 1, pour tout angle x. C'est l'identité de base de la trigonométrie : connaître l'un donne l'autre, au signe près.
+  - formule : `\cos^2 x+\sin^2 x=1`
+  - pastille : Elle découle directement du théorème de Pythagore, appliqué au rayon du cercle ; les tables de cordes grecques la contiennent déjà.
+  - dessin : le cercle, le point, le triangle rectangle de côtés cos x et sin x, hypoténuse 1 ; cos²+sin²=1 écrit.
+  - jonction : Pythagore ; **Giac tranche : `simplify(cos(x)^2+sin(x)^2−1)` vaut 0**.
+- **`roue6` · La vague qui revient** — nature : un objet
+  - résumé : Quand la roue tourne, la hauteur de la nacelle monte, descend et recommence : une vague qui se répète. Une fonction périodique reprend ses valeurs tous les T.
+  - adresse : Le courant d'une prise est périodique : sa tension décrit cinquante vagues de sinus par seconde, et c'est ce que montre un oscilloscope.
+  - règle : Une fonction est périodique de période T si f(x + T) = f(x) pour tout x : son graphe se répète à l'identique tous les T. Le sinus et le cosinus sont périodiques de période 2π, parce que la roue revient à sa place après un tour.
+  - formule : `f(x+T)=f(x)`
+  - pastille : Fourier montre en 1822 que presque toute vague est une somme de sinus périodiques (Théorie analytique de la chaleur).
+  - dessin : la roue à gauche ; à droite la courbe hauteur-temps, une vague de sinus, la période T entre deux sommets.
+- **`roue7` · Plus haut, plus vite, plus tôt** — nature : une opération
+  - résumé : Trois réglages changent une vague de sinus : l'amplitude (sa hauteur), la période (le temps d'un tour) et la phase (son avance au départ).
+  - adresse : Un synthétiseur fait un son en réglant l'amplitude (le volume) et la période (la note) de ses sinus ; changer la phase décale la vague dans le temps.
+  - règle : La fonction x ↦ a·sin(bx + c) est une vague réglable : a est l'amplitude (la hauteur des sommets), la période vaut 2π/b (plus b est grand, plus la vague est serrée), c est la phase (elle décale la vague vers la gauche). Trois boutons, toute la physique des ondes.
+  - formule : `f(x)=a\sin(bx+c)`
+  - pastille : Fresnel décrit les ondes lumineuses par leur amplitude et leur phase dès les années 1820.
+  - dessin : trois petites vagues, chacune avec un réglage changé (amplitude plus grande, période plus courte, phase décalée) par rapport à sin x.
 
-### 2.4 Les fiches (le scénario de chaque étape dans le monde « pente »)
+#### E.4 Les fiches (le scénario de chaque étape)
 
-Mêmes règles de fabrication que les premiers épisodes (`PARCOURS-OSCILLATEUR.md` § 2) : une scène est une suite de phases, le joueur avance à son rythme, une mauvaise réponse se montre par sa conséquence, chaque valeur porte son origine, chaque scène liste ce qu'elle admet, Giac tranche les unités, les noms et l'histoire arrivent à la fin.
+Mêmes règles qu'au Ressort (`PARCOURS-OSCILLATEUR.md` § 2). Les gestes vivent dans le monde « roue ».
 
-- **`pente3`** : poser la loupe en un point ; zoomer jusqu'au droit ; lire Δy/Δx ; constater que le nombre change d'un point à l'autre ; le nommer f′(a) ; **défi** : retrouver la vitesse instantanée de `pente1` comme un nombre dérivé (jonction : la vitesse est la dérivée de la position). Origines : pente **lue** au zoom, **comparée** au taux calculé pour h petit (Giac).
-- **`pente4`** : glisser la loupe, chaque pente se pose dans le repère du bas ; reconnaître la courbe des pentes ; pour f(x)=x², lire f′(x)=2x (Giac confirme) ; relier : là où f monte, f′ est au-dessus de zéro. On **admet** : f est lisse (pas de coin).
-- **`pente5`** : colorier au-dessus/au-dessous de zéro sur f′ ; le tableau de variations de f se remplit sous la courbe ; marquer les points où f′ s'annule ; le tableau des signes de la seconde revient. Origine : le signe **lu** sur f′, **vérifié** par Giac sur quelques points.
-- **`pente6`** : une feuille de carton, on découpe des carrés de côté x aux coins, on plie une boîte ; écrire le volume V(x) ; tracer V ; trouver le maximum par V′(x)=0 ; vérifier au tableau de variations. **Défi** : l'emballage qui minimise le carton (Kepler).
-- **`chute6`** : la courbe position-temps d'une bille qui tombe (mode « deux crans ») ; sa pente = la vitesse ; la pente de la vitesse = l'accélération ; constater qu'elle est constante, g ≈ 9,8 m/s² ; relier à Galilée. Origines : position **lue**, vitesse **dérivée**, accélération **dérivée deux fois**, g **mesuré**.
+- **`roue2`** : la roue tourne ; dérouler l'arc parcouru comme une ficelle, la comparer au rayon ; constater qu'un tour fait « 6,28 rayons » ; nommer le radian ; convertir 90°, 180°, 360° (Giac vérifie). Origine : l'arc **mesuré**, la conversion **calculée**.
+- **`roue3`** : poser la nacelle à un angle ; lire sa hauteur (sinus) et son abscisse (cosinus) sur le cercle de rayon 1 ; les suivre quand l'angle tourne ; **piège** : au-delà de 90°, le cosinus devient négatif.
+- **`roue4`** : s'arrêter aux angles « ronds » ; lire la hauteur ; reconnaître √2/2, √3/2, 1/2 par les triangles ; **défi** : taper cos(π/6), Giac confirme la valeur exacte ; remplir le tableau.
+- **`roue5`** : pour plusieurs angles, mesurer cos et sin, les élever au carré, les additionner ; tomber sur 1 à chaque fois ; voir le triangle rectangle sur le cercle ; **défi** : Giac simplifie cos²+sin²−1 à 0. On **admet** le rayon 1.
+- **`roue6`** : faire tourner la roue en continu ; la hauteur se trace en vague ; mesurer la période (un tour) ; **piège** : doubler le rayon ne change pas la période.
+- **`roue7`** : trois curseurs — rayon, vitesse, départ ; regarder la vague changer ; retrouver a, b, c dans a·sin(bx + c) ; **défi dans l'atelier** : régler la vague pour qu'elle passe par deux points donnés.
 
-### 2.5 La carte des notions
+#### E.5 La carte des notions
 
-- Vérifie que chaque notion de P1 a sa **nature** dans `sortes.js` (sinon ajoute : `nombre-derive` objet, `fonction-derivee` objet, `signe-derivee` loi, `variations` loi, `optimisation` opération, `acceleration` objet). Ajouter, jamais renommer.
-- Donne un **nom court** (`noms-courts.js`) aux tenons/talons des lignées touchées qui dépassent 32 signes, si l'essai en signale.
-- `pente3`-`pente6` et `chute6` restent dans un parcours **en préparation** (`PARCOURS_EN_PREPARATION`) : invisibles à Côme tant que Jérôme ne les fait pas passer. Les îles La pente et La chute sont mêlées : les briques non gagnées montrent leur dos.
+Vérifie la **nature** dans `sortes.js` de chaque notion de P2 (sinon ajoute : `radian` objet, `cercle-trigonometrique` objet, `valeurs-remarquables` objet, `cos2-sin2` loi, `fonction-periodique` objet, `amplitude-periode-phase` opération). Noms courts si l'essai en demande. `roue2`-`roue7` restent dans `PARCOURS_EN_PREPARATION` (et masquées, correctif C). L'île La grande roue est mêlée : briques non gagnées de dos.
 
-### 2.6 Essais, captures, journal
+## 2. Essais, captures, journal
 
-Les essais du monde « pente » (la pente lue = la pente calculée par Giac sur des fonctions de référence ; la tangente ; le signe) ; `brique.py` sur les cinq cartes (recto, verso, vignette, contraste, débordements) ; `parcours.test.js` étendu ; `npm test` vert. Les captures : les cinq cartes, et le monde « pente » sur `pente3` et `chute6` (le mode deux crans). **Regarde-les avant d'écrire le journal.** Journal `2026-12-17-premiere-p1.md`, PR, pas de mise en ligne. Supprime `brique-m4e` après fusion. Si la tranche ajoute un dossier `src/ateliers/mondes/pente/`, mets `ARCHITECTURE.md` à jour.
+`npm test` vert : les essais du monde « roue » (la hauteur = sin de l'angle ; la conversion ; l'identité par Giac) ; `pente.test.js` recoupé à Giac (D) ; la calculatrice (B) ; la visibilité (C) ; `brique.py` sur les six cartes de P2 ; `parcours.test.js` étendu. Captures : les six cartes ; le monde « roue » sur `roue3` et `roue6` ; un atelier **avant/après** le correctif de résolution (A) pour montrer le gain ; la calculatrice ouverte. **Regarde tout avant le journal.** Journal `2026-12-17-confort-et-p2.md` (ou daté du lendemain), PR, pas de mise en ligne. Supprime `premiere-p1` après fusion. Mets `ARCHITECTURE.md` à jour (nouveau monde `roue`, composant `Calculatrice.svelte`, le changement de `Atelier.svelte`).
 
-Le quatrième point de ton journal — recouper les refs de culture des deux parcours avec le catalogue du 5/12 et les univers déjà pris — te revient, tu l'as dit : fais-le dans cette tranche, et dis au journal ce que tu as gardé.
+## 3. Ce qui n'est pas là
 
-## 3. Ce qui n'est pas dans cette tranche
-
-Le monde « roue » (il vient avec La grande roue) ; les autres tranches de première (P2…) ; la décision 1 appliquée aux cycles de physique-chimie (quand tu construiras ces étapes). Et la maquette V2-C « Aujourd'hui » : décidée (voir `V2-PLAN-DE-REFONTE.md` § 3.1), mais son chantier est plus tard dans le plan ; rien à coder ici.
+Les autres tranches de première (P3 l'algèbre-probas, P4 la chimie, P5 la physique, P6 les talons, P7 l'informatique) ; `roue8`-`roue9` (terminale) ; l'atelier des promenades (`ATELIER-DES-PROMENADES.md`, à cadrer) ; Blender B3 ; les images du lot 1 ; A5 ; H2 ; la mise en ligne.
 
 ## 4. Ce qui attend Jérôme
 
-- **Valider les cinq cartes** de la dérivation sur le PC quand elles seront là.
-- **Après P1** : P2 (la trigonométrie, avec le monde « roue »), ou une autre tranche de `PREMIERE.md § 3` ? Dis-le, je l'écris.
-- En réserve : l'atelier des promenades (`ATELIER-DES-PROMENADES.md`, V2-J) ; Blender B3 ; les images du lot 1 ; A5 ; H2 ; la mise en ligne.
+- Valider les six cartes de la trigonométrie, la calculatrice, et le gain de netteté des ateliers, sur le PC.
+- Après cette tranche : **P3 ou P4** (je conseille P4, la chimie, dont le monde existe), ou l'atelier des promenades si tu veux le lancer ? Dis-le, je l'écris.
 
 ## 5. À la fin
 
-Le bilan dans `journal/`, un commit, la PR ouverte, la rubrique « Questions à Jérôme ».
+Le bilan dans `journal/`, un commit (ou plusieurs, lisibles), la PR, la rubrique « Questions à Jérôme ».
