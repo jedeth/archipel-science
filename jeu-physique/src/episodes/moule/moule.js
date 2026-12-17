@@ -153,7 +153,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   "balance10", "balance11", "geants10", "sondage10", "robot13", "tresor13",
   // Et quatre talons de physique-chimie de seconde, dans des modes neufs de quatre mondes : le mouvement (dix),
   // le circuit (etalonnage), la mole (dilution), l'atome (lewis).
-  "chute12", "circuit14", "tri13", "carbone12"];
+  "chute12", "circuit14", "tri13", "carbone12",
+  // 17 décembre 2026, la première, P1 : la dérivation, dans un monde neuf, le monde de la pente (PROCHAINE-TRANCHE.md de 14 h 10).
+  "pente3", "pente4", "pente5", "pente6", "chute6"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

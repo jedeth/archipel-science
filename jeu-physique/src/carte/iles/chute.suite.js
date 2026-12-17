@@ -2,12 +2,10 @@
   ÎLE « LA CHUTE » — LES LIGNES DE LA CARTE, SUITE
   Les étapes encore en construction : seulement leur résumé. Les 4, 5 et 7, du collège, se
   jouent depuis les 6 et 7 décembre 2026 : leurs résumés sont passés dans chute.js. Restent
-  les étapes du lycée, sauf la 11, jouable depuis le 14 décembre 2026 (son résumé est dans
+  les étapes du lycée, sauf la 6 (P1, la première, 17 décembre 2026) et la 11, jouable depuis le 14 décembre 2026 (son résumé est dans
   chute.js).
 */
 export const RESUMES = {
-  // Étape 6, « De plus en plus vite »
-  chute6: "Tu sais mesurer la vitesse de la bille entre deux images. Elle augmente, c'est sûr. Mais de combien gagne-t-elle à chaque dixième de seconde : toujours autant, ou de plus en plus ?",
   // Étape 8, « La courbe du jet d'eau »
   chute8: "Un tuyau d'arrosage, et le jet d'eau qui s'arrondit dans l'air. Suis une seule goutte, image par image : elle avance régulièrement et tombe de plus en plus vite. Quelle courbe ces deux mouvements dessinent-ils ensemble ?",
   // Étape 9, « Le singe et le chasseur »

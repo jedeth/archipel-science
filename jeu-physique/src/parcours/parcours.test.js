@@ -379,3 +379,21 @@ describe("le parcours de 6e (15 décembre 2026)", () => {
     for (const etape of [...etapesDuParcours(PREMIERE_MATHS), ...etapesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)]) expect(ILE_DE[etape].cle, etape).toBe(ileDeLEtape(etape));
   });
 });
+
+// P1, la première (17 décembre 2026, PROCHAINE-TRANCHE.md de 14 h 10, § 2.5) : la dérivation se joue, mais
+// ses étapes restent dans les parcours EN PRÉPARATION, que les écrans des enfants ne lisent pas.
+describe("P1, la dérivation : jouable, mais dans les parcours en préparation seulement", () => {
+  const P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"];
+  it("les cinq étapes sont dans les parcours de première, jamais dans un parcours que le jeu montre", () => {
+    const enPreparation = PARCOURS_EN_PREPARATION.flatMap(etapesDuParcours);
+    const montres = PARCOURS.flatMap(etapesDuParcours);
+    for (const etape of P1) {
+      expect(enPreparation, etape).toContain(etape);
+      expect(montres, etape).not.toContain(etape);
+    }
+  });
+  it("pente3 à pente6 sont en maths, chute6 en physique-chimie", () => {
+    for (const etape of ["pente3", "pente4", "pente5", "pente6"]) expect(etapesDuParcours(PREMIERE_MATHS), etape).toContain(etape);
+    expect(etapesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)).toContain("chute6");
+  });
+});

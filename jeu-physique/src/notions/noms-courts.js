@@ -50,4 +50,7 @@ export const NOMS_COURTS = {
   "variabilite-mesure": "La variabilité d'une mesure",
   "capteur-etalonnage": "Le capteur et son étalonnage",
   "cartes-de-controle": "Les cartes de contrôle",
+  // P1, la première (PROCHAINE-TRANCHE.md du 17/12, 14 h 10) : les tenons de la dérivation.
+  "vitesse-instantanee": "La vitesse à un instant",
+  "signe-derivee": "Le signe de la dérivée",
 };

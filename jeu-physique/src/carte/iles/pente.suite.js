@@ -1,18 +1,10 @@
 /*
   ÎLE « LA PENTE » — LES LIGNES DE LA CARTE, SUITE
   Pas d'étape du primaire. Les étapes 1 et 2, du collège, se jouent depuis le 14 décembre 2026 : leurs
-  résumés sont passés dans pente.js. Les autres, du lycée, sont en construction.
+  résumés sont passés dans pente.js. Les autres, du lycée, sont en construction ; les 3 à 6 se jouent depuis le 17 décembre 2026 (P1, la première) : leurs résumés sont passés dans pente.js.
   L'île est entrée sur la carte le 6 décembre 2026, avec ses deux cartes du collège.
 */
 export const RESUMES = {
-  // Étape 3, « Le nombre de la pente »
-  pente3: "La tangente a une pente, et cette pente est un nombre. Pour la courbe x², au point 3, combien vaut-il ? Calcule la pente entre 3 et 3,1, puis entre 3 et 3,01, puis encore plus près. Vers quoi tendent tes résultats ?",
-  // Étape 4, « La courbe des pentes »
-  pente4: "À chaque point de la courbe, un nombre dérivé. Mets-les bout à bout : ils dessinent une nouvelle courbe, la fonction dérivée. Pour x², quelle est-elle ? Devine-la sur le dessin avant de la calculer.",
-  // Étape 5, « Monter, descendre »
-  pente5: "Quand la dérivée est positive, la courbe monte ; négative, elle descend. Et quand elle vaut zéro ? Repère sur une courbe les endroits où la pente s'annule, et dis ce qui s'y passe : un sommet, un creux, ou autre chose ?",
-  // Étape 6, « La plus grande boîte »
-  pente6: "Une feuille carrée, quatre coins à découper, et on replie pour faire une boîte sans couvercle. Petits coins, boîte plate ; grands coins, boîte étroite. Quelle taille de coin donne la plus grande boîte ? La dérivée le sait.",
   // Étape 7, « Les règles du jeu »
   pente7: "Dériver x², on sait. Mais x² × sin x ? Ou une fonction dans une autre ? Il y a des règles pour le produit, le quotient et la composée, et elles ne sont pas celles qu'on devine. Laquelle te semble la plus surprenante ?",
   // Étape 8, « La courbe qui se penche »
