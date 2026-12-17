@@ -517,6 +517,8 @@ export function controlerLeDefi(defi, rang) {
   } else {
     dire("type inconnu : " + defi.type);
   }
+  // La calculatrice (17 décembre 2026, correctif B) : la fiche peut la proposer ou la retirer.
+  if (defi.calculatrice !== undefined && typeof defi.calculatrice !== "boolean") dire("« calculatrice » doit valoir true ou false");
   return erreurs;
 }
 
