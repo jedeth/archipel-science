@@ -115,7 +115,7 @@ export const PAR_SORTE = {
     "solution-tampon", "complexes", "oxydant-reducteur", "pile-chimie", "pile-pont-salin",
     "capacite-d-une-pile", "batteries", "diagramme-potentiel-ph",
     // ---- Chimie : organique, noyau, cinétique, thermochimie, solide
-    "alcanes", "isomeres", "formules-semi-developpee-topologique", "groupes-caracteristiques",
+    "alcanes", "isomeres", "groupes-caracteristiques",
     "esters", "savon-amphiphile", "polymeres", "rendement", "chiralite", "nucleophile-electrophile",
     "aromaticite", "alpha-beta-gamma", "energie-de-liaison", "fission", "fusion",
     "temps-de-demi-reaction", "catalyseur", "energie-d-activation", "energie-de-combustion",
@@ -233,6 +233,8 @@ export const PAR_SORTE = {
     "identification-d-un-procede", "analyse-des-risques-hazop-sil", "diagrammes-thermodynamiques", "extraction-industrielle",
     "filtration-separation-solides", "sechage-evaporation", "cristallisation", "broyage-melange", "echange-d-ions-membranes",
     "validation-de-methode", "titrages-complexometriques", "polymerisation", "activations-de-reaction",
+    // ---- 18/12/2026, P4a : écrire une molécule en abrégé est un geste, pas une chose (PROCHAINE-TRANCHE.md, § 2.5)
+    "formules-semi-developpee-topologique",
   ],
 
   loi: [
