@@ -36,6 +36,8 @@ const P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"];
 const P2 = ["roue2", "roue3", "roue4", "roue5", "roue6", "roue7"];
 // Les cinq de la première, tranche P4a (PROCHAINE-TRANCHE.md du 17/12, 20 h 15) : la chimie, le bloc structure.
 const P4A = ["tableau11", "carbone2", "carbone3", "carbone4", "carbone5"];
+// Les sept de la première, tranche P4b (PROCHAINE-TRANCHE.md du 18/12, 14 h 15) : la chimie, mesurer et transformer.
+const P4B = ["douzaine7", "douzaine8", "douzaine10", "rouille6", "rouille7", "chou8", "vite7"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -71,8 +73,9 @@ describe("la brique : les petits outils", () => {
     "energie-mecanique", "formes-conversions-energie", "signaux-information", "tour-de-la-terre", "orbite-chute",
     "pression-ecrase", "pression-profondeur", "pression-altitude", "conduction-convection-rayonnement",
     "champ-magnetique", "synthese-additive", "etats-de-la-matiere", "conservation-masse-etat", "dissolution",
-    "atome-presque-vide", "classification-periodique", "dilution-ph", "classement-des-metaux",
-    "reaction-exo-endothermique", "sauvegardes-3-2-1",
+    "atome-presque-vide", "classification-periodique", "dilution-ph",
+    "sauvegardes-3-2-1",
+    // P4b (18/12) : « classement-des-metaux » et « reaction-exo-endothermique », réclamées par rouille6 et vite7, ont reçu leur nom court.
   ];
   it("les notions qui ont une carte et un nom de plus de 32 signes sans « court » : la liste exacte", () => {
     const longues = LISTE.filter((n) => aUneCarte(n.cle) && [...nomCourt(n)].length > NOM_DU_TENON_AU_PLUS).map((n) => n.cle);
@@ -490,8 +493,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a à M4e, P1, P2 et P4a : les soixante cartes de seconde et les seize de première sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2, ...P4A].sort());
+  it("M4a à M4e, P1, P2, P4a et P4b : les soixante cartes de seconde et les vingt-trois de première sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2, ...P4A, ...P4B].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
@@ -504,7 +507,7 @@ describe("les cartes « moule: brique » de la fabrique", () => {
 
   it("M4a : l'en-tête dit la classe de la CARTE, « Lycée · seconde », jamais celle de sa notion", () => {
     // Depuis P1 (17/12), les cartes de première disent « Lycée · première ».
-    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe([...P1, ...P2, ...P4A].includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
+    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe([...P1, ...P2, ...P4A, ...P4B].includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
     // « Le portrait de la machine » : sa notion est du cycle 4, la carte est de seconde.
     expect(notionPrincipale("boite2").cycle).toBe("C4");
     expect(classeDeLaCarte(CARTES.find((carte) => carte.etape === "boite2"))).toBe("seconde");
@@ -525,7 +528,11 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       roue5: "\\cos^2 x+\\sin^2 x=1", roue6: "f(x+T)=f(x)", roue7: "f(x)=a\\sin(bx+c)",
       // La chimie au propre (18/12) : les symboles des éléments en romain, \mathrm ; n reste en italique.
       tableau11: "\\mathrm{H}^{\\delta+}\\!-\\!\\mathrm{Cl}^{\\delta-}", carbone2: "\\mathrm{C}_n\\mathrm{H}_{2n+2}", carbone3: "\\mathrm{C_4H_{10}}",
-      carbone4: "\\mathrm{CH_3\\!-\\!CH_2\\!-\\!CH_3}", carbone5: "-\\mathrm{OH},\\ -\\mathrm{COOH},\\ -\\mathrm{NH_2}" });
+      carbone4: "\\mathrm{CH_3\\!-\\!CH_2\\!-\\!CH_3}", carbone5: "-\\mathrm{OH},\\ -\\mathrm{COOH},\\ -\\mathrm{NH_2}",
+      // P4b (18/12) : les formules du brief ; l'électron des deux formules de la rouille est écrit droit, \mathrm{e}.
+      douzaine7: "n_i = n_{i,0} \\pm \\nu_i\\,x", douzaine8: "C_A\\,V_A = C_B\\,V_B", douzaine10: "n = \\dfrac{V}{V_m}",
+      rouille6: "\\mathrm{Red} \\rightleftharpoons \\mathrm{Ox} + n\\,\\mathrm{e}^-", rouille7: "\\mathrm{Ox} + n\\,\\mathrm{e}^- \\rightleftharpoons \\mathrm{Red}",
+      chou8: "\\mathrm{AH} \\rightleftharpoons \\mathrm{A^-} + \\mathrm{H^+}", vite7: "E = m \\times P_c" });
     // Dans une formule de chimie, aucun symbole d'élément ne reste en italique : KaTeX écrit en italique
     // (classe « mathnormal ») toute lettre hors de \mathrm. Seule la variable n de CₙH₂ₙ₊₂ y a droit. Le δ des
     // charges partielles n'est pas un élément : il garde l'écriture des lettres grecques.
@@ -549,7 +556,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   // que la liste ne grandisse pas en silence ; aucun autre texte ne dépasse.
   // M4e : le brief du 17/12 à 12 h 10 demande de garder ses textes et de lister nommément ceux qui dépassent.
   const RESUMES_LONGS_ADMIS = { tableau7: 170, coeur9: 161, douzaine3: 178, douzaine4: 162, douzaine6: 161, douzaine9: 184,
-    circuit13: 163, robot13: 167, tresor13: 162, chute12: 163, circuit14: 161, tri13: 163, carbone12: 165, robot10: 166 };
+    circuit13: 163, robot13: 167, tresor13: 162, chute12: 163, circuit14: 161, tri13: 163, carbone12: 165, robot10: 166,
+    // P4b : le résumé du titrage, gardé mot pour mot (166 signes pour 160), signalé au journal.
+    douzaine8: 166 };
   const ADRESSES_LONGUES_ADMISES = { coeur9: 147, douzaine3: 144,
     circuit12: 145, balance11: 164, robot13: 155, chute12: 148, circuit14: 144, carbone12: 149, robot10: 145,
     // P2 : deux adresses du brief, gardées mot pour mot.

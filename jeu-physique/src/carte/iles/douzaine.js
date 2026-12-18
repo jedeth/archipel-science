@@ -6,6 +6,8 @@
   seconde) : son résumé (celui écrit avec la carte, tel quel) et son pictogramme sont ici ; puis, le
   même jour, ceux de six étapes du lycée, douzaine2 à douzaine6 et douzaine9 (le résumé de douzaine2
   accordé à sa fiche). Les résumés des autres étapes sont dans douzaine.suite.js.
+  Le 18 décembre 2026 (P4b, la chimie de première), douzaine7, douzaine8, douzaine10 se jouent : leurs résumés, tels quels,
+  et leurs pictogrammes sont passés ici.
 */
 export const RESUMES = {
   // Étape 1, « Compter en pesant »
@@ -22,6 +24,12 @@ export const RESUMES = {
   douzaine6: "Dix pains, trois steaks : combien de sandwichs ? Trois, et il reste du pain. Dans une réaction, un ingrédient s'épuise le premier et arrête tout. Lequel, pour ton mélange ? Trouve le réactif limitant avant de tout mélanger.",
   // Étape 9, « La couleur qui dose » (jouable le 14 décembre 2026)
   douzaine9: "Plus un sirop est concentré, plus il est foncé. Prépare une gamme de verres de concentration connue, compare la couleur de l'inconnu, et lis sa concentration. Jusqu'où l'œil suffit-il ? Et que ferait un appareil à sa place ?",
+  // Étape 7, « Le carnet de bord » (jouable le 18 décembre 2026, P4b)
+  douzaine7: "La réaction avance : les réactifs diminuent, les produits grandissent. Tiens le carnet de bord, ligne par ligne : au départ, en cours, à la fin. Avec combien de moles de chaque espèce finis-tu ? Le tableau d'avancement le dit.",
+  // Étape 8, « La goutte de trop » (jouable le 18 décembre 2026, P4b)
+  douzaine8: "Un acide de concentration inconnue, une base bien connue, et une burette qui verse goutte à goutte. À une goutte près, la couleur bascule. Combien de gouttes a-t-il fallu ? De là, remonte à la concentration de l'inconnu.",
+  // Étape 10, « Le volume du paquet » (jouable le 18 décembre 2026, P4b)
+  douzaine10: "Une mole de n'importe quel gaz occupe le même volume, environ 24 L dans la pièce. Que ce soit de l'hydrogène ou du dioxyde de carbone, bien plus lourd ? Pourquoi ? Calcule le volume du CO₂ que tu souffles en une journée.",
 };
 
 export const PICTOS = {
@@ -39,4 +47,10 @@ export const PICTOS = {
   douzaine6: '<path class="c" d="M3 9q9-6 18 0z"/><rect class="p" x="3" y="11" width="18" height="3"/><path class="c" d="M3 16h18q-9 5-18 0z"/>',
   // Une gamme de tubes, du clair au foncé.
   douzaine9: '<rect class="c" x="2" y="4" width="4" height="16"/><rect class="c" x="8" y="4" width="4" height="16"/><rect class="p" x="8" y="14" width="4" height="6"/><rect class="c" x="14" y="4" width="4" height="16"/><rect class="p" x="14" y="9" width="4" height="11"/><rect class="e" x="20" y="4" width="3" height="16"/>',
+  // Un carnet quadrillé : une colonne par espèce, une ligne par état, et le zéro du limitant.
+  douzaine7: '<rect class="c" x="3" y="3" width="18" height="18" rx="1.5"/><path class="t" d="M3 9h18M3 15h18M10 3v18"/><circle class="p" cx="15.5" cy="18" r="2"/>',
+  // Une burette, sa goutte, et le bécher qui a viré.
+  douzaine8: '<rect class="c" x="10" y="1" width="4" height="11"/><path class="t" d="M12 12v2"/><circle class="e" cx="12" cy="16" r="1"/><path class="p" d="M6 18h12v4H6z"/><path class="t" d="M5 15v7h14v-7"/>',
+  // Trois ballons de même taille : trois gaz, une mole chacun.
+  douzaine10: '<circle class="c" cx="5" cy="9" r="4"/><circle class="p" cx="12" cy="9" r="4"/><circle class="c" cx="19" cy="9" r="4"/><path class="t" d="M5 13v8M12 13v8M19 13v8"/>',
 };

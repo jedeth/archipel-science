@@ -55,6 +55,8 @@ P1 = ["pente3", "pente4", "pente5", "pente6", "chute6"]
 P2 = ["roue2", "roue3", "roue4", "roue5", "roue6", "roue7"]
 # Et les cinq de P4a (17/12, 20 h 15) : la chimie, le bloc structure, « Lycée · première » aussi.
 P4A = ["tableau11", "carbone2", "carbone3", "carbone4", "carbone5"]
+# Et les sept de P4b (18/12, 14 h 15) : la chimie, mesurer et transformer, « Lycée · première » aussi.
+P4B = ["douzaine7", "douzaine8", "douzaine10", "rouille6", "rouille7", "chou8", "vite7"]
 
 # M4c : le plus petit texte d'une partie de la page, en pixels. Chaque élément visible qui porte
 # directement des lettres, hors des dessins (svg) : sa taille de police. Rend [corps, texte] du plus petit.
@@ -458,10 +460,10 @@ try:
             page.wait_for_timeout(1500)
             feuilles = page.locator("[data-planche=briques] .feuille")
             cases = feuilles.evaluate_all("(liste) => liste.map((f) => [f.dataset.face, [...f.querySelectorAll('.case-a6')].map((c) => c.dataset.etape)])")
-            # Soixante-seize briques depuis P4a : dix-neuf feuilles de rectos, chacune suivie de sa feuille de versos
-            # (toutes pleines). Seules les briques sortent : jamais une ancienne carte.
-            verifier("soixante-seize briques : dix-neuf feuilles, chaque recto suivi de son verso, quatre cases chacune",
-                     [c[0] for c in cases] == ["rectos", "versos"] * 19 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D + M4E + P1 + P2 + P4A), [c[0] for c in cases])
+            # Quatre-vingt-trois briques depuis P4b : vingt et une feuilles de rectos, chacune suivie de sa feuille de
+            # versos (la dernière a trois briques et une case vide). Seules les briques sortent : jamais une ancienne carte.
+            verifier("quatre-vingt-trois briques : vingt et une feuilles, chaque recto suivi de son verso, quatre cases chacune",
+                     [c[0] for c in cases] == ["rectos", "versos"] * 21 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D + M4E + P1 + P2 + P4A + P4B), [c[0] for c in cases])
             verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
                      all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
@@ -718,12 +720,15 @@ try:
             contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
-            for etape in M4A + M4B + M4C + M4D + M4E + P1 + P2 + P4A:
+            for etape in M4A + M4B + M4C + M4D + M4E + P1 + P2 + P4A + P4B:
                 page.goto(BASE + "#brique-" + etape)
                 page.reload()
-                page.wait_for_selector("[data-brique=grande-recto] .dessin svg", timeout=30000 if DEV else 10000)
+                # « La chimie au propre » (18/12) : carbone2, carbone3 et carbone5 montrent leurs molécules en volume
+                # (.volume) à la place du dessin plat ; leur vignette garde le dessin.
+                page.wait_for_selector("[data-brique=grande-recto] .dessin svg, [data-brique=grande-recto] .volume svg", timeout=30000 if DEV else 10000)
                 page.evaluate("document.fonts.ready")
                 page.wait_for_timeout(700)
+                en_volume = page.locator("[data-brique=grande-recto] .volume").count() > 0
                 recto = page.locator("[data-brique=grande-recto] .brique").evaluate(MESURER)
                 verso = page.locator("[data-brique=grande-verso] .brique").evaluate(MESURER)
                 ecart = nom_de_l_ecran + " · " + etape
@@ -731,14 +736,18 @@ try:
                          and all(not t["coupe"] for t in recto["tenons"]), (recto["debordeMilieu"], verso["debordeDos"], [t["texte"] for t in recto["tenons"] if t["coupe"]]))
                 verifier(ecart + " : contraste 4,5 pour 1 sur les deux faces", recto["faibles"] == [] and verso["faibles"] == [], (recto["faibles"] + verso["faibles"])[:3])
                 verifier(ecart + " : le résumé et l'adresse sont là, en entier", page.locator("[data-brique=grande-recto] .resume").count() == 1
-                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and ("Lycée · première" if etape in P1 + P2 + P4A else "Lycée · seconde") in recto["texte"])
+                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and ("Lycée · première" if etape in P1 + P2 + P4A + P4B else "Lycée · seconde") in recto["texte"])
                 relief = page.locator("[data-brique=grande-recto] .face.recto").evaluate("""(f) => ({ tenons: f.querySelectorAll('.tranche.haut .tenon:not(.creux)').length,
                     creux: f.querySelectorAll('.tranche.bas .tenon.creux').length, nomsDuHaut: f.querySelectorAll('.tranche.haut .nom').length,
                     nomsDuBas: f.querySelectorAll('.tranche.bas .nom').length })""")
                 verifier(ecart + " : un tenon par notion fournie, un creux par notion réclamée", relief["tenons"] == relief["nomsDuHaut"] == 1
                          and relief["creux"] == max(relief["nomsDuBas"], 1), relief)
-                verifier(ecart + " : le dessin au cran 3, sans dégradé ni ombre", page.locator("[data-brique=grande-recto] .dessin svg [fill^='url(']").count() == 0
-                         and page.locator("[data-brique=grande-recto] .dessin svg ellipse[opacity]").count() == 0 and page.locator("[data-brique=grande-recto] .dessin svg > *").count() > 2)
+                if en_volume:
+                    verifier(ecart + " : les molécules en volume, à la place du dessin ; la vignette garde le dessin plat", page.locator("[data-brique=grande-recto] .volume .boule").count() > 4
+                             and page.locator("[data-brique=vignette] .dessin svg > *").count() > 2)
+                else:
+                    verifier(ecart + " : le dessin au cran 3, sans dégradé ni ombre", page.locator("[data-brique=grande-recto] .dessin svg [fill^='url(']").count() == 0
+                             and page.locator("[data-brique=grande-recto] .dessin svg ellipse[opacity]").count() == 0 and page.locator("[data-brique=grande-recto] .dessin svg > *").count() > 2)
                 # M4c : la même, en vignette de 172 px (la largeur d'une rangée de l'album sur un téléphone).
                 vm = page.locator("[data-brique=vignette] .brique").evaluate(MESURER)
                 vv = page.locator("[data-brique=vignette] .brique").evaluate(VIGNETTE)

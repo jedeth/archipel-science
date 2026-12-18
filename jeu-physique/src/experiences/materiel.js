@@ -89,6 +89,7 @@ export const MATERIEL = {
   chou4: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "cuillere"], adulte: "l'eau très chaude" },
   chou5: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: "l'eau très chaude", cadre: "au-dessus de l'évier" },
   chou6: { objets: ["oeuf", "verre", "vinaigre", "cuillere", "craie"], adulte: false },
+  chou8: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "vinaigre", "bicarbonate"], adulte: "le jus de chou et le vinaigre", cadre: "au-dessus de l'évier" },   // P4b, 18 décembre 2026
   chou12: { objets: ["produits-menagers", "feuille", "crayon"], adulte: "les produits ménagers, qu'on lit sans les ouvrir" },   // 15 décembre 2026
   chou13: { objets: ["papier-ph", "verre", "vinaigre", "bicarbonate", "cuillere"], adulte: false },   // 15 décembre 2026
   chute1: { objets: ["voiture-ou-bus"], adulte: false, cadre: "en voiture ou en bus" },
@@ -158,6 +159,9 @@ export const MATERIEL = {
   douzaine4: { objets: ["bouteille-un-litre", "sucre-en-morceaux", "verre"], adulte: false },
   douzaine5: { objets: ["pate-a-modeler"], adulte: false },
   douzaine6: { objets: ["verre", "cuillere", "bicarbonate", "vinaigre"], adulte: "pour le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
+  douzaine7: { objets: ["biscuits", "lait", "verre", "feuille", "crayon"], adulte: false },   // P4b, 18 décembre 2026
+  douzaine8: { objets: ["chou-rouge", "eau-tres-chaude", "verre", "cuillere", "vinaigre", "bicarbonate"], adulte: "l'eau très chaude", cadre: "au-dessus de l'évier" },
+  douzaine10: { objets: ["bouteille-plastique", "vinaigre", "bicarbonate", "cuillere", "ballon-de-baudruche"], adulte: "le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
   douzaine9: { objets: ["verre", "sirop", "cuillere", "quelqu-un"], adulte: false },
   escaliers1: { objets: ["feuille", "crayon", "quelqu-un"], adulte: false },
   escaliers2: { objets: ["petits-objets"], adulte: false },
@@ -262,6 +266,8 @@ export const MATERIEL = {
   robot12: { objets: ["deux-des", "quelqu-un", "feuille", "crayon"], adulte: false },
   roue1: { objets: ["compas", "regle", "crayon", "feuille", "calculatrice"], adulte: false },
   rouille5: { objets: [], adulte: false, cadre: "sans rien allumer" },
+  rouille6: { objets: ["bol", "papier-d-aluminium", "eau-tres-chaude", "bicarbonate", "sel", "cuillere", "cuillere-en-argent"], adulte: "l'eau très chaude" },   // P4b, 18 décembre 2026
+  rouille7: { objets: ["feuille", "crayon"], adulte: false },
   rouille3: { objets: ["citron", "clou-galvanise", "pieces-de-monnaie", "multimetre"], adulte: false },   // 14 décembre 2026
   rouille4: { objets: ["clou", "verre", "sel", "huile"], adulte: false },
   sondage1: { objets: ["feuille", "crayon"], adulte: false, cadre: "dix personnes à interroger" },
@@ -319,6 +325,7 @@ export const MATERIEL = {
   tri15: { objets: ["aimants-de-tableau", "emballages-du-tri"], adulte: false },   // 15 décembre 2026
   vite1: { objets: ["verre", "eau-chaude", "sucre-en-morceaux"], adulte: "l'eau chaude" },
   vite2: { objets: ["verre", "vinaigre", "bicarbonate", "cuillere", "thermometre-de-cuisine"], adulte: "le vinaigre et le bicarbonate", cadre: "au-dessus de l'évier" },
+  vite7: { objets: ["biscuits", "huile"], adulte: false },   // P4b, 18 décembre 2026
   zero1: { objets: ["ascenseur-ou-congelateur"], adulte: false, cadre: "en se promenant" },
   zero2: { objets: ["meteo"], adulte: false },
   zero4: { objets: ["feuille-a-carreaux", "crayon", "quelqu-un"], adulte: false },

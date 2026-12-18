@@ -2,6 +2,7 @@
   ÎLE « VITE OU JAMAIS » — LES LIGNES DE LA CARTE, SUITE
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé (vite2 se joue
   depuis le 14 décembre 2026 : son résumé est passé dans vite.js).
+  Le 18 décembre 2026 (P4b), vite7 se jouent : leurs résumés sont passés dans vite.js.
 */
 export const RESUMES = {
   // Étape 3, « Le chrono de la réaction »
@@ -12,8 +13,6 @@ export const RESUMES = {
   vite5: "Deux verres du même mélange. Dans l'un, la réaction traîne des heures. Dans l'autre, une pincée de poudre, et tout est fini en une minute. À la fin, la poudre est intacte. Qu'a-t-elle fait sans s'user ? Récupère-la, et recommence.",
   // Étape 6, « Le col à franchir »
   vite6: "Pour passer d'une vallée à l'autre, une bille doit d'abord grimper un col, même si l'arrivée est plus basse que le départ. Les réactions font pareil. Que se passe-t-il si tu lances la bille plus fort, ou si tu rabotes le col ?",
-  // Étape 7, « Le carburant »
-  vite7: "Dans l'atelier, on brûle un gramme de bois, puis un gramme d'essence, puis un gramme de gaz, chaque fois sous le même verre d'eau. Lequel fait le plus monter le thermomètre ? Classe les carburants, et cherche d'où vient leur chaleur.",
   // Étape 8, « Le match nul »
   vite8: "Une réaction démarre fort, ralentit, puis plus rien ne change. Pourtant il reste des deux équipes dans le verre : les produits de départ et ceux d'arrivée. S'est-elle arrêtée, ou se joue-t-elle encore dans les deux sens ?",
   // Étape 9, « Dans quel sens ? »

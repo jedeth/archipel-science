@@ -3,6 +3,8 @@
   Les étapes du primaire : leur résumé et leur pictogramme (voir MOULE.md, § 5). Les étapes 3 à 6,
   du collège, se jouent depuis le 14 décembre 2026 : leurs résumés (ceux écrits avec les cartes ; celui
   de chou6 accordé à sa fiche) et leurs pictogrammes sont ici aussi.
+  Le 18 décembre 2026 (P4b, la chimie de première), chou8 se jouent : leurs résumés, tels quels,
+  et leurs pictogrammes sont passés ici.
 */
 export const RESUMES = {
   // Étape 1, « La potion qui change de couleur »
@@ -21,6 +23,8 @@ export const RESUMES = {
   chou12: "Sous l'évier, de l'eau de Javel et un détartrant. Sur chaque bouteille, un losange au bord rouge et un dessin noir. Que disent ces dessins ? Et pourquoi ne faut-il jamais verser deux produits ensemble ?",
   // Étape 13, « Le compte des ions » (collège, 15 décembre 2026 : les ions H⁺ et HO⁻, en 3e)
   chou13: "Le citron, le vinaigre et le soda sont acides ; le savon et la lessive, basiques. Au fond de l'eau, des ions nagent, H⁺ et HO⁻. Lequel des deux décide du pH ?",
+  // Étape 8, « Le couple » (jouable le 18 décembre 2026, P4b)
+  chou8: "Un acide ne voyage jamais seul : dès qu'il lâche quelque chose, il devient une autre espèce, qui peut le reprendre. Qu'est-ce qui passe ainsi de main en main ? Marie chaque acide avec son partenaire, et suis l'échange.",
 };
 export const PICTOS = {
   // Un verre de jus, et la goutte qui va y tomber.
@@ -39,4 +43,6 @@ export const PICTOS = {
   chou12: '<path class="p" d="M12 1.5L22.5 12L12 22.5L1.5 12Z"/><path class="c" d="M12 4.6L19.4 12L12 19.4L4.6 12Z"/><path class="t" d="M12 7.5v6"/><circle class="e" cx="12" cy="16.3" r="1.2"/>',
   // Un bécher, et des ions H⁺ (pleins) plus nombreux que les HO⁻ (creux).
   chou13: '<path class="t" d="M5 3v16a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V3"/><circle class="p" cx="9" cy="10" r="1.6"/><circle class="p" cx="14" cy="9" r="1.6"/><circle class="p" cx="11" cy="15" r="1.6"/><circle class="p" cx="15.5" cy="15" r="1.6"/><circle class="c" cx="8.5" cy="17" r="1.6"/>',
+  // Un acide et sa base, et le proton qui va de l'un à l'autre, dans les deux sens.
+  chou8: '<circle class="p" cx="5" cy="12" r="4"/><circle class="c" cx="19" cy="12" r="4"/><path class="t" d="M9 10h6l-2-2M15 14H9l2 2"/>',
 };

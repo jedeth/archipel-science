@@ -36,14 +36,20 @@
                            fiole, serrés ici, écartés là : la masse de sucre ne change pas, le volume
                            grandit. Le compteur écrit le facteur de dilution, F = V fiole ÷ V prélevé,
                            et la concentration fille, C = C mère × V prélevé ÷ V fiole.
+  Et six modes de la première (18 décembre 2026, P4b : mesurer et transformer), dans transformations.js :
+  avancement (douzaine7), volume (douzaine10), titrage (douzaine8, la burette), couple (chou8), demi
+  (rouille7) et carburant (vite7, les barres d'énergie). Un monde n'appartient pas à une île : la burette
+  sert au chou rouge, les demi-équations à la rouille, les carburants à « Vite ou jamais ».
   Les masses molaires sont arrondies comme au lycée ; le nombre d'Avogadro, 6,02 × 10²³.
   Les fonctions de calcul sont pures, essayées par mole.test.js.
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo } from "./commun.js";
 import { glissiere } from "./son.js";
+import { MODES_DES_TRANSFORMATIONS, REGLAGES_DES_TRANSFORMATIONS, DEFAUTS_DES_TRANSFORMATIONS, BORNES_DES_TRANSFORMATIONS, VALEURS_DES_TRANSFORMATIONS,
+  MESURABLES_DES_TRANSFORMATIONS, crans as cransDesTransformations, mesuresDesTransformations, dessinerLesTransformations } from "./transformations.js";
 
-const MODES = ["paquets", "molaire", "litre", "equation", "limitant", "gamme", "dilution"];
-const REGLAGES = { paquets: ["espece"], molaire: ["espece"], litre: ["dissous"], equation: ["reaction"], limitant: ["dihydrogene"], gamme: ["inconnu"], dilution: ["fiole"] };
+const MODES = ["paquets", "molaire", "litre", "equation", "limitant", "gamme", "dilution", ...MODES_DES_TRANSFORMATIONS];
+const REGLAGES = { paquets: ["espece"], molaire: ["espece"], litre: ["dissous"], equation: ["reaction"], limitant: ["dihydrogene"], gamme: ["inconnu"], dilution: ["fiole"], ...REGLAGES_DES_TRANSFORMATIONS };
 const DEFAUTS = {
   paquets: { espece: 1 }, molaire: { espece: 2 },   // 1 l'eau, 2 le dioxyde de carbone, 3 le fer, 4 le sucre
   litre: { dissous: 5.85 },                         // g de sel dissous
@@ -51,8 +57,9 @@ const DEFAUTS = {
   limitant: { dihydrogene: 3 },                     // mol de H₂ au départ
   gamme: { inconnu: 5 },                            // g/L, la concentration du verre inconnu
   dilution: { fiole: 100, mere: 10 },               // mL, le volume de la fiole jaugée ; g/L, la solution mère
+  ...DEFAUTS_DES_TRANSFORMATIONS,
 };
-const BORNES = { espece: [1, 4], dissous: [1, 100], reaction: [1, 3], dihydrogene: [1, 6], inconnu: [0, 20], fiole: [10, 500], mere: [1, 50] };
+const BORNES = { espece: [1, 4], dissous: [1, 100], reaction: [1, 3], dihydrogene: [1, 6], inconnu: [0, 20], fiole: [10, 500], mere: [1, 50], ...BORNES_DES_TRANSFORMATIONS };
 const VALEURS = {
   espece: [{ nom: "l'eau", valeur: 1 }, { nom: "le CO₂", valeur: 2 }, { nom: "le fer", valeur: 3 }, { nom: "le sucre", valeur: 4 }],
   dissous: [{ nom: "5,85 g de sel", valeur: 5.85 }, { nom: "11,7 g de sel", valeur: 11.7 }, { nom: "58,5 g de sel", valeur: 58.5 }, { nom: "9 g de sel", valeur: 9 }],
@@ -60,6 +67,7 @@ const VALEURS = {
   dihydrogene: [{ nom: "3 mol de H₂", valeur: 3 }, { nom: "2 mol de H₂", valeur: 2 }, { nom: "4 mol de H₂", valeur: 4 }],
   inconnu: [{ nom: "le verre A", valeur: 5 }, { nom: "le verre B", valeur: 3 }, { nom: "le verre C", valeur: 9 }, { nom: "le verre D", valeur: 14 }],
   fiole: [{ nom: "100 mL", valeur: 100 }, { nom: "50 mL", valeur: 50 }, { nom: "200 mL", valeur: 200 }],
+  ...VALEURS_DES_TRANSFORMATIONS,
 };
 const MESURABLES = {
   paquets: ["masse", "moles", "entites"],
@@ -69,6 +77,7 @@ const MESURABLES = {
   limitant: ["dioxygene", "eau", "limitant"],
   gamme: ["place", "encadre"],
   dilution: ["prelevement", "facteur", "fille"],
+  ...MESURABLES_DES_TRANSFORMATIONS,
 };
 
 // ---- Les calculs ----------------------------------------------------------------------
@@ -144,10 +153,12 @@ function ajuster(r, mode, s) {
   if (mode === "equation") return auCran(s, 11);
   if (mode === "limitant") return auCran(s, 6);
   if (mode === "dilution") return auCran(s, 9);
+  if (MODES_DES_TRANSFORMATIONS.includes(mode)) return auCran(s, cransDesTransformations(mode));
   return auCran(s, 5);
 }
 
 function mesures(r, mode, s) {
+  if (MODES_DES_TRANSFORMATIONS.includes(mode)) return mesuresDesTransformations(r, mode, s);
   const t = Math.min(1, Math.max(0, s));
   if (mode === "paquets" || mode === "molaire") {
     const masse = Math.round(t * 200), e = espece(r.espece), moles = masse / e.M, entites = moles * AVOGADRO;
@@ -364,6 +375,7 @@ function dessinerLaDilution(ctx, g, m, o) {
 }
 
 function dessiner(ctx, g, m, o) {
+  if (MODES_DES_TRANSFORMATIONS.includes(o.mode)) { dessinerLesTransformations(ctx, g, m, o); o.outils.ecrireLesLignes(ctx, m.lignes); return; }
   if (o.mode === "dilution") { dessinerLaDilution(ctx, g, m, o); o.outils.ecrireLesLignes(ctx, m.lignes); return; }
   ({ paquets: dessinerLaPesee, molaire: dessinerLaPesee, litre: dessinerLePot, equation: dessinerLEquation, limitant: dessinerLeBilan, gamme: dessinerLaGamme })[o.mode](ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);

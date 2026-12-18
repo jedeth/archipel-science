@@ -12,9 +12,16 @@
     douzaine5 « La recette exacte »    : ajuster une équation, lire ses proportions ;
     douzaine6 « Le pain qui manque »   : le réactif limitant, ce qui reste ;
     douzaine9 « La couleur qui dose »  : doser par une gamme de teintes.
+  Puis, le 18 décembre 2026, les trois étapes de première qui restaient (tranche P4b, PROCHAINE-TRANCHE.md
+  de 14 h 15), avec trois modes de plus du même atelier (src/ateliers/mondes/transformations.js) :
+    douzaine7  « Le carnet de bord »    : le tableau d'avancement et l'avancement maximal ;
+    douzaine8  « La goutte de trop »    : le titrage, la burette, l'équivalence ;
+    douzaine10 « Le volume du paquet »  : le volume molaire d'un gaz.
   La masse molaire et la concentration en mol/L (douzaine3, douzaine4) sont surtout du programme de
-  première : leurs fiches suivent leur carte, sans se dire de seconde. douzaine7, douzaine8 et
-  douzaine10 n'ont pas de carte : pas de fiche.
+  première : leurs fiches suivent leur carte, sans se dire de seconde.
+  L'origine des valeurs de P4b : l'équation ajustée est donnée (on l'admet) ; le volume de l'équivalence est
+  LU sur la burette, la concentration CALCULÉE ; le volume molaire, 22,4 L à 0 °C, vaut 24,0 L à 20 °C
+  (il croît avec la température en kelvins).
 
   Le fil de l'île : on compte des vis, des grains de riz, puis des atomes, toujours de la même
   façon : on pèse un petit nombre, on pèse le tas, on divise. Le paquet d'atomes du chimiste
@@ -80,6 +87,15 @@ const DIOXYGENE = (x = 200) => curseur("o", "le dioxygène", x);
 const DIHYDROGENE = { cle: "dihydrogene", nom: "Le dihydrogène" };
 const VERRE_INCONNU = curseur("g", "le verre inconnu");
 const INCONNU = { cle: "inconnu", nom: "Le verre inconnu" };
+// P4b (18 décembre 2026) : l'avancement x, de 0 à 2 mol ; la soude versée, de 0 à 20 mL ; le ballon, de 0 à 48 L
+// (24 L en x = 160).
+const AVANCEMENT = (x = 40) => curseur("x", "l'avancement x", x);
+const REACTIFS = { cle: "reactifs", nom: "Le départ" };
+const SOUDE_VERSEE = (x = 40) => curseur("b", "la soude versée", x);
+const BECHER = { cle: "solution", nom: "Le bécher" };
+const BALLON = (x = 40) => curseur("v", "le volume", x);
+const GAZ = { cle: "gaz", nom: "Le gaz" };
+const TEMPERATURE = { cle: "temperature", nom: "La température" };
 
 export const ETAPES = {
   // ---- Étape 1 (collège, seconde) : compter en pesant ---------------------------------------
@@ -677,6 +693,265 @@ export const ETAPES = {
       { mot: "Une gamme étalon", texte: "Des solutions de concentrations connues, du plus clair au plus foncé." },
       { mot: "Diluer", texte: "Ajouter de l'eau : la concentration baisse. 2 mL de sirop complétés à 10 mL, cinq fois moins concentré." },
       { mot: "Doser", texte: "Trouver la concentration d'une solution : ici, en l'encadrant entre deux teintes de la gamme." },
+    ],
+  },
+
+  // ---- Étape 7 (première, P4b, 18 décembre 2026) : le tableau d'avancement --------------------------
+  douzaine7: {
+    accroche: [
+      "La réaction 2 H₂ + O₂ donne 2 H₂O, déjà ajustée : chaque fois qu'elle tourne, 2 H₂ et 1 O₂ disparaissent, 2 H₂O apparaissent.",
+      "On part de 3 mol de dihydrogène et 1 mol de dioxygène. Le nombre de tours, compté en moles, s'appelle l'avancement x.",
+      "Jusqu'où x peut-il aller ?",
+    ],
+    figure: paillasse({ mole: { mode: "avancement" }, curseur: AVANCEMENT(), alt: "Le tableau d'avancement de 2 H₂ + O₂ donne 2 H₂O : au départ 3, 1 et 0 mol ; en cours 3 − 2x, 1 − x et 2x ; x vaut 0." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Jusqu'à 3 mol : il y a 3 mol de dihydrogène" },
+        { id: "b", texte: "Jusqu'à 1 mol : le dioxygène est alors épuisé" },
+        { id: "c", texte: "Jusqu'à 1,5 mol : la moitié du dihydrogène" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "À x = 3 mol, il faudrait 3 mol de dioxygène et 6 de dihydrogène. Le dioxygène tombe à zéro dès x = 1 mol : la réaction s'arrête là, et il reste 1 mol de dihydrogène.",
+        b: "Gagné. À x = 1 mol, le dioxygène vaut 1 − 1 = 0 : il est épuisé, c'est le réactif limitant. Le dihydrogène vaut 3 − 2 = 1 mol, et 2 mol d'eau se sont formées.",
+        c: "À x = 1,5 mol, le dihydrogène serait épuisé, mais le dioxygène vaudrait 1 − 1,5 : une quantité négative, impossible. Il s'épuise avant, à x = 1 mol.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire avancer x",
+        figure: paillasse({ mole: { mode: "avancement" }, curseur: AVANCEMENT(), alt: "Le tableau d'avancement et ses barres ; on fait avancer x de 0 à 2 mol, par 0,1 mol." }),
+        texte: "Glisse x de 0 à 2 mol. Le dihydrogène perd 2x, le dioxygène x, l'eau gagne 2x : c'est la ligne « en cours ». À x = 1 mol, le dioxygène tombe à zéro. Plus loin, le tableau écrit une quantité négative, en rouge : impossible.",
+      },
+      {
+        bouton: "Lire le tableau",
+        figure: { type: "tableau", entetes: ["", "2 H₂", "O₂", "2 H₂O"], lignes: [["au départ", "3", "1", "0"], ["en cours", "3 − 2x", "1 − x", "2x"], ["à la fin, x = 1", "1", "0", "2"]], alt: "Le tableau d'avancement. Au départ : 3, 1 et 0 mol. En cours : 3 − 2x, 1 − x, 2x. À la fin, pour x = 1 mol : 1, 0 et 2 mol." },
+        texte: "Une colonne par espèce, trois lignes. Pour trouver x max, on cherche quand chaque réactif tombe à zéro : 3 − 2x = 0 donne x = 1,5 ; 1 − x = 0 donne x = 1. Le plus petit gagne : x max = 1 mol. On le remplace dans la ligne « en cours » : c'est l'état final.",
+      },
+      {
+        bouton: "Changer le départ",
+        figure: paillasse({ mole: { mode: "avancement" }, curseur: AVANCEMENT(), reglages: [REACTIFS], alt: "Le tableau d'avancement, x qu'on fait avancer, et un réglage du départ : 3 H₂ et 1 O₂, 2 et 2, ou 4 et 2." }),
+        texte: "Change le départ. Avec 2 mol de chaque, le dihydrogène s'épuise à x = 1 mol et il reste 1 mol de dioxygène. Avec 4 mol et 2 mol, les deux s'épuisent ensemble à x = 2 mol : ce sont les proportions de l'équation.",
+      },
+    ],
+    aRefaire: "Prends 6 biscuits et 2 verres de lait : une collation, c'est 2 biscuits et 1 verre. Dessine le tableau, une colonne par ingrédient, et fais avancer x d'une collation à la fois. Quand faut-il s'arrêter, et que reste-t-il ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec 3 mol de dihydrogène et 1 mol de dioxygène, arrête x à l'avancement maximal.",
+        figure: paillasse({
+          mole: { mode: "avancement" }, curseur: AVANCEMENT(),
+          objectif: { corps: "x", mode: "arreter", mesure: { cle: "atteint", min: 1, max: 1 } },
+          alt: "Le tableau d'avancement de 3 mol de H₂ et 1 mol de O₂ ; x part de 0.",
+        }),
+        reussi: "Oui : x max = 1 mol. Le dioxygène est à zéro ; il reste 1 mol de dihydrogène, et 2 mol d'eau se sont formées.",
+        rate: "Cherche le cran où un réactif tombe juste à zéro, sans passer en dessous.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On part de 2 mol de dihydrogène et 2 mol de dioxygène. Lequel est le réactif limitant ?",
+        reponses: [
+          { id: "a", texte: "Aucun : il y en a autant de chacun" },
+          { id: "b", texte: "Le dihydrogène : il en faut deux par dioxygène" },
+          { id: "c", texte: "Le dioxygène : c'est lui qui brûle le reste" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Autant de chacun, mais l'équation en demande deux fois plus de dihydrogène. 2 − 2x = 0 donne x = 1 ; 2 − x = 0 donne x = 2. Le plus petit : le dihydrogène s'épuise le premier.",
+          b: "Oui. 2 − 2x = 0 donne x = 1 mol ; 2 − x = 0 donnerait x = 2 mol. Le dihydrogène s'épuise à x = 1 mol : c'est lui, le réactif limitant.",
+          c: "Le dioxygène a de la marge : il ne tomberait à zéro qu'à x = 2 mol. Le dihydrogène, lui, s'épuise dès x = 1 mol : c'est le réactif limitant.",
+        },
+      },
+      {
+        type: "nombre",
+        consigne: "Toujours 2 mol de dihydrogène et 2 mol de dioxygène au départ. Que reste-t-il de dioxygène à la fin, en moles ?",
+        attendu: 1,
+        unite: "mol",
+        reussi: "Oui : le dihydrogène s'épuise à x max = 1 mol. Il reste 2 − 1 = 1 mol de dioxygène, et 2 mol d'eau se sont formées.",
+        rate: "Trouve d'abord x max : quand le dihydrogène, 2 − 2x, tombe-t-il à zéro ?",
+        indices: {
+          "0": "Le dioxygène n'est pas épuisé : c'est le dihydrogène qui l'est, à x = 1 mol.",
+          "2": "Le dioxygène a réagi lui aussi : à x = 1 mol, il en a perdu 1.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'avancement x", texte: "Le nombre de fois que la réaction a tourné, en moles : chaque quantité change de x fois son coefficient." },
+      { mot: "Le tableau d'avancement", texte: "Une colonne par espèce et trois lignes : au départ, en cours, à la fin." },
+      { mot: "L'avancement maximal", texte: "La plus petite valeur de x qui annule un réactif : celui-là est le réactif limitant, et la réaction s'arrête." },
+    ],
+  },
+
+  // ---- Étape 8 (première, P4b) : le titrage ------------------------------------------------------
+  douzaine8: {
+    accroche: [
+      "Dans un bécher, 10 mL d'acide chlorhydrique de concentration inconnue, et quelques gouttes de bleu de bromothymol : la solution est jaune.",
+      "Au-dessus, une burette pleine de soude à 0,10 mol/L. Chaque goutte de soude détruit un peu d'acide.",
+      "Comment savoir combien d'acide il y avait ?",
+    ],
+    figure: paillasse({ mole: { mode: "titrage" }, curseur: SOUDE_VERSEE(), alt: "Une burette graduée de 0 à 20 mL, pleine de soude, au-dessus d'un bécher d'acide, jaune. Deux barres : l'acide restant, la soude en trop." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Verser jusqu'à ce que la couleur change, et lire la burette" },
+        { id: "b", texte: "Peser le bécher avant et après" },
+        { id: "c", texte: "Verser toute la burette, pour être sûr" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Tant qu'il reste de l'acide, le bleu de bromothymol est jaune ; quand la soude a détruit tout l'acide, il passe au vert. Le volume lu à cet instant, l'équivalence, dit combien d'acide il y avait.",
+        b: "La masse ne dit presque rien : l'eau formée et le sel restent dans le bécher. Ce qui compte, c'est le volume de soude versé à l'instant où l'acide disparaît : la couleur le montre.",
+        c: "Toute la burette dépasserait le but : après l'équivalence, la soude est en trop et la solution vire au bleu. Ce qui compte, c'est le volume versé à l'instant du virage, au vert.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser goutte à goutte",
+        figure: paillasse({ mole: { mode: "titrage" }, curseur: SOUDE_VERSEE(), alt: "La burette, le bécher qui change de couleur, et les deux barres ; on verse la soude de 0 à 20 mL, par 0,5 mL." }),
+        texte: "Verse la soude. Jaune : l'acide domine. À 12 mL tout juste, vert : la soude a détruit tout l'acide, c'est l'équivalence. Une goutte de plus, bleu : la soude est en trop. Le volume versé se lit sur la burette.",
+      },
+      {
+        bouton: "Calculer la concentration",
+        figure: { type: "tableau", entetes: ["", "la soude", "l'acide"], lignes: [["concentration", "0,10 mol/L, connue", "à trouver"], ["volume", "12 mL, lu", "10 mL, mesuré"], ["quantité", "0,10 × 12 = 1,2 mmol", "1,2 mmol"]], alt: "Un tableau. La soude : 0,10 mol/L, 12 mL lus, 1,2 mmol. L'acide : concentration à trouver, 10 mL mesurés, 1,2 mmol." },
+        texte: "À l'équivalence, l'acide et la soude ont réagi à quantités égales : une pour une, ici. C × V pour l'acide égale C × V pour la soude : C × 10 = 0,10 × 12, donc C = 0,12 mol/L. Le volume est lu sur la burette ; la concentration est calculée.",
+      },
+      {
+        bouton: "Changer de bécher",
+        figure: paillasse({ mole: { mode: "titrage" }, curseur: SOUDE_VERSEE(), reglages: [BECHER], alt: "La burette, le bécher, les barres, et un réglage du bécher : A, B ou C." }),
+        texte: "Change de bécher. B vire à 8 mL : 0,10 × 8 ÷ 10 = 0,08 mol/L. C vire à 15 mL : 0,15 mol/L. Plus il y a d'acide, plus il faut de soude pour l'atteindre.",
+      },
+    ],
+    aRefaire: "Avec un adulte, prépare du jus de chou rouge : une feuille hachée dans de l'eau chaude. Dans un verre, une cuillère de vinaigre et un peu de jus : c'est rose. Ajoute de l'eau au bicarbonate cuillère par cuillère, en comptant : à quelle cuillère la couleur bascule-t-elle ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis le bécher B et arrête la burette pile à l'équivalence.",
+        figure: paillasse({
+          mole: { mode: "titrage" }, curseur: SOUDE_VERSEE(), reglages: [BECHER],
+          objectif: { corps: "b", mode: "arreter", reglages: { solution: 2 }, mesure: { cle: "equivalence", min: 1, max: 1 } },
+          alt: "La burette et le réglage du bécher ; l'atelier s'ouvre sur le bécher A, la burette pleine.",
+        }),
+        reussi: "Oui : vert à 8 mL. Avant, jaune ; une goutte après, bleu.",
+        rate: "Cherche le vert : il vient juste avant le bleu.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le bécher B a viré à 8 mL de soude à 0,10 mol/L, pour 10 mL d'acide. Quelle est la concentration de l'acide, en mol/L ?",
+        attendu: 0.08,
+        unite: "mol/L",
+        calculatrice: true,
+        reussi: "Oui : C × 10 = 0,10 × 8, donc C = 0,8 ÷ 10 = 0,08 mol/L.",
+        rate: "À l'équivalence, les quantités sont égales : C × 10 = 0,10 × 8.",
+        indices: {
+          "0.8": "0,10 × 8 = 0,8 : ce sont des millimoles. Divise encore par les 10 mL d'acide.",
+          "0.125": "Tu as divisé à l'envers : C = 0,10 × 8 ÷ 10.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Avec le bécher A, un élève verse jusqu'au bleu franc, à 14 mL, et calcule avec 14 mL. Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est plus sûr : tout l'acide a réagi" },
+          { id: "b", texte: "Faux : l'équivalence est au vert, à 12 mL" },
+          { id: "c", texte: "Peu importe : le résultat est le même" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Tout l'acide avait réagi dès 12 mL, au vert. Les 2 mL de plus sont de la soude en trop : avec 14 mL, il trouverait 0,14 mol/L au lieu de 0,12.",
+          b: "Oui. L'équivalence est l'instant précis où l'acide disparaît : le vert, à 12 mL. Au-delà, la soude est en trop, et le calcul surestime la concentration.",
+          c: "Le résultat change : 0,10 × 14 ÷ 10 = 0,14 mol/L au lieu de 0,12. Il faut le volume du virage au vert, pas un volume au-delà.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Titrer", texte: "Trouver la concentration d'une solution en la faisant réagir avec une solution de concentration connue." },
+      { mot: "L'équivalence", texte: "L'instant où les réactifs ont réagi dans les proportions de l'équation : plus d'acide, et pas encore de soude en trop." },
+      { mot: "La burette", texte: "Un tube gradué, fermé par un robinet : on y lit le volume versé, au dixième de millilitre près." },
+    ],
+  },
+
+  // ---- Étape 10 (première, P4b) : le volume molaire ---------------------------------------------
+  douzaine10: {
+    accroche: [
+      "Trois ballons gonflés au même volume, dans la même pièce : l'un de dihydrogène, l'autre de dioxygène, le dernier de dioxyde de carbone.",
+      "Une molécule de dioxyde de carbone pèse vingt-deux fois plus qu'une molécule de dihydrogène.",
+      "Lequel des trois ballons contient le plus de molécules ?",
+    ],
+    figure: paillasse({ mole: { mode: "volume" }, curseur: BALLON(160), alt: "Un ballon de dihydrogène de 24 L, à 20 °C, et ses molécules en points." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le dihydrogène : ses molécules sont petites, on en tasse plus" },
+        { id: "b", texte: "Le dioxyde de carbone : c'est le plus lourd" },
+        { id: "c", texte: "Aucun : ils en contiennent autant" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "Dans un gaz, les molécules sont très loin les unes des autres : leur taille ne compte presque pas. Même volume, même température, même pression : même nombre de molécules, quel que soit le gaz.",
+        b: "Le ballon de dioxyde de carbone est le plus lourd parce que chaque molécule pèse plus, pas parce qu'il y en a plus. Même volume, même température, même pression : autant de molécules.",
+        c: "Gagné. Dans un gaz, les molécules sont si espacées que leur taille ne compte presque pas. Même volume, même température, même pression : même nombre de molécules. 24 L à 20 °C : une mole pour chacun.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Changer de gaz",
+        figure: paillasse({ mole: { mode: "volume" }, curseur: BALLON(160), reglages: [GAZ], alt: "Le ballon de 24 L et ses molécules, et un réglage du gaz : H₂, O₂ ou CO₂." }),
+        texte: "À 24 L et 20 °C, passe du dihydrogène au dioxygène, puis au dioxyde de carbone. La quantité de matière ne bouge pas : 1 mol. La masse, si : 2 g, 32 g, 44 g. Le volume compte les moles ; la masse dépend du gaz.",
+      },
+      {
+        bouton: "Faire varier le volume",
+        figure: paillasse({ mole: { mode: "volume" }, curseur: BALLON(), alt: "Le ballon de dihydrogène, qu'on gonfle de 0 à 48 L, et ses molécules en points." }),
+        texte: "Glisse le volume. 12 L : 0,5 mol ; 48 L : 2 mol. La quantité est proportionnelle au volume : n = V ÷ Vm. Vm = 24 L/mol est le volume molaire, ici à 20 °C, sous la pression de l'air.",
+      },
+      {
+        bouton: "Changer la température",
+        figure: paillasse({ mole: { mode: "volume" }, curseur: BALLON(160), reglages: [TEMPERATURE], alt: "Le ballon de 24 L, et un réglage de la température : 20 °C, 0 °C ou 100 °C." }),
+        texte: "Change la température. À 0 °C, le gaz se resserre : une mole n'occupe plus que 22,4 L, et les 24 L du ballon en contiennent davantage. À 100 °C, il faut 30,6 L par mole. Le volume molaire dépend de la température et de la pression, jamais du gaz.",
+      },
+    ],
+    aRefaire: "Avec un adulte : du vinaigre dans une bouteille, une cuillère de bicarbonate, et vite un ballon sur le goulot. Il se gonfle de dioxyde de carbone. Gonfle un autre ballon en soufflant, à la même taille, puis lâche-les ensemble : lequel tombe le plus vite ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis le dioxyde de carbone et règle le ballon sur 0,5 mol.",
+        figure: paillasse({
+          mole: { mode: "volume" }, curseur: BALLON(), reglages: [GAZ],
+          objectif: { corps: "v", mode: "arreter", reglages: { gaz: 3 }, mesure: { cle: "moles", min: 0.5, max: 0.5 } },
+          alt: "Le ballon et le réglage du gaz ; l'atelier s'ouvre sur le dihydrogène, le ballon vide.",
+        }),
+        reussi: "Oui : 12 L. Une demi-mole de dioxyde de carbone, 22 g. Une demi-mole de dihydrogène tiendrait dans les mêmes 12 L, et ne pèserait que 1 g.",
+        rate: "À 20 °C, une mole occupe 24 L : une demi-mole en occupe la moitié.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un ballon contient 6 L de gaz, à 20 °C, où Vm = 24 L/mol. Combien de moles contient-il ?",
+        attendu: 0.25,
+        unite: "mol",
+        reussi: "Oui : n = V ÷ Vm = 6 ÷ 24 = 0,25 mol, quel que soit le gaz.",
+        rate: "Divise le volume par le volume molaire.",
+        indices: {
+          "4": "Tu as divisé 24 par 6. C'est V ÷ Vm : 6 ÷ 24.",
+          "144": "Tu as multiplié. La quantité, c'est V ÷ Vm.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève dit : « Une mole de gaz occupe toujours 24 L. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste, quel que soit le gaz" },
+          { id: "b", texte: "Seulement à une température et une pression données" },
+          { id: "c", texte: "Faux : cela dépend du gaz" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Quel que soit le gaz, oui, mais pas quelles que soient les conditions : 24 L vaut à 20 °C sous la pression de l'air. À 0 °C, c'est 22,4 L ; à 100 °C, 30,6 L.",
+          b: "Oui. Le volume molaire ne dépend pas du gaz, mais de la température et de la pression : 22,4 L à 0 °C, 24 L à 20 °C, 30,6 L à 100 °C.",
+          c: "Justement non : dans les mêmes conditions, tous les gaz ont le même volume molaire. Ce qui le fait changer, ce sont la température et la pression.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le volume molaire Vm", texte: "Le volume d'une mole de gaz : le même pour tous les gaz, à température et pression données. Environ 24 L/mol à 20 °C." },
+      { mot: "Compter un gaz", texte: "Mesurer son volume, puis diviser par le volume molaire : n = V ÷ Vm." },
+      { mot: "La loi d'Avogadro", texte: "Des volumes égaux de gaz, dans les mêmes conditions, contiennent le même nombre de molécules." },
     ],
   },
 };

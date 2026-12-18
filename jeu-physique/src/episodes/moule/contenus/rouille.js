@@ -15,8 +15,12 @@
 
   Le fil de l'île : des réactions où quelque chose cède et quelque chose prend (le fer et le
   cuivre, les métaux et leur classement, la pile au citron, la rouille, le feu). Au collège, le
-  feu se raconte sans électrons : un combustible, le dioxygène de l'air, de la chaleur. Les
-  étapes du lycée (6 à 10) restent en construction.
+  feu se raconte sans électrons : un combustible, le dioxygène de l'air, de la chaleur.
+  Puis, le 18 décembre 2026, deux étapes de première (tranche P4b, PROCHAINE-TRANCHE.md de 14 h 15) :
+    rouille6 « Le voleur d'électrons » : oxydant et réducteur, le clou de rouille1 relu en électrons ;
+    rouille7 « Les demi-équations »    : écrire chaque moitié de l'échange, multiplier, additionner, dans
+      un mode du monde de la mole (src/ateliers/mondes/transformations.js, mode « demi »). On admet les
+      couples donnés. Les étapes 8 à 10 restent en construction.
 
   Aucune flamme dans « à refaire » (MOULE.md, § 4) : la bougie ne brûle que dans les dessins.
   Les films sont écrits par imageDeLaBougie(), imageDuClou() et imageDesTubes(), une image par instant.
@@ -151,6 +155,16 @@ const LE_CLASSEMENT = {
     + '<text class="petit" x="86" y="30" text-anchor="end">cède</text><text class="petit" x="86" y="43" text-anchor="end">facilement</text>'
     + '<text class="petit" x="86" y="150" text-anchor="end">garde ses</text><text class="petit" x="86" y="163" text-anchor="end">électrons</text>',
 };
+
+// L'atelier des demi-équations (rouille7, P4b) : le monde de la mole, mode « demi » ; le curseur essaie les
+// multiplicateurs des deux demi-équations, de 1 × 1 à 3 × 3.
+function bain(mole, alt, reglages, objectif) {
+  const figure = { type: "atelier", monde: "mole", vue: [320, 280], mole, corps: [{ id: "k", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "les multiplicateurs" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const ECHANGE = { cle: "echange", nom: "L'échange" };
 
 // Une flèche de (x1, y1) à (x2, y2), la pointe à l'arrivée.
 function fleche(x1, y1, x2, y2) {
@@ -726,6 +740,175 @@ export const ETAPES = {
       { mot: "La combustion", texte: "Une réaction avec le dioxygène de l'air, qui dégage de la chaleur. Le bois, le gaz, l'essence, la cire d'une bougie donnent du dioxyde de carbone et de l'eau." },
       { mot: "Le triangle du feu", texte: "Un combustible, le dioxygène, et assez de chaleur pour démarrer. Enlève l'une des trois, et le feu s'éteint." },
       { mot: "Combustible et comburant", texte: "Le combustible, c'est ce qui brûle : le bois, la cire, le gaz. Le dioxygène ne brûle pas : il fait brûler, c'est le comburant." },
+    ],
+  },
+
+  // ---- Étape 6 (première, P4b, 18 décembre 2026) : oxydant et réducteur ----------------------------
+  rouille6: {
+    accroche: [
+      "Un clou de fer plongé dans une solution bleue d'ions cuivre se couvre de cuivre rouge, et la solution pâlit.",
+      "Au fond, ce sont des électrons qui passent d'une espèce à l'autre.",
+      "Qui donne les électrons : le fer, ou l'ion cuivre ?",
+    ],
+    figure: { type: "dessin", vue: [300, 190], svg: imageDuClou(0), alt: "Le clou, une colonne d'atomes de fer, et des ions cuivre Cu²⁺ dans l'eau ; l'un d'eux s'approche du clou." },
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le fer" },
+        { id: "b", texte: "L'ion cuivre" },
+        { id: "c", texte: "Aucun : ils échangent des atomes" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Chaque atome de fer cède deux électrons et part dans l'eau en ion Fe²⁺ ; chaque ion Cu²⁺ les capte et se dépose en cuivre. Le fer est le réducteur, l'ion cuivre l'oxydant.",
+        b: "L'ion cuivre, lui, les prend : Cu²⁺ capte deux électrons et devient du cuivre métal. C'est le fer qui les cède, et part en ion Fe²⁺. Le fer est le réducteur ; l'ion cuivre, l'oxydant.",
+        c: "Les atomes restent ce qu'ils sont : le fer reste du fer, le cuivre du cuivre. Ce qui passe, ce sont deux électrons, du fer vers l'ion cuivre. Le fer est le réducteur, l'ion cuivre l'oxydant.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Regarder de très près",
+        figure: {
+          type: "film",
+          vue: [300, 190],
+          duree: 5000,
+          images: Array.from({ length: 10 }, (_, i) => imageDuClou(i)),
+          legendes: LEGENDES_DU_CLOU,
+          alt: "Le clou et les ions cuivre. Deux électrons passent d'un atome de fer à un ion cuivre : le cuivre se dépose, le fer part dans l'eau en ion Fe²⁺.",
+        },
+        texte: "Un ion cuivre touche le clou : deux électrons quittent un atome de fer et passent à l'ion. L'ion Cu²⁺ devient du cuivre, Cu : il a capté, il est réduit. Le fer, Fe, devient Fe²⁺ : il a cédé, il est oxydé.",
+      },
+      {
+        bouton: "Nommer les rôles",
+        figure: { type: "tableau", entetes: ["l'espèce", "ce qu'elle fait", "son rôle", "ce qui lui arrive"], lignes: [["Fe", "cède 2 électrons", "le réducteur", "oxydé en Fe²⁺"], ["Cu²⁺", "capte 2 électrons", "l'oxydant", "réduit en Cu"]], alt: "Un tableau. Le fer cède 2 électrons : c'est le réducteur, il est oxydé en Fe²⁺. L'ion cuivre capte 2 électrons : c'est l'oxydant, il est réduit en cuivre." },
+        texte: "Le réducteur cède les électrons, l'oxydant les capte. Attention aux mots : le réducteur est oxydé, l'oxydant est réduit. Pour s'en souvenir : l'oxydant oxyde son partenaire, en lui prenant ses électrons.",
+      },
+      {
+        bouton: "Changer de partenaire",
+        figure: bain({ mode: "demi" }, "Deux demi-équations, les électrons cédés par le réducteur et captés par l'oxydant, et un réglage de l'échange : Zn et Cu²⁺, Cu et Ag⁺, Al et Cu²⁺.", [ECHANGE]),
+        texte: "Passe de Zn et Cu²⁺ à Cu et Ag⁺. Face au zinc, l'ion cuivre capte les électrons : oxydant. Face aux ions argent, le cuivre métal les cède : réducteur, et le fil se couvre d'argent. Oxydant ou réducteur, c'est un rôle : il dépend du partenaire.",
+      },
+    ],
+    aRefaire: "Avec un adulte : tapisse un bol de papier d'aluminium, verse de l'eau très chaude, une cuillère de bicarbonate et une de sel, et plonge une cuillère en argent noircie qui touche l'aluminium. Elle s'éclaircit. Qui cède les électrons : l'aluminium, ou le noir de la cuillère ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis l'échange où le cuivre métal est le réducteur. Combien de ses partenaires faut-il pour capter ses électrons ? Trouve-le au curseur.",
+        figure: bain({ mode: "demi" }, "Les demi-équations, les rôles et le réglage de l'échange ; l'atelier s'ouvre sur le zinc et l'ion cuivre.", [ECHANGE], { corps: "k", mode: "arreter", reglages: { echange: 2 }, mesure: { cle: "equilibre", min: 1, max: 1 } }),
+        reussi: "Oui : Cu et Ag⁺. Le cuivre cède 2 électrons, chaque ion argent en capte 1 : il en faut deux. Ici, le cuivre est le réducteur, l'ion argent l'oxydant.",
+        rate: "Le cuivre métal cède ses électrons à un ion qui les capte plus volontiers que lui : l'ion argent.",
+      },
+      {
+        type: "ranger",
+        consigne: "Le zinc chasse le cuivre de ses ions ; le cuivre chasse l'argent des siens. Range ces trois métaux, de celui qui cède le plus volontiers ses électrons à celui qui les cède le moins.",
+        elements: [
+          { id: "a", texte: "Le cuivre" },
+          { id: "b", texte: "L'argent" },
+          { id: "c", texte: "Le zinc" },
+        ],
+        ordre: ["c", "a", "b"],
+        reussi: "Oui : le zinc cède au cuivre, le cuivre cède à l'argent. Le zinc est le meilleur réducteur des trois, l'argent le moins bon.",
+        rate: "Celui qui chasse l'autre de ses ions est celui qui cède ses électrons.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève dit : « Le cuivre est un oxydant. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste, toujours" },
+          { id: "b", texte: "Faux : le cuivre est toujours un réducteur" },
+          { id: "c", texte: "Cela dépend de son partenaire" },
+        ],
+        bonne: "c",
+        relectures: {
+          a: "Pas toujours. Face au zinc, l'ion cuivre capte des électrons : il est oxydant. Mais face aux ions argent, le cuivre métal en cède : il est réducteur.",
+          b: "Pas toujours non plus. Face aux ions argent, le cuivre cède ses électrons : réducteur. Face au zinc, l'ion cuivre les capte : oxydant.",
+          c: "Oui. L'ion cuivre est oxydant face au zinc ; le cuivre métal est réducteur face aux ions argent. Oxydant et réducteur sont des rôles, pas des étiquettes.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le réducteur", texte: "L'espèce qui cède des électrons ; elle est oxydée." },
+      { mot: "L'oxydant", texte: "L'espèce qui capte des électrons ; elle est réduite." },
+      { mot: "Une oxydoréduction", texte: "Un transfert d'électrons : le réducteur d'un couple les donne à l'oxydant d'un autre." },
+    ],
+  },
+
+  // ---- Étape 7 (première, P4b) : les demi-équations ----------------------------------------------
+  rouille7: {
+    accroche: [
+      "Le zinc cède deux électrons à l'ion cuivre. Zn donne Zn²⁺ + 2 e⁻ ; Cu²⁺ + 2 e⁻ donne Cu. Chaque moitié de l'échange est une demi-équation.",
+      "L'aluminium, lui, cède trois électrons, quand l'ion cuivre n'en capte que deux.",
+      "Comment écrire l'échange entre l'aluminium et l'ion cuivre ?",
+    ],
+    figure: bain({ mode: "demi" }, "Les demi-équations du zinc et de l'ion cuivre, chacune multipliée par 1 ; les électrons cédés et captés, en points ; leur somme."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Al + Cu²⁺ donne Al³⁺ + Cu : un électron se perd en route" },
+        { id: "b", texte: "2 Al + 3 Cu²⁺ donne 2 Al³⁺ + 3 Cu" },
+        { id: "c", texte: "Impossible : trois et deux ne vont pas ensemble" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Un électron ne se perd pas : ceux que cède le réducteur, l'oxydant les capte tous. 3 cédés, 2 captés : il faut multiplier. 2 Al cèdent 6 électrons, 3 Cu²⁺ en captent 6.",
+        b: "Gagné. On multiplie chaque demi-équation pour que les électrons cédés égalent les électrons captés : 2 × 3 = 3 × 2 = 6. On additionne : les 6 électrons s'annulent.",
+        c: "Trois et deux vont ensemble dès qu'on multiplie : 2 × 3 = 3 × 2 = 6. Deux aluminiums cèdent six électrons, trois ions cuivre les captent : 2 Al + 3 Cu²⁺ donne 2 Al³⁺ + 3 Cu.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Additionner deux demi-équations",
+        figure: bain({ mode: "demi" }, "Les demi-équations du zinc et de l'ion cuivre ; le curseur essaie les multiplicateurs de chacune, de 1 à 3."),
+        texte: "Zinc et ion cuivre : 2 électrons cédés, 2 captés. On additionne les deux demi-équations ; les électrons, présents des deux côtés, s'annulent : Zn + Cu²⁺ donne Zn²⁺ + Cu. Glisse le curseur : 2 et 2, c'est la même équation, doublée.",
+      },
+      {
+        bouton: "Écrire une demi-équation",
+        figure: { type: "tableau", entetes: ["le pas", "le couple Al³⁺ / Al"], lignes: [["les deux espèces", "Al³⁺ et Al"], ["les atomes", "un Al de chaque côté"], ["les charges", "3 charges + : 3 e⁻"], ["la demi-équation", "Al³⁺ + 3 e⁻ ⇌ Al"]], alt: "Un tableau en quatre pas pour le couple Al³⁺ / Al : les espèces, les atomes, les charges, et la demi-équation Al³⁺ + 3 e⁻ ⇌ Al." },
+        texte: "Une demi-équation se fait en trois pas : écrire l'oxydant et le réducteur du couple, équilibrer les atomes, puis les charges avec des électrons. Al³⁺ porte trois charges + : il lui faut 3 e⁻ pour devenir Al. Les couples sont donnés : on les admet.",
+      },
+      {
+        bouton: "Avec l'argent",
+        figure: bain({ mode: "demi" }, "Les demi-équations, le curseur des multiplicateurs, et un réglage de l'échange : Zn et Cu²⁺, Cu et Ag⁺, Al et Cu²⁺.", [ECHANGE]),
+        texte: "Choisis Cu et Ag⁺. Le cuivre cède 2 électrons, l'ion argent n'en capte qu'un : il faut 2 Ag⁺ pour 1 Cu. Cu + 2 Ag⁺ donne Cu²⁺ + 2 Ag.",
+      },
+    ],
+    aRefaire: "Sur une feuille, écris les demi-équations du fer (Fe²⁺ / Fe, deux électrons) et de l'argent (Ag⁺ / Ag, un électron). Par combien multiplier chacune ? Écris l'équation complète, puis vérifie : autant de charges + de chaque côté ?",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis l'aluminium et l'ion cuivre, et trouve les multiplicateurs qui font s'annuler les électrons.",
+        figure: bain({ mode: "demi" }, "Les demi-équations et le réglage de l'échange ; l'atelier s'ouvre sur le zinc et l'ion cuivre.", [ECHANGE], { corps: "k", mode: "arreter", reglages: { echange: 3 }, mesure: { cle: "equilibre", min: 1, max: 1 } }),
+        reussi: "Oui : 2 et 3. Six électrons cédés, six captés : 2 Al + 3 Cu²⁺ donne 2 Al³⁺ + 3 Cu.",
+        rate: "Cherche un nombre d'électrons que 3 et 2 divisent tous les deux.",
+      },
+      {
+        type: "nombre",
+        consigne: "Al donne Al³⁺ + 3 e⁻ ; Ag⁺ + e⁻ donne Ag. Combien d'ions argent faut-il pour un atome d'aluminium ?",
+        attendu: 3,
+        reussi: "Oui : l'aluminium cède 3 électrons, chaque ion argent en capte 1. Al + 3 Ag⁺ donne Al³⁺ + 3 Ag.",
+        rate: "Combien d'électrons l'aluminium cède-t-il, et combien un ion argent en capte-t-il ?",
+        indices: {
+          "1": "Un seul ion argent ne capte qu'un électron ; l'aluminium en cède trois.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève écrit : « Al + Cu²⁺ donne Al³⁺ + Cu ». Il y a un aluminium et un cuivre de chaque côté. Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : les atomes sont équilibrés" },
+          { id: "b", texte: "Faux : les charges ne le sont pas, 2+ à gauche, 3+ à droite" },
+          { id: "c", texte: "Faux : il manque de l'oxygène" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Les atomes, oui ; les charges, non : 2+ à gauche, 3+ à droite. Les électrons ne s'annulent pas, 3 cédés pour 2 captés. Il faut 2 Al + 3 Cu²⁺ donne 2 Al³⁺ + 3 Cu.",
+          b: "Oui. 2+ d'un côté, 3+ de l'autre : un électron manquerait. On multiplie pour avoir 6 électrons de chaque côté : 2 Al + 3 Cu²⁺ donne 2 Al³⁺ + 3 Cu, 6+ de chaque côté.",
+          c: "Aucun oxygène ne participe à cet échange : seuls des électrons passent. Ce qui ne va pas, ce sont les charges, 2+ à gauche, 3+ à droite.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Une demi-équation", texte: "Le don ou la prise d'électrons d'un couple : Ox + n e⁻ ⇌ Red." },
+      { mot: "Équilibrer les électrons", texte: "Multiplier chaque demi-équation pour que les électrons cédés égalent les électrons captés." },
+      { mot: "L'équation complète", texte: "La somme des deux demi-équations : les électrons s'y annulent, ils n'apparaissent plus." },
     ],
   },
 };

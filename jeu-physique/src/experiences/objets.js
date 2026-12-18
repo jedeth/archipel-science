@@ -41,6 +41,10 @@ export const OBJETS = {
   "sel": ["du sel", "cuisine"],
   "sucre-en-morceaux": ["des morceaux de sucre", "cuisine"],
   "huile": ["un peu d'huile", "cuisine"],
+  // P4b (18 décembre 2026) : le carnet de bord des collations, l'étiquette d'énergie, la cuillère en argent.
+  "biscuits": ["un paquet de biscuits", "cuisine"],
+  "papier-d-aluminium": ["du papier d'aluminium", "cuisine"],
+  "cuillere-en-argent": ["une cuillère en argent noircie", "placard"],
   "sirop": ["un fond de sirop", "cuisine"],
   "citron": ["un citron", "cuisine"],
   "vinaigre": ["du vinaigre", "cuisine"],
