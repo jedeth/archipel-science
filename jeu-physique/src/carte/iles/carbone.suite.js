@@ -1,18 +1,11 @@
 /*
   ÎLE « LES CHAÎNES DE CARBONE » — LES LIGNES DE LA CARTE, SUITE
   Pas d'étape du primaire : les étapes en construction (la première, du collège, se joue depuis
-  le 14 décembre 2026 : son résumé est passé dans carbone.js).
+  le 14 décembre 2026 : son résumé est passé dans carbone.js ; les étapes 2 à 5, de première, depuis
+  le 18 décembre 2026, P4a : leurs résumés aussi).
   L'île est entrée sur la carte le 6 décembre 2026, avec sa carte du collège.
 */
 export const RESUMES = {
-  // Étape 2, « Un, deux, trois, quatre »
-  carbone2: "Un carbone : le méthane, le gaz de ville. Deux : l'éthane. Trois : le propane. Quatre : le butane du briquet. Que change une chaîne plus longue ? Trouve pourquoi le butane est liquide dans le briquet et gazeux dès qu'il sort.",
-  // Étape 3, « Les mêmes pièces, un autre meuble »
-  carbone3: "Quatre carbones et dix hydrogènes : tu peux les assembler en ligne, ou en Y. Même formule, deux molécules, deux odeurs, deux températures d'ébullition. Combien de façons différentes pour cinq carbones ? Dessine-les toutes.",
-  // Étape 4, « L'écriture rapide »
-  carbone4: "Dessiner chaque hydrogène prend un temps fou. Les chimistes écrivent CH₃, puis des zigzags où chaque coin est un carbone et où les hydrogènes se devinent. Peux-tu lire une molécule écrite en zigzag, et retrouver sa formule ?",
-  // Étape 5, « Le petit bout qui change tout »
-  carbone5: "Prends une chaîne de carbones et accroche-lui un OH au bout : c'est un alcool. Un COOH : un acide, celui du vinaigre. Le même squelette, un petit groupe en plus, et tout change. Quels groupes reconnais-tu sur la bouteille de parfum ?",
   // Étape 6, « L'odeur de banane »
   carbone6: "Un alcool et un acide chauffés ensemble, et il sort une odeur de banane, ou d'ananas, ou de poire. Ces molécules s'appellent des esters. Quelle paire donne quelle odeur ? Et pourquoi la banane du supermarché sent-elle pareil ?",
   // Étape 7, « Le savon »

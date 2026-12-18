@@ -5,7 +5,8 @@
   jouent depuis le 14 décembre 2026 (elles manquaient au parcours de physique-chimie de la seconde,
   la troisième aussi à celui de la 4e) : leurs résumés (ceux écrits avec les cartes, tels quels) et
   leurs pictogrammes sont ici ; puis, le même jour, ceux de quatre étapes de la seconde, tableau7 à
-  tableau10 (le résumé du sel accordé à sa fiche). Le résumé de tableau11 est dans tableau.suite.js.
+  tableau10 (le résumé du sel accordé à sa fiche). Puis tableau11, de première, depuis le 18 décembre 2026
+  (P4a) : son résumé (celui écrit avec la carte, tel quel) et son pictogramme sont ici aussi.
 */
 export const RESUMES = {
   // Étape 1, « Presque rien dedans »
@@ -28,6 +29,8 @@ export const RESUMES = {
   tableau9: "Le sodium donne un électron, le chlore le prend : chacun est content, et les deux ions, l'un positif, l'autre négatif, s'attirent. Le sel de table est né. Dans un grain, combien d'ions chlorure pour un ion sodium ? Et pourquoi fond-il si haut ?",
   // Étape 10, « Les faux jumeaux » (jouable le 14 décembre 2026)
   tableau10: "Deux atomes de carbone, même numéro, même chimie, et pourtant l'un est plus lourd que l'autre. Qu'est-ce qui diffère dans leur noyau ? Ces jumeaux s'appellent des isotopes, et l'un des deux sert à dater les momies.",
+  // Étape 11, « Qui tire le plus fort ? »
+  tableau11: "Dans une molécule d'eau, l'oxygène et les hydrogènes partagent des électrons, mais pas à parts égales : l'oxygène tire plus fort. Qu'est-ce que ça change ? Trouve dans le tableau les éléments les plus gourmands, et ceux qui lâchent tout.",
 };
 
 export const PICTOS = {
@@ -51,4 +54,6 @@ export const PICTOS = {
   tableau9: '<rect class="c" x="2" y="2" width="20" height="20"/><circle class="e" cx="7" cy="7" r="3"/><circle class="p" cx="17" cy="7" r="2"/><circle class="p" cx="7" cy="17" r="2"/><circle class="e" cx="17" cy="17" r="3"/>',
   // Deux noyaux jumeaux, l'un plus gros.
   tableau10: '<circle class="p" cx="6" cy="12" r="2"/><circle class="c" cx="8" cy="10" r="2"/><circle class="p" cx="8" cy="14" r="2"/><circle class="p" cx="16" cy="12" r="2"/><circle class="c" cx="18" cy="9.5" r="2"/><circle class="p" cx="18" cy="14.5" r="2"/><circle class="c" cx="20.5" cy="12" r="2"/><circle class="c" cx="15" cy="16" r="2"/>',
+  // Deux atomes liés : le petit hydrogène, le gros atome qui tire, et la paire d'électrons penchée vers lui.
+  tableau11: '<circle class="c" cx="5" cy="12" r="3"/><path class="t" d="M8 12h4"/><circle class="p" cx="17" cy="12" r="5.5"/><circle class="e" cx="11" cy="9.5" r="1.3"/><circle class="e" cx="11" cy="14.5" r="1.3"/>',
 };
