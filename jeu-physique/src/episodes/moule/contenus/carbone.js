@@ -8,6 +8,13 @@
   Et le même jour, un talon de seconde qui reçoit son étape, dans le MONDE DE L'ATOME
   (src/ateliers/mondes/atome.js, mode lewis) :
     carbone12 « Des points et des traits » : le schéma de Lewis, doublets liants et non liants.
+  Puis, le 17 décembre 2026 (PROCHAINE-TRANCHE.md de 20 h 15, P4a de la première), dans le même monde,
+  les modes du « bloc structure » (src/ateliers/mondes/molecules.js) :
+    carbone2 « Un, deux, trois, quatre »             : les alcanes, CₙH₂ₙ₊₂ ;
+    carbone3 « Les mêmes pièces, un autre meuble »   : les isomères ;
+    carbone4 « L'écriture rapide »                   : les formules semi-développée et topologique ;
+    carbone5 « Le petit bout qui change tout »       : les groupes caractéristiques.
+  On y admet, comme au collège, que chaque carbone veut quatre liaisons.
 
   Le fil de l'île : des atomes aimantés, chacun avec ses bras (le carbone quatre, l'oxygène deux,
   l'hydrogène un), qu'on assemble sans laisser un bras libre. Les carbones se tiennent entre eux :
@@ -93,6 +100,21 @@ function atelierDeLewis({ molecule, x = 40, reglages, objectif, alt }) {
   if (reglages !== undefined) figure.reglages = reglages;
   if (objectif !== undefined) figure.objectif = objectif;
   return figure;
+}
+
+// Le bloc structure (carbone2 à carbone5, 17 décembre 2026) : le monde de l'atome, ses modes « alcanes »,
+// « isomeres », « ecritures », « groupes ». La glissière va de x = 40 à x = 280, un cran par molécule.
+function lesMolecules({ mode, choisis = {}, x = 40, nom = "la chaîne", reglages, objectif, alt }) {
+  const figure = { type: "atelier", monde: "atome", vue: [320, 280], atome: { mode, ...choisis }, corps: [{ id: "c", forme: "disque", x, y: 256, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+// Une ligne brisée de n carbones, pour lire une formule topologique.
+function zigzag(n) {
+  const pts = Array.from({ length: n }, (_, i) => [40 + i * (240 / (n - 1)), i % 2 ? 40 : 70]);
+  return { type: "dessin", vue: [320, 110], alt: "Une ligne brisée de " + (n - 1) + " segments, en zigzag, sans aucune lettre.",
+    svg: '<path class="t epais" d="M' + pts.map(([x, y]) => x + " " + y).join("L") + '"/>' };
 }
 
 export const ETAPES = {
@@ -267,6 +289,275 @@ export const ETAPES = {
       { mot: "Le doublet liant", texte: "Deux électrons mis en commun par deux atomes : un trait entre eux, une liaison." },
       { mot: "Le doublet non liant", texte: "Deux électrons qui restent à un seul atome : un trait collé à lui." },
       { mot: "L'octet", texte: "Huit électrons autour d'un atome, comme le gaz noble le plus proche ; deux pour l'hydrogène, le duet." },
+    ],
+  },
+
+  // ---- La première : le bloc structure (17 décembre 2026, P4a) ---------------------------------
+  carbone2: {
+    accroche: [
+      "Le carbone fait quatre liaisons, l'hydrogène une seule.",
+      "Le méthane, CH₄ : un carbone, quatre hydrogènes autour.",
+      "Si on met deux carbones bout à bout, combien d'hydrogènes faut-il ?",
+    ],
+    figure: lesMolecules({ mode: "alcanes", alt: "Le méthane développé : un carbone et ses quatre hydrogènes ; le curseur allonge la chaîne." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Huit : deux fois quatre" },
+        { id: "b", texte: "Six" },
+        { id: "c", texte: "Quatre, comme le méthane" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Chaque carbone a quatre liaisons, mais l'une d'elles le relie à l'autre carbone : il ne lui reste que trois places pour des hydrogènes. 3 + 3 = 6 : C₂H₆, l'éthane.",
+        b: "Gagné. Une liaison de chaque carbone sert à tenir l'autre : il reste trois hydrogènes par carbone. C₂H₆, l'éthane.",
+        c: "Avec quatre hydrogènes, les deux carbones n'auraient pas leurs quatre liaisons chacun. Compte les places libres : trois sur chaque carbone.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Allonger la chaîne",
+        figure: lesMolecules({ mode: "alcanes", alt: "L'atelier des alcanes : le curseur allonge la chaîne d'un carbone à huit." }),
+        texte: "Glisse : un carbone de plus à chaque cran. Celui qu'on ajoute prend une place à son voisin, et apporte trois places à lui : la chaîne gagne deux hydrogènes à chaque carbone. Le compteur compte les H sur le dessin.",
+      },
+      {
+        bouton: "Le tableau des alcanes",
+        figure: { type: "tableau", entetes: ["n", "nom", "formule"], lignes: [["1", "méthane", "CH₄"], ["2", "éthane", "C₂H₆"], ["3", "propane", "C₃H₈"], ["4", "butane", "C₄H₁₀"]], alt: "Un tableau. 1 carbone : méthane, CH₄. 2 : éthane, C₂H₆. 3 : propane, C₃H₈. 4 : butane, C₄H₁₀." },
+        texte: "Les hydrogènes : 4, 6, 8, 10. Deux de plus à chaque carbone, et deux de plus que le double : CₙH₂ₙ₊₂. Méth-, éth-, prop-, but- disent le nombre de carbones ; la fin, -ane, dit la famille.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Allonge la chaîne jusqu'à l'alcane qui a douze hydrogènes.",
+        figure: lesMolecules({ mode: "alcanes", objectif: { corps: "c", mode: "arreter", mesure: { cle: "hydrogenes", min: 12, max: 12 } }, alt: "L'atelier des alcanes : la chaîne commence au méthane." }),
+        reussi: "Oui : cinq carbones, douze hydrogènes, C₅H₁₂, le pentane. 2 × 5 + 2 = 12.",
+        rate: "Compte les hydrogènes du compteur : il en faut 12. Avec n carbones, il y en a 2n + 2.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un alcane a six carbones. Combien a-t-il d'hydrogènes ?",
+        attendu: 14,
+        reussi: "Oui : 2 × 6 + 2 = 14. C₆H₁₄, l'hexane.",
+        rate: "Un alcane de n carbones a 2n + 2 hydrogènes.",
+        indices: { "12": "Tu as fait 2 × 6. N'oublie pas les deux hydrogènes des bouts : + 2.", "24": "Tu as fait 4 × 6 : mais chaque carbone en tient un ou deux autres, il ne garde pas ses quatre places pour des H." },
+      },
+      {
+        type: "choix",
+        consigne: "Quel est le nom de l'alcane C₃H₈ ?",
+        reponses: [{ id: "a", texte: "Le propane" }, { id: "b", texte: "Le butane" }, { id: "c", texte: "Le méthane" }],
+        bonne: "a",
+        relectures: {
+          a: "Oui : trois carbones, prop-, et la fin -ane : le propane, le gaz des cuisinières.",
+          b: "Le butane a quatre carbones, C₄H₁₀. Trois carbones, c'est prop- : le propane.",
+          c: "Le méthane n'a qu'un carbone, CH₄. Trois carbones : le propane.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un alcane", texte: "Une chaîne de carbones complétée d'hydrogènes, chaque carbone à quatre liaisons simples. Formule CₙH₂ₙ₊₂." },
+      { mot: "Le préfixe", texte: "Le début du nom dit le nombre de carbones : méth- 1, éth- 2, prop- 3, but- 4, pent- 5, hex- 6." },
+    ],
+  },
+
+  carbone3: {
+    accroche: [
+      "Quatre carbones, dix hydrogènes : C₄H₁₀, le butane.",
+      "Les carbones se tiennent en ligne.",
+      "Peut-on assembler les mêmes quatorze atomes autrement ?",
+    ],
+    figure: lesMolecules({ mode: "isomeres", nom: "la forme", alt: "Le squelette du butane : quatre carbones en ligne ; le curseur change la forme." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non, la formule fixe la molécule" },
+        { id: "b", texte: "Oui, en ramifiant la chaîne" },
+        { id: "c", texte: "Oui, mais il faut un atome de plus" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La formule brute ne dit que le compte des atomes, pas leur enchaînement. Avec quatre carbones, on peut faire une ligne, ou une ligne de trois avec une branche au milieu.",
+        b: "Gagné. Trois carbones en ligne et le quatrième en branche : le 2-méthylpropane. Même formule C₄H₁₀, autre molécule : ce sont des isomères.",
+        c: "Pas besoin d'un atome de plus : les mêmes quatorze atomes suffisent, autrement enchaînés. Même formule, autre molécule.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Passer d'un isomère à l'autre",
+        figure: lesMolecules({ mode: "isomeres", nom: "la forme", alt: "L'atelier des isomères : le curseur passe du butane au 2-méthylpropane." }),
+        texte: "Glisse : le butane, puis le 2-méthylpropane. Le compteur compte les carbones et les hydrogènes : les mêmes. Seul change l'enchaînement : droit, ou ramifié. Les H ne sont pas dessinés, chaque carbone a quand même ses quatre liaisons.",
+      },
+      {
+        bouton: "Avec cinq carbones",
+        figure: lesMolecules({ mode: "isomeres", nom: "la forme", reglages: [{ cle: "brute", nom: "La formule brute" }], alt: "Le même atelier, avec un réglage de la formule brute : C₄H₁₀ ou C₅H₁₂." }),
+        texte: "Passe à C₅H₁₂ et glisse. Trois isomères : le pentane en ligne, le 2-méthylbutane, une branche, et le 2,2-diméthylpropane, deux branches sur le même carbone. Plus la chaîne est longue, plus il y a de façons de l'enchaîner.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec C₅H₁₂, trouve l'isomère qui a deux branches.",
+        figure: lesMolecules({ mode: "isomeres", choisis: { brute: 5 }, nom: "la forme", objectif: { corps: "c", mode: "arreter", mesure: { cle: "ramifications", min: 2, max: 2 } }, alt: "L'atelier des isomères de C₅H₁₂ : le pentane, en ligne." }),
+        reussi: "Oui : le 2,2-diméthylpropane, un carbone au centre tenant les quatre autres. Toujours C₅H₁₂ : cinq carbones, douze hydrogènes.",
+        rate: "Le compteur dit « ramifié » et le nombre de branches : il en faut deux.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le 2-méthylbutane est un isomère du pentane, C₅H₁₂. Combien a-t-il d'hydrogènes ?",
+        attendu: 12,
+        reussi: "Oui : douze. Des isomères ont la même formule brute, donc le même compte d'atomes.",
+        rate: "Des isomères ont exactement la même formule brute que celle du pentane.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On dessine le butane en ligne, puis le même, retourné tête en bas. Est-ce un isomère ?",
+        reponses: [
+          { id: "a", texte: "Non : c'est la même molécule, tournée" },
+          { id: "b", texte: "Oui : le dessin a changé" },
+          { id: "c", texte: "Oui, si on le retourne deux fois" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : tourner une molécule ne change pas qui est lié à qui. Pour un isomère, il faut un autre enchaînement, pas un autre point de vue.",
+          b: "Le dessin a changé, pas l'enchaînement : chaque carbone tient toujours les mêmes voisins. C'est la même molécule.",
+          c: "Retournée une ou deux fois, c'est toujours la même molécule : rien n'est délié ni relié autrement.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La formule brute", texte: "Le compte des atomes, sans leur enchaînement : C₄H₁₀." },
+      { mot: "Des isomères", texte: "Des molécules de même formule brute mais d'enchaînements différents, donc de propriétés différentes." },
+      { mot: "Ramifié", texte: "Se dit d'une chaîne qui porte une branche : un carbone y tient plus de deux autres carbones." },
+    ],
+  },
+
+  carbone4: {
+    accroche: [
+      "Le pentane développé : cinq carbones, douze hydrogènes, seize traits.",
+      "Pour une molécule de médicament, il en faudrait des centaines.",
+      "Faut-il vraiment tout dessiner ?",
+    ],
+    figure: lesMolecules({ mode: "ecritures", x: 200, alt: "Le pentane développé : cinq carbones en ligne, chacun avec ses hydrogènes." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, sinon on perd des atomes" },
+        { id: "b", texte: "Non : on sous-entend ce qu'on peut retrouver" },
+        { id: "c", texte: "Non : on écrit seulement la formule brute" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Rien n'est perdu si la règle est connue : chaque carbone a quatre liaisons, donc on sait combien d'hydrogènes il porte sans les dessiner.",
+        b: "Gagné. Les hydrogènes se déduisent des quatre liaisons du carbone : on peut les grouper (semi-développée), ou même les taire avec les carbones (topologique).",
+        c: "La formule brute ne dit pas l'enchaînement : C₅H₁₂ est trois molécules différentes. Il faut garder le squelette.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Les trois écritures",
+        figure: lesMolecules({ mode: "ecritures", x: 200, reglages: [{ cle: "notation", nom: "L'écriture" }], alt: "L'atelier des écritures : le pentane, développé ; un réglage choisit l'écriture." }),
+        texte: "Développée : tous les atomes, toutes les liaisons. Semi-développée : chaque carbone avec ses hydrogènes groupés, CH₃‑CH₂-… Topologique : seule la ligne brisée ; chaque sommet et chaque bout est un carbone. Change l'écriture, puis la longueur avec le curseur.",
+      },
+      {
+        bouton: "Lire une ligne brisée",
+        figure: zigzag(4),
+        texte: "Trois segments, quatre points : un bout, deux sommets, un bout. Quatre carbones : le butane. Les hydrogènes, on les retrouve : trois à chaque bout, deux à chaque sommet.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "En écriture topologique, montre l'hexane, l'alcane à six carbones.",
+        figure: lesMolecules({ mode: "ecritures", choisis: { notation: 3 }, objectif: { corps: "c", mode: "arreter", mesure: { cle: "carbones", min: 6, max: 6 } }, alt: "L'atelier des écritures, en topologique : un seul carbone pour commencer." }),
+        reussi: "Oui : une ligne brisée de cinq segments, six points. L'hexane, C₆H₁₄, sans un seul H dessiné.",
+        rate: "Compte les points de la ligne, les bouts compris : il en faut six.",
+      },
+      {
+        type: "nombre",
+        consigne: "Combien de carbones dans cette formule topologique ?",
+        figure: zigzag(5),
+        attendu: 5,
+        reussi: "Oui : cinq, les deux bouts et les trois sommets. C'est le pentane.",
+        rate: "Chaque sommet est un carbone, et chaque bout aussi.",
+        indices: { "4": "Tu as compté les segments : il y a un point de plus que de segments.", "3": "Tu as compté les sommets ; les deux bouts sont aussi des carbones." },
+      },
+      {
+        type: "choix",
+        consigne: "Quelle est la formule semi-développée du butane ?",
+        reponses: [{ id: "a", texte: "CH₃‑CH₂‑CH₂‑CH₃" }, { id: "b", texte: "C₄H₁₀" }, { id: "c", texte: "CH₂‑CH₃‑CH₃‑CH₂" }],
+        bonne: "a",
+        relectures: {
+          a: "Oui : trois hydrogènes aux bouts, deux au milieu. Total : 3 + 2 + 2 + 3 = 10.",
+          b: "C₄H₁₀ est la formule brute : elle compte les atomes, sans dire comment ils s'enchaînent.",
+          c: "Aux bouts, un carbone n'a qu'un voisin carbone : il lui reste trois places, CH₃. Au milieu, deux voisins : CH₂.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La formule semi-développée", texte: "Les liaisons entre carbones dessinées, les hydrogènes groupés sur leur carbone : CH₃‑CH₂‑CH₃." },
+      { mot: "La formule topologique", texte: "Une ligne brisée : chaque sommet et chaque bout est un carbone, les hydrogènes sont sous-entendus." },
+    ],
+  },
+
+  carbone5: {
+    accroche: [
+      "L'éthane, C₂H₆ : un gaz sans odeur, qui ne fait rien de spécial.",
+      "Remplace un de ses hydrogènes par ‑OH, ou trois atomes du bout par ‑COOH.",
+      "Est-ce encore à peu près la même molécule ?",
+    ],
+    figure: lesMolecules({ mode: "groupes", x: 100, alt: "L'éthane développé : deux carbones avec leurs six hydrogènes." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui : c'est toujours une chaîne de deux carbones" },
+        { id: "b", texte: "Non : le groupe change sa famille" },
+        { id: "c", texte: "Ça dépend de la longueur de la chaîne" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "La chaîne est la même, mais c'est le groupe qui agit : avec ‑OH, l'éthanol, un alcool ; avec ‑COOH, l'acide éthanoïque, celui du vinaigre. Rien à voir avec l'éthane.",
+        b: "Gagné. Le groupe caractéristique fait la famille : ‑OH un alcool, ‑COOH un acide carboxylique, ‑NH₂ une amine. La chaîne porte, le groupe agit.",
+        c: "La longueur change le nom (éthanol, propanol…), pas la famille : c'est le groupe qui la décide.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Greffer un groupe",
+        figure: lesMolecules({ mode: "groupes", x: 100, reglages: [{ cle: "groupe", nom: "Le groupe" }], alt: "L'atelier des groupes : une chaîne de deux carbones ; un réglage greffe un groupe au bout." }),
+        texte: "Change le groupe : aucun (l'éthane), ‑OH (l'éthanol), ‑COOH (l'acide éthanoïque), ‑NH₂ (l'éthanamine). La chaîne garde ses deux carbones (avec ‑COOH, l'un d'eux est celui du groupe) ; le nom et la famille changent avec le groupe. Le curseur, lui, allonge la chaîne.",
+      },
+      {
+        bouton: "Le tableau des familles",
+        figure: { type: "tableau", entetes: ["groupe", "famille", "nom en"], lignes: [["‑OH", "alcool", "-ol"], ["‑COOH", "acide", "acide …oïque"], ["‑NH₂", "amine", "-amine"], ["C=O", "cétone, aldéhyde", "-one, -al"]], alt: "Un tableau. ‑OH : alcool, nom en -ol. ‑COOH : acide carboxylique, acide …oïque. ‑NH₂ : amine, -amine. C=O : cétone ou aldéhyde, -one ou -al." },
+        texte: "La fin du nom dit le groupe : éthanol, acide éthanoïque, éthanamine. Le début dit toujours la longueur de la chaîne, comme pour les alcanes.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Fabrique l'acide du vinaigre : deux carbones, et le bon groupe au bout.",
+        figure: lesMolecules({ mode: "groupes", reglages: [{ cle: "groupe", nom: "Le groupe" }], objectif: { corps: "c", mode: "arreter", mesure: [{ cle: "famille", min: 2, max: 2 }, { cle: "carbones", min: 2, max: 2 }] }, alt: "L'atelier des groupes : une chaîne d'un carbone, sans groupe." }),
+        reussi: "Oui : l'acide éthanoïque, CH₃‑COOH, l'acide acétique du vinaigre.",
+        rate: "Il faut le groupe des acides, ‑COOH, et une chaîne de deux carbones (le compteur dit « éth- »).",
+      },
+      {
+        type: "nombre",
+        consigne: "Le propan-1-ol porte un groupe ‑OH. Combien de carbones a sa chaîne ?",
+        attendu: 3,
+        reussi: "Oui : prop-, trois carbones. Le -ol dit le groupe, ‑OH ; le prop- dit la longueur.",
+        rate: "Le début du nom dit la longueur : méth- 1, éth- 2, prop- 3.",
+      },
+      {
+        type: "choix",
+        consigne: "CH₃‑CH₂‑NH₂ est :",
+        reponses: [{ id: "a", texte: "Une amine" }, { id: "b", texte: "Un alcool" }, { id: "c", texte: "Un alcane" }],
+        bonne: "a",
+        relectures: {
+          a: "Oui : le groupe ‑NH₂ fait une amine. Deux carbones : l'éthanamine.",
+          b: "Un alcool porte ‑OH. Ici, c'est ‑NH₂ : une amine.",
+          c: "Un alcane n'a que des carbones et des hydrogènes. Cette molécule porte un azote, dans un groupe ‑NH₂ : une amine.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le groupe caractéristique", texte: "Un petit groupe d'atomes greffé sur la chaîne, qui donne à la molécule sa famille et ses réactions." },
+      { mot: "Les familles", texte: "‑OH les alcools, ‑COOH les acides carboxyliques, ‑NH₂ les amines, C=O les cétones et les aldéhydes." },
     ],
   },
 };

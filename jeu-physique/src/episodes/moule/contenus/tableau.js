@@ -17,7 +17,9 @@
     tableau8  « Huit, le nombre du bonheur »  : l'ion d'un atome, l'octet et le duet ;
     tableau9  « Le sel de table »             : la liaison ionique, la formule d'un solide ionique ;
     tableau10 « Les faux jumeaux »            : les isotopes, l'écriture ¹⁴₆C.
-  tableau11, du lycée, n'a pas de carte : pas de fiche.
+  Puis, le 17 décembre 2026 (PROCHAINE-TRANCHE.md de 20 h 15, P4a de la première), dans le même monde,
+  mode « polarite » (src/ateliers/mondes/molecules.js) :
+    tableau11 « Qui tire le plus fort ? »    : l'électronégativité, la liaison polarisée, δ+ et δ−.
 
   Le fil de l'île : quinze éléments sur des cartes, du lithium au chlore, chacun avec sa masse et
   ses manières. Rangés par masse croissante, les manières recommencent toutes les huit cartes :
@@ -310,6 +312,14 @@ const DAMIER_DE_SEL = {
       : `<circle class="rouge" cx="${x}" cy="${y}" r="10"/><text class="petit blanc" x="${x}" y="${y + 4}" text-anchor="middle">+</text>`;
   }).join(""),
 };
+
+// ---- La première (tableau11) : la polarité d'une liaison --------------------------------------
+// Le curseur choisit le second atome, de l'hydrogène au fluor (H, C, N, O, Cl, F : x = 40 + 48 × rang) ;
+// le réglage « partenaire », le premier (H ou C). Les électronégativités sont celles de Pauling.
+function laLiaison({ x = 232, partenaire, reglages, objectif, alt }) {
+  const atome = partenaire === undefined ? { mode: "polarite" } : { mode: "polarite", partenaire };
+  return labo({ atome, curseur: { id: "b", forme: "disque", x, y: 256, r: 11, classe: "p", nom: "l'autre atome" }, reglages, objectif, alt });
+}
 
 export const ETAPES = {
   // ---- Étape 1 (collège, seconde) : la taille du noyau -----------------------------------------
@@ -1183,6 +1193,90 @@ export const ETAPES = {
       { mot: "Des isotopes", texte: "Des atomes d'un même élément, même nombre de protons Z, mais pas le même nombre de neutrons." },
       { mot: "Le nombre de masse A", texte: "Le nombre de nucléons du noyau, protons et neutrons ensemble. Les neutrons : A − Z." },
       { mot: "L'écriture ¹⁴₆C", texte: "Le symbole de l'élément, avec A en haut à gauche et Z en bas : le carbone 14, 6 protons, 8 neutrons." },
+    ],
+  },
+
+  // ---- La première : l'électronégativité (17 décembre 2026, P4a) -------------------------------
+  tableau11: {
+    accroche: [
+      "Dans une liaison, deux atomes mettent deux électrons en commun.",
+      "Mais un chlore et un hydrogène ne sont pas de même force.",
+      "Les deux électrons restent-ils bien au milieu ?",
+    ],
+    figure: laLiaison({ x: 40, alt: "Deux hydrogènes liés, le nuage de leurs électrons au milieu ; le curseur change le second atome, jusqu'au fluor." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Oui, partagés c'est partagés" },
+        { id: "b", texte: "Non, plus près du chlore" },
+        { id: "c", texte: "Non, plus près de l'hydrogène, le plus petit" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Partagés, oui, mais pas à égalité. Le chlore attire les électrons plus fort que l'hydrogène : le nuage penche vers lui, le chlore porte un peu de charge négative, δ−.",
+        b: "Gagné. Le chlore est plus électronégatif : il tire les deux électrons à lui. La liaison est polarisée : δ− sur le chlore, δ+ sur l'hydrogène.",
+        c: "Ce n'est pas la taille qui décide, c'est l'électronégativité : 3,16 pour le chlore, 2,20 pour l'hydrogène. Le chlore tire plus fort ; les électrons vont vers lui.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Changer l'autre atome",
+        figure: laLiaison({ x: 40, alt: "L'atelier de la liaison : un hydrogène lié à un atome que le curseur choisit, de l'hydrogène au fluor." }),
+        texte: "Glisse : l'hydrogène se lie au carbone, à l'azote, à l'oxygène, au chlore, au fluor. Sous chaque atome, son électronégativité (l'échelle de Pauling). Plus l'écart est grand, plus le nuage penche, plus les charges δ+ et δ− sont marquées.",
+      },
+      {
+        bouton: "Le carbone au lieu de l'hydrogène",
+        figure: laLiaison({ x: 40, reglages: [{ cle: "partenaire", nom: "Le premier atome" }], alt: "Le même atelier, avec un réglage : le premier atome est l'hydrogène ou le carbone." }),
+        texte: "Le carbone et l'hydrogène ont presque la même électronégativité (2,55 et 2,20) : l'écart, 0,35, est trop petit pour qu'on dise la liaison C‑H polarisée. C'est pour ça que les chaînes de carbone et d'hydrogène, comme l'huile, n'ont pas de pôles.",
+      },
+      {
+        bouton: "Où monte l'électronégativité",
+        figure: { type: "tableau", entetes: ["", "C", "N", "O", "F"], lignes: [["2ᵉ ligne", "2,55", "3,04", "3,44", "3,98"], ["3ᵉ ligne", "Si 1,90", "P 2,19", "S 2,58", "Cl 3,16"]], alt: "Un tableau des électronégativités. Deuxième ligne : C 2,55, N 3,04, O 3,44, F 3,98. Troisième ligne : Si 1,90, P 2,19, S 2,58, Cl 3,16." },
+        texte: "Sur une ligne, elle croît vers la droite ; dans une colonne, elle croît vers le haut. Le fluor, en haut à droite (les gaz nobles mis à part), est le plus électronégatif de tous : 3,98.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve l'atome qui, lié à l'hydrogène, donne la liaison la plus polarisée.",
+        figure: laLiaison({ x: 40, objectif: { corps: "b", mode: "arreter", mesure: { cle: "ecart", min: 1.7, max: 1.8 } }, alt: "L'atelier de la liaison : un hydrogène et un autre atome, choisi par le curseur." }),
+        reussi: "Oui : le fluor, 3,98 contre 2,20, un écart de 1,78. C'est l'atome le plus électronégatif ; aucune liaison avec l'hydrogène n'est plus polarisée que H‑F.",
+        rate: "Regarde l'écart écrit en haut : il faut le plus grand. Va vers l'atome le plus électronégatif du tableau.",
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Dans le dihydrogène, H‑H, de quel côté sont les électrons de la liaison ?",
+        reponses: [
+          { id: "a", texte: "Au milieu : la liaison n'est pas polarisée" },
+          { id: "b", texte: "Du côté de l'hydrogène le plus électronégatif" },
+          { id: "c", texte: "On ne peut pas savoir sans mesurer" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : deux atomes identiques, même électronégativité, écart nul. Aucun ne tire plus que l'autre : pas de δ+, pas de δ−. Il faut deux atomes différents pour polariser une liaison.",
+          b: "Les deux hydrogènes sont identiques : ils ont exactement la même électronégativité. Aucun ne gagne ; les électrons restent au milieu.",
+          c: "On le sait sans mesurer : deux atomes identiques ont la même électronégativité, l'écart est nul. La liaison n'est pas polarisée.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le tableau tranche. Range le sodium, l'hydrogène, le chlore et l'oxygène du moins électronégatif au plus électronégatif.",
+        reponses: [
+          { id: "a", texte: "Na, H, Cl, O" },
+          { id: "b", texte: "H, Na, O, Cl" },
+          { id: "c", texte: "O, Cl, H, Na" },
+        ],
+        bonne: "a",
+        relectures: {
+          a: "Oui : Na 0,93, H 2,20, Cl 3,16, O 3,44. Le sodium, tout à gauche, tient mal ses électrons ; l'oxygène, en haut à droite, les tire le plus.",
+          b: "Le sodium est tout à gauche du tableau : il est bien moins électronégatif que l'hydrogène (0,93 contre 2,20). Et l'oxygène, plus haut que le chlore, le dépasse (3,44 contre 3,16).",
+          c: "C'est l'ordre à l'envers : du plus au moins électronégatif. On demandait du moins au plus.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'électronégativité", texte: "La force avec laquelle un atome attire les électrons d'une liaison. Elle croît vers la droite et vers le haut du tableau." },
+      { mot: "La liaison polarisée", texte: "Une liaison entre deux atomes d'électronégativités assez différentes : les électrons y penchent d'un côté." },
+      { mot: "δ+ et δ−", texte: "Les charges partielles : δ− sur l'atome le plus électronégatif, δ+ sur l'autre. Partielles, car aucun électron n'est arraché." },
     ],
   },
 };

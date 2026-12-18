@@ -62,6 +62,7 @@ const FICHIERS = [
   "lycee-6.js",   // lot 6 (14 décembre 2026) : La chute, Le chaud et le froid, Le circuit, quatre cartes de la physique de seconde
   "lycee-7.js",   // lot 7 (14 décembre 2026) : six talons de seconde en maths reçoivent leur étape (La balance, Géants, Le sondage, Le robot, La carte au trésor)
   "lycee-8.js",   // lot 8 (14 décembre 2026) : quatre talons de physique-chimie de seconde, chute12, circuit14, tri13, carbone12
+  "lycee-12.js",  // lot 12 (17 décembre 2026) : la première, P4a, la chimie, le bloc structure : tableau11, carbone2 à carbone5
   "lycee-11.js",  // lot 11 (17 décembre 2026) : la première, P2, la trigonométrie : roue2 à roue7, au moule de la brique
   "lycee-10.js",  // lot 10 (17 décembre 2026) : la première, P1, la dérivation : pente3 à pente6 et chute6, au moule de la brique
   "lycee-9.js",   // lot 9 (15 décembre 2026) : la carte de robot10, la dernière étape de l'océan jusqu'à la seconde sans carte

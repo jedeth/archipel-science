@@ -157,7 +157,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // 17 décembre 2026, la première, P1 : la dérivation, dans un monde neuf, le monde de la pente (PROCHAINE-TRANCHE.md de 14 h 10).
   "pente3", "pente4", "pente5", "pente6", "chute6",
   // 17 décembre 2026, la première, P2 : la trigonométrie, dans un monde neuf, le monde de la roue.
-  "roue2", "roue3", "roue4", "roue5", "roue6", "roue7"];
+  "roue2", "roue3", "roue4", "roue5", "roue6", "roue7",
+  // 18 décembre 2026, la première, P4a : la chimie, le bloc structure, dans le monde de l'atome (molecules.js).
+  "tableau11", "carbone2", "carbone3", "carbone4", "carbone5"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

@@ -55,4 +55,7 @@ export const NOMS_COURTS = {
   "signe-derivee": "Le signe de la dérivée",
   // P2, la première (PROCHAINE-TRANCHE.md du 17/12, 16 h 30) : la trigonométrie.
   "valeurs-remarquables": "Les valeurs remarquables",
+  // P4a, la première (PROCHAINE-TRANCHE.md du 17/12, 20 h 15) : la chimie, le bloc structure.
+  "electronegativite": "L'électronégativité",
+  "isomeres": "Les isomères",
 };

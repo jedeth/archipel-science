@@ -43,18 +43,22 @@
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, auCran, texteAuHalo } from "./commun.js";
 import { glissiere } from "./son.js";
+// Les cinq modes du « bloc structure » de la première (P4a, 17 décembre 2026) : molecules.js.
+import { MODES_DES_MOLECULES, REGLAGES_DES_MOLECULES, DEFAUTS_DES_MOLECULES, BORNES_DES_MOLECULES, VALEURS_DES_MOLECULES, MESURABLES_DES_MOLECULES, crans as cransDesMolecules, mesuresDesMolecules, dessinerLesMolecules } from "./molecules.js";
 
-const MODES = ["couches", "ion", "cristal", "isotopes", "lewis"];
-const REGLAGES = { couches: [], ion: [], cristal: ["cation", "anion"], isotopes: ["protons"], lewis: ["molecule"] };
+const MODES = ["couches", "ion", "cristal", "isotopes", "lewis", ...MODES_DES_MOLECULES];
+const REGLAGES = { couches: [], ion: [], cristal: ["cation", "anion"], isotopes: ["protons"], lewis: ["molecule"], ...REGLAGES_DES_MOLECULES };
 const DEFAUTS = {
   couches: {},
   ion: {},
   cristal: { cation: 1, anion: 1 },          // 1 Na⁺, 2 Mg²⁺, 3 Al³⁺ ; 1 Cl⁻, 2 O²⁻ (la charge, en valeur)
   isotopes: { protons: 6 },                  // le numéro atomique de l'élément
   lewis: { molecule: 1 },                    // 1 l'eau, 2 l'ammoniac, 3 le méthane, 4 le dioxyde de carbone
+  ...DEFAUTS_DES_MOLECULES,
 };
-const BORNES = { cation: [1, 3], anion: [1, 2], protons: [1, 17], molecule: [1, 4] };
+const BORNES = { cation: [1, 3], anion: [1, 2], protons: [1, 17], molecule: [1, 4], ...BORNES_DES_MOLECULES };
 const VALEURS = {
+  ...VALEURS_DES_MOLECULES,
   cation: [{ nom: "l'ion Na⁺", valeur: 1 }, { nom: "l'ion Mg²⁺", valeur: 2 }, { nom: "l'ion Al³⁺", valeur: 3 }],
   anion: [{ nom: "l'ion Cl⁻", valeur: 1 }, { nom: "l'ion O²⁻", valeur: 2 }],
   protons: [{ nom: "le carbone", valeur: 6 }, { nom: "l'hydrogène", valeur: 1 }, { nom: "l'oxygène", valeur: 8 }, { nom: "le chlore", valeur: 17 }],
@@ -66,6 +70,7 @@ const MESURABLES = {
   cristal: ["anions", "charge", "neutre"],
   isotopes: ["neutrons", "masse", "stable"],
   lewis: ["liaisons", "complete", "combles"],
+  ...MESURABLES_DES_MOLECULES,
 };
 
 // ---- Les calculs ----------------------------------------------------------------------
@@ -171,10 +176,12 @@ function ajuster(r, mode, s) {
   if (mode === "couches" || mode === "ion") return auCran(s, 17);
   if (mode === "cristal") return auCran(s, 5);
   if (mode === "lewis") return auCran(s, molecule(r.molecule).liaisons.length);
+  if (MODES_DES_MOLECULES.includes(mode)) return auCran(s, cransDesMolecules(r, mode));
   return auCran(s, isotopesDe(r.protons).liste.length - 1);
 }
 
 function mesures(r, mode, s) {
+  if (MODES_DES_MOLECULES.includes(mode)) return mesuresDesMolecules(r, mode, s);
   const t = Math.min(1, Math.max(0, s));
   if (mode === "lewis") {
     const mol = molecule(r.molecule), total = mol.liaisons.length, k = Math.round(t * total), sch = schema(mol, k);
@@ -357,6 +364,7 @@ function dessinerLewis(ctx, g, m, o) {
 
 function dessiner(ctx, g, m, o) {
   if (o.mode === "lewis") { dessinerLewis(ctx, g, m, o); o.outils.ecrireLesLignes(ctx, m.lignes); return; }
+  if (MODES_DES_MOLECULES.includes(o.mode)) { dessinerLesMolecules(ctx, g, m, o); o.outils.ecrireLesLignes(ctx, m.lignes); return; }
   ({ couches: dessinerLesCouches, ion: dessinerLIon, cristal: dessinerLeCristal, isotopes: dessinerLesIsotopes })[o.mode](ctx, g, m, o);
   o.outils.ecrireLesLignes(ctx, m.lignes);
 }
