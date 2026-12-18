@@ -233,18 +233,18 @@ function dessinerLaBurette(ctx, verse, max, teinteDuBecher) {
 const COLONNES = [130, 200, 272];
 function dessinerLAvancement(ctx, g, m, o) {
   const { h, o: ox } = m.depart, x = m.avancement;
-  texteAuHalo(ctx, "2 H₂", COLONNES[0], 108, { taille: 14, gras: true });
-  texteAuHalo(ctx, "+", 165, 108, { taille: 14 });
-  texteAuHalo(ctx, "O₂", COLONNES[1], 108, { taille: 14, gras: true });
-  fleche(ctx, 222, 246, 103);
-  texteAuHalo(ctx, "2 H₂O", COLONNES[2], 108, { taille: 14, gras: true });
+  texteAuHalo(ctx, "2 H₂", COLONNES[0], 88, { taille: 14, gras: true });
+  texteAuHalo(ctx, "+", 165, 88, { taille: 14 });
+  texteAuHalo(ctx, "O₂", COLONNES[1], 88, { taille: 14, gras: true });
+  fleche(ctx, 222, 246, 83);
+  texteAuHalo(ctx, "2 H₂O", COLONNES[2], 88, { taille: 14, gras: true });
   const lignes = [
     ["départ", [h, ox, 0].map((n) => court(n, 1))],
     ["en cours", [h + " − 2x", ox + " − x", "2x"]],
     ["x = " + court(x, 1), [m.dihydrogene, m.dioxygene, m.eau].map((n) => court(n, 1))],
   ];
   lignes.forEach(([nom, cases], rang) => {
-    const y = 136 + 26 * rang;
+    const y = 116 + 26 * rang;
     trait(ctx, 16, y - 17, 304, y - 17, "#d9d5cb", 1);
     texteAuHalo(ctx, nom, 16, y, { taille: 11, alignement: "left", gras: rang === 2, teinte: rang === 2 ? o.accent : ENCRE });
     cases.forEach((texte, c) => {
@@ -253,9 +253,9 @@ function dessinerLAvancement(ctx, g, m, o) {
       texteAuHalo(ctx, texte, COLONNES[c], y, { taille: 12, gras: rang === 2, teinte: negatif ? COULEURS.rouge : zero ? o.accent : ENCRE });
     });
   });
-  // Des barres, sous le tableau : la quantité du moment (rien quand elle serait négative).
+  // Des barres, sous le tableau : la quantité du moment (rien quand elle serait négative), 11 pixels par mole.
   [m.dihydrogene, m.dioxygene, m.eau].forEach((n, c) => {
-    const l = Math.max(0, n) * 14;
+    const l = Math.max(0, n) * 11;
     rectangle(ctx, COLONNES[c] - 6, 222 - l, 12, l, [COULEURS.bleu, COULEURS.rouge, COULEURS.eau][c], l > 0 ? ENCRE : null, 1);
   });
   trait(ctx, 110, 222, 292, 222, ENCRE, 1.2);
@@ -318,19 +318,20 @@ function dessinerLeCouple(ctx, g, m, o) {
 // Les demi-équations, leurs multiplicateurs, et les électrons en points : cédés en haut, captés en bas.
 function dessinerLesDemiEquations(ctx, g, m, o) {
   const E = ECHANGES[o.r.echange] ?? ECHANGES[1];
-  texteAuHalo(ctx, m.a + " × (  " + E.red + " → " + E.ox1 + " + " + E.n1 + " e⁻  )", 16, 104, { taille: 13, gras: true, alignement: "left" });
-  texteAuHalo(ctx, m.b + " × (  " + E.ox + " + " + E.n2 + " e⁻ → " + E.red2 + "  )", 16, 130, { taille: 13, gras: true, alignement: "left" });
+  const electrons = (n) => (n > 1 ? n + " " : "") + "e⁻";
+  texteAuHalo(ctx, m.a + " × (  " + E.red + " → " + E.ox1 + " + " + electrons(E.n1) + "  )", 16, 100, { taille: 13, gras: true, alignement: "left" });
+  texteAuHalo(ctx, m.b + " × (  " + E.ox + " + " + electrons(E.n2) + " → " + E.red2 + "  )", 16, 126, { taille: 13, gras: true, alignement: "left" });
   // Les rôles, écrits devant les électrons : rouille6 s'en sert pour nommer qui cède et qui capte.
   const rangee = (n, y, nom) => {
     texteAuHalo(ctx, nom, 16, y + 4, { taille: 10, alignement: "left", teinte: ENCRE_DOUCE });
     for (let k = 0; k < n; k++) cercle(ctx, 116 + 18 * k, y, 6, COULEURS.jaune, ENCRE, 1);
   };
-  rangee(m.cedes, 156, E.red + ", réducteur, cède");
-  rangee(m.captes, 178, E.ox + ", oxydant, capte");
+  rangee(m.cedes, 150, E.red + ", réducteur, cède");
+  rangee(m.captes, 170, E.ox + ", oxydant, capte");
   if (m.equilibre) {
-    texteAuHalo(ctx, equationComplete(E, m.a, m.b), 160, 212, { taille: 13, gras: true, teinte: o.accent });
-    texteAuHalo(ctx, m.cedes + " e⁻ de chaque côté : ils s'annulent", 160, 228, { taille: 10, teinte: ENCRE_DOUCE });
-  } else texteAuHalo(ctx, m.cedes + " e⁻ cédés, " + m.captes + " captés : pas encore", 160, 214, { taille: 11, teinte: COULEURS.rouge });
+    texteAuHalo(ctx, equationComplete(E, m.a, m.b), 160, 200, { taille: 13, gras: true, teinte: o.accent });
+    texteAuHalo(ctx, m.cedes + " e⁻ de chaque côté : ils s'annulent", 160, 216, { taille: 10, teinte: ENCRE_DOUCE });
+  } else texteAuHalo(ctx, m.cedes + " e⁻ cédés, " + m.captes + " captés : pas encore", 160, 204, { taille: 11, teinte: COULEURS.rouge });
   glissiere(ctx, g, o.s, o.accent);
   nomDuCurseur(ctx, o, "les multiplicateurs");
 }
@@ -355,7 +356,8 @@ function dessinerLeCarburant(ctx, g, m, o) {
   texteAuHalo(ctx, "E", 242, base + 14, { taille: 10, teinte: ENCRE_DOUCE });
   if (m.energie > 0) {
     ctx.save(); ctx.fillStyle = COULEURS.rouge; ctx.beginPath();
-    ctx.moveTo(180, base); ctx.quadraticCurveTo(166, base - 18, 180, base - 34); ctx.quadraticCurveTo(194, base - 18, 180, base); ctx.fill(); ctx.restore();
+    ctx.arc(180, base - 11, 9, -0.15 * Math.PI, 1.15 * Math.PI, false); ctx.lineTo(180, base - 40); ctx.closePath(); ctx.fill();
+    ctx.fillStyle = COULEURS.jaune; ctx.beginPath(); ctx.arc(180, base - 9, 4.5, 0, 2 * Math.PI); ctx.fill(); ctx.restore();
   }
   glissiere(ctx, g, o.s, o.accent, [[0, "0"], [0.5, "5"], [1, parKilo ? "10 kg" : "10 L"]]);
   nomDuCurseur(ctx, o, "la quantité");

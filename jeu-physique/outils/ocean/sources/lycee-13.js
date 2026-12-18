@@ -60,7 +60,7 @@ const LYCEE_13 = {};
           `<circle class="g" cx="${x}" cy="82" r="42"/>` + `<path class="t" d="M${x} 124V150"/>` + T(x, 90, gaz, "G") + T(x, 176, "1 mol", "s")).join("") +
           T(160, 198, "24 L", "s"),
         r: "À température et pression données, une mole de gaz occupe un volume qui ne dépend pas du gaz : le volume molaire Vm. Dans les conditions ordinaires (25 °C, pression atmosphérique), Vm ≈ 24 L/mol. On compte alors une quantité de gaz par son volume : n = V / Vm.",
-        p: "Ce soir, compte les moles d'air de ta chambre : mesure-la en mètres, multiplie longueur, largeur et hauteur, puis par 1 000 pour avoir des litres, et divise par 24. Plus de mille ?",
+        p: "Ce soir, compte les moles d'air de ta chambre : mesure-la en mètres, multiplie longueur, largeur et hauteur, puis par mille pour avoir des litres, et divise par 24. Plus de mille ?",
         pastille: "Avogadro énonce en 1811 que des volumes égaux de gaz, dans les mêmes conditions, contiennent le même nombre de molécules." },
     ],
 
@@ -84,7 +84,7 @@ const LYCEE_13 = {};
         adresse: "Qui conçoit une batterie écrit ces demi-équations pour savoir combien d'électrons chaque gramme de matière peut rendre, donc son autonomie.",
         formule: "\\mathrm{Ox} + n\\,\\mathrm{e}^- \\rightleftharpoons \\mathrm{Red}",
         // Les deux demi-équations du zinc et du cuivre, leur somme ; les électrons barrés, qui s'annulent.
-        f: T(160, 42, "Cu²⁺ + 2 e⁻ → Cu") + T(160, 82, "Zn → Zn²⁺ + 2 e⁻") + `<path class="a" d="M120 30L152 48M232 70L264 88"/>` +
+        f: T(160, 42, "Cu²⁺ + 2 e⁻ → Cu") + T(160, 82, "Zn → Zn²⁺ + 2 e⁻") + `<path class="a" d="M150 46L192 25M216 86L258 65"/>` +
           fin("M40 104H280") + T(160, 146, "Zn + Cu²⁺ → Zn²⁺ + Cu", "s") + T(160, 182, "2 e⁻ = 2 e⁻", "s"),
         r: "Une demi-équation écrit le don ou la prise d'électrons d'un couple : Ox + n e⁻ ⇌ Red. On équilibre les atomes, puis les charges avec les électrons. L'équation complète s'obtient en additionnant les deux demi-équations, multipliées pour que les électrons cédés égalent les électrons captés.",
         p: "Ce soir, écris les demi-équations de l'aluminium (Al³⁺/Al) et du cuivre (Cu²⁺/Cu). L'un donne trois électrons, l'autre en prend deux : par combien multiplier chacune pour que rien ne reste ?",
@@ -123,6 +123,12 @@ const LYCEE_13 = {};
         pastille: "Lavoisier et Laplace mesurent la chaleur des combustions au calorimètre à glace en 1783, et voient la respiration comme une combustion lente." },
     ],
   });
+
+  // Un nombre et son unité ne se séparent pas en fin de ligne (« 25 / °C » au recto de douzaine10) : une espace insécable
+  // (U+00A0) entre les deux, dans les textes de ce lot. Les mots ne changent pas. La règle pour toutes les cartes, dans la
+  // fabrique, est proposée à claude.ai (journal 2026-12-18-premiere-p4b.md).
+  const unites = (texte) => texte.replace(/(\d) (?=°C|L\/mol|L\b|mL\b|mol\b|MJ\b|kJ\b|kg\b|g\b)/g, "$1 ");
+  for (const cartes of Object.values(LYCEE_13)) for (const c of cartes) for (const champ of ["resume", "adresse", "r", "p", "pastille"]) c[champ] = unites(c[champ]);
 }
 
 rangerAuLycee(LYCEE_13);

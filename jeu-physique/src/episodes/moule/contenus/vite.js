@@ -121,7 +121,7 @@ const TROIS_CARBURANTS = {
   vue: [300, 170],
   alt: "Trois sacs d'un kilogramme : de l'essence, du bois sec, de l'hydrogène. À côté, une marmite d'eau et son thermomètre.",
   svg: [[40, "essence"], [105, "bois sec"], [170, "hydrogène"]].map(([x, nom]) => `<rect class="c" x="${x - 28}" y="70" width="56" height="60" rx="8"/><text class="gras" x="${x}" y="104" text-anchor="middle">1 kg</text><text class="petit" x="${x}" y="148" text-anchor="middle">${nom}</text>`).join("")
-    + '<path class="e" d="M218 80H290L284 140H224Z"/><path class="eau" d="M221 96H287L284 138H224Z"/><path class="t epais" d="M262 50V124"/><circle class="rouge" cx="262" cy="128" r="6"/>',
+    + '<path class="eau" d="M220 96H288L284 138H224Z"/><path class="t epais" d="M218 80L224 140H284L290 80"/><path class="t epais" d="M262 50V124"/><circle class="rouge" cx="262" cy="128" r="6"/>',
 };
 
 export const ETAPES = {
