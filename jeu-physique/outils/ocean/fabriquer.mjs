@@ -119,8 +119,20 @@ export const CLES_DE_LA_BRIQUE = ["moule", "resume", "adresse", "formule", "imag
 */
 export const ESPACE_FINE = "\u202F";
 export const CHAMPS_DE_TEXTE = ["titre", "competence", "regle", "phrase", "pastille", "pont", "resume", "adresse"];
+/*
+  UN NOMBRE ET SON UNITÉ NE SE SÉPARENT PAS (18 décembre 2026, PROCHAINE-TRANCHE.md de 15 h 30, § 0.5). Le
+  recto de douzaine10 coupait « 25 / °C » en fin de ligne. L'espace (ordinaire ou fine) entre un nombre et une
+  unité ou un symbole devient une ESPACE INSÉCABLE (U+00A0) : « 24 L », « 25 °C », « 120 MJ/kg », « 20 % ».
+  Et l'espace qui groupe les chiffres par trois (« 1 000 », « 6 000 000 ») devient une espace fine insécable :
+  la phrase de douzaine10 coupait « 1 / 000 ». L'unité doit être un mot entier : « 2 m » oui, « 2 minutes » non.
+*/
+export const UNITES = ["°C", "°", "K", "mL", "cL", "dL", "L", "mg", "kg", "g", "t", "mmol", "mol", "kJ", "MJ", "J", "kWh", "Wh", "kW", "MW", "GW", "W",
+  "mV", "kV", "V", "mA", "A", "Ω", "kHz", "Hz", "km", "cm", "mm", "µm", "nm", "m", "ms", "min", "s", "h", "hPa", "kPa", "Pa", "N", "bar", "dB", "eV", "Å", "%", "‰", "€"];
+const UNE_UNITE = new RegExp("(\\d)[ \\u00A0\\u202F](?=(?:" + UNITES.join("|") + ")(?![\\p{L}\\p{N}]))", "gu");
 export function aLaFrancaise(texte) {
-  return texte.replace(/[ \u00A0\u202F]+([;:?!»])/gu, ESPACE_FINE + "$1").replace(/«[ \u00A0\u202F]+/gu, "«" + ESPACE_FINE);
+  return texte.replace(/[   ]+([;:?!»])/gu, ESPACE_FINE + "$1").replace(/«[   ]+/gu, "«" + ESPACE_FINE)
+    .replace(UNE_UNITE, "$1 ")
+    .replace(/(\d)[  ](?=\d{3}(?!\d))/gu, "$1" + ESPACE_FINE);
 }
 
 // Écrit une valeur comme on l'écrirait dans un programme : JSON.stringify sait le faire.

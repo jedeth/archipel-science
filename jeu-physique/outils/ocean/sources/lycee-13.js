@@ -38,7 +38,7 @@ const LYCEE_13 = {};
 
       { t: "La goutte de trop", c: "Exploiter un titrage pour trouver une concentration", v: "histoire",
         moule: "brique",
-        resume: "Pour trouver une concentration inconnue, on verse goutte à goutte un réactif connu jusqu'à l'équivalence — l'instant où les deux réactifs sont en proportions exactes.",
+        resume: "Pour trouver une concentration inconnue, on verse goutte à goutte un réactif connu jusqu'à l'équivalence, où les deux sont en proportions exactes.",
         adresse: "Un laboratoire mesure l'acidité d'un vin ou le chlore d'une piscine par titrage : une burette, et la goutte qui fait virer la couleur.",
         formule: "C_A\\,V_A = C_B\\,V_B",
         // La burette graduée au-dessus du bécher, la goutte, le bécher qui a viré ; le volume versé marqué.
@@ -48,18 +48,18 @@ const LYCEE_13 = {};
           F.fl(214, 62, 176, 62, true) + T(250, 68, "12 mL", "s") + T(70, 186, "virage", "s"),
         r: "Titrer, c'est verser depuis une burette un réactif de concentration connue dans un volume mesuré de solution inconnue, jusqu'à l'équivalence : le point où les deux ont réagi dans les proportions de l'équation. Un virage de couleur ou un saut de pH le repère ; la relation C·V = C′·V′ donne alors la concentration cherchée.",
         p: "Avant 1830, l'argent des pièces se dosait au four, par coupellation, et deux essayeurs trouvaient rarement le même titre. La méthode à la burette de Gay-Lussac les a mis d'accord, à une goutte près.",
-        pastille: "Gay-Lussac met au point le titrage de précision à la burette vers 1824, pour contrôler la pureté de l'argent." },
+        pastille: "Gay-Lussac décrit la burette en 1824 ; en 1832, il dose ainsi l'argent des monnaies." },
 
       { t: "Le volume du paquet", c: "Relier le volume d'un gaz à sa quantité de matière", v: "defi",
         moule: "brique",
-        resume: "Une mole de n'importe quel gaz occupe le même volume dans les mêmes conditions : environ 24 L à 25 °C. Compter un gaz, c'est mesurer son volume.",
+        resume: "Une mole de n'importe quel gaz occupe le même volume dans les mêmes conditions : environ 24 L à 20 °C. Compter un gaz, c'est mesurer son volume.",
         adresse: "Un airbag se gonfle par une réaction qui libère en quelques millisecondes assez de moles de gaz pour remplir ses dizaines de litres.",
         formule: "n = \\dfrac{V}{V_m}",
         // Trois ballons de même volume, trois gaz différents : chacun une mole.
         f: [[60, "H₂"], [160, "O₂"], [260, "CO₂"]].map(([x, gaz]) =>
           `<circle class="g" cx="${x}" cy="82" r="42"/>` + `<path class="t" d="M${x} 124V150"/>` + T(x, 90, gaz, "G") + T(x, 176, "1 mol", "s")).join("") +
           T(160, 198, "24 L", "s"),
-        r: "À température et pression données, une mole de gaz occupe un volume qui ne dépend pas du gaz : le volume molaire Vm. Dans les conditions ordinaires (25 °C, pression atmosphérique), Vm ≈ 24 L/mol. On compte alors une quantité de gaz par son volume : n = V / Vm.",
+        r: "À température et pression données, une mole de gaz occupe un volume qui ne dépend pas du gaz : le volume molaire Vm. Dans les conditions ordinaires (20 °C, pression atmosphérique), Vm ≈ 24 L/mol. On compte alors une quantité de gaz par son volume : n = V / Vm.",
         p: "Ce soir, compte les moles d'air de ta chambre : mesure-la en mètres, multiplie longueur, largeur et hauteur, puis par mille pour avoir des litres, et divise par 24. Plus de mille ?",
         pastille: "Avogadro énonce en 1811 que des volumes égaux de gaz, dans les mêmes conditions, contiennent le même nombre de molécules." },
     ],
@@ -76,7 +76,7 @@ const LYCEE_13 = {};
           T(62, 160, "cède", "s") + T(258, 160, "capte", "s"),
         r: "Une oxydoréduction est un transfert d'électrons entre deux espèces. Le réducteur est celui qui les cède (il est oxydé), l'oxydant celui qui les capte (il est réduit). « Oxydant » et « réducteur » sont des rôles : un même élément peut tenir l'un ou l'autre selon le partenaire.",
         p: "« Je suis le cuivre. Devant le zinc, je reçois : on me traite d'oxydant. Devant l'argent, je donne : me voilà réducteur. Je n'ai pas changé, c'est l'entourage. »",
-        pastille: "Lavoisier nomme l'oxydation en 1777 ; qu'il s'agisse d'un échange d'électrons ne se comprendra qu'après leur découverte, en 1897." },
+        pastille: "Lavoisier explique en 1777 combustion et calcination par l'oxygène ; qu'il s'agisse d'un échange d'électrons ne se comprendra qu'après leur découverte, en 1897." },
 
       { t: "Les demi-équations", c: "Écrire et combiner deux demi-équations électroniques", v: "defi",
         moule: "brique",
@@ -124,11 +124,8 @@ const LYCEE_13 = {};
     ],
   });
 
-  // Un nombre et son unité ne se séparent pas en fin de ligne (« 25 / °C » au recto de douzaine10) : une espace insécable
-  // (U+00A0) entre les deux, dans les textes de ce lot. Les mots ne changent pas. La règle pour toutes les cartes, dans la
-  // fabrique, est proposée à claude.ai (journal 2026-12-18-premiere-p4b.md).
-  const unites = (texte) => texte.replace(/(\d) (?=°C|L\/mol|L\b|mL\b|mol\b|MJ\b|kJ\b|kg\b|g\b)/g, "$1 ");
-  for (const cartes of Object.values(LYCEE_13)) for (const c of cartes) for (const champ of ["resume", "adresse", "r", "p", "pastille"]) c[champ] = unites(c[champ]);
+  // L'espace insécable entre un nombre et son unité, posée ici à la main le 18/12, est passée dans la fabrique pour
+  // toutes les cartes (aLaFrancaise, fabriquer.mjs ; PROCHAINE-TRANCHE.md du 18/12 à 15 h 30, § 0.5).
 }
 
 rangerAuLycee(LYCEE_13);

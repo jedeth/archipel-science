@@ -3,7 +3,7 @@
 //     node outils/ocean/fabriquer.mjs
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { fabriquer, aLaFrancaise, CHAMPS_DE_TEXTE } from "../../outils/ocean/fabriquer.mjs";
+import { fabriquer, aLaFrancaise, CHAMPS_DE_TEXTE, UNITES } from "../../outils/ocean/fabriquer.mjs";
 
 describe("la fabrique de l'océan", () => {
   const fabriques = fabriquer();
@@ -100,5 +100,26 @@ describe("la fabrique de l'océan", () => {
     }
     // La formule, du LaTeX, n'est pas touchée : « M=(\cos x\,;\,\sin x) » garde son point-virgule.
     expect(CARTES.find((carte) => carte.etape === "roue3").formule).toContain("\\,;\\,");
+  });
+
+  // UN NOMBRE ET SON UNITÉ (18 décembre 2026, PROCHAINE-TRANCHE.md de 15 h 30, § 0.5) : une espace insécable entre
+  // les deux, et une espace fine insécable entre les groupes de trois chiffres. Une unité est un mot entier.
+  it("aLaFrancaise lie un nombre à son unité, et les chiffres d'un grand nombre", () => {
+    expect(aLaFrancaise("environ 24 L à 20 °C")).toBe("environ 24 L à 20 °C");
+    expect(aLaFrancaise("120 MJ/kg, 10 g/L, 20 %")).toBe("120 MJ/kg, 10 g/L, 20 %");
+    expect(aLaFrancaise("par 1 000, et 6 000 000")).toBe("par 1 000, et 6 000 000");
+    // Pas une unité : un mot qui commence comme elle, ou rien du tout.
+    expect(aLaFrancaise("2 minutes, 3 tomates, 4 et 5")).toBe("2 minutes, 3 tomates, 4 et 5");
+  });
+
+  it("aucune carte ne sépare un nombre de son unité par une espace ordinaire (la carte témoin : douzaine10)", async () => {
+    const { CARTES } = await import("./cartes.js");
+    expect(CARTES.find((carte) => carte.etape === "douzaine10").resume).toContain("24 L à 20 °C");
+    const separe = new RegExp("\\d (?:" + UNITES.join("|") + ")(?![\\p{L}\\p{N}])", "u");
+    for (const carte of CARTES) {
+      for (const champ of CHAMPS_DE_TEXTE) {
+        if (typeof carte[champ] === "string") expect(carte[champ], `${carte.etape}, ${champ}`).not.toMatch(separe);
+      }
+    }
   });
 });

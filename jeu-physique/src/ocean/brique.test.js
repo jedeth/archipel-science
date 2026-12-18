@@ -556,9 +556,7 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   // que la liste ne grandisse pas en silence ; aucun autre texte ne dépasse.
   // M4e : le brief du 17/12 à 12 h 10 demande de garder ses textes et de lister nommément ceux qui dépassent.
   const RESUMES_LONGS_ADMIS = { tableau7: 170, coeur9: 161, douzaine3: 178, douzaine4: 162, douzaine6: 161, douzaine9: 184,
-    circuit13: 163, robot13: 167, tresor13: 162, chute12: 163, circuit14: 161, tri13: 163, carbone12: 165, robot10: 166,
-    // P4b : le résumé du titrage, gardé mot pour mot (166 signes pour 160), signalé au journal.
-    douzaine8: 166 };
+    circuit13: 163, robot13: 167, tresor13: 162, chute12: 163, circuit14: 161, tri13: 163, carbone12: 165, robot10: 166 };   // (douzaine8, admis à 166 en P4b, raccourci à 147 le 18/12 par claude.ai)
   const ADRESSES_LONGUES_ADMISES = { coeur9: 147, douzaine3: 144,
     circuit12: 145, balance11: 164, robot13: 155, chute12: 148, circuit14: 144, carbone12: 149, robot10: 145,
     // P2 : deux adresses du brief, gardées mot pour mot.

@@ -74,6 +74,9 @@
   // À qui « Ma séance » s'ouvre : pas aux classes d'avant la 2nde (la classe vient de l'appli).
   import { seanceConvient } from "./seance/seance.js";
   import Portes from "./portes/Portes.svelte";
+  // « AUJOURD'HUI » (18 décembre 2026, V2-C, premier pas) : la journée de l'enfant, accueil par défaut d'un
+  // compte d'enfant. Additif : les portes, la carte, l'océan et « Ma séance » restent joignables.
+  import AujourdHui from "./accueil/Aujourd-hui.svelte";
   import { adresseDeRetour } from "./lib/retour.js";
   import Chapitres from "./portes/Chapitres.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
@@ -162,7 +165,23 @@
   // « #reviser » ouvre la porte « Réviser », avec « Tes cartes du jour » en tête (16 décembre 2026).
   // « #brique-boite1 » ouvre la page de démonstration du moule de la brique (16 décembre 2026,
   // MOULE-DE-LA-BRIQUE.md § 10) : une planche de relecture, hors de la navigation du jeu.
-  let vue = $state(demande[0] === "brique" ? "brique" : ["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "portes");
+  //
+  // « AUJOURD'HUI » (18 décembre 2026, V2-C, premier pas). Sans adresse particulière, la vue est « auto » :
+  // un compte d'enfant (le jeu ouvert par l'appli, qui n'est pas celle d'un parent) arrive sur
+  // « Aujourd'hui », les autres sur les portes. Le rôle arrive avec la synchronisation, un instant après
+  // l'ouverture : « auto » suit. « #aujourd-hui » ouvre l'écran de la journée, « #portes » les portes. Le
+  // temps de la bascule, un lien de chaque côté passe de l'un à l'autre, et le choix est retenu
+  // (« jeu-physique:accueil » dans le carnet du navigateur).
+  let vue = $state(demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "portes" ? "portes" : ["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto");
+  const CLE_DE_L_ACCUEIL = "jeu-physique:accueil";
+  function lireLAccueilChoisi() { try { return window.localStorage.getItem(CLE_DE_L_ACCUEIL); } catch { return null; } }
+  function retenirLAccueil(choix) { try { window.localStorage.setItem(CLE_DE_L_ACCUEIL, choix); } catch { /* sans carnet, le choix vaut pour cette visite */ } }
+  let accueilChoisi = $state(lireLAccueilChoisi());
+  // (Développement) « #aujourd-hui-2nde » : la journée d'un élève de 2nde, quand aucun hôte ne dit la classe.
+  const classeDeDeveloppement = demande[0] === "aujourd" ? (demande[2] ?? null) : null;
+  let accueilDuJour = $derived(vue === "aujourd-hui" || (vue === "auto" && hote.present && depot.vue.role !== "parent" && accueilChoisi !== "portes"));
+  // La vue d'où l'on est parti vers les chapitres : leur bouton « revenir » y ramène.
+  let vueAvantLesChapitres = $state("auto");
   // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
   let chapitreOuvert = $state(demande[0] === "chapitre" || demande[0] === "film" ? demande.slice(1).join("-") : null);
   let porte = $state(demande[0] === "reviser" ? "reviser" : "entrainer");
@@ -200,7 +219,19 @@
     vue = "portes";
     window.scrollTo(0, 0);
   }
+  // Le temps de la bascule : passer d'un accueil à l'autre, et retenir le choix.
+  function choisirLAccueil(choix) {
+    accueilChoisi = choix;
+    retenirLAccueil(choix);
+    vue = choix;
+    window.scrollTo(0, 0);
+  }
+  function revenirDesChapitres() {
+    vue = vueAvantLesChapitres;
+    window.scrollTo(0, 0);
+  }
   function voirLesChapitres(laPorte) {
+    if (vue !== "chapitres") vueAvantLesChapitres = vue;
     chapitreOuvert = null;
     porte = laPorte;
     vue = "chapitres";
@@ -261,7 +292,7 @@
   // $effect : ce bloc se relance chaque fois que « ecran » ou « vue » change.
   $effect(() => {
     // L'océan aussi est dessiné pour toute la largeur.
-    const surLaCarte = ecran === "accueil" && (vue === "carte" || vue === "ocean" || vue === "portes" || vue === "chapitres");
+    const surLaCarte = ecran === "accueil" && !accueilDuJour && (vue === "carte" || vue === "ocean" || vue === "portes" || vue === "auto" || vue === "chapitres");
     document.getElementById("app").classList.toggle("large", surLaCarte);
   });
 
@@ -383,10 +414,13 @@
   {#key ecran}
     <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
   {/key}
-{:else if vue === "portes"}
-  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} />
+{:else if accueilDuJour}
+  <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={() => ouvrir("seance")} auEntrainer={() => voirLesChapitres("entrainer")}
+              auMonde={voirLesPortes} auAlbum={voirLOcean} auAncienAccueil={() => choisirLAccueil("portes")} />
+{:else if vue === "portes" || vue === "auto"}
+  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} auAujourdhui={() => choisirLAccueil("aujourd-hui")} />
 {:else if vue === "chapitres"}
-  <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={voirLesPortes} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} filmAuDepart={demande[0] === "film"} classe={depot.vue.classe} />
+  <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={revenirDesChapitres} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} filmAuDepart={demande[0] === "film"} classe={depot.vue.classe} />
 {:else if vue === "brique"}
   <DemoDeLaBrique etape={demande[1] ?? "boite1"} />
 {:else if vue === "liste"}

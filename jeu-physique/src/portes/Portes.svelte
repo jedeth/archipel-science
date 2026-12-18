@@ -10,7 +10,10 @@
   « seance » (vrai par défaut) dit si elle apparaît : pas pour une classe d'avant la 2nde
   (seanceConvient, dans src/seance/seance.js ; Saul est en 4e).
 
-      <Portes auSeance={…} seance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} />
+      <Portes auSeance={…} seance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} auAujourdhui={…} />
+
+  « auAujourdhui » (18 décembre 2026, V2-C) : un lien vers l'écran de la journée, « Aujourd'hui », le temps
+  de la bascule entre les deux accueils (null : pas de lien).
 
   « retour » : l'adresse de l'appli qui a ouvert le jeu (src/lib/retour.js), ou null. Avec elle,
   un raccourci de plus : les exercices de calcul et les devoirs, qui vivent chez l'hôte.
@@ -18,7 +21,7 @@
 <script>
   import { EPISODE } from "../carte/episodes.js";
 
-  let { auSeance, seance = true, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null } = $props();
+  let { auSeance, seance = true, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null, auAujourdhui = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
 </script>
 
@@ -50,6 +53,9 @@
   </nav>
 
   <section class="raccourcis">
+    {#if auAujourdhui}
+      <button type="button" class="raccourci" onclick={auAujourdhui}>Aujourd'hui : ta journée, composée pour toi</button>
+    {/if}
     {#if titreDuDernier !== null}
       <button type="button" class="raccourci" onclick={auExplorer}>Reprendre la carte : « {titreDuDernier} »</button>
     {/if}
