@@ -36,8 +36,9 @@
 
   LA MOLÉCULE EN VOLUME (18 décembre 2026, tranche « la chimie au propre », PROCHAINE-TRANCHE.md § A.3).
   Un monde qui sait dire quelle molécule il montre (avecVolume et volume, dans le monde de l'atome pour les
-  modes alcanes, isomeres et groupes) reçoit un bouton « Voir en 3D » : sous le canevas s'ouvre la vue en
-  boules et bâtons du Chimiodex (Molecule3D.svelte), qu'on tourne au doigt. Elle suit le curseur : la boucle
+  modes alcanes, isomeres et groupes) reçoit un bouton « Voir en 3D » : à côté du canevas (ou dessous, sur un
+  téléphone) s'ouvre la vue en boules et bâtons du Chimiodex (Molecule3D.svelte), qu'on tourne au doigt, dans
+  une case de même taille que le canevas. Elle suit le curseur : la boucle
   des images redemande au monde sa molécule, et la vue change quand elle change.
 
   Utilisation :
@@ -51,7 +52,7 @@
            reglagesDeLaChaleur, mesuresDeLaChaleur, departDuCurseur, plancherDuCurseur, temperatureDeLaBarre, ZERO_ABSOLU } from "./atelier.js";
   import { MONDES_A_CURSEUR, pointDeLAxe, projeterSurLAxe } from "./mondes/index.js";
   import Molecule3D from "../composants/Molecule3D.svelte";
-  import { preparerLeModele } from "../lib/molecule-3d.js";
+  import { preparerLeModele, HAUTEUR as HAUTEUR_DU_VOLUME } from "../lib/molecule-3d.js";
   import { geometrieDuVolume } from "../lib/geometrie-alcanes.js";
 
   let {
@@ -1252,14 +1253,19 @@
 </script>
 
 <div class="atelier" bind:this={racine} data-atelier role="group" aria-label={figure.alt}>
-  <!-- Le canevas se manipule au doigt ; sa description est portée par le groupe. -->
-  <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR} style:max-width={Math.round(LARGEUR * 2) + "px"}
-          onpointerdown={attraper} onpointermove={trainer} onpointerup={lacher} onpointercancel={lacher}></canvas>
-  {#if enVolume && modeleEnVolume !== null}
-    <div class="volume" data-volume>
-      <Molecule3D modele={modeleEnVolume} />
-    </div>
-  {/if}
+  <!-- Le dessin, et la molécule en volume quand elle est ouverte : deux cases de même taille (« 50-50 »,
+       demandé par Jérôme le 18/12), côte à côte sur un écran large, l'une sous l'autre sur un téléphone. -->
+  <div class="vues" class:avec-volume={enVolume && modeleEnVolume !== null} style:--plus-large={Math.round(LARGEUR * 2) + "px"}>
+    <!-- Le canevas se manipule au doigt ; sa description est portée par le groupe. -->
+    <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR}
+            onpointerdown={attraper} onpointermove={trainer} onpointerup={lacher} onpointercancel={lacher}></canvas>
+    {#if enVolume && modeleEnVolume !== null}
+      <!-- La case de la molécule a la proportion du canevas ; le cadre de Molecule3D la suit. -->
+      <div class="volume" data-volume style:aspect-ratio={LARGEUR + " / " + HAUTEUR}>
+        <Molecule3D modele={modeleEnVolume} largeur={HAUTEUR_DU_VOLUME * LARGEUR / HAUTEUR} invite={0.6} />
+      </div>
+    {/if}
+  </div>
   <div class="commandes">
     {#each figure.reglages ?? [] as r, rang (r.cle)}
       <div class="reglage" role="group" aria-label={r.nom}>
@@ -1294,9 +1300,12 @@
     user-select: none; -webkit-user-select: none;
     cursor: grab;
   }
-  /* La molécule en volume : sous le canevas, aussi large que lui, au cadre de Molecule3D (600 sur 250). */
+  /* Les vues : le canevas seul, centré, au plus deux fois sa largeur de dessin ; avec la molécule en volume,
+     deux colonnes égales dès qu'elles ont chacune 260 px, sinon l'une sous l'autre, chacune de pleine largeur. */
+  .vues { width: 100%; max-width: var(--plus-large); display: grid; grid-template-columns: 1fr; gap: 8px; }
+  .vues.avec-volume { max-width: calc(2 * var(--plus-large) + 8px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
   .volume {
-    width: 100%; aspect-ratio: 600 / 250;
+    width: 100%;
     background: #f6f3ec; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden;
   }
   .commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: 100%; }

@@ -102,6 +102,12 @@ Il n'y a pas d'erreur de chimie. Le méthane montre quatre liaisons à 109,5°, 
 3. **Une clé de source `volume`**, plutôt qu'une table dans le jeu : la carte dit elle-même ce qu'elle montre, et claude.ai pourra l'écrire pour d'autres cartes, par exemple `{ alcane: n }` ou `{ groupe: "OH", carbones: 2 }`.
 4. **Les petites aides par lot** (« insecable » dans `lycee-4`, `-5`, `-6`, `-10`, `-11` et `-12`) restent en place : elles posaient déjà la fine autour des guillemets, et la fabrique les rend inutiles sans les contredire.
 
+## Après les premiers essais de Jérôme (18/12, l'après-midi)
+
+- **La 3D de la carte** : « très bien », à la souris.
+- **Dans l'étape, la 3D était trop petite** à côté du dessin, surtout pour les isomères. Le dessin et la molécule ont maintenant **deux cases de même taille** : côte à côte quand la colonne de l'étape est assez large (deux fois 260 px), l'une sous l'autre sinon (téléphone, et la colonne actuelle sur PC). La case de la molécule prend la proportion du canevas, et l'étiquette « Tourne-moi ! » est réduite. Capture : `chimie-atelier-5050-telephone.png`, où canevas et 3D mesurent 352 × 308.
+- **« Le curseur de carbone3 ne marche plus »** : je ne l'ai pas reproduit, ni à la souris, ni au doigt, ni avec la 3D ouverte ; le défi 1 se réussit. Pistes : une page restée ouverte pendant les modifications (rechargement à chaud de Vite, à recharger avec Ctrl + Maj + R) ; ou toucher la barre au lieu du rond, ce qui ne fait rien dans aucun atelier à curseur. Jérôme n'a pas redit le problème.
+
 ## Questions à Jérôme
 
 1. **Valider** sur le PC, depuis la carte des îles : les briques de `carbone2`, `carbone3` et `carbone5` (le méthane qui tourne, le butane et l'isobutane côte à côte), ainsi que le bouton « Voir en 3D » de `#carbone2`, `#carbone3` et `#carbone5`. P4a reste à valider aussi.
