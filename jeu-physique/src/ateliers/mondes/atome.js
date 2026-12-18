@@ -44,7 +44,8 @@
 import { ENCRE, ENCRE_DOUCE, COULEURS, auCran, texteAuHalo } from "./commun.js";
 import { glissiere } from "./son.js";
 // Les cinq modes du « bloc structure » de la première (P4a, 17 décembre 2026) : molecules.js.
-import { MODES_DES_MOLECULES, REGLAGES_DES_MOLECULES, DEFAUTS_DES_MOLECULES, BORNES_DES_MOLECULES, VALEURS_DES_MOLECULES, MESURABLES_DES_MOLECULES, crans as cransDesMolecules, mesuresDesMolecules, dessinerLesMolecules } from "./molecules.js";
+import { MODES_DES_MOLECULES, REGLAGES_DES_MOLECULES, DEFAUTS_DES_MOLECULES, BORNES_DES_MOLECULES, VALEURS_DES_MOLECULES, MESURABLES_DES_MOLECULES, crans as cransDesMolecules, mesuresDesMolecules, dessinerLesMolecules,
+  MODES_EN_VOLUME, volumeDesMolecules } from "./molecules.js";
 
 const MODES = ["couches", "ion", "cristal", "isotopes", "lewis", ...MODES_DES_MOLECULES];
 const REGLAGES = { couches: [], ion: [], cristal: ["cation", "anion"], isotopes: ["protons"], lewis: ["molecule"], ...REGLAGES_DES_MOLECULES };
@@ -373,4 +374,8 @@ export const ATOME = {
   monde: "atome", nom: "le monde de l'atome",
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
   regler: reglages, mesures, geometrie, ajuster, dessiner,
+  // Le bouton « Voir en 3D » de l'atelier (18 décembre 2026, la chimie au propre) : les modes qui l'ont, et
+  // la molécule à montrer, une description pour geometrieDuVolume (src/lib/geometrie-alcanes.js).
+  avecVolume: (mode) => MODES_EN_VOLUME.includes(mode),
+  volume: (r, mode, s) => volumeDesMolecules(r, mode, s),
 };

@@ -134,6 +134,30 @@ export function mesuresDesMolecules(r, mode, s) {
   return { carbones: n, famille: r.groupe, jauge: null, lignes: [g.nom(n), g.famille, r.groupe === 0 ? "aucun groupe greffé" : "groupe : " + g.groupe] };
 }
 
+// ---- La molécule en volume (18 décembre 2026, tranche « la chimie au propre », PROCHAINE-TRANCHE.md § A.3) ----
+// Le dessin plat compte les atomes ; le bouton « Voir en 3D » de l'atelier montre en plus la FORME, avec le
+// composant du Chimiodex (Molecule3D.svelte) et la géométrie de src/lib/geometrie-alcanes.js. Trois modes l'ont.
+export const MODES_EN_VOLUME = ["alcanes", "isomeres", "groupes"];
+const GROUPES_EN_VOLUME = [null, "OH", "COOH", "NH2"];   // dans l'ordre de GROUPES
+
+/** Le squelette d'un isomère (ses « parents ») au format de geometrieDuSquelette : la chaîne principale est
+ *  faite des carbones dont le parent est le précédent ; les autres sont des méthyles greffés sur leur parent. */
+export function squeletteDesParents(parents) {
+  let chaine = 1;
+  while (chaine < parents.length && parents[chaine] === chaine - 1) chaine += 1;
+  return { chaine, methyles: parents.slice(chaine) };
+}
+
+/** Ce que l'atelier montre en volume pour ces réglages et ce curseur : une description pour geometrieDuVolume,
+ *  ou null pour un mode qui n'en a pas. */
+export function volumeDesMolecules(r, mode, s) {
+  if (!MODES_EN_VOLUME.includes(mode)) return null;
+  const m = mesuresDesMolecules(r, mode, s);
+  if (mode === "alcanes") return { alcane: m.carbones };
+  if (mode === "isomeres") return { squelette: squeletteDesParents(m.parents) };
+  return { groupe: GROUPES_EN_VOLUME[r.groupe], carbones: m.carbones };
+}
+
 // ---- Le dessin ------------------------------------------------------------------------------
 function rond(ctx, x, y, r, fond, trait = ENCRE) {
   ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fillStyle = fond; ctx.fill(); ctx.strokeStyle = trait; ctx.lineWidth = 1.5; ctx.stroke(); ctx.restore();

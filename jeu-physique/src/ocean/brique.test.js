@@ -523,8 +523,17 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       pente6: "f'(x)=0", chute6: "a=\\dfrac{\\mathrm{d}v}{\\mathrm{d}t}=v'(t)",
       roue2: "180^\\circ = \\pi\\ \\text{rad}", roue3: "M=(\\cos x\\,;\\,\\sin x)", roue4: "\\cos\\dfrac{\\pi}{4}=\\sin\\dfrac{\\pi}{4}=\\dfrac{\\sqrt2}{2}",
       roue5: "\\cos^2 x+\\sin^2 x=1", roue6: "f(x+T)=f(x)", roue7: "f(x)=a\\sin(bx+c)",
-      tableau11: "H^{\\delta+}\\!-\\!Cl^{\\delta-}", carbone2: "C_nH_{2n+2}", carbone3: "C_4H_{10}", carbone4: "CH_3\\!-\\!CH_2\\!-\\!CH_3",
-      carbone5: "-OH,\\ -COOH,\\ -NH_2" });
+      // La chimie au propre (18/12) : les symboles des éléments en romain, \mathrm ; n reste en italique.
+      tableau11: "\\mathrm{H}^{\\delta+}\\!-\\!\\mathrm{Cl}^{\\delta-}", carbone2: "\\mathrm{C}_n\\mathrm{H}_{2n+2}", carbone3: "\\mathrm{C_4H_{10}}",
+      carbone4: "\\mathrm{CH_3\\!-\\!CH_2\\!-\\!CH_3}", carbone5: "-\\mathrm{OH},\\ -\\mathrm{COOH},\\ -\\mathrm{NH_2}" });
+    // Dans une formule de chimie, aucun symbole d'élément ne reste en italique : KaTeX écrit en italique
+    // (classe « mathnormal ») toute lettre hors de \mathrm. Seule la variable n de CₙH₂ₙ₊₂ y a droit. Le δ des
+    // charges partielles n'est pas un élément : il garde l'écriture des lettres grecques.
+    for (const etape of ["tableau11", "carbone2", "carbone3", "carbone4", "carbone5"]) {
+      const italiques = [...katex.renderToString(formules[etape]).matchAll(/class="mord mathnormal(?: mtight)?"[^>]*>([^<]*)</g)]
+        .map(([, lettre]) => lettre).filter((lettre) => /[A-Za-z]/.test(lettre));
+      expect(italiques, etape).toEqual(etape === "carbone2" ? ["n", "n"] : []);
+    }
     for (const [etape, latex] of Object.entries(formules)) {
       const rendu = katex.renderToString(latex, { throwOnError: true });
       expect(rendu, etape).toContain("katex");

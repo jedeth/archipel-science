@@ -13,6 +13,10 @@
 //   (publié en 1831), après l'urée de Wöhler (1828), de même composition que le cyanate d'ammonium ; Kekulé, le benzène en
 //   anneau, 1865 ; Gerhardt, la théorie des types, 1853 (« vers 1850 »), qui range les molécules par leurs groupes.
 // LE CRAN 3 : deux couleurs, l'encre et celle de l'île ; un mot au plus par étiquette.
+// LA CHIMIE AU PROPRE (18 décembre 2026, PROCHAINE-TRANCHE.md de 12 h 15) : les symboles des éléments passent en romain
+//   dans les formules (\mathrm), les variables (n) restent en italique ; carbone2, carbone3 et carbone5 portent la clé
+//   « volume » (leurs molécules en volume, à la place du dessin, src/ocean/volume.js) ; l'adresse de carbone5 est corrigée,
+//   mot pour mot celle du brief (dans CH₃–COOH, le groupe est sur un carbone, l'acide en a deux en tout).
 const LYCEE_12 = {};
 {
   // Un atome : un rond à la couleur de l'île (blanc pour l'hydrogène), son symbole dessus.
@@ -36,7 +40,7 @@ const LYCEE_12 = {};
         moule: "brique",
         resume: "Dans une liaison, l'atome le plus électronégatif tire les électrons à lui : la liaison se polarise, un côté un peu −, l'autre un peu +.",
         adresse: "L'eau dissout le sel parce que ses liaisons O–H sont polarisées : l'oxygène, très électronégatif, donne à la molécule deux pôles.",
-        formule: "H^{\\delta+}\\!-\\!Cl^{\\delta-}",
+        formule: "\\mathrm{H}^{\\delta+}\\!-\\!\\mathrm{Cl}^{\\delta-}",
         // Deux atomes liés, le nuage décalé vers le plus électronégatif, δ+ et δ−, la flèche de polarité.
         f: `<ellipse class="o" cx="186" cy="100" rx="86" ry="38"/>` + `<path class="e" d="M100 100H220"/>` + at(100, 100, "H", 24) + at(220, 100, "Cl", 28) +
           T(100, 54, "δ+", "G") + T(220, 54, "δ−", "G") + F.fl(110, 160, 210, 160) + T(100, 186, "2,20", "s") + T(220, 186, "3,16", "s"),
@@ -49,7 +53,8 @@ const LYCEE_12 = {};
         moule: "brique",
         resume: "Le carbone fait quatre liaisons ; enchaîné avec des hydrogènes, il donne les alcanes : méthane, éthane, propane, butane — un, deux, trois, quatre carbones.",
         adresse: "Le gaz d'un briquet est du butane, celui de la cuisinière du propane : des alcanes, rangés par le nombre de carbones de leur chaîne.",
-        formule: "C_nH_{2n+2}",
+        formule: "\\mathrm{C}_n\\mathrm{H}_{2n+2}",
+        volume: [{ alcane: 1 }],   // le méthane, un tétraèdre qui tourne
         // Le méthane, puis le propane : la chaîne qui s'allonge, chaque carbone à quatre liaisons.
         f: chaine(1, 52, 92, 40) + chaine(3, 210, 92, 46) + T(52, 172, "CH₄", "s") + T(210, 172, "C₃H₈", "s") + F.fl(96, 92, 126, 92, true),
         r: "Un alcane est une chaîne de carbones, chacun complété par des hydrogènes pour avoir ses quatre liaisons. Sa formule est CₙH₂ₙ₊₂. Les premiers : méthane CH₄, éthane C₂H₆, propane C₃H₈, butane C₄H₁₀. Leurs noms finissent en -ane.",
@@ -60,7 +65,8 @@ const LYCEE_12 = {};
         moule: "brique",
         resume: "Deux isomères ont la même formule brute mais un agencement différent : le butane en ligne et l'isobutane ramifié sont tous deux C₄H₁₀, et pourtant distincts.",
         adresse: "L'indice d'octane de l'essence vient d'un isomère ramifié, l'isooctane, qui résiste mieux à la détonation que la même molécule en ligne.",
-        formule: "C_4H_{10}",
+        formule: "\\mathrm{C_4H_{10}}",
+        volume: [{ alcane: 4 }, { alcane: 4, ramifie: true }],   // le butane et l'isobutane, côte à côte, à la même échelle
         // Le butane en ligne et le 2-méthylpropane ramifié, le même compte d'atomes des deux côtés.
         f: `<path class="e" d="M28 104L60 76L92 104L124 76M200 104H284M242 104V58"/>` + F.ronds([[28, 104], [60, 76], [92, 104], [124, 76], [200, 104], [242, 104], [284, 104], [242, 58]], 12, "f") +
           T(160, 100, "≠", "X") + T(76, 150, "C₄H₁₀", "s") + T(242, 150, "C₄H₁₀", "s"),
@@ -72,7 +78,7 @@ const LYCEE_12 = {};
         moule: "brique",
         resume: "Pour ne pas tout dessiner, on abrège : la formule semi-développée groupe les H (CH₃–CH₂–CH₃), la topologique ne garde que la ligne brisée des carbones.",
         adresse: "Une base de données de médicaments code chaque molécule par sa structure (le format SMILES) : une ligne de texte plutôt qu'un dessin.",
-        formule: "CH_3\\!-\\!CH_2\\!-\\!CH_3",
+        formule: "\\mathrm{CH_3\\!-\\!CH_2\\!-\\!CH_3}",
         // Le pentane en trois écritures : la semi-développée, puis la ligne brisée, la même molécule.
         f: T(160, 46, "CH₃–CH₂–CH₂–CH₂–CH₃", "s") + F.fl(160, 66, 160, 96, true) +
           `<path class="a" d="M60 150L110 122L160 150L210 122L260 150"/>` + F.ronds([[60, 150], [110, 122], [160, 150], [210, 122], [260, 150]], 5, "f") + T(160, 186, "5 C", "s"),
@@ -83,8 +89,9 @@ const LYCEE_12 = {};
       { t: "Le petit bout qui change tout", c: "Reconnaître un groupe caractéristique et sa famille", v: "absurde",
         moule: "brique",
         resume: "Greffé sur une chaîne de carbones, un petit groupe — OH, COOH, NH₂ — décide de ce que fait la molécule : c'est son groupe caractéristique.",
-        adresse: "Le goût acide du vinaigre tient à un groupe caractéristique, –COOH, greffé sur deux carbones : c'est l'acide acétique.",
-        formule: "-OH,\\ -COOH,\\ -NH_2",
+        adresse: "Le goût acide du vinaigre tient à un groupe caractéristique, –COOH, au bout d'une chaîne de deux carbones : c'est l'acide acétique.",
+        formule: "-\\mathrm{OH},\\ -\\mathrm{COOH},\\ -\\mathrm{NH_2}",
+        volume: [{ groupe: "COOH", carbones: 2 }],   // l'acide éthanoïque (acétique), celui de l'adresse
         // Une chaîne de deux carbones, et trois groupes à greffer au bout, chacun avec sa famille.
         f: `<path class="e" d="M40 100H120"/>` + F.ronds([[40, 100], [80, 100]], 11, "f") + T(40, 105, "C", "s W") + T(80, 105, "C", "s W") +
           `<path class="d" d="M126 100L176 50M126 100H176M126 100L176 150"/>` + T(214, 56, "–OH", "G") + T(222, 106, "–COOH", "G") + T(214, 156, "–NH₂", "G") +

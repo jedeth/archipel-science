@@ -3,7 +3,8 @@
 // les trois écritures, les groupes caractéristiques ; le contrôle d'une fiche ; le dessin, sans erreur.
 import { describe, it, expect } from "vitest";
 import { ATOME } from "./atome.js";
-import { liaison, chaineDroite, nomDeLAlcane, ISOMERES, compterLeSquelette, semiDeveloppee, GROUPES, MODES_DES_MOLECULES, carbonesDessines } from "./molecules.js";
+import { liaison, chaineDroite, nomDeLAlcane, ISOMERES, compterLeSquelette, semiDeveloppee, GROUPES, MODES_DES_MOLECULES, carbonesDessines, squeletteDesParents } from "./molecules.js";
+import { geometrieDuVolume } from "../../lib/geometrie-alcanes.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT } from "../atelier.js";
 import { fauxCanevas, outilsFactices } from "./canevas-factice.js";
 
@@ -78,5 +79,43 @@ describe("les cinq modes, dans une fiche", () => {
         expect(ctx.erreurs(320, 280), mode + " " + JSON.stringify(choisis) + " en " + s).toEqual([]);
       }
     }
+  });
+});
+
+// La molécule en volume (18 décembre 2026, la chimie au propre) : ce que le bouton « Voir en 3D » montre a
+// le même compte d'atomes que ce que le dessin plat compte.
+describe("la molécule en volume de l'atelier", () => {
+  const volume = (mode, s, choisis = {}) => { const r = regle(mode, choisis); return ATOME.volume(r, mode, ATOME.ajuster(r, mode, s)); };
+  const compte = (g) => g.geometrie.reduce((n, [symbole]) => ({ ...n, [symbole]: (n[symbole] ?? 0) + 1 }), {});
+
+  it("trois modes ont le bouton : alcanes, isomères, groupes", () => {
+    expect(MODES_DES_MOLECULES.filter((mode) => ATOME.avecVolume(mode))).toEqual(["alcanes", "isomeres", "groupes"]);
+    expect(ATOME.avecVolume("lewis")).toBe(false);
+    expect(volume("polarite", 0.5)).toBeNull();
+  });
+
+  it("les squelettes des cinq isomères de l'atelier", () => {
+    expect(ISOMERES[4].map((iso) => squeletteDesParents(iso.parents))).toEqual([{ chaine: 4, methyles: [] }, { chaine: 3, methyles: [1] }]);
+    expect(ISOMERES[5].map((iso) => squeletteDesParents(iso.parents))).toEqual([{ chaine: 5, methyles: [] }, { chaine: 4, methyles: [1] }, { chaine: 3, methyles: [1, 1] }]);
+  });
+
+  it("le volume a autant de carbones et d'hydrogènes que le dessin plat en compte", () => {
+    for (const s of [0, 0.3, 0.6, 1]) {
+      const m = mesurer("alcanes", s);
+      expect(compte(geometrieDuVolume(volume("alcanes", s)))).toEqual({ C: m.carbones, H: m.hydrogenes });
+      for (const brute of [4, 5]) {
+        const i = mesurer("isomeres", s, { brute });
+        expect(compte(geometrieDuVolume(volume("isomeres", s, { brute })))).toEqual({ C: i.carbones, H: i.hydrogenes });
+      }
+    }
+  });
+
+  it("les groupes : l'acide éthanoïque a deux carbones en tout, comme dans le dessin plat", () => {
+    const r = regle("groupes", { groupe: 2 });
+    const s = [0, 0.25, 0.5, 0.75, 1].find((x) => ATOME.mesures(r, "groupes", ATOME.ajuster(r, "groupes", x), {}).carbones === 2);
+    expect(volume("groupes", s, { groupe: 2 })).toEqual({ groupe: "COOH", carbones: 2 });
+    expect(compte(geometrieDuVolume(volume("groupes", s, { groupe: 2 })))).toEqual({ C: 2, H: 4, O: 2 });
+    expect(volume("groupes", s, { groupe: 0 })).toEqual({ groupe: null, carbones: 2 });
+    expect(compte(geometrieDuVolume(volume("groupes", s, { groupe: 3 })))).toEqual({ C: 2, H: 7, N: 1 });
   });
 });
