@@ -72,7 +72,7 @@ describe("le film d'un chapitre", () => {
     ]);
     const leibniz = film.plans.find((p) => p.etape === "boite4");
     expect(leibniz).toMatchObject({ intitule: "La boîte noire · étape 4", titre: "Ça monte, ça descend" });
-    expect(leibniz.texte).toMatch(/^1684 : Leibniz/);
+    expect(leibniz.texte).toMatch(/^1684 : Leibniz/);   // l'espace fine insécable de la fabrique (18/12)
     const sable = film.plans.find((p) => p.genre === "aparte" && p.depuis === "boite4");
     expect(sable).toMatchObject({ vers: "chaud6", versIle: { ile: "chaud", nom: "Le chaud et le froid" } });
     expect(film.suivant).toEqual({ cle: "seconde-maths/les-statistiques", titre: "Les statistiques" });

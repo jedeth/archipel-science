@@ -7,6 +7,12 @@
 
       <Molecule3D modele={modele3DDe(carte)} />
       <Molecule3D {modele} enPause={retournee} />     (ne tourne pas quand on ne la voit pas)
+      <Molecule3D {modele} largeur={300} invite={false} focusable={false} />
+
+  Le 18 décembre 2026 (tranche « la chimie au propre »), il sert aussi sur le recto des briques de chimie
+  organique (Brique.svelte, src/ocean/volume.js) : « largeur » rétrécit le cadre pour poser deux molécules
+  côte à côte, « invite » retire l'étiquette de la seconde, « focusable » retire l'arrêt au clavier quand la
+  brique n'est qu'une image (cachée aux lecteurs d'écran, elle ne doit rien contenir qu'on atteigne).
 
   QUI FAIT QUOI ? Tous les calculs sont dans src/lib/molecule-3d.js : ce fichier-là dit, pour
   un angle de vue, où poser chaque boule et chaque bâton, et dans quel ordre. Ici, on ne fait
@@ -33,7 +39,10 @@
 
   let {
     modele,            // rendu par preparerLeModele (ou modele3DDe pour une carte)
-    enPause = false    // true : la molécule ne tourne plus toute seule (carte retournée…)
+    enPause = false,   // true : la molécule ne tourne plus toute seule (carte retournée…)
+    largeur = LARGEUR, // la largeur du cadre, en unités SVG ; sa hauteur reste HAUTEUR
+    invite = true,     // false : pas d'étiquette « Tourne-moi ! » ; un nombre : sa taille (1 au Chimiodex)
+    focusable = true   // false : on ne s'y arrête pas au clavier
   } = $props();
 
   // Un nom unique pour cette molécule-ci : il sert aux reflets des boules (voir <defs>).
@@ -156,7 +165,7 @@
   class:en-main={enMain}
   role="img"
   aria-label={"Modèle en volume : " + description + ". Les flèches du clavier le font tourner."}
-  tabindex="0"
+  tabindex={focusable ? 0 : undefined}
   onpointerdown={poser}
   onpointermove={glisser}
   onpointerup={lacher}
@@ -164,7 +173,7 @@
   onclick={retenirLeClic}
   onkeydown={auClavier}
 >
-  <svg viewBox="{-LARGEUR / 2} {-HAUTEUR / 2} {LARGEUR} {HAUTEUR}" aria-hidden="true">
+  <svg viewBox="{-largeur / 2} {-HAUTEUR / 2} {largeur} {HAUTEUR}" aria-hidden="true">
     <defs>
       <!-- Un « dégradé » par élément : un reflet blanc en haut à gauche, la couleur de la
            boule, puis un bord plus sombre. Chaque rond s'en sert par son nom (url(#…)). -->
@@ -183,13 +192,15 @@
       </radialGradient>
     </defs>
 
-    <ellipse cx="0" cy="0" rx={LARGEUR * 0.42} ry={HAUTEUR * 0.52} fill="url(#{nom}-lueur)" />
+    <ellipse cx="0" cy="0" rx={largeur * 0.42} ry={HAUTEUR * 0.52} fill="url(#{nom}-lueur)" />
 
     <!-- L'invitation, dans le coin en bas à gauche : la molécule, recentrée, n'y va jamais. -->
-    {#if tourneSeule}
-      <g class="invite">
-        <rect x={-LARGEUR / 2 + 8} y={HAUTEUR / 2 - 42} width="176" height="34" rx="17" fill="#fffdf5" stroke={ENCRE} stroke-width="2.5" />
-        <text x={-LARGEUR / 2 + 96} y={HAUTEUR / 2 - 25} font-size="23" fill={ENCRE} text-anchor="middle" dominant-baseline="central">Tourne-moi !</text>
+    {#if tourneSeule && invite}
+      <!-- Dans un cadre bien plus haut à l'écran que celui du Chimiodex (le recto d'une brique), l'étiquette
+           serait énorme : « invite » peut la rapetisser, depuis son coin. -->
+      <g class="invite" transform="translate({-largeur / 2 + 8} {HAUTEUR / 2 - 8}) scale({invite === true ? 1 : invite}) translate({largeur / 2 - 8} {-HAUTEUR / 2 + 8})">
+        <rect x={-largeur / 2 + 8} y={HAUTEUR / 2 - 42} width="176" height="34" rx="17" fill="#fffdf5" stroke={ENCRE} stroke-width="2.5" />
+        <text x={-largeur / 2 + 96} y={HAUTEUR / 2 - 25} font-size="23" fill={ENCRE} text-anchor="middle" dominant-baseline="central">Tourne-moi !</text>
       </g>
     {/if}
 
@@ -219,6 +230,8 @@
     -webkit-tap-highlight-color: transparent;
   }
   .molecule-3d.en-main { cursor: grabbing; }
+  /* Sur papier, la molécule est arrêtée : l'invitation à la tourner n'a plus de sens. */
+  @media print { .invite { display: none; } }
   /* Le contour de qui navigue au clavier, dessiné à l'intérieur du cadre pour ne pas être coupé. */
   .molecule-3d:focus-visible {
     outline: 3px solid #1f5fbf;

@@ -76,10 +76,20 @@
   LE DESSIN vient de src/ocean/figures.js : c'est le seul endroit où du code est posé tel
   quel dans la page ({@html}) ; il vient du programme lui-même, jamais du réseau ni du
   joueur. Il est repeint ici en deux couleurs, sans dégradé ; il sera refait en M4.
+
+  LES MOLÉCULES EN VOLUME (18 décembre 2026, tranche « la chimie au propre », PROCHAINE-TRANCHE.md § A.2).
+  Une carte dont la source porte la clé « volume » (carbone2, carbone3, carbone5) montre, à la place de son
+  dessin, ses molécules en boules et bâtons, qui tournent doucement et qu'on tourne au doigt : le composant
+  du Chimiodex, Molecule3D.svelte, nourri par src/ocean/volume.js. Deux molécules se posent côte à côte, à la
+  même échelle. La vignette garde le dessin plat : trop petite pour qu'on y tourne quoi que ce soit.
+  Le doigt qui fait tourner la molécule ne retourne pas la brique (Molecule3D retient ce clic-là).
 -->
 <script>
   import "../polices/polices-brique.css";
   import Formule from "./Formule.svelte";
+  import Molecule3D from "./Molecule3D.svelte";
+  import { LARGEUR as LARGEUR_DU_VOLUME, HAUTEUR as HAUTEUR_DU_VOLUME } from "../lib/molecule-3d.js";
+  import { modelesDuVolume } from "../ocean/volume.js";
   import { ILE, formeDeLaCarte } from "../ocean/ocean.js";
   import { hote } from "../lib/hote.svelte.js";
   import {
@@ -139,6 +149,18 @@
   let gris = $derived(lisibleSur("#6b6156", fond));      // le gris du pied
 
   let etoiles = $derived(brique?.etoiles ?? 0);
+  // Les molécules en volume, s'il y en a (src/ocean/volume.js) ; jamais sur la vignette, un talon ou une silhouette.
+  let volumes = $derived(carte && !vignette && !estUnTalon && !enSilhouette ? modelesDuVolume(carte) : []);
+  // Une brique qu'on manipule (qu'on retourne, ou dont on touche les tenons) n'est pas une simple image :
+  // la molécule s'y atteint au clavier, et les lecteurs d'écran lisent sa description.
+  let manipulable = $derived(retournable || auTenon !== null);
+  // Le cadre de chaque molécule épouse sa case : la hauteur du dessin de Molecule3D est fixe (250 unités),
+  // sa largeur suit la proportion de la case mesurée. Sans cela, la molécule, dessinée dans un cadre plus
+  // large que haut, n'occupait que le milieu d'une case presque carrée. Tant que rien n'est mesuré : 600.
+  let caseDuVolume = $state({ largeur: 0, hauteur: 0 });
+  let largeurDUneMolecule = $derived(caseDuVolume.largeur > 0 && caseDuVolume.hauteur > 0
+    ? HAUTEUR_DU_VOLUME * caseDuVolume.largeur / caseDuVolume.hauteur / volumes.length
+    : LARGEUR_DU_VOLUME / Math.max(1, volumes.length));
   // Le dessin, écrit en entier pour être posé d'un bloc.
   let dessin = $derived(figure === null ? "" : `<svg viewBox="0 0 320 200">${figure}</svg>`);
   // La pastille : entière sur la grande brique, coupée sur la petite.
@@ -290,9 +312,21 @@
           </div>
 
           <!-- Le dessin prend toute la hauteur libre. Les lecteurs d'écran lisent le titre et le résumé. -->
-          <div class="dessin" aria-hidden="true">
-            {#if estUnTalon || enSilhouette}<span class="inconnue">?</span>{:else}{@html dessin}{/if}
-          </div>
+          {#if volumes.length > 0}
+            <!-- Les molécules en volume, à la place du dessin. Ce n'est pas .dessin : ses règles (« pas de
+                 dégradé ») éteindraient les reflets des boules. Une seule invitation à tourner, sur la première. -->
+            <div class="volume" data-volume={volumes.length} bind:clientWidth={caseDuVolume.largeur} bind:clientHeight={caseDuVolume.hauteur}>
+              {#each volumes as modele, rang (rang)}
+                <div class="une-molecule">
+                  <Molecule3D {modele} largeur={largeurDUneMolecule} invite={rang === 0 ? 0.5 : false} focusable={manipulable} enPause={montreLeVerso} />
+                </div>
+              {/each}
+            </div>
+          {:else}
+            <div class="dessin" aria-hidden="true">
+              {#if estUnTalon || enSilhouette}<span class="inconnue">?</span>{:else}{@html dessin}{/if}
+            </div>
+          {/if}
 
           <!-- Le cartouche de nature, le titre et le résumé vont ensemble, collés au pied. -->
           <div class="texte">
@@ -697,6 +731,16 @@
   .vignette .etoiles { font-size: max(12px, calc(58 * var(--u))); letter-spacing: 0; line-height: 1; }
   .vignette .milieu { gap: calc(14 * var(--u)); padding: calc(14 * var(--u)) calc(26 * var(--u)) calc(18 * var(--u)); }
   .vignette .dessin { min-height: calc(200 * var(--u)); }
+  /* Les molécules en volume : le même cadre que le dessin, une case par molécule. */
+  .volume {
+    flex: 1;
+    min-height: calc(260 * var(--u));
+    display: flex;
+    border-radius: calc(22 * var(--u));
+    background: var(--k-pale);
+    overflow: hidden;
+  }
+  .une-molecule { flex: 1; min-width: 0; }
   .vignette .cartouche { font-size: max(12px, calc(58 * var(--u))); letter-spacing: 0; text-transform: none; gap: calc(12 * var(--u)); }
   .vignette .icone { font-size: max(12px, calc(54 * var(--u))); }
   /* Le titre : deux lignes au plus. Au-delà, il finirait par « … » (l'essai vérifie qu'aucun n'en a besoin). */

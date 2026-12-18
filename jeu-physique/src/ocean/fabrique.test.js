@@ -3,7 +3,7 @@
 //     node outils/ocean/fabriquer.mjs
 import { describe, it, expect } from "vitest";
 import { readFileSync } from "node:fs";
-import { fabriquer } from "../../outils/ocean/fabriquer.mjs";
+import { fabriquer, aLaFrancaise, CHAMPS_DE_TEXTE } from "../../outils/ocean/fabriquer.mjs";
 
 describe("la fabrique de l'océan", () => {
   const fabriques = fabriquer();
@@ -67,11 +67,38 @@ describe("la fabrique de l'océan", () => {
   it("une brique garde exactement les clés d'une carte, plus celles du moule", async () => {
     const { CARTES } = await import("./cartes.js");
     const DE_LA_CARTE = ["etape", "ile", "numero", "niveau", "titre", "competence", "forme", "regle", "phrase", "ref", "pastille", "pont"];
-    const DU_MOULE = ["moule", "resume", "adresse", "formule", "image"];
+    const DU_MOULE = ["moule", "resume", "adresse", "formule", "image", "volume"];
     for (const carte of CARTES) {
       for (const cle of Object.keys(carte)) expect([...DE_LA_CARTE, ...DU_MOULE], `${carte.etape} : ${cle}`).toContain(cle);
       if (carte.moule === "brique") for (const cle of ["resume", "adresse"]) expect(Object.keys(carte), `${carte.etape} : ${cle}`).toContain(cle);
       else for (const cle of DU_MOULE) expect(Object.keys(carte), `${carte.etape} : ${cle}`).not.toContain(cle);
     }
+  });
+
+  // LA TYPOGRAPHIE À LA FRANÇAISE (18 décembre 2026, PROCHAINE-TRANCHE.md § C) : une espace fine
+  // insécable (U+202F) avant ; : ? ! », et après «. Jamais une espace ordinaire : le navigateur
+  // pourrait commencer une ligne par le signe.
+  it("aLaFrancaise pose l'espace fine insécable, et seulement là", () => {
+    expect(aLaFrancaise("du benzène ; les dessins")).toBe("du benzène ; les dessins");
+    expect(aLaFrancaise("« Je suis le chlore. »")).toBe("« Je suis le chlore. »");
+    expect(aLaFrancaise("Qui tire le plus fort ?")).toBe("Qui tire le plus fort ?");
+    expect(aLaFrancaise("Quoi ?! Non : oui !")).toBe("Quoi ?! Non : oui !");
+    // Rien à changer : pas d'espace avant le signe, ou déjà la fine.
+    expect(aLaFrancaise("1:2, f'(x)=0, n!")).toBe("1:2, f'(x)=0, n!");
+    expect(aLaFrancaise("déjà ; fait")).toBe("déjà ; fait");
+  });
+
+  it("aucune carte n'a d'espace ordinaire avant ; : ? ! » ni après « (la carte témoin : le verso de carbone4)", async () => {
+    const { CARTES } = await import("./cartes.js");
+    const carbone4 = CARTES.find((carte) => carte.etape === "carbone4");
+    expect(carbone4.pastille).toContain("benzène ; les dessins");
+    for (const carte of CARTES) {
+      for (const champ of CHAMPS_DE_TEXTE) {
+        if (typeof carte[champ] !== "string") continue;
+        expect(carte[champ], `${carte.etape}, ${champ}`).not.toMatch(/[  ][;:?!»]|«[  ]/u);
+      }
+    }
+    // La formule, du LaTeX, n'est pas touchée : « M=(\cos x\,;\,\sin x) » garde son point-virgule.
+    expect(CARTES.find((carte) => carte.etape === "roue3").formule).toContain("\\,;\\,");
   });
 });

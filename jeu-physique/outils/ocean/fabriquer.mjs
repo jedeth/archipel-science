@@ -104,7 +104,23 @@ export function etapesDeLEbauche() {
 }
 
 // Les clés qu'une carte au moule de la brique peut porter en plus (voir fabriquer, plus bas).
-export const CLES_DE_LA_BRIQUE = ["moule", "resume", "adresse", "formule", "image"];
+// « volume » (18 décembre 2026, tranche « la chimie au propre ») : les molécules que le recto montre en
+// volume, qu'on tourne au doigt (src/ocean/volume.js) ; une liste comme [{ alcane: 1 }].
+export const CLES_DE_LA_BRIQUE = ["moule", "resume", "adresse", "formule", "image", "volume"];
+
+/*
+  LA TYPOGRAPHIE À LA FRANÇAISE (18 décembre 2026, PROCHAINE-TRANCHE.md § C). Avec une espace ordinaire
+  avant « ; », le navigateur peut couper la ligne juste avant le signe, qui commence alors la ligne
+  suivante (vu au verso de carbone4). À la fabrication, l'espace avant ; : ? ! et » devient une ESPACE
+  FINE INSÉCABLE (U+202F), comme l'espace après «. Une espace insécable ordinaire (U+00A0) aussi : la
+  fine est celle de la typographie française. Pour toutes les cartes, du primaire au lycée, et pour tous
+  leurs textes, sauf la formule (du LaTeX, où « : » et « ; » ont leur sens) et la référence (une note).
+*/
+export const ESPACE_FINE = "\u202F";
+export const CHAMPS_DE_TEXTE = ["titre", "competence", "regle", "phrase", "pastille", "pont", "resume", "adresse"];
+export function aLaFrancaise(texte) {
+  return texte.replace(/[ \u00A0\u202F]+([;:?!»])/gu, ESPACE_FINE + "$1").replace(/«[ \u00A0\u202F]+/gu, "«" + ESPACE_FINE);
+}
 
 // Écrit une valeur comme on l'écrirait dans un programme : JSON.stringify sait le faire.
 const ecrire = (valeur) => JSON.stringify(valeur);
@@ -166,6 +182,7 @@ export function fabriquer() {
       // résumé (160 signes au plus) et une adresse, là où elle sert aujourd'hui (140 signes) ;
       // elle peut porter une formule (en LaTeX) et une image (sa clé dans CREDITS-IMAGES.md).
       for (const cle of CLES_DE_LA_BRIQUE) if (c[cle]) carte[cle] = c[cle];
+      for (const cle of CHAMPS_DE_TEXTE) if (typeof carte[cle] === "string") carte[cle] = aLaFrancaise(carte[cle]);
       cartes.push(carte);
       figures.push([nom, c.f]);
     }

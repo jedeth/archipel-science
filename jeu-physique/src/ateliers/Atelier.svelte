@@ -34,6 +34,12 @@
   aussi data-position (le premier corps), data-corde (les poulies) et data-chrono (les
   écarts de la trace, en cm).
 
+  LA MOLÉCULE EN VOLUME (18 décembre 2026, tranche « la chimie au propre », PROCHAINE-TRANCHE.md § A.3).
+  Un monde qui sait dire quelle molécule il montre (avecVolume et volume, dans le monde de l'atome pour les
+  modes alcanes, isomeres et groupes) reçoit un bouton « Voir en 3D » : sous le canevas s'ouvre la vue en
+  boules et bâtons du Chimiodex (Molecule3D.svelte), qu'on tourne au doigt. Elle suit le curseur : la boucle
+  des images redemande au monde sa molécule, et la vue change quand elle change.
+
   Utilisation :
     <Atelier figure={…} accent="#1f9d6b" auObjectif={() => …} />
 -->
@@ -44,6 +50,9 @@
            reglagesDeLaPression, mesuresDeLaPression, nombre, PIXELS_PAR_METRE,
            reglagesDeLaChaleur, mesuresDeLaChaleur, departDuCurseur, plancherDuCurseur, temperatureDeLaBarre, ZERO_ABSOLU } from "./atelier.js";
   import { MONDES_A_CURSEUR, pointDeLAxe, projeterSurLAxe } from "./mondes/index.js";
+  import Molecule3D from "../composants/Molecule3D.svelte";
+  import { preparerLeModele } from "../lib/molecule-3d.js";
+  import { geometrieDuVolume } from "../lib/geometrie-alcanes.js";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -116,6 +125,25 @@
   let racine = $state();         // l'élément racine, pour l'événement des essais
   // svelte-ignore state_referenced_locally
   let choix = $state((figure.reglages ?? []).map(() => 0));   // par réglage, le rang de la valeur choisie
+  // La molécule en volume : le bouton, la vue ouverte ou non, et la molécule montrée (sa description, en texte :
+  // la boucle des images la compare à celle du moment, et ne refait le modèle que si elle a changé).
+  // svelte-ignore state_referenced_locally
+  const AVEC_VOLUME = MONDE?.avecVolume?.(MODE_DU_MONDE) === true;
+  let enVolume = $state(false);
+  let descriptionDuVolume = $state(null);
+  let modeleEnVolume = $derived.by(() => {
+    if (descriptionDuVolume === null) return null;
+    const { geometrie, liaisons } = geometrieDuVolume(JSON.parse(descriptionDuVolume));
+    return preparerLeModele(geometrie, liaisons);
+  });
+  function suivreLeVolume() {
+    const description = JSON.stringify(MONDE.volume(regleDuMonde(), MODE_DU_MONDE, curseur));
+    if (description !== descriptionDuVolume) descriptionDuVolume = description;
+  }
+  function basculerLeVolume() {
+    enVolume = !enVolume;
+    if (enVolume) suivreLeVolume();
+  }
   let atteint = $state(false);   // l'objectif est-il atteint ?
   // svelte-ignore state_referenced_locally
   let poussePrete = $state((figure.poussees ?? []).length > 0);   // le bouton « Pousser » est-il à prendre ?
@@ -1213,6 +1241,7 @@
         reste -= PAS_MOTEUR;
       }
       dessiner();
+      if (enVolume) suivreLeVolume();
       requestAnimationFrame(image);
     };
     requestAnimationFrame(image);
@@ -1226,6 +1255,11 @@
   <!-- Le canevas se manipule au doigt ; sa description est portée par le groupe. -->
   <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR} style:max-width={Math.round(LARGEUR * 2) + "px"}
           onpointerdown={attraper} onpointermove={trainer} onpointerup={lacher} onpointercancel={lacher}></canvas>
+  {#if enVolume && modeleEnVolume !== null}
+    <div class="volume" data-volume>
+      <Molecule3D modele={modeleEnVolume} />
+    </div>
+  {/if}
   <div class="commandes">
     {#each figure.reglages ?? [] as r, rang (r.cle)}
       <div class="reglage" role="group" aria-label={r.nom}>
@@ -1244,6 +1278,9 @@
     {#if figure.poussees?.length > 0}
       <button type="button" class="principal" disabled={!poussePrete} onclick={pousser}>Pousser</button>
     {/if}
+    {#if AVEC_VOLUME}
+      <button type="button" class="secondaire" aria-pressed={enVolume} onclick={basculerLeVolume}>{enVolume ? "Cacher la 3D" : "Voir en 3D"}</button>
+    {/if}
     <button type="button" class="secondaire" onclick={recommencer}>Recommencer</button>
   </div>
 </div>
@@ -1256,6 +1293,11 @@
     touch-action: none;            /* le doigt qui lance le palet ne fait pas défiler la page */
     user-select: none; -webkit-user-select: none;
     cursor: grab;
+  }
+  /* La molécule en volume : sous le canevas, aussi large que lui, au cadre de Molecule3D (600 sur 250). */
+  .volume {
+    width: 100%; aspect-ratio: 600 / 250;
+    background: #f6f3ec; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden;
   }
   .commandes { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; width: 100%; }
   .reglage { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; }

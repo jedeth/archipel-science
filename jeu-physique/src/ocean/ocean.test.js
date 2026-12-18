@@ -1,6 +1,7 @@
 // Les essais de l'océan : les comptes, les noms d'étapes, les cartes.
 import { describe, it, expect } from "vitest";
 import { TOUS_LES_LIENS } from "../carte/monde.js";
+import { aLaFrancaise } from "../../outils/ocean/fabriquer.mjs";
 import { MERS, ARCHIPELS, ILES } from "./catalogue.js";
 import { CARTES, FORMES } from "./cartes.js";
 import { FIGURES, DEGRADES } from "./figures.js";
@@ -246,7 +247,8 @@ describe("les cartes", () => {
     for (const carte of CARTES) {
       const etape = etapesDeLIle(carte.ile).find((e) => e.nom === carte.etape);
       expect(etape, carte.etape).toBeDefined();
-      expect(etape.titre, carte.etape).toBe(carte.titre);
+      // Le même titre, à la typographie près : la fabrique pose l'espace fine insécable sur les cartes (18/12).
+      expect(aLaFrancaise(etape.titre), carte.etape).toBe(carte.titre);
       expect(["P", "C", "L"], carte.etape).toContain(carte.niveau);
       expect(etape.niveau, carte.etape).toBe(carte.niveau);
       expect(carteDeLEtape(carte.etape)).toBe(carte);
@@ -317,7 +319,7 @@ describe("les cartes", () => {
       if (!["roue4", "roue5"].includes(carte.etape)) expect(carte.pastille, carte.etape).toMatch(/\d|à vérifier/);
       expect(carte.pastille.length, carte.etape).toBeLessThanOrEqual(190);
       // Le pont, quand il y en a un : mot pour mot la phrase d'une lanterne de cette étape.
-      if (carte.pont) expect(TOUS_LES_LIENS.filter((l) => l.entre.includes(carte.etape)).map((l) => l.phrase), carte.etape).toContain(carte.pont);
+      if (carte.pont) expect(TOUS_LES_LIENS.filter((l) => l.entre.includes(carte.etape)).map((l) => aLaFrancaise(l.phrase)), carte.etape).toContain(carte.pont);
     }
     // Vingt-cinq cartes ont leur pont (les routes des parcours de seconde), vingt-quatre n'ont que la pastille (15 et 10, puis le lot 5 : 3 et 5,
     // puis les seize des lots 4 et 6, le 14 décembre 2026 : 7 et 9).
