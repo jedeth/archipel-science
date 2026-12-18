@@ -15,6 +15,7 @@ Et autour : `journal/` (les décisions), `audits/`, `decouverte/`, `blender/` (l
 ## Le jeu, `jeu-physique/src/`
 
 - `App.svelte` : l'aiguillage des écrans. Depuis le 17/12, il décide **avant** tout dessin si les étapes en préparation sont cachées (correctif C : `masquerLesEtapesEnPreparation`, `carte/chantiers.js`, d'après `cacherLesEtapesEnPreparation`, `lib/hote.js`).
+- **`accueil/`** (18/12, V2-C) : **`Aujourd-hui.svelte`**, l'écran de la journée de l'enfant : une découverte, un entraînement, trois révisions au plus, le devoir s'il y en a un, et les trois lieux (Aujourd'hui, Le monde, Mon album). C'est l'accueil par défaut d'un compte d'enfant (vue « auto » d'`App.svelte`) ; `#aujourd-hui` l'ouvre, `#portes` ouvre les portes, et le choix entre les deux accueils est retenu le temps de la bascule. Additif : les portes, la carte, l'océan et « Ma séance » restent joignables.
 - `carte/` : la carte des îles, ce qui se joue (`chantiers.js`) et les lignes de chaque île (`iles/<île>.js` pour les étapes jouables, `.suite.js` pour les autres).
 - `ocean/` : les cartes à collectionner. `cartes.js`, `figures.js` et `catalogue.js` sont **fabriqués** par `outils/ocean/fabriquer.mjs` à partir de `outils/ocean/sources/` (les lots `lycee-1.js` à `lycee-13.js`, etc.) : on ne les retouche jamais à la main. `brique.js` déduit ce que porte une carte au moule de la brique. Depuis le 18/12 (« la chimie au propre ») :
   - la fabrique pose l'**espace fine insécable** (U+202F) avant ; : ? ! » et après « dans tous les textes des cartes (`aLaFrancaise`, `fabriquer.mjs`) ;
@@ -32,6 +33,7 @@ Et autour : `journal/` (les décisions), `audits/`, `decouverte/`, `blender/` (l
 - `lib/hote.js`, `hote.svelte.js` : ce que le jeu lit chez l'appli qui l'a ouvert (la progression, l'en-tête des cartes, `montrerEnPreparation`).
 - `notions/` : la carte des notions (notions, étapes, sortes, noms courts, talons, filières). `parcours/` : les parcours par classe (`PARCOURS` montrés, `PARCOURS_EN_PREPARATION` non).
 - `revision/`, `seance/`, `portes/`, `recherche/`, `registre/`, `conferencier/`, `imprimer/`, `hors-ligne/` : la révision des cartes, « Ma séance », les portes d'entrée, la recherche, le registre des défis, le film d'un chapitre, la planche à imprimer, le site hors ligne.
+- **`seance/aujourdhui.js`** (18/12, V2-C) : le compositeur de la journée, logique pure (`journeeDe`). La découverte est la prochaine étape non traversée du parcours de la classe, en alternant maths et physique-chimie un jour sur deux, et en sautant une étape dont un prérequis du cycle de l'enfant n'est pas traversé. L'entraînement est « Ma séance » sur la compétence la plus fragile, lue dans les comptes de l'hôte. Les révisions sont les cartes dues de la boîte, trois au plus.
 
 ## L'appli, `olympiade/`
 
