@@ -45,7 +45,7 @@ La burette et les barres sont des dessins du canevas, pas des composants Svelte.
 ## Les essais
 
 - `npm test` vert : `commun` 57 ; appli 816, dont 7 sautés sous Windows ; jeu 4 202.
-- `brique.py` : RÉSULTAT_BRIQUE.
+- `brique.py` : 1 446 vérifications, aucun raté, sur un `npm run build` fait après la dernière retouche.
 - **Un aveu sur la tranche précédente.** `brique.py`, sans l'option `--dev`, sert le jeu assemblé (`dist/`) tel quel, sans le reconstruire. Le passage de « la chimie au propre » a donc vérifié l'assemblage de P4a, du 18/12 à 9 h 38 : ni la 3D, ni les espaces fines. Ses 1 362 vérifications étaient vertes, mais sur l'ancien jeu. Ce passage-ci repart d'un `npm run build` frais. `brique.py` connaît maintenant les cartes en volume : pour `carbone2`, `carbone3` et `carbone5`, il vérifie les boules de la molécule au recto et le dessin plat de la vignette.
 
 ## Les captures, regardées
