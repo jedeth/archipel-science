@@ -98,6 +98,10 @@ export const GROUPES = [
   { groupe: "–NH₂", famille: "une amine", nom: (n) => avecLArticle(PREFIXES[n] + "anamine", true) },
 ];
 
+// Le carbone du groupe –COOH est le dernier de la chaîne : une chaîne de n carbones qui le porte n'en dessine
+// que n − 1 avec leurs hydrogènes (CH₃–COOH, l'acide éthanoïque, a deux carbones). Les autres groupes n'ont pas de carbone.
+export const carbonesDessines = (n, groupe) => (GROUPES[groupe].groupe === "–COOH" ? n - 1 : n);
+
 // ---- Les crans et les mesures ----------------------------------------------------------------
 export function crans(r, mode) {
   if (mode === "polarite") return PAULING.length - 1;
@@ -198,8 +202,9 @@ export function dessinerLesMolecules(ctx, g, m, o) {
     else if (r.notation === 2) texteAuHalo(ctx, semiDeveloppee(m.carbones), 160, 166, { taille: m.carbones > 5 ? 13 : 16, gras: true });
     else zigzag(ctx, m.carbones, 160, 160, Math.min(42, 260 / m.carbones), accent);
   } else {
-    const n = m.carbones;
-    chaineDeveloppee(ctx, n, 140, 160, Math.min(38, 200 / (n + 1)), accent, GROUPES[r.groupe].groupe);
+    const n = carbonesDessines(m.carbones, r.groupe);
+    if (n === 0) texteAuHalo(ctx, "H–COOH", 160, 166, { taille: 16, gras: true });
+    else chaineDeveloppee(ctx, n, 140, 160, Math.min(38, 200 / (n + 1)), accent, GROUPES[r.groupe].groupe);
   }
   glissiere(ctx, g, o.s, accent);
   texteAuHalo(ctx, o.nom ?? "le curseur", 40, 240, { taille: 11, alignement: "left" });

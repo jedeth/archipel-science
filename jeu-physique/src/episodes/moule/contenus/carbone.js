@@ -299,7 +299,7 @@ export const ETAPES = {
       "Le méthane, CH₄ : un carbone, quatre hydrogènes autour.",
       "Si on met deux carbones bout à bout, combien d'hydrogènes faut-il ?",
     ],
-    figure: lesMolecules({ mode: "alcanes", x: 75, alt: "L'éthane développé : deux carbones liés, chacun avec trois hydrogènes." }),
+    figure: lesMolecules({ mode: "alcanes", alt: "Le méthane développé : un carbone et ses quatre hydrogènes ; le curseur allonge la chaîne." }),
     pari: {
       reponses: [
         { id: "a", texte: "Huit : deux fois quatre" },
@@ -365,7 +365,7 @@ export const ETAPES = {
       "Les carbones se tiennent en ligne.",
       "Peut-on assembler les mêmes quatorze atomes autrement ?",
     ],
-    figure: lesMolecules({ mode: "isomeres", x: 280, nom: "la forme", alt: "Le squelette du 2-méthylpropane : trois carbones en ligne, et un quatrième accroché au carbone du milieu." }),
+    figure: lesMolecules({ mode: "isomeres", nom: "la forme", alt: "Le squelette du butane : quatre carbones en ligne ; le curseur change la forme." }),
     pari: {
       reponses: [
         { id: "a", texte: "Non, la formule fixe la molécule" },
@@ -435,7 +435,7 @@ export const ETAPES = {
       "Pour une molécule de médicament, il en faudrait des centaines.",
       "Faut-il vraiment tout dessiner ?",
     ],
-    figure: lesMolecules({ mode: "ecritures", choisis: { notation: 3 }, x: 200, alt: "La formule topologique du pentane : une ligne brisée de quatre segments, un carbone à chaque sommet et à chaque bout." }),
+    figure: lesMolecules({ mode: "ecritures", x: 200, alt: "Le pentane développé : cinq carbones en ligne, chacun avec ses hydrogènes." }),
     pari: {
       reponses: [
         { id: "a", texte: "Oui, sinon on perd des atomes" },
@@ -453,7 +453,7 @@ export const ETAPES = {
       {
         bouton: "Les trois écritures",
         figure: lesMolecules({ mode: "ecritures", x: 200, reglages: [{ cle: "notation", nom: "L'écriture" }], alt: "L'atelier des écritures : le pentane, développé ; un réglage choisit l'écriture." }),
-        texte: "Développée : tous les atomes, toutes les liaisons. Semi-développée : chaque carbone avec ses hydrogènes groupés, CH₃-CH₂-… Topologique : seule la ligne brisée ; chaque sommet et chaque bout est un carbone. Change l'écriture, puis la longueur avec le curseur.",
+        texte: "Développée : tous les atomes, toutes les liaisons. Semi-développée : chaque carbone avec ses hydrogènes groupés, CH₃‑CH₂-… Topologique : seule la ligne brisée ; chaque sommet et chaque bout est un carbone. Change l'écriture, puis la longueur avec le curseur.",
       },
       {
         bouton: "Lire une ligne brisée",
@@ -481,7 +481,7 @@ export const ETAPES = {
       {
         type: "choix",
         consigne: "Quelle est la formule semi-développée du butane ?",
-        reponses: [{ id: "a", texte: "CH₃-CH₂-CH₂-CH₃" }, { id: "b", texte: "C₄H₁₀" }, { id: "c", texte: "CH₂-CH₃-CH₃-CH₂" }],
+        reponses: [{ id: "a", texte: "CH₃‑CH₂‑CH₂‑CH₃" }, { id: "b", texte: "C₄H₁₀" }, { id: "c", texte: "CH₂‑CH₃‑CH₃‑CH₂" }],
         bonne: "a",
         relectures: {
           a: "Oui : trois hydrogènes aux bouts, deux au milieu. Total : 3 + 2 + 2 + 3 = 10.",
@@ -491,7 +491,7 @@ export const ETAPES = {
       },
     ],
     mots: [
-      { mot: "La formule semi-développée", texte: "Les liaisons entre carbones dessinées, les hydrogènes groupés sur leur carbone : CH₃-CH₂-CH₃." },
+      { mot: "La formule semi-développée", texte: "Les liaisons entre carbones dessinées, les hydrogènes groupés sur leur carbone : CH₃‑CH₂‑CH₃." },
       { mot: "La formule topologique", texte: "Une ligne brisée : chaque sommet et chaque bout est un carbone, les hydrogènes sont sous-entendus." },
     ],
   },
@@ -499,10 +499,10 @@ export const ETAPES = {
   carbone5: {
     accroche: [
       "L'éthane, C₂H₆ : un gaz sans odeur, qui ne fait rien de spécial.",
-      "Remplace un de ses hydrogènes par -OH, ou trois atomes du bout par -COOH.",
+      "Remplace un de ses hydrogènes par ‑OH, ou trois atomes du bout par ‑COOH.",
       "Est-ce encore à peu près la même molécule ?",
     ],
-    figure: lesMolecules({ mode: "groupes", choisis: { groupe: 2 }, x: 100, alt: "Deux carbones avec leurs hydrogènes, et au bout le groupe -COOH : l'acide éthanoïque." }),
+    figure: lesMolecules({ mode: "groupes", x: 100, alt: "L'éthane développé : deux carbones avec leurs six hydrogènes." }),
     pari: {
       reponses: [
         { id: "a", texte: "Oui : c'est toujours une chaîne de deux carbones" },
@@ -511,8 +511,8 @@ export const ETAPES = {
       ],
       bonne: "b",
       relectures: {
-        a: "La chaîne est la même, mais c'est le groupe qui agit : avec -OH, l'éthanol, un alcool ; avec -COOH, l'acide éthanoïque, celui du vinaigre. Rien à voir avec l'éthane.",
-        b: "Gagné. Le groupe caractéristique fait la famille : -OH un alcool, -COOH un acide carboxylique, -NH₂ une amine. La chaîne porte, le groupe agit.",
+        a: "La chaîne est la même, mais c'est le groupe qui agit : avec ‑OH, l'éthanol, un alcool ; avec ‑COOH, l'acide éthanoïque, celui du vinaigre. Rien à voir avec l'éthane.",
+        b: "Gagné. Le groupe caractéristique fait la famille : ‑OH un alcool, ‑COOH un acide carboxylique, ‑NH₂ une amine. La chaîne porte, le groupe agit.",
         c: "La longueur change le nom (éthanol, propanol…), pas la famille : c'est le groupe qui la décide.",
       },
     },
@@ -520,11 +520,11 @@ export const ETAPES = {
       {
         bouton: "Greffer un groupe",
         figure: lesMolecules({ mode: "groupes", x: 100, reglages: [{ cle: "groupe", nom: "Le groupe" }], alt: "L'atelier des groupes : une chaîne de deux carbones ; un réglage greffe un groupe au bout." }),
-        texte: "Change le groupe : aucun (l'éthane), -OH (l'éthanol), -COOH (l'acide éthanoïque), -NH₂ (l'éthanamine). La chaîne ne bouge pas ; le nom et la famille changent avec le groupe. Le curseur, lui, allonge la chaîne.",
+        texte: "Change le groupe : aucun (l'éthane), ‑OH (l'éthanol), ‑COOH (l'acide éthanoïque), ‑NH₂ (l'éthanamine). La chaîne garde ses deux carbones (avec ‑COOH, l'un d'eux est celui du groupe) ; le nom et la famille changent avec le groupe. Le curseur, lui, allonge la chaîne.",
       },
       {
         bouton: "Le tableau des familles",
-        figure: { type: "tableau", entetes: ["groupe", "famille", "nom en"], lignes: [["-OH", "alcool", "-ol"], ["-COOH", "acide", "acide …oïque"], ["-NH₂", "amine", "-amine"], ["C=O", "cétone, aldéhyde", "-one, -al"]], alt: "Un tableau. -OH : alcool, nom en -ol. -COOH : acide carboxylique, acide …oïque. -NH₂ : amine, -amine. C=O : cétone ou aldéhyde, -one ou -al." },
+        figure: { type: "tableau", entetes: ["groupe", "famille", "nom en"], lignes: [["‑OH", "alcool", "-ol"], ["‑COOH", "acide", "acide …oïque"], ["‑NH₂", "amine", "-amine"], ["C=O", "cétone, aldéhyde", "-one, -al"]], alt: "Un tableau. ‑OH : alcool, nom en -ol. ‑COOH : acide carboxylique, acide …oïque. ‑NH₂ : amine, -amine. C=O : cétone ou aldéhyde, -one ou -al." },
         texte: "La fin du nom dit le groupe : éthanol, acide éthanoïque, éthanamine. Le début dit toujours la longueur de la chaîne, comme pour les alcanes.",
       },
     ],
@@ -533,31 +533,31 @@ export const ETAPES = {
         type: "atelier",
         consigne: "Fabrique l'acide du vinaigre : deux carbones, et le bon groupe au bout.",
         figure: lesMolecules({ mode: "groupes", reglages: [{ cle: "groupe", nom: "Le groupe" }], objectif: { corps: "c", mode: "arreter", mesure: [{ cle: "famille", min: 2, max: 2 }, { cle: "carbones", min: 2, max: 2 }] }, alt: "L'atelier des groupes : une chaîne d'un carbone, sans groupe." }),
-        reussi: "Oui : l'acide éthanoïque, CH₃-COOH, l'acide acétique du vinaigre.",
-        rate: "Il faut le groupe des acides, -COOH, et une chaîne de deux carbones (le compteur dit « éth- »).",
+        reussi: "Oui : l'acide éthanoïque, CH₃‑COOH, l'acide acétique du vinaigre.",
+        rate: "Il faut le groupe des acides, ‑COOH, et une chaîne de deux carbones (le compteur dit « éth- »).",
       },
       {
         type: "nombre",
-        consigne: "Le propan-1-ol porte un groupe -OH. Combien de carbones a sa chaîne ?",
+        consigne: "Le propan-1-ol porte un groupe ‑OH. Combien de carbones a sa chaîne ?",
         attendu: 3,
-        reussi: "Oui : prop-, trois carbones. Le -ol dit le groupe, -OH ; le prop- dit la longueur.",
+        reussi: "Oui : prop-, trois carbones. Le -ol dit le groupe, ‑OH ; le prop- dit la longueur.",
         rate: "Le début du nom dit la longueur : méth- 1, éth- 2, prop- 3.",
       },
       {
         type: "choix",
-        consigne: "CH₃-CH₂-NH₂ est :",
+        consigne: "CH₃‑CH₂‑NH₂ est :",
         reponses: [{ id: "a", texte: "Une amine" }, { id: "b", texte: "Un alcool" }, { id: "c", texte: "Un alcane" }],
         bonne: "a",
         relectures: {
-          a: "Oui : le groupe -NH₂ fait une amine. Deux carbones : l'éthanamine.",
-          b: "Un alcool porte -OH. Ici, c'est -NH₂ : une amine.",
-          c: "Un alcane n'a que des carbones et des hydrogènes. Cette molécule porte un azote, dans un groupe -NH₂ : une amine.",
+          a: "Oui : le groupe ‑NH₂ fait une amine. Deux carbones : l'éthanamine.",
+          b: "Un alcool porte ‑OH. Ici, c'est ‑NH₂ : une amine.",
+          c: "Un alcane n'a que des carbones et des hydrogènes. Cette molécule porte un azote, dans un groupe ‑NH₂ : une amine.",
         },
       },
     ],
     mots: [
       { mot: "Le groupe caractéristique", texte: "Un petit groupe d'atomes greffé sur la chaîne, qui donne à la molécule sa famille et ses réactions." },
-      { mot: "Les familles", texte: "-OH les alcools, -COOH les acides carboxyliques, -NH₂ les amines, C=O les cétones et les aldéhydes." },
+      { mot: "Les familles", texte: "‑OH les alcools, ‑COOH les acides carboxyliques, ‑NH₂ les amines, C=O les cétones et les aldéhydes." },
     ],
   },
 };

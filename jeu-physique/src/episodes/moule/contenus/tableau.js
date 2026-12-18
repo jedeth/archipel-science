@@ -1203,7 +1203,7 @@ export const ETAPES = {
       "Mais un chlore et un hydrogène ne sont pas de même force.",
       "Les deux électrons restent-ils bien au milieu ?",
     ],
-    figure: laLiaison({ alt: "Un hydrogène et un chlore liés ; le nuage de leurs électrons penche vers le chlore ; δ+ sur l'hydrogène, δ− sur le chlore." }),
+    figure: laLiaison({ x: 40, alt: "Deux hydrogènes liés, le nuage de leurs électrons au milieu ; le curseur change le second atome, jusqu'au fluor." }),
     pari: {
       reponses: [
         { id: "a", texte: "Oui, partagés c'est partagés" },
@@ -1226,7 +1226,7 @@ export const ETAPES = {
       {
         bouton: "Le carbone au lieu de l'hydrogène",
         figure: laLiaison({ x: 40, reglages: [{ cle: "partenaire", nom: "Le premier atome" }], alt: "Le même atelier, avec un réglage : le premier atome est l'hydrogène ou le carbone." }),
-        texte: "Le carbone et l'hydrogène ont presque la même électronégativité (2,55 et 2,20) : l'écart, 0,35, est trop petit pour qu'on dise la liaison C-H polarisée. C'est pour ça que les chaînes de carbone et d'hydrogène, comme l'huile, n'ont pas de pôles.",
+        texte: "Le carbone et l'hydrogène ont presque la même électronégativité (2,55 et 2,20) : l'écart, 0,35, est trop petit pour qu'on dise la liaison C‑H polarisée. C'est pour ça que les chaînes de carbone et d'hydrogène, comme l'huile, n'ont pas de pôles.",
       },
       {
         bouton: "Où monte l'électronégativité",
@@ -1239,12 +1239,12 @@ export const ETAPES = {
         type: "atelier",
         consigne: "Trouve l'atome qui, lié à l'hydrogène, donne la liaison la plus polarisée.",
         figure: laLiaison({ x: 40, objectif: { corps: "b", mode: "arreter", mesure: { cle: "ecart", min: 1.7, max: 1.8 } }, alt: "L'atelier de la liaison : un hydrogène et un autre atome, choisi par le curseur." }),
-        reussi: "Oui : le fluor, 3,98 contre 2,20, un écart de 1,78. C'est l'atome le plus électronégatif ; aucune liaison avec l'hydrogène n'est plus polarisée que H-F.",
+        reussi: "Oui : le fluor, 3,98 contre 2,20, un écart de 1,78. C'est l'atome le plus électronégatif ; aucune liaison avec l'hydrogène n'est plus polarisée que H‑F.",
         rate: "Regarde l'écart écrit en haut : il faut le plus grand. Va vers l'atome le plus électronégatif du tableau.",
       },
       {
         type: "choix",
-        consigne: "Le piège. Dans le dihydrogène, H-H, de quel côté sont les électrons de la liaison ?",
+        consigne: "Le piège. Dans le dihydrogène, H‑H, de quel côté sont les électrons de la liaison ?",
         reponses: [
           { id: "a", texte: "Au milieu : la liaison n'est pas polarisée" },
           { id: "b", texte: "Du côté de l'hydrogène le plus électronégatif" },

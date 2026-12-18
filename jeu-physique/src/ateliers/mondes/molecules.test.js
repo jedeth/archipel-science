@@ -3,7 +3,7 @@
 // les trois écritures, les groupes caractéristiques ; le contrôle d'une fiche ; le dessin, sans erreur.
 import { describe, it, expect } from "vitest";
 import { ATOME } from "./atome.js";
-import { liaison, chaineDroite, nomDeLAlcane, ISOMERES, compterLeSquelette, semiDeveloppee, GROUPES, MODES_DES_MOLECULES } from "./molecules.js";
+import { liaison, chaineDroite, nomDeLAlcane, ISOMERES, compterLeSquelette, semiDeveloppee, GROUPES, MODES_DES_MOLECULES, carbonesDessines } from "./molecules.js";
 import { controlerLAtelier, VALEURS_PAR_DEFAUT } from "../atelier.js";
 import { fauxCanevas, outilsFactices } from "./canevas-factice.js";
 
@@ -53,6 +53,8 @@ describe("les écritures (carbone4) et les groupes (carbone5)", () => {
     expect(GROUPES.map((g) => g.famille)).toEqual(["un alcane", "un alcool", "un acide carboxylique", "une amine"]);
     expect(mesurer("groupes", 1 / 4, { groupe: 2 }).lignes).toEqual(["l'acide éthanoïque", "un acide carboxylique", "groupe : –COOH"]);
     expect(mesurer("groupes", 1 / 4, { groupe: 1 }).lignes[0]).toBe("l'éthanol");
+    // Le carbone du –COOH compte : l'acide éthanoïque, CH₃–COOH, ne dessine qu'un carbone hydrogéné ; les autres groupes, tous.
+    expect([0, 1, 2, 3].map((groupe) => carbonesDessines(2, groupe))).toEqual([2, 2, 1, 2]);
   });
 });
 
