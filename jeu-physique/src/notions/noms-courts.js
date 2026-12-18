@@ -58,4 +58,8 @@ export const NOMS_COURTS = {
   // P4a, la première (PROCHAINE-TRANCHE.md du 17/12, 20 h 15) : la chimie, le bloc structure.
   "electronegativite": "L'électronégativité",
   "isomeres": "Les isomères",
+  // P4b, la première (PROCHAINE-TRANCHE.md du 18/12, 14 h 15) : la chimie, mesurer et transformer.
+  "couple-acide-base": "Le couple acide-base",
+  "classement-des-metaux": "Le classement des métaux",
+  "reaction-exo-endothermique": "Exothermique ou endothermique",
 };

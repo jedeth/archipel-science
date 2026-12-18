@@ -112,7 +112,7 @@ export const PAR_SORTE = {
     // ---- Chimie : réactions, quantités, acides-bases, oxydoréduction
     "equation-de-reaction", "reactions-industrielles", "reactif-limitant", "mole", "masse-molaire",
     "concentration-molaire", "volume-molaire", "ph", "ions-h-ho", "couple-acide-base", "acides-forts-faibles",
-    "solution-tampon", "complexes", "oxydant-reducteur", "pile-chimie", "pile-pont-salin",
+    "solution-tampon", "complexes", "pile-chimie", "pile-pont-salin",
     "capacite-d-une-pile", "batteries", "diagramme-potentiel-ph",
     // ---- Chimie : organique, noyau, cinétique, thermochimie, solide
     "alcanes", "isomeres", "groupes-caracteristiques",
@@ -235,6 +235,8 @@ export const PAR_SORTE = {
     "validation-de-methode", "titrages-complexometriques", "polymerisation", "activations-de-reaction",
     // ---- 18/12/2026, P4a : écrire une molécule en abrégé est un geste, pas une chose (PROCHAINE-TRANCHE.md, § 2.5)
     "formules-semi-developpee-topologique",
+    // ---- 18/12/2026, P4b : titrer est un geste qu'on fait avec la burette, pas l'instrument lui-même (PROCHAINE-TRANCHE.md de 14 h 15)
+    "titrage",
   ],
 
   loi: [
@@ -348,6 +350,8 @@ export const PAR_SORTE = {
     "colloides-stabilite", "rheologie", "mouillage-young-dupre", "transition-vitreuse-polymeres", "stereochimie-industrielle",
     "nanomateriaux-cycle-de-vie", "module-d-young", "traction-flexion-torsion", "flambement", "fatigue-des-materiaux",
     "lubrification-tribologie", "maintenance-preventive-predictive",
+    // ---- 18/12/2026, P4b : oxydant et réducteur, c'est la règle d'un échange d'électrons (PROCHAINE-TRANCHE.md de 14 h 15)
+    "oxydant-reducteur",
   ],
 
   instrument: [
@@ -360,7 +364,7 @@ export const PAR_SORTE = {
     "spectres-de-raies", "lunette-astronomique", "interferometre", "reseaux", "muons", // les muons : une expérience historique
     // ---- Chimie : mesurer, séparer pour voir, et les expériences qui tranchent
     "chromatographie", "test-de-flamme", "electrolyse-de-l-eau", "synthese-de-l-eau", // l'électrolyse et la synthèse de l'eau : des expériences historiques
-    "titrage", "dosage-par-la-couleur", "indicateur-colore", "titrage-ph-metrique",
+    "dosage-par-la-couleur", "indicateur-colore", "titrage-ph-metrique",
     "suivi-cinetique", "activite-radioprotection", "decouverte-radioactivite", // la découverte de la radioactivité : une expérience historique
     "spectroscopie-infrarouge", "rmn", "spectrometrie-de-masse", "enquete-structurale",
     "diffraction-rayons-x", "irm", "courbes-courant-potentiel",

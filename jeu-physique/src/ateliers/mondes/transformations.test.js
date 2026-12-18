@@ -34,7 +34,7 @@ describe("l'avancement (douzaine7)", () => {
     expect(auCran("avancement", 4, 20)).toMatchObject({ avancement: 0.4, atteint: 0, impossible: 0, lignes: ["x = 0,4 mol", "la réaction avance"] });
     expect(auCran("avancement", 10, 20).lignes).toEqual(["x = 1 mol", "x max : O₂ est épuisé"]);
     expect(auCran("avancement", 12, 20)).toMatchObject({ impossible: 1 });
-    expect(auCran("avancement", 20, 20, { melange: 3 }).lignes[1]).toBe("x max : tout est épuisé");
+    expect(auCran("avancement", 20, 20, { reactifs: 3 }).lignes[1]).toBe("x max : tout est épuisé");
     expect(Object.keys(MELANGES)).toHaveLength(3);
   });
 });
@@ -114,7 +114,7 @@ describe("les ateliers des fiches", () => {
   });
   it("se dessinent sans erreur, et aucun texte ne sort de la vue", () => {
     const cas = {
-      avancement: [1, 2, 3].map((melange) => ({ melange })), volume: [{ gaz: 1 }, { gaz: 3, temperature: 0 }, { gaz: 2, temperature: 100 }],
+      avancement: [1, 2, 3].map((reactifs) => ({ reactifs })), volume: [{ gaz: 1 }, { gaz: 3, temperature: 0 }, { gaz: 2, temperature: 100 }],
       titrage: [1, 2, 3].map((solution) => ({ solution })), couple: [{ acide: 1 }, { acide: 2 }], demi: [1, 2, 3].map((echange) => ({ echange })),
       carburant: [{ carburant: 1 }, { carburant: 3 }, { carburant: 2, par: 2 }],
     };

@@ -41,23 +41,23 @@ import { glissiere } from "./son.js";
 
 export const MODES_DES_TRANSFORMATIONS = ["avancement", "volume", "titrage", "couple", "demi", "carburant"];
 export const REGLAGES_DES_TRANSFORMATIONS = {
-  avancement: ["melange"], volume: ["gaz", "temperature"], titrage: ["solution"], couple: ["acide"], demi: ["echange"], carburant: ["carburant", "par"],
+  avancement: ["reactifs"], volume: ["gaz", "temperature"], titrage: ["solution"], couple: ["acide"], demi: ["echange"], carburant: ["carburant", "par"],
 };
 export const DEFAUTS_DES_TRANSFORMATIONS = {
-  avancement: { melange: 1 },            // 1 : 3 mol de H₂ et 1 mol de O₂
+  avancement: { reactifs: 1 },            // 1 : 3 mol de H₂ et 1 mol de O₂
   volume: { gaz: 1, temperature: 20 },   // 1 le dihydrogène ; 20 °C
   titrage: { solution: 1 },              // le bécher A
   couple: { acide: 1 },                  // 1 l'acide éthanoïque
   demi: { echange: 1 },                  // 1 le zinc et l'ion cuivre
   carburant: { carburant: 1, par: 1 },   // 1 l'essence ; 1 par kilogramme
 };
-export const BORNES_DES_TRANSFORMATIONS = { melange: [1, 3], gaz: [1, 3], temperature: [0, 100], solution: [1, 3], acide: [1, 2], echange: [1, 3], carburant: [1, 3], par: [1, 2] };
+export const BORNES_DES_TRANSFORMATIONS = { reactifs: [1, 3], gaz: [1, 3], temperature: [0, 100], solution: [1, 3], acide: [1, 2], echange: [1, 3], carburant: [1, 3], par: [1, 2] };
 export const VALEURS_DES_TRANSFORMATIONS = {
-  melange: [{ nom: "3 H₂ et 1 O₂", valeur: 1 }, { nom: "2 H₂ et 2 O₂", valeur: 2 }, { nom: "4 H₂ et 2 O₂", valeur: 3 }],
+  reactifs: [{ nom: "3 H₂ et 1 O₂", valeur: 1 }, { nom: "2 H₂ et 2 O₂", valeur: 2 }, { nom: "4 H₂ et 2 O₂", valeur: 3 }],
   gaz: [{ nom: "H₂", valeur: 1 }, { nom: "O₂", valeur: 2 }, { nom: "CO₂", valeur: 3 }],
   temperature: [{ nom: "20 °C", valeur: 20 }, { nom: "0 °C", valeur: 0 }, { nom: "100 °C", valeur: 100 }],
   solution: [{ nom: "le bécher A", valeur: 1 }, { nom: "le bécher B", valeur: 2 }, { nom: "le bécher C", valeur: 3 }],
-  acide: [{ nom: "l'acide éthanoïque", valeur: 1 }, { nom: "l'ion ammonium", valeur: 2 }],
+  acide: [{ nom: "le vinaigre", valeur: 1 }, { nom: "l'ion ammonium", valeur: 2 }],
   echange: [{ nom: "Zn et Cu²⁺", valeur: 1 }, { nom: "Cu et Ag⁺", valeur: 2 }, { nom: "Al et Cu²⁺", valeur: 3 }],
   carburant: [{ nom: "l'essence", valeur: 1 }, { nom: "le bois", valeur: 2 }, { nom: "l'hydrogène", valeur: 3 }],
   par: [{ nom: "par kilogramme", valeur: 1 }, { nom: "par litre", valeur: 2 }],
@@ -145,7 +145,7 @@ export const CARBURANTS = {
 export function mesuresDesTransformations(r, mode, s) {
   const t = Math.min(1, Math.max(0, s)), k = Math.round(t * CRANS[mode]);
   if (mode === "avancement") {
-    const { h, o } = MELANGES[r.melange] ?? MELANGES[1], x = k / 10, a = avancer(h, o, x);
+    const { h, o } = MELANGES[r.reactifs] ?? MELANGES[1], x = k / 10, a = avancer(h, o, x);
     const etat = a.impossible ? "impossible : une quantité serait négative"
       : a.atteint ? (a.limitant === 0 ? "x max : tout est épuisé" : "x max : " + (a.limitant === 1 ? "H₂" : "O₂") + " est épuisé")
       : "la réaction avance";
@@ -320,12 +320,13 @@ function dessinerLesDemiEquations(ctx, g, m, o) {
   const E = ECHANGES[o.r.echange] ?? ECHANGES[1];
   texteAuHalo(ctx, m.a + " × (  " + E.red + " → " + E.ox1 + " + " + E.n1 + " e⁻  )", 16, 104, { taille: 13, gras: true, alignement: "left" });
   texteAuHalo(ctx, m.b + " × (  " + E.ox + " + " + E.n2 + " e⁻ → " + E.red2 + "  )", 16, 130, { taille: 13, gras: true, alignement: "left" });
+  // Les rôles, écrits devant les électrons : rouille6 s'en sert pour nommer qui cède et qui capte.
   const rangee = (n, y, nom) => {
     texteAuHalo(ctx, nom, 16, y + 4, { taille: 10, alignement: "left", teinte: ENCRE_DOUCE });
-    for (let k = 0; k < n; k++) cercle(ctx, 80 + 18 * k, y, 6, COULEURS.jaune, ENCRE, 1);
+    for (let k = 0; k < n; k++) cercle(ctx, 116 + 18 * k, y, 6, COULEURS.jaune, ENCRE, 1);
   };
-  rangee(m.cedes, 156, "cédés");
-  rangee(m.captes, 178, "captés");
+  rangee(m.cedes, 156, E.red + ", réducteur, cède");
+  rangee(m.captes, 178, E.ox + ", oxydant, capte");
   if (m.equilibre) {
     texteAuHalo(ctx, equationComplete(E, m.a, m.b), 160, 212, { taille: 13, gras: true, teinte: o.accent });
     texteAuHalo(ctx, m.cedes + " e⁻ de chaque côté : ils s'annulent", 160, 228, { taille: 10, teinte: ENCRE_DOUCE });

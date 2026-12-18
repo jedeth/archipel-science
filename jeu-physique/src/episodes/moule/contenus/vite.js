@@ -17,6 +17,12 @@
   Les durées du chronomètre (30 secondes et 100 secondes) donnent un ordre de grandeur, pour
   comparer : elles ne viennent pas d'une mesure.
 
+  Puis, le 18 décembre 2026, une étape de première (tranche P4b, PROCHAINE-TRANCHE.md de 14 h 15) :
+    vite7 « Le carburant » : l'énergie d'une combustion, E = m × Pc, avec les barres d'énergie du monde de
+      la mole (src/ateliers/mondes/transformations.js, mode « carburant »). Les pouvoirs calorifiques sont
+      ceux des tables, arrondis : essence 45 MJ/kg, bois sec 15, hydrogène 120 ; par litre, 34, 8 et 5
+      (l'hydrogène comprimé à 700 bar). Aucune flamme dans « à refaire ».
+
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
@@ -97,6 +103,25 @@ const THERMOMETRES = {
   alt: "Deux thermomètres. Dans le plâtre, la colonne rouge est haute, et une flèche rouge monte. Dans le vinaigre, la colonne est basse, et une flèche bleue descend.",
   svg: thermometre(70, 92, true) + thermometre(200, 40, false)
     + '<text x="80" y="188" text-anchor="middle">il monte</text><text x="210" y="188" text-anchor="middle">il descend</text>',
+};
+
+// L'atelier des carburants (vite7, P4b) : le monde de la mole, mode « carburant » ; la masse, de 0 à 10 kg.
+function four(mole, alt, reglages, objectif) {
+  const figure = { type: "atelier", monde: "mole", vue: [320, 280], mole, corps: [{ id: "m", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "la quantité" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const CARBURANT = { cle: "carburant", nom: "Le carburant" };
+const PAR = { cle: "par", nom: "Comparer" };
+// L'ouverture de vite7 : trois carburants d'un kilogramme et la marmite, sans rien dire de leur énergie
+// (les barres répondraient au pari).
+const TROIS_CARBURANTS = {
+  type: "dessin",
+  vue: [300, 170],
+  alt: "Trois sacs d'un kilogramme : de l'essence, du bois sec, de l'hydrogène. À côté, une marmite d'eau et son thermomètre.",
+  svg: [[40, "essence"], [105, "bois sec"], [170, "hydrogène"]].map(([x, nom]) => `<rect class="c" x="${x - 28}" y="70" width="56" height="60" rx="8"/><text class="gras" x="${x}" y="104" text-anchor="middle">1 kg</text><text class="petit" x="${x}" y="148" text-anchor="middle">${nom}</text>`).join("")
+    + '<path class="e" d="M218 80H290L284 140H224Z"/><path class="eau" d="M221 96H287L284 138H224Z"/><path class="t epais" d="M262 50V124"/><circle class="rouge" cx="262" cy="128" r="6"/>',
 };
 
 export const ETAPES = {
@@ -301,6 +326,87 @@ export const ETAPES = {
       { mot: "Exothermique", texte: "Une transformation qui libère de la chaleur : la bougie, le plâtre qui prend, la chaufferette. La chaleur est un de ses produits." },
       { mot: "Endothermique", texte: "Une transformation qui prend de la chaleur à ce qui l'entoure : le vinaigre sur le bicarbonate. La chaleur est un de ses ingrédients." },
       { mot: "Le froid", texte: "Ce n'est pas une chose qu'on fabrique : un objet froid est un objet qui a perdu de la chaleur." },
+    ],
+  },
+
+  // ---- Étape 7 (première, P4b, 18 décembre 2026) : l'énergie de combustion ------------------------
+  vite7: {
+    accroche: [
+      "Un kilogramme d'essence, un kilogramme de bois sec, un kilogramme d'hydrogène : on les brûle l'un après l'autre sous la même marmite d'eau.",
+      "Toute la chaleur de la flamme passe dans l'eau, que le thermomètre surveille.",
+      "Lequel fait le plus monter la température ?",
+    ],
+    figure: TROIS_CARBURANTS,
+    pari: {
+      reponses: [
+        { id: "a", texte: "L'essence" },
+        { id: "b", texte: "Le bois : il fait les plus grandes flambées" },
+        { id: "c", texte: "L'hydrogène" },
+      ],
+      bonne: "c",
+      relectures: {
+        a: "L'essence chauffe bien : 45 MJ par kilogramme. Mais l'hydrogène en donne 120, près de trois fois plus. Le bois sec, 15 seulement.",
+        b: "Une flambée de bois paraît énorme, mais il y faut beaucoup de bois : 15 MJ par kilogramme. L'essence en donne 45, l'hydrogène 120 : c'est lui qui chauffe le plus, à masse égale.",
+        c: "Gagné. 120 MJ par kilogramme pour l'hydrogène, contre 45 pour l'essence et 15 pour le bois sec. À masse égale, aucun carburant n'en donne plus.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Comparer les carburants",
+        figure: four({ mode: "carburant" }, "Trois barres : l'énergie d'un kilogramme d'essence, de bois et d'hydrogène ; un réglage du carburant.", [CARBURANT]),
+        texte: "Les barres disent l'énergie d'un kilogramme, le pouvoir calorifique : 120 MJ pour l'hydrogène, 45 pour l'essence, 15 pour le bois sec. Choisis un carburant : sa barre s'allume. Ces valeurs se mesurent en brûlant le carburant dans un calorimètre.",
+      },
+      {
+        bouton: "Brûler une masse",
+        figure: four({ mode: "carburant" }, "Les trois barres, et l'énergie d'une masse d'essence qu'on règle de 0 à 10 kg."),
+        texte: "Glisse la masse d'essence. 2 kg : 90 MJ ; 4 kg : 180 MJ. L'énergie est proportionnelle à la masse : E = m × Pc. Une combustion est exothermique : elle libère cette énergie, surtout en chaleur.",
+      },
+      {
+        bouton: "Comparer par litre",
+        figure: four({ mode: "carburant" }, "Les barres d'énergie, un réglage du carburant, et un autre : par kilogramme ou par litre.", [CARBURANT, PAR]),
+        texte: "Passe en litres. L'essence donne 34 MJ par litre ; l'hydrogène, même comprimé à 700 fois la pression de l'air, 5 seulement. Léger, mais encombrant : c'est tout le casse-tête des voitures à hydrogène.",
+      },
+    ],
+    aRefaire: "Regarde l'étiquette d'un paquet de biscuits et celle d'une bouteille d'huile : l'énergie pour 100 g, en kilojoules. Laquelle est la plus énergétique ? L'huile, comme l'essence, est faite de longues chaînes de carbone et d'hydrogène.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Il faut 360 MJ. Choisis le carburant qui les donne avec la plus petite masse, et règle cette masse.",
+        figure: four({ mode: "carburant" }, "Les barres d'énergie et le réglage du carburant ; l'atelier s'ouvre sur l'essence, la masse à zéro.", [CARBURANT], { corps: "m", mode: "arreter", mesure: [{ cle: "energie", min: 360, max: 360 }, { cle: "quantite", min: 0, max: 3 }] }),
+        reussi: "Oui : 3 kg d'hydrogène. Il faudrait 8 kg d'essence, et 24 kg de bois sec.",
+        rate: "Le carburant qui donne le plus par kilogramme demande le moins de masse.",
+      },
+      {
+        type: "nombre",
+        consigne: "Quelle énergie libère la combustion de 20 kg de bois sec, à 15 MJ par kilogramme ?",
+        attendu: 300,
+        unite: "MJ",
+        reussi: "Oui : E = m × Pc = 20 × 15 = 300 MJ.",
+        rate: "Multiplie la masse par l'énergie d'un kilogramme.",
+        indices: {
+          "35": "Tu as additionné. E = m × Pc : multiplie.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. « L'hydrogène est le meilleur carburant : c'est lui qui donne le plus d'énergie. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste, dans tous les cas" },
+          { id: "b", texte: "Par kilogramme, oui ; par litre, bien moins que l'essence" },
+          { id: "c", texte: "Faux : le bois en donne plus" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Par kilogramme, oui : 120 MJ. Mais un kilogramme d'hydrogène prend une place énorme : même comprimé, un litre n'en donne que 5 MJ, contre 34 pour l'essence.",
+          b: "Oui. Le classement dépend de ce qu'on compare : à masse égale, l'hydrogène gagne ; à volume égal, l'essence. Pour une voiture, il faut penser aux deux.",
+          c: "Le bois sec donne 15 MJ par kilogramme, et 8 par litre : moins que les deux autres. Le vrai débat oppose l'hydrogène, léger, et l'essence, compacte.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le pouvoir calorifique", texte: "L'énergie libérée par la combustion d'un kilogramme de carburant, en MJ/kg." },
+      { mot: "E = m × Pc", texte: "L'énergie d'une combustion est proportionnelle à la masse brûlée." },
+      { mot: "Exothermique", texte: "Qui libère de l'énergie, surtout en chaleur : toute combustion l'est." },
     ],
   },
 };

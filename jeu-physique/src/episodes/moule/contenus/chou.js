@@ -30,6 +30,10 @@
 
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
+
+  Puis, le 18 décembre 2026, une étape de première (tranche P4b, PROCHAINE-TRANCHE.md de 14 h 15) :
+    chou8 « Le couple » : l'acide, sa base conjuguée, le proton qu'ils s'échangent ; la burette du monde de
+      la mole (src/ateliers/mondes/transformations.js, mode « couple ») verse la soude dose par dose.
 */
 
 // Le liquide d'un verre, de la couleur demandée. « points » : les quatre coins du liquide.
@@ -231,6 +235,15 @@ const H_PLUS_HO_MOINS = `<circle class="rouge" cx="40" cy="60" r="12"/><text cla
       <circle class="eau" cx="250" cy="62" r="16"/><circle class="c" cx="232" cy="48" r="8"/><circle class="c" cx="268" cy="48" r="8"/>
       <text class="gras" x="250" y="100" text-anchor="middle">H₂O, de l'eau</text>
       <text class="petit doux" x="160" y="134" text-anchor="middle">un acide et une base : les ions s'assemblent en eau</text>`;
+
+// L'atelier du couple (chou8, P4b) : le monde de la mole, mode « couple » ; la burette verse la soude, de 0 à 10 doses.
+function potion(mole, alt, reglages, objectif) {
+  const figure = { type: "atelier", monde: "mole", vue: [320, 280], mole, corps: [{ id: "b", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "la soude versée" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
+const ACIDE = { cle: "acide", nom: "L'acide" };
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1050,6 +1063,91 @@ export const ETAPES = {
       { mot: "Un ion", texte: "Un atome, ou un petit groupe d'atomes, qui porte une charge électrique : positive pour H⁺, négative pour HO⁻." },
       { mot: "Acide, neutre, basique", texte: "Plus de H⁺ que de HO⁻ : acide, pH sous 7. Autant de chaque : neutre, pH 7. Plus de HO⁻ : basique, pH au-dessus de 7." },
       { mot: "La neutralisation", texte: "Un ion H⁺ et un ion HO⁻ s'assemblent en eau : H⁺ + HO⁻ donnent H₂O. Les ions en trop d'un acide et d'une base se détruisent deux à deux." },
+    ],
+  },
+
+  // ---- Étape 8 (première, P4b, 18 décembre 2026) : le couple acide-base -----------------------------
+  chou8: {
+    accroche: [
+      "Le vinaigre doit son goût à l'acide éthanoïque, CH₃COOH. Dans l'eau, il peut lâcher un proton, un ion H⁺.",
+      "Ce qu'il en reste, CH₃COO⁻, ne lâche plus rien : au contraire, il peut reprendre un proton.",
+      "Comment appelle-t-on ce que devient un acide qui a cédé son proton ?",
+    ],
+    figure: potion({ mode: "couple" }, "Une burette de soude au-dessus d'un bécher de vinaigre ; dix molécules d'acide éthanoïque, chacune avec son proton H⁺."),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Sa base conjuguée" },
+        { id: "b", texte: "Un acide plus faible" },
+        { id: "c", texte: "Rien : il a disparu" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Une base est une espèce qui peut capter un proton : CH₃COO⁻ le peut. C'est la base conjuguée de l'acide éthanoïque. Les deux forment le couple CH₃COOH / CH₃COO⁻.",
+        b: "Ce qui reste ne cède plus de proton : il peut au contraire en capter un. C'est donc une base, la base conjuguée de l'acide. Acide et base forment un couple, CH₃COOH / CH₃COO⁻.",
+        c: "Il n'a pas disparu : il a seulement perdu un proton. CH₃COO⁻ peut le reprendre ; c'est donc une base, la base conjuguée de l'acide éthanoïque.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Verser la soude",
+        figure: potion({ mode: "couple" }, "La burette de soude, le bécher, et les dix molécules d'acide ; on verse la soude de 0 à 10 doses."),
+        texte: "La burette verse de la soude, dose par dose. Chaque dose d'ions HO⁻ arrache son proton à une molécule d'acide : CH₃COOH devient CH₃COO⁻, et le proton fait une molécule d'eau avec HO⁻. À cinq doses, autant d'acide que de base.",
+      },
+      {
+        bouton: "Former des couples",
+        figure: { type: "tableau", entetes: ["l'acide", "cède H⁺ et devient", "le couple"], lignes: [["CH₃COOH", "CH₃COO⁻", "CH₃COOH / CH₃COO⁻"], ["NH₄⁺", "NH₃", "NH₄⁺ / NH₃"], ["H₃O⁺", "H₂O", "H₃O⁺ / H₂O"], ["H₂O", "HO⁻", "H₂O / HO⁻"]], alt: "Un tableau de quatre couples : CH₃COOH et CH₃COO⁻, NH₄⁺ et NH₃, H₃O⁺ et H₂O, H₂O et HO⁻. L'eau est base dans le troisième, acide dans le quatrième." },
+        texte: "Un couple s'écrit acide / base. L'acide a un H et une charge + de plus que sa base : c'est le proton H⁺. L'eau apparaît deux fois : base dans H₃O⁺ / H₂O, acide dans H₂O / HO⁻.",
+      },
+      {
+        bouton: "Avec l'ion ammonium",
+        figure: potion({ mode: "couple" }, "La burette, le bécher, les dix particules d'acide, et un réglage de l'acide : le vinaigre ou l'ion ammonium.", [ACIDE]),
+        texte: "Choisis l'ion ammonium, NH₄⁺. Il cède lui aussi un proton, et devient l'ammoniac, NH₃ : sa base conjuguée. Un acide n'est pas forcément une molécule neutre : NH₄⁺ est un ion.",
+      },
+    ],
+    aRefaire: "Avec un adulte, verse du jus de chou rouge dans du vinaigre : il rougit. Ajoute du bicarbonate, pincée par pincée : ça mousse, et la couleur tourne au violet. Le bicarbonate a capté les protons de l'acide : ici, c'est lui la base.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Verse juste assez de soude pour qu'il y ait autant d'acide que de base.",
+        figure: potion({ mode: "couple" }, "La burette de soude et les dix molécules d'acide éthanoïque ; la burette part pleine.", undefined, { corps: "b", mode: "arreter", mesure: { cle: "moitie", min: 1, max: 1 } }),
+        reussi: "Oui : cinq doses. Cinq molécules d'acide éthanoïque, cinq ions éthanoate : le couple est à parts égales.",
+        rate: "Chaque dose change un acide en sa base. Au départ, il y avait dix molécules d'acide.",
+      },
+      {
+        type: "choix",
+        consigne: "Quelle est la base conjuguée de l'acide méthanoïque, HCOOH ?",
+        reponses: [
+          { id: "a", texte: "HCOOH₂⁺" },
+          { id: "b", texte: "HCOO⁻" },
+          { id: "c", texte: "H⁺" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "HCOOH₂⁺ a un proton de plus : ce serait ce que devient l'acide s'il en captait un. Sa base conjuguée a un proton de moins : HCOO⁻.",
+          b: "Oui. L'acide méthanoïque cède son proton H⁺ et devient HCOO⁻ : le couple HCOOH / HCOO⁻.",
+          c: "H⁺ est le proton qui part, pas ce qui reste. Ce qui reste de l'acide, sa base conjuguée, c'est HCOO⁻.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève dit : « L'eau n'est ni un acide ni une base : elle est neutre. » Qu'en dis-tu ?",
+        reponses: [
+          { id: "a", texte: "C'est juste : son pH vaut 7" },
+          { id: "b", texte: "Faux : elle peut céder un proton, ou en capter un" },
+          { id: "c", texte: "Faux : l'eau est toujours un acide" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Neutre, son pH le dit ; mais l'eau peut céder un proton (elle devient HO⁻) ou en capter un (elle devient H₃O⁺). Elle est l'acide d'un couple et la base d'un autre.",
+          b: "Oui. Face à une base, l'eau cède un proton : acide du couple H₂O / HO⁻. Face à un acide, elle en capte un : base du couple H₃O⁺ / H₂O.",
+          c: "Pas toujours : face à un acide, l'eau capte un proton et devient H₃O⁺. Elle est acide face à une base, base face à un acide.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Un acide", texte: "Une espèce qui peut céder un proton H⁺." },
+      { mot: "Une base", texte: "Une espèce qui peut capter un proton H⁺." },
+      { mot: "Un couple acide / base", texte: "Un acide et la base qu'il devient en cédant son proton : on l'écrit AH / A⁻." },
     ],
   },
 };
