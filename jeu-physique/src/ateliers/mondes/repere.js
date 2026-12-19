@@ -55,6 +55,8 @@
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, CUIVRE, auCran, texteAuHalo } from "./commun.js";
 import { ecrire } from "./fonctions.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DU_REPERE } from "./algebre-et-hasard.js";
 
 // Les quatre modes de la seconde, puis les quatre du collège (14 décembre 2026).
 const MODES = ["rails", "etirer", "droite", "projete", "somme", "milieu", "pente", "cercle"];
@@ -732,3 +734,6 @@ export const REPERE = {
   // droite (compas10) : le point M retourne alors à l'endroit du chemin le plus proche de son départ.
   regler, mesures, geometrie, ajuster, refaire: ["terrain", "promenade"], dessiner,
 };
+
+// 19 décembre 2026, la première, P3 : le produit scalaire (tresor8) et l'équation du cercle (tresor9), dans algebre-et-hasard.js.
+brancherLesModes(REPERE, PAQUET_DU_REPERE);

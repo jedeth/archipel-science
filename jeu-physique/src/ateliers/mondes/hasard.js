@@ -36,6 +36,8 @@
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo, suiteAuHasard } from "./commun.js";
 import { ecrire, glissiere } from "./fonctions.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DU_HASARD } from "./algebre-et-hasard.js";
 
 const MODES = ["evenements", "echantillons", "dispersion", "correlation"];
 const REGLAGES = { evenements: ["evenement"], echantillons: ["proportion", "serie"], dispersion: ["classe"], correlation: ["manette"] };
@@ -454,3 +456,6 @@ export const HASARD = {
   // Changer d'événement garde les faces rangées : on range tout une fois, puis on regarde chaque événement.
   regler, mesures, geometrie, ajuster, etatDeDepart, avancer, dessiner,
 };
+
+// 19 décembre 2026, la première, P3 : les trois portes (des7) et le jeu qui rapporte (des10), dans algebre-et-hasard.js.
+brancherLesModes(HASARD, PAQUET_DU_HASARD);

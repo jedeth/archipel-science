@@ -30,6 +30,8 @@
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, auCran, texteAuHalo } from "./commun.js";
 import { relatif } from "./nombres.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DE_LA_BALANCE } from "./algebre-et-hasard.js";
 
 const MODES = ["equation", "phrases", "penchee", "systeme", "droites", "carre"];
 const REGLAGES = { equation: ["pesee"], phrases: ["enigme"], penchee: ["inegalite"], systeme: ["enquete"], droites: ["croisement"], carre: ["carre"] };
@@ -393,3 +395,6 @@ export const BALANCE = {
   // Changer d'inéquation ou de carré efface les essais marqués.
   regler: reglages, mesures, geometrie, ajuster, etatDeDepart, avancer, refaire: ["inegalite", "carre"], dessiner,
 };
+
+// 19 décembre 2026, la première, P3 : la somme et le produit (balance9), dans algebre-et-hasard.js.
+brancherLesModes(BALANCE, PAQUET_DE_LA_BALANCE);
