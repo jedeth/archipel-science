@@ -77,6 +77,8 @@
   // « AUJOURD'HUI » (18 décembre 2026, V2-C, premier pas) : la journée de l'enfant, accueil par défaut d'un
   // compte d'enfant. Additif : les portes, la carte, l'océan et « Ma séance » restent joignables.
   import AujourdHui from "./accueil/Aujourd-hui.svelte";
+  // « MON ALBUM » (19 décembre 2026, V2-C, le troisième lieu) : toutes les cartes gagnées, île par île.
+  import MonAlbum from "./album/MonAlbum.svelte";
   import { adresseDeRetour } from "./lib/retour.js";
   import Chapitres from "./portes/Chapitres.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
@@ -172,7 +174,8 @@
   // l'ouverture : « auto » suit. « #aujourd-hui » ouvre l'écran de la journée, « #portes » les portes. Le
   // temps de la bascule, un lien de chaque côté passe de l'un à l'autre, et le choix est retenu
   // (« jeu-physique:accueil » dans le carnet du navigateur).
-  let vue = $state(demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "portes" ? "portes" : ["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto");
+  // « #mon-album » ouvre « Mon album » (19 décembre 2026), le troisième lieu du bas d'« Aujourd'hui ».
+  let vue = $state(demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "mon" ? "album" : demande[0] === "portes" ? "portes" : ["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto");
   const CLE_DE_L_ACCUEIL = "jeu-physique:accueil";
   function lireLAccueilChoisi() { try { return window.localStorage.getItem(CLE_DE_L_ACCUEIL); } catch { return null; } }
   function retenirLAccueil(choix) { try { window.localStorage.setItem(CLE_DE_L_ACCUEIL, choix); } catch { /* sans carnet, le choix vaut pour cette visite */ } }
@@ -211,6 +214,18 @@
   // haut : les deux écrans défilent, et l'un ne doit pas hériter de la position de l'autre.
   function voirLOcean() {
     vue = "ocean";
+    window.scrollTo(0, 0);
+  }
+  // « Mon album » : on retient d'où l'on vient (« auto », le plus souvent) ; son retour y ramène. Ouvert
+  // directement par « #mon-album », il ramène à « Aujourd'hui ».
+  let vueAvantLAlbum = $state("aujourd-hui");
+  function voirLAlbum() {
+    if (vue !== "album") vueAvantLAlbum = vue;
+    vue = "album";
+    window.scrollTo(0, 0);
+  }
+  function revenirDeLAlbum() {
+    vue = vueAvantLAlbum;
     window.scrollTo(0, 0);
   }
   // « ile » : la clé de l'île à montrer ("parts"), quand on vient de sa fiche de l'océan.
@@ -416,7 +431,9 @@
   {/key}
 {:else if accueilDuJour}
   <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={() => ouvrir("seance")} auEntrainer={() => voirLesChapitres("entrainer")}
-              auMonde={voirLesPortes} auAlbum={voirLOcean} auAncienAccueil={() => choisirLAccueil("portes")} />
+              auMonde={voirLesPortes} auAlbum={voirLAlbum} auAncienAccueil={() => choisirLAccueil("portes")} />
+{:else if vue === "album"}
+  <MonAlbum auRevenir={revenirDeLAlbum} />
 {:else if vue === "portes" || vue === "auto"}
   <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} auAujourdhui={() => choisirLAccueil("aujourd-hui")} />
 {:else if vue === "chapitres"}

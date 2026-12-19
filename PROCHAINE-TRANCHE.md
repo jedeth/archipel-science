@@ -1,69 +1,185 @@
-# Prochaine tranche
+# PROCHAINE TRANCHE — « Mon album » unifié (V2, lieu n° 3)
 
-*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code sur le PC (qui construit). Écrit par claude.ai, recopié par Jérôme depuis le Projet. Règle : Claude Code le lit en premier à chaque séance ; il y trouve les réponses aux questions de son dernier journal, puis la tranche à faire ; ses bilans vont dans `journal/`, que claude.ai lit sur GitHub. Ce fichier est réécrit à chaque tranche ; son histoire est dans git.*
+*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code sur le PC (qui construit).
+Écrit par claude.ai le 19 décembre 2026, recopié par Jérôme à la racine du clone, puis
+« lis PROCHAINE-TRANCHE.md et fais-le ». Claude Code le lit en premier : il y trouve les
+réponses à son dernier journal, puis la tranche. Ses bilans vont dans `journal/`.*
 
-*Version du 18 décembre 2026, 15 h 30, après la fusion de la PR #88 (P4b), `main` à `388da1d`. La chimie de première est **finie**. Tranche : **V2-C, « Aujourd'hui » — premier pas** : l'écran qui compose la journée de l'enfant. Chantier de structure, pas de contenu. **Additif : on ne retire aucune porte**, on ajoute un accueil.*
+## Où on en est
 
-## 0. Les réponses au journal de P4b
+PR #89 (« aujourd-hui ») est fusionnée, `main` à `ad63863`. L'écran **Aujourd'hui**
+compose la journée (1 découverte + 1 entraînement + 3 révisions), il est l'accueil par
+défaut d'un compte d'enfant, et on revient à l'ancien accueil par le lien du bas. Bon travail.
 
-Les sept cartes et étapes sont faites, la chimie de première est finie. Les **cinq corrections** que Claude Code me renvoie sont toutes justes : je les prends en partie A, en tête, parce qu'elles sont rapides et qu'elles touchent des cartes déjà au propre.
+Au bas de cet écran, trois lieux : **Aujourd'hui · Le monde · Mon album**. Aujourd'hui
+« Mon album » ouvre l'océan (chaque île y range ses cartes). Il n'existe pas encore d'album
+unique de toutes les cartes gagnées. **Cette tranche le construit.**
 
-1. **Le résumé de `douzaine8`** (166 > 160) → remplacer, mot pour mot, par : « Pour trouver une concentration inconnue, on verse goutte à goutte un réactif connu jusqu'à l'équivalence, où les deux sont en proportions exactes. » (147 signes.)
-2. **Le volume molaire de `douzaine10`** → « 25 °C » devient « 20 °C » (le monde dit 24,0 L/mol à 20 °C) : dans le résumé (« environ 24 L à 20 °C ») et dans la règle (« Dans les conditions ordinaires (20 °C, pression atmosphérique), Vm ≈ 24 L/mol »).
-3. **La pastille de `douzaine8`** → « Gay-Lussac décrit la burette en 1824 ; en 1832, il dose ainsi l'argent des monnaies. »
-4. **La pastille de `rouille6`** → « Lavoisier explique en 1777 combustion et calcination par l'oxygène ; qu'il s'agisse d'un échange d'électrons ne se comprendra qu'après leur découverte, en 1897. »
-5. **L'espace insécable entre un nombre et son unité** (« 24 L », « 25 °C », « 120 MJ ») → le mettre dans la fabrique (`aLaFrancaise` de `fabriquer.mjs`), **pour toutes les cartes**, comme les espaces fines de l'autre jour : une espace (ordinaire ou fine) entre un nombre et une unité ou un symbole devient insécable. Retirer alors la correction à la main faite dans `lycee-13.js`, devenue inutile. Un essai de la fabrique le vérifie.
+## Les décisions de Jérôme (tes questions du journal « aujourd-hui »)
 
-## 1. La tranche : V2-C, « Aujourd'hui » — premier pas (branche `aujourd-hui`, partie de `main`)
+- **J11 — les trois portes (S'entraîner / Découvrir / Réviser).** Elles **restent**, en
+  **menu secondaire** : on y accède par « Revenir à l'ancien accueil » (→ `#portes`), comme
+  aujourd'hui. **Ne retire rien.** On tranchera un éventuel retrait plus tard, une fois
+  « Aujourd'hui » éprouvé quelques jours.
+- **Q3 — « Mon album ».** Un **vrai album unifié** : c'est l'objet de cette tranche.
+- **Q4 — fidélité de l'écran Aujourd'hui à la maquette.** J'ai confronté
+  `accueil/Aujourd-hui.svelte` aux planches du canevas Design. **Il est fidèle** : même ordre
+  (date et ligne neutre, sans prénom → Découvrir → S'entraîner → Revoir → le devoir s'il
+  existe → les trois lieux), les couleurs de nature sont reprises, l'esprit « jamais obligé »
+  est là. Tu as même **amélioré** l'entraînement en nommant la compétence fragile du jour.
+  Rien à corriger. (Une seule retouche de mot possible, tout en bas, facultative.)
+- **Q5 — la suite.** Après cette tranche, V2-C est complet (Aujourd'hui + album + les trois
+  lieux). Restera, dans l'ordre que Jérôme choisira : **V2-F** (la page du parent, tableau
+  de bord par enfant) et le **contenu** (P3 : algèbre et probabilités de première ; P5 : le
+  reste de la physique). On en reparle à la fin de cette tranche.
 
-Le but : donner à l'enfant, en ouvrant l'appli, **sa journée composée pour lui** — pas une carte du savoir, mais 1 découverte + 1 entraînement + 3 révisions, et un devoir en bas s'il y en a un. La maquette est décidée (canevas Design « Aujourd'hui », `V2-PLAN-DE-REFONTE.md` § 3.1). **Ce premier pas est additif** : on construit l'écran et on le branche comme accueil, **sans retirer les trois portes** (S'entraîner, Découvrir, Réviser) ni « Ma séance » — on verra si elles disparaissent une fois que tu auras vu « Aujourd'hui » marcher (c'est la décision J11, encore ouverte).
+---
 
-### Partie A : les cinq corrections de chimie (§ 0)
+## Ce qu'il y a déjà, et qu'on réutilise tel quel
 
-Rapide, en premier, pour partir sur une chimie au propre. `npm run build` ensuite (la fabrique a changé), et `brique.py` **avec un build frais** (le journal de P4b note que sans `--dev` il sert `dist/` tel quel : rebâtir d'abord).
+Tout existe ; on ne réinvente rien. On **rassemble**.
 
-### Partie B : le compositeur de la journée (`src/seance/aujourdhui.js`, module pur testé)
+- `ocean/ocean.js` : `cartesDeLIle(cle)`, `cartesGagnees(traverses)`, `ILE`, `ARCHIPEL`,
+  `ILES` (via `catalogue.js`), `etapesDeLIle(cle)` (quelles étapes se jouent), `compter(...)`.
+- `ocean/brique.js` : `rangeesDeLIle(cartesDeLIle, traversees, jouables)` → `{ rangees }`,
+  l'album **par lignées** d'une île (une rangée par brique de tête, ses ancêtres dessous, le
+  talon de bout de rangée quand on est à une brique). C'est ce que montre la fiche d'île.
+- `composants/RangeesDeBriques.svelte` : affiche ces rangées (repli/dépli, vignettes,
+  emboîtement). On le **réemploie sans le toucher**.
+- `ocean/FicheDeLIle.svelte` : le modèle — comment il appelle `rangeesDeLIle`, passe
+  `figures`, et ouvre une carte **en grand** (le bloc « enGrand » : `CarteDuJeu retournable`
+  + `BriqueQuiGlisse`).
+- `ocean/Ocean.svelte` : le modèle pour **charger `figures`** (import dynamique de
+  `ocean/figures.js`), de façon que l'album marche hors ligne une fois chargé.
 
-Une fonction `journeeDe(enfant, { progression, revision, maintenant, devoir })` qui rend `{ decouverte, entrainement, revisions, devoir }`, à partir de ce qui existe déjà — elle ne joue rien, elle choisit :
+---
 
-- **La découverte** : la **prochaine étape non traversée** du parcours de l'enfant (sa classe), lue sur `parcours.js` (l'ordre des étapes) et `progression.svelte.js` (`traverses`). Un enfant a deux parcours (maths, physique-chimie) : on **alterne un jour sur deux** (une clé « dernière discipline vue » dans la progression), et on saute une étape dont les prérequis ne sont pas traversés. Aucune étape en préparation (cachée) n'est proposée.
-- **L'entraînement** : une **séance « Ma séance »** (`seance.js`, `Seance.svelte`), déjà adaptative sur les compétences fragiles (`adaptatif.js`, `reunirReponses`). Le compositeur ne refait pas la séance : il la désigne, sur la compétence la plus fragile du moment.
-- **Les trois révisions** : les **cartes dues** aujourd'hui, lues sur la boîte (`revision/boite.js` → `commun/boite-a-cartes.js`), au plus trois, dans l'ordre de la boîte. S'il y en a moins de trois, on en montre moins ; s'il n'y en a pas, la section ne s'affiche pas.
-- **Le devoir** : `devoir` est passé tel quel (une série posée par le parent). **Pour ce premier pas, il n'y a pas encore de compositeur de devoir côté parent** : `devoir` vaut `null`, donc la 4e ligne ne s'affiche pas (le cas normal que Jérôme a voulu). On laisse le champ dans la signature pour plus tard.
+## Partie B — le rassemblement : `src/album/album.js` (+ tests)
 
-Essais (`aujourdhui.test.js`) : la découverte est bien la prochaine non traversée ; l'alternance maths/PC ; au plus trois révisions ; rien d'imposé (une journée sans révision due est valide) ; une étape cachée n'est jamais proposée.
+Un nouveau fichier, **pur calcul** (aucun DOM), testable au banc.
 
-### Partie C : l'écran (`src/accueil/Aujourd-hui.svelte`)
+Fonction principale :
 
-L'écran de la maquette, dans le langage des briques (Bricolage Grotesque + Literata), **repris du canevas Design « Aujourd'hui »** (je peux te montrer ses planches si un doute) :
+```
+monAlbum(traverses) → {
+  gagnees,            // nombre total de cartes gagnées (toutes îles)
+  ilesCommencees,    // nombre d'îles où au moins une carte est gagnée
+  sections,          // [{ cle, nom, couleur, gagnees, total, rangees }]
+}
+```
 
-- en haut, la date et une ligne neutre (sans prénom) ;
-- **Découvrir** : la carte de la prochaine étape (nature, île, titre), un bouton « Commencer » qui l'ouvre comme un épisode ;
-- **S'entraîner** : la compétence du jour, un bouton qui lance « Ma séance » ;
-- **Revoir** : les trois briques dues en vignette, un toucher ouvre la révision (`Revision.svelte`, V2-A) ; la ligne « jamais obligé » ;
-- **le devoir en bas** : seulement si `devoir` n'est pas `null` (donc jamais pour ce premier pas) ;
-- en bas, les **trois lieux** : Aujourd'hui (actif), Le monde (la carte de l'océan existante), Mon album (l'album existant). Ce sont des liens vers ce qui existe, pas des écrans neufs.
+Règles :
 
-Accessibilité comme les autres écrans ; pas de score, pas de verrou, pas de chrono. `prefers-reduced-motion` respecté.
+- **On ne garde que les îles où au moins une carte est gagnée**, dans **l'ordre de l'océan**
+  (l'ordre de `ILES` du catalogue — stable, calme).
+- Pour chaque île gardée : `rangees` = `rangeesDeLIle(cartesDeLIle(cle), traverses, jouables)`,
+  où `jouables` = les étapes construites de l'île (comme la fiche :
+  `etapesDeLIle(cle).filter(e => e.construite).map(e => e.nom)`), **puis filtrées** aux rangées
+  qui contiennent au moins une brique gagnée (`rangee.briques.some(b => b.gagnee)`). C'est un
+  **album-trophée** : on montre ce qu'on a gagné et sa lignée, pas une liste de choses à
+  faire. Les ancêtres non encore gagnés d'une rangée gardée restent pâles / silhouettes
+  (l'esthétique de la brique, et la petite envie de compléter), et le talon « à 1 brique » de
+  bout de rangée reste — c'est encourageant, jamais un verrou ni un score.
+- `gagnees` de l'île = le nombre de ses cartes gagnées ; `total` = le nombre de ses cartes.
+- `nom` = `ILE[cle].nom` ; `couleur` = la couleur de son archipel
+  (`ARCHIPEL[ILE[cle].archipel].couleur`), comme la pastille de l'île.
 
-### Partie D : le branchement (additif)
+Tests `src/album/album.test.js` (node --test ou Vitest, comme les voisins), au moins :
+- album vide (aucune carte gagnée) → `gagnees: 0`, `ilesCommencees: 0`, `sections: []` ;
+- une seule carte gagnée sur une île → une section, une rangée, totaux justes ;
+- des cartes sur **deux** îles → deux sections, **dans l'ordre de l'océan** ;
+- une île **commencée mais** avec une rangée entièrement non gagnée → cette rangée est
+  **absente**, les rangées à brique gagnée sont présentes ;
+- les totaux `gagnees` / `total` par île et en global.
 
-Dans `App.svelte`, « Aujourd'hui » devient l'**accueil par défaut d'un compte enfant** (`#aujourd-hui` l'ouvre aussi). **Les portes et « Ma séance » restent joignables** (par exemple « Le monde » les contient, ou un petit lien « tout voir ») : on ne retire rien. Un réglage simple (ou le raccourci de développement) permet de revenir à l'ancien accueil, le temps de la bascule. Rien n'est mis en ligne : Côme joue toujours la version du 11 d'ici à ta décision.
+---
 
-## 2. Essais, captures, journal
+## Partie C — l'écran : `src/album/MonAlbum.svelte`
 
-`npm test` vert (le compositeur, la fabrique corrigée, les cartes de chimie retouchées) ; `brique.py` **sur un build frais** (les cartes de chimie, les espaces insécables nombre-unité) ; captures : l'écran « Aujourd'hui » d'un compte de test (avec des révisions dues, puis sans), sur téléphone et sur PC ; une découverte alternant maths/PC sur deux jours (horloge simulée). **Regarde-les avant le journal.** Journal `2026-12-18-aujourd-hui.md` (ou daté du lendemain), PR, pas de mise en ligne. Mets `ARCHITECTURE.md` à jour (le dossier `accueil/`, le compositeur `seance/aujourdhui.js`).
+Calme, sobre, dans l'esprit d'Aujourd'hui. De haut en bas :
 
-## 3. Ce qui n'est pas dans ce premier pas
+1. **Un titre** « Mon album » et **une ligne de bilan**, sans classement ni pourcentage :
+   « Tu as gagné **X** cartes, sur **Y** îles. » (accord singulier/pluriel ; `compter(...)`).
+2. **Les sections**, une par île gardée, dans l'ordre de l'océan. Chaque section :
+   - un **en-tête** : une pastille de la couleur de l'île + le nom de l'île + un petit
+     « **n / m** » discret (gagnées sur total). Pas de barre de progression, pas de %.
+   - `<RangeesDeBriques rangees={section.rangees} {figures} ileEnBriques auOuvrir={...} />`
+     (toutes les cartes de l'océan sont au moule de la brique → `ileEnBriques`).
+3. **Ouvrir une carte en grand** : au clic (`auOuvrir` reçoit le nom de l'étape), la montrer
+   **en grand dans une surcouche**, comme la fiche (le bloc « enGrand » : `CarteDuJeu
+   retournable` + `BriqueQuiGlisse` pour la lignée). Réutilise ce bloc de `FicheDeLIle.svelte`.
+   *Si la surcouche est trop lourde pour cette tranche, un lien « voir dans l'île » qui ouvre
+   la fiche de l'île sur cette carte suffit — mais la surcouche est le bon moment « regarde
+   ma carte ».*
+4. **`figures`** : chargées comme dans `Ocean.svelte` (import dynamique de `figures.js`),
+   `null` tant qu'elles chargent — l'album s'affiche sans dessins puis les reçoit.
+5. **Un bouton retour** vers l'accueil (Aujourd'hui), comme les autres écrans.
+6. **L'album vide** (aucune carte gagnée) : un mot doux, pas un reproche — « Ton album est
+   vide pour l'instant. Gagne ta première carte, et elle viendra s'y poser. » Pas de bouton
+   injonctif.
 
-Le retrait des trois portes (décision J11, après que Jérôme a vu « Aujourd'hui ») ; le compositeur de devoir côté parent (repensé à part) ; le tableau de bord du parent (V2-F) ; la dissolution de l'ancienne appli (V2-E). Ce premier pas pose l'écran et le compositeur ; le reste de V2-C suit.
+**Rien de neuf à inventer côté visuel** : les briques, l'emboîtement, le repli/dépli viennent
+de `RangeesDeBriques`. Pas d'animation de « brique fraîche » ici (elle appartient à la fiche,
+juste après le gain) : l'album est un lieu calme.
 
-## 4. Ce qui attend Jérôme
+Pour cette tranche, l'album couvre **les cartes-briques** (la collection principale). Le
+**Chimiodex** et l'**Album des parenthèses** restent sur leurs îles ; on pourra, plus tard,
+poser en bas de Mon album un lien « les albums spéciaux ».
 
-- Valider P4b (les sept cartes de chimie) sur le PC.
-- Regarder « Aujourd'hui » sur un compte de test, et dire : **les trois portes disparaissent-elles** (elles deviennent inutiles), ou restent-elles en menu secondaire ? (décision J11).
-- Après : finir V2-C (le devoir, la bascule), puis V2-F (le parent) — ou revenir au contenu (P3, P5).
+---
 
-## 5. À la fin
+## Partie D — le branchement (additif)
 
-Le bilan dans `journal/`, un commit (ou plusieurs, lisibles), la PR, la rubrique « Questions à Jérôme ».
+- Dans `App.svelte` : une nouvelle **vue `"album"`**, ouverte par l'adresse `#mon-album`.
+  Ajoute `MonAlbum` à l'import et un `{:else if vue === "album"}` qui le rend, avec le retour
+  vers l'accueil. Fais entrer `"mon"` dans le calcul de `vue` (ligne ~175), sur le modèle de
+  `"aujourd"` → `"aujourd-hui"`.
+- `auAlbum` passé à `<AujourdHui>` : aujourd'hui `voirLOcean` ; fais-le pointer vers la
+  nouvelle vue (une petite fonction `voirLAlbum()` qui pose `#mon-album`, sur le modèle de
+  `voirLOcean`).
+- Dans `accueil/Aujourd-hui.svelte` : mets à jour le commentaire d'en-tête et celui du prop
+  `auAlbum` (ligne 14 et ligne 41) — « Mon album : l'album unifié des cartes gagnées », non
+  plus « l'océan ». Le bouton (ligne 152) ne change pas.
+- **Ne touche pas aux portes** (décision J11). On y arrive toujours par « Revenir à l'ancien
+  accueil ».
+
+---
+
+## Partie A (facultative, tout à la fin) — un mot sur Aujourd'hui
+
+Le libellé des révisions dit « elles attendront ». La maquette disait « tu peux les garder
+pour demain ». **Si c'est trivial**, aligne-le ; sinon laisse — ce n'est pas important. (La
+petite phrase d'accroche sous la découverte, présente sur la maquette, attendra qu'une
+découverte ait un résumé d'une ligne : **ne la fais pas** cette fois.)
+
+---
+
+## L'essai et la vérification
+
+- Un banc `jeu-physique/essais/mon-album.py` (Playwright), sur le modèle des autres : ouvre
+  `#mon-album` avec un dépôt de progression qui a gagné des cartes sur **deux** îles, vérifie
+  le titre, la ligne de bilan, **deux** sections dans l'ordre de l'océan, des briques gagnées
+  visibles, et l'ouverture d'une carte en grand. Un second cas : dépôt sans carte gagnée → le
+  mot de l'album vide. **Capture** `essais/mon-album/*.png`.
+- **`npm run build` d'abord**, puis le banc Playwright : il sert `dist/` tel quel, il faut
+  qu'il voie le travail neuf (le piège de P4a).
+- `npm test` à la racine (les trois suites : commun, olympiade, jeu) **au vert**, la suite
+  `jeu` enrichie des tests de `album.js`.
+
+## Les règles (rappel)
+
+- Rien en ligne sans l'accord de Jérôme. Commentaires en français. Dater avec `git log`.
+- **Clés jamais renommées** (on ajoute, on ne renomme pas).
+- **Fichiers fabriqués** (`cartes.js`, `figures.js`, `catalogue.js`…) **jamais retouchés à la
+  main** ; ici on ne fait que les **lire**.
+- Jamais de score, de verrou, de chrono, d'obligation visible. Les polices ne se chargent pas
+  depuis le réseau (l'album doit marcher hors ligne).
+- Une branche, un journal dans `journal/`, une PR. Supprime la branche `aujourd-hui`
+  (fusionnée) au passage.
+
+## Le journal
+
+Dans `journal/2026-12-19-mon-album.md` : ce que fait `album.js` (et comment le filtre
+« rangée à brique gagnée » marche), l'écran et sa surcouche (ou le lien vers la fiche si tu
+as pris ce chemin), le branchement, l'essai, l'état de `npm test`. Mets `ARCHITECTURE.md` à
+jour (le dossier `album/`). Et **tes questions** s'il en reste.
