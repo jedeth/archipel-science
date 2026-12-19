@@ -11,7 +11,7 @@
       aucune n'est due ;
     - le devoir, en bas, seulement s'il y en a un (jamais pour ce premier pas) ;
     - les TROIS LIEUX : Aujourd'hui, Le monde (les portes, la carte, l'océan : rien n'est retiré),
-      Mon album (l'océan, où chaque île range ses cartes).
+      Mon album (l'album unifié des cartes gagnées, album/MonAlbum.svelte, depuis le 19 décembre 2026).
 
       <AujourdHui classe={…} comptes={…} auOuvrir={(etape) => …} auSeance={…} auEntrainer={…}
                   auMonde={…} auAlbum={…} auAncienAccueil={…} />
@@ -38,7 +38,7 @@
     auSeance,               // ouvre « Ma séance »
     auEntrainer,            // ouvre la porte « S'entraîner » (les chapitres)
     auMonde,                // ouvre « Le monde » : l'ancien accueil, ses portes, la carte, l'océan
-    auAlbum,                // ouvre « Mon album » : l'océan
+    auAlbum,                // ouvre « Mon album » : l'album unifié des cartes gagnées
     auAncienAccueil = null, // revient à l'ancien accueil, le temps de la bascule (null : pas de lien)
   } = $props();
 
@@ -132,7 +132,7 @@
             </li>
           {/each}
         </ul>
-        <p class="texte">{aRevoir.length === 1 ? "Une carte revient aujourd'hui." : aRevoir.length + " cartes reviennent aujourd'hui."} Jamais obligé : elles attendront.</p>
+        <p class="texte">{aRevoir.length === 1 ? "Une carte revient aujourd'hui." : aRevoir.length + " cartes reviennent aujourd'hui."} Jamais obligé : tu peux {aRevoir.length === 1 ? "la garder" : "les garder"} pour demain.</p>
         <button type="button" class="secondaire" onclick={revoir}>Revoir</button>
       </section>
     {/if}
