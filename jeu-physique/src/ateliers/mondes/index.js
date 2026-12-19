@@ -49,9 +49,11 @@ import { PENTE } from "./pente.js";
 // Et la roue (17 décembre 2026, la première, P2 : roue2 à roue7, la trigonométrie).
 import { ROUE } from "./roue.js";
 import { ARDOISE } from "./ardoise.js";
+// Et le champ (19 décembre 2026, P5 : l'île neuve « Les charges », charges1, le champ électrique).
+import { CHAMP } from "./champ.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE, ardoise: ARDOISE, pente: PENTE, roue: ROUE };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE, ardoise: ARDOISE, pente: PENTE, roue: ROUE, champ: CHAMP };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {

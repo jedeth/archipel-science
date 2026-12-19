@@ -163,7 +163,9 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // 18 décembre 2026, la première, P4b : la chimie, mesurer et transformer, dans le monde de la mole (transformations.js).
   "douzaine7", "douzaine8", "douzaine10", "rouille6", "rouille7", "chou8", "vite7",
   // 19 décembre 2026, la première, P3 : l'algèbre et les probabilités, sept modes branchés sur cinq mondes (algebre-et-hasard.js).
-  "escaliers9", "boule5", "balance9", "tresor8", "tresor9", "des7", "des10"];
+  "escaliers9", "boule5", "balance9", "tresor8", "tresor9", "des7", "des10",
+  // 19 décembre 2026, la première, P5 : chaud9 et circuit11 (travail-et-capteur.js), et charges1, sur l'île neuve des charges (monde du champ).
+  "chaud9", "circuit11", "charges1"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

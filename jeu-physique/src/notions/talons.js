@@ -13,6 +13,7 @@
   geants10, sondage10, robot13, tresor13) : il en reste 150. Le même jour encore, quatre talons de
   physique-chimie de seconde ont reçu les leurs (chute12, circuit14, tri13, carbone12) : il en reste 146.
   Et le dernier talon du cycle 4, corps-pur-melange, a reçu la sienne (tri14) : il en reste 145.
+  Le 19/12/2026, loi-de-coulomb a reçu la sienne, charges2, sur l'île neuve des charges, et a rejoint physique.js.
 
   Le format est celui de maths.js, physique.js et chimie.js : [clé, nom, domaine, cycle, avant].
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
@@ -197,8 +198,6 @@ export const TALONS_PHYSIQUE = [
   //   objet · Tle « repère de Frenet pour un mouvement circulaire »
   ["champ-de-gravitation", "Le champ de gravitation : la pesanteur en chaque point de l'espace", "gravitation", "1re", ["gravitation-universelle", "poids-masse"]],
   //   objet · 1re « force et champ gravitationnels et électrostatiques »
-  ["loi-de-coulomb", "La loi de Coulomb : la gravitation des charges électriques", "electricite", "1re", ["electricite-statique", "gravitation-universelle"]],
-  //   loi · 1re « loi de Coulomb, analogie avec la gravitation »
 
   // ---- l'énergie
   ["theoreme-energie-cinetique", "Le théorème de l'énergie cinétique : le travail des forces change la vitesse", "energie", "1re", ["travail-force", "energie-mecanique"]],

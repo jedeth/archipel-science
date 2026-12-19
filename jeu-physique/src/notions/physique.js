@@ -175,6 +175,8 @@ export const PHYSIQUE = [
   ["pont-diviseur-capteur", "Le pont diviseur et les capteurs", "electricite", "1re", ["loi-d-ohm"]],
   ["electricite-statique", "L'électricité statique : le ballon et les cheveux", "electricite", "C3"],
   ["champ-electrique", "Le champ électrique : les lignes invisibles", "electricite", "1re", ["electricite-statique", "force-vecteur"]],
+  // 19/12/2026 : un talon (talons.js) qui reçoit son étape, charges2, sur l'île des charges (PROCHAINE-TRANCHE.md, P5).
+  ["loi-de-coulomb", "La loi de Coulomb : la gravitation des charges électriques", "electricite", "1re", ["electricite-statique", "gravitation-universelle"]],
   ["charge-champ-uniforme", "Une charge dans un champ uniforme : la particule dans le couloir", "electricite", "Tle", ["champ-electrique", "trajectoire-parabolique"]],
   ["potentiel-electrique", "La hauteur électrique : potentiel, énergie, condensateur", "electricite", "U1", ["champ-electrique", "gradient"]],
   ["theoreme-de-gauss", "La charge et son champ : le théorème de Gauss", "electricite", "U1", ["champ-electrique", "green-stokes"]],

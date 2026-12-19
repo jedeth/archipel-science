@@ -390,9 +390,11 @@ export const ETAPES = {
   aimant7: ["moteur-electrique"],
   aimant8: ["induction"],
   aimant9: ["transformateur"],
-  aimant10: ["champ-electrique"],
-  aimant11: ["charge-champ-uniforme"],
-  aimant12: ["ondes-electromagnetiques"],
+  // Le 19/12/2026, l'électrostatique part sur l'île des charges ; les ondes électromagnétiques remontent d'aimant12 à aimant10.
+  aimant10: ["ondes-electromagnetiques"],
+  charges1: ["champ-electrique"],
+  charges2: ["loi-de-coulomb"],
+  charges3: ["charge-champ-uniforme"],
 
   // ---- Le rayon
   rayon1: ["lumiere-droite"],

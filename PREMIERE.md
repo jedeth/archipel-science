@@ -37,7 +37,7 @@ Trois constats :
 | La chute | chute6 | accélération |
 | Le chaud et le froid | chaud9 | travail et chaleur |
 | Le circuit | circuit11 | le capteur (pont diviseur) |
-| L'aimant | aimant10 | champ électrique |
+| L'aimant | aimant10 | champ électrique (**devenu `charges1`** le 19/12, sur l'île neuve « Les charges » : voir § 3, P5) |
 | Le grand tableau | tableau11 | électronégativité |
 | La douzaine du chimiste | douzaine7, douzaine8, douzaine10 | tableau d'avancement, titrage, volume molaire |
 | La rouille et la pile | rouille6, rouille7 | oxydant-réducteur, demi-équations |
@@ -100,6 +100,7 @@ Comme en seconde : une tranche = un lot cohérent, en branche, `npm test` vert, 
 | **P3 — l'algèbre et les probabilités** | escaliers6, escaliers9, boule5, balance9, tresor8, tresor9, des7, des10 (mondes existants) | P0 | 3 séances |
 | **P4 — la chimie de première** | tableau11, douzaine7, douzaine8, douzaine10, rouille6, rouille7, carbone2 → carbone5, chou8, vite7 (monde matière, + balance pour le titrage) | P0 | 4 séances |
 | **P5 — la physique de première** | chaud9, circuit11, aimant10, chute11, pousser4, tambour2-3-5-7, rayon11, rayon14 (ces six dernières sont de seconde ou terminale sur la carte, reprises par le programme de première) | P0 | 4 séances |
+| | **Fait le 19/12** (PROCHAINE-TRANCHE.md du 19/12, journal `2026-12-19-charges-et-p5.md`) : chaud9 et circuit11 construites ; **`pousser4` laissée en terminale** (la 2e loi de Newton, décision 1 du § 4) ; le champ électrique (`aimant10`) part sur une **île neuve, « Les charges »** (L'Étincelle), où il devient `charges1`, construit ; `charges2` (la loi de Coulomb, ex-aCreer `aimant13`) et `charges3` (une charge dans un champ uniforme, ex-`aimant11`, terminale) attendent ; les ondes électromagnétiques passent d'`aimant12` à `aimant10`. Les sept autres étapes de P5 se jouaient déjà depuis la seconde. | | |
 | **P6 — les talons** | les 32 étapes `aCreer` : dessinées dans le catalogue, déclarées dans `etapes.js`, puis construites ; les talons entrent dans `notions/*.js` au même moment (livraisons `audit-*`) | les audits en branche | 6 séances |
 | **P7 — l'informatique** | audit NSI de première, puis les 29 étapes | un audit à faire ici | à chiffrer |
 

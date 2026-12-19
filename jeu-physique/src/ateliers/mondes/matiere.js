@@ -53,6 +53,8 @@
                    l'atelier en fait un seuil net (dans le Soleil, la fusion est rare et lente, même là).
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, auCran, texteAuHalo } from "./commun.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DE_LA_MATIERE } from "./travail-et-capteur.js";
 
 const MODES = ["distillation", "saturation", "concentration", "masse", "air", "plaque", "etoile", "palier", "fission", "fusion"];
 const REGLAGES = { distillation: ["melange"], saturation: ["solute", "eau"], concentration: ["volume"], masse: ["ballon"], air: ["dedans"], plaque: ["sel", "lumiere"], etoile: ["etoile"], palier: ["changement", "grammes"], fission: ["relance"], fusion: ["serre"] };
@@ -546,3 +548,6 @@ export const MATIERE = {
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
   regler: reglages, mesures, geometrie, ajuster, avancer, dessiner, etatDeDepart,
 };
+
+// 19 décembre 2026, la première, P5 : le travail qui chauffe l'eau (chaud9), dans travail-et-capteur.js.
+brancherLesModes(MATIERE, PAQUET_DE_LA_MATIERE);

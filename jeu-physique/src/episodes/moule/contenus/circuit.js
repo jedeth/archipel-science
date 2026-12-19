@@ -34,6 +34,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuTravailEtDuCapteur } from "../../../ateliers/mondes/travail-et-capteur.js";
 
 // Les petits traits qui rayonnent autour d'une ampoule allumée, de rayon r.
 function rayons(cx, cy, r) {
@@ -220,6 +221,18 @@ const PILE_DE_VOLTA = {
 // l'eau de 0 à 100 °C, par 5 °C : x = 40 + 2,4 × θ.
 const EAU_DU_BAIN = { id: "c", forme: "disque", x: 40, y: 256, r: 11, classe: "p", nom: "l'eau" };
 const MILIEUX = { cle: "milieu", nom: "Le milieu" };
+
+// ---- Le pont diviseur (P5, 19 décembre 2026) -----------------------------------------------------
+// Le mode « pont » du monde du circuit (src/ateliers/mondes/travail-et-capteur.js) : le curseur règle la lumière (ou la
+// température), sur 20 crans ; il part au cran « cran ».
+function auPont(donnee, { cran = 0, reglages, objectif, alt }) {
+  const { x, y } = departDuTravailEtDuCapteur(cran);
+  const nom = donnee.sonde === 2 ? "la température" : "la lumière";
+  const figure = { type: "atelier", monde: "circuit", vue: [320, 280], circuit: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1255,6 +1268,88 @@ export const ETAPES = {
       { mot: "Un capteur", texte: "Un objet qui change une grandeur difficile à lire, la température, en une autre facile à mesurer, une résistance." },
       { mot: "L'étalonnage", texte: "Mesurer la réponse du capteur pour des valeurs connues, et en tracer la courbe." },
       { mot: "La thermistance", texte: "Une résistance qui dépend de la température : celle-ci baisse quand elle chauffe." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 11 (première, P5, 19 décembre 2026) : le pont diviseur et les capteurs, mode « pont » du monde du circuit.
+  circuit11: {
+    accroche: [
+      "Ton robot doit savoir s'il fait jour ou nuit, mais il ne lit que des tensions.",
+      "Tu as une photorésistance, qui freine moins le courant quand la lumière augmente, et une résistance ordinaire de 10 kΩ.",
+      "Comment les brancher pour que la lumière devienne une tension ?",
+    ],
+    figure: auPont({ mode: "pont" }, { cran: 20, alt: "Une pile de 5 V, une résistance de 10 kΩ en haut, la photorésistance en bas, un voltmètre à ses bornes, et la barre de la tension lue." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "En série, et lire la tension aux bornes de la photorésistance" },
+        { id: "b", texte: "En parallèle sur la pile, et lire la tension de la pile" },
+        { id: "c", texte: "La photorésistance seule : la pile change de tension avec la lumière" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. En série, les deux se partagent les 5 V de la pile, chacune selon sa résistance. Quand la lumière change, la photorésistance change, et sa part de tension aussi : c'est un pont diviseur.",
+        b: "En parallèle sur la pile, chaque composant reçoit toujours les 5 V de la pile, quelle que soit la lumière. La tension lue ne dirait rien. En série, elles se partagent la tension, et la part de chacune change avec la lumière.",
+        c: "La pile garde ses 5 V, jour et nuit. C'est le partage qui change : en série avec une résistance fixe, la photorésistance prend une part de tension qui dépend de la lumière.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire tomber la nuit",
+        figure: auPont({ mode: "pont" }, { cran: 20, alt: "Le pont diviseur ; le curseur va du plein jour à la nuit. La barre de la tension monte quand il fait sombre, et la lampe du jardin s'allume au-dessus de 2,5 V." }),
+        texte: "En plein jour, la photorésistance vaut 1 kΩ : il ne lui reste que 0,45 V. Dans le noir, 100 kΩ : elle prend presque toute la tension, 4,5 V. La tension lue dit la lumière, et au-dessus de 2,5 V la lampe s'allume.",
+      },
+      {
+        bouton: "La règle du partage",
+        figure: auPont({ mode: "pont" }, { cran: 10, alt: "À mi-chemin : la photorésistance vaut 10 kΩ, comme la résistance fixe, et la tension lue est la moitié de 5 V." }),
+        texte: "Deux résistances en série se partagent la tension au prorata : U₂ = U × R₂ ÷ (R₁ + R₂). Quand R₂ = R₁ = 10 kΩ, chacune prend la moitié : 2,5 V. On admet la loi de la photorésistance : 100 kΩ la nuit, 1 kΩ en plein jour.",
+      },
+      {
+        bouton: "Une sonde de température",
+        figure: auPont({ mode: "pont", sonde: 1 }, { reglages: [{ cle: "sonde", nom: "La sonde" }], alt: "Le même montage, avec un réglage de la sonde : la photorésistance (la lumière) ou une thermistance (la chaleur)." }),
+        texte: "Mets une thermistance à la place : sa résistance baisse quand elle chauffe. À 25 °C, 10 kΩ : 2,5 V. À 100 °C, 0,7 kΩ : 0,33 V. Le même montage mesure maintenant la température.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Règle la lumière pour que la tension aux bornes de la photorésistance vaille 2,5 V : le seuil de la lampe.",
+        figure: auPont({ mode: "pont" }, { cran: 20, objectif: { corps: "c", mode: "arreter", mesure: { cle: "tension", min: 2.49, max: 2.51 } }, alt: "Le pont diviseur, la photorésistance, le voltmètre et la lampe, en plein jour." }),
+        reussi: "Oui : à mi-chemin, la photorésistance vaut 10 kΩ, autant que la résistance fixe. Elles se partagent les 5 V à parts égales : 2,5 V. Un peu plus sombre, et la lampe s'allume.",
+        rate: "Fais baisser la lumière : la tension monte. Arrête-toi quand le voltmètre lit 2,50 V.",
+      },
+      {
+        type: "nombre",
+        consigne: "Une pile de 6 V, R₁ = 2 kΩ et R₂ = 4 kΩ en série. Quelle est la tension U₂ aux bornes de R₂, en volts ?",
+        attendu: 4,
+        unite: "V",
+        reussi: "Oui : U₂ = 6 × 4 ÷ (2 + 4) = 4 V, et il en reste 2 V pour R₁. La plus grande résistance prend la plus grande part.",
+        rate: "U₂ = U × R₂ ÷ (R₁ + R₂) : 6 × 4 ÷ 6.",
+        indices: {
+          "2": "2 V, c'est la part de R₁. R₂, deux fois plus grande, prend deux fois plus : 4 V.",
+          "3": "La moitié vaudrait si les deux résistances étaient égales. Ici R₂ est deux fois plus grande que R₁.",
+          "12": "Tu as multiplié sans diviser : U₂ = 6 × 4 ÷ (2 + 4).",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève dit : « Dans le noir, la tension aux bornes de la photorésistance baisse, puisqu'il y a moins de lumière. » A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : moins de lumière, moins de tension" },
+          { id: "b", texte: "Non : dans le noir, sa résistance grandit, et sa part de tension aussi" },
+          { id: "c", texte: "Non : la tension ne change pas, seul le courant change" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La lumière ne fabrique pas de tension : elle change la résistance. Dans le noir, la photorésistance freine plus, 100 kΩ, et prend la plus grande part des 5 V : 4,5 V.",
+          b: "Oui. Dans le noir, R₂ monte à 100 kΩ, et U₂ = 5 × 100 ÷ 110 ≈ 4,5 V. En plein jour, R₂ = 1 kΩ, et U₂ ≈ 0,45 V. La tension monte quand la nuit tombe.",
+          c: "Le courant change, c'est vrai, mais la part de tension aussi : U₂ = U × R₂ ÷ (R₁ + R₂) grandit avec R₂. De 0,45 V en plein jour à 4,5 V dans le noir.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le pont diviseur", texte: "Deux résistances en série se partagent la tension au prorata de leur résistance : U₂ = U × R₂ ÷ (R₁ + R₂)." },
+      { mot: "Le capteur", texte: "Une résistance qui change avec une grandeur (la lumière, la température) : dans un pont diviseur, cette grandeur devient une tension." },
+      { mot: "Lire une tension", texte: "Un robot ou une carte électronique ne lit que des tensions : le pont diviseur traduit le monde dans leur langue." },
     ],
   },
 };

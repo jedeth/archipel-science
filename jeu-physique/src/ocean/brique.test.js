@@ -39,6 +39,7 @@ const P4A = ["tableau11", "carbone2", "carbone3", "carbone4", "carbone5"];
 // Les sept de la première, tranche P4b (PROCHAINE-TRANCHE.md du 18/12, 14 h 15) : la chimie, mesurer et transformer.
 const P4B = ["douzaine7", "douzaine8", "douzaine10", "rouille6", "rouille7", "chou8", "vite7"];
 const P3 = ["escaliers9", "boule5", "balance9", "tresor8", "tresor9", "des7", "des10"];
+const P5 = ["chaud9", "circuit11", "charges1"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -70,7 +71,7 @@ describe("la brique : les petits outils", () => {
     "triangles-semblables", "construire-racines", "patron-pyramide-cone", "unites-longueur", "aire-triangle",
     "volume-pave", "volume-cone-pyramide", "latitude-longitude", "produit-vecteur-reel",
     "dichotomie-numerique", "correlation-causalite", "harmoniques",
-    "relativite-du-mouvement", "chute-carre-du-temps", "force-vecteur", "poids-masse", "actions-contact-distance",
+    "relativite-du-mouvement", "chute-carre-du-temps", "poids-masse", "actions-contact-distance",
     "energie-mecanique", "formes-conversions-energie", "signaux-information", "tour-de-la-terre", "orbite-chute",
     "pression-ecrase", "pression-profondeur", "pression-altitude", "conduction-convection-rayonnement",
     "champ-magnetique", "synthese-additive", "etats-de-la-matiere", "conservation-masse-etat", "dissolution",
@@ -494,8 +495,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const registre = readFileSync(new URL("../../CREDITS-IMAGES.md", import.meta.url), "utf8");
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
-  it("M4a à M4e, P1, P2, P3, P4a et P4b : les soixante cartes de seconde et les trente de première sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2, ...P3, ...P4A, ...P4B].sort());
+  it("M4a à M4e, P1 à P5 : les soixante cartes de seconde et les trente-trois de première sont des briques ; les autres gardent l'ancien moule", () => {
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2, ...P3, ...P4A, ...P4B, ...P5].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
@@ -508,7 +509,7 @@ describe("les cartes « moule: brique » de la fabrique", () => {
 
   it("M4a : l'en-tête dit la classe de la CARTE, « Lycée · seconde », jamais celle de sa notion", () => {
     // Depuis P1 (17/12), les cartes de première disent « Lycée · première ».
-    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe([...P1, ...P2, ...P3, ...P4A, ...P4B].includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
+    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe([...P1, ...P2, ...P3, ...P4A, ...P4B, ...P5].includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
     // « Le portrait de la machine » : sa notion est du cycle 4, la carte est de seconde.
     expect(notionPrincipale("boite2").cycle).toBe("C4");
     expect(classeDeLaCarte(CARTES.find((carte) => carte.etape === "boite2"))).toBe("seconde");
@@ -537,7 +538,9 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       // P3 (19/12, sans brief) : les formules de Claude Code.
       escaliers9: "u_{n+1} = f(u_n)", boule5: "\\exp' = \\exp,\\quad \\exp(0) = 1", balance9: "X^2 - SX + P = 0",
       tresor8: "\\vec u \\cdot \\vec v = xx' + yy'", tresor9: "(x-a)^2 + (y-b)^2 = r^2", des7: "P_A(B) = \\dfrac{P(A \\cap B)}{P(A)}",
-      des10: "E(X) = \\sum x_i\\,p_i" });
+      des10: "E(X) = \\sum x_i\\,p_i",
+      // P5 (19/12) : les formules du brief.
+      chaud9: "\\Delta U = W + Q", circuit11: "U_2 = U\\,\\dfrac{R_2}{R_1 + R_2}", charges1: "\\vec{E} = \\dfrac{\\vec{F}}{q}" });
     // Dans une formule de chimie, aucun symbole d'élément ne reste en italique : KaTeX écrit en italique
     // (classe « mathnormal ») toute lettre hors de \mathrm. Seule la variable n de CₙH₂ₙ₊₂ y a droit. Le δ des
     // charges partielles n'est pas un élément : il garde l'écriture des lettres grecques.

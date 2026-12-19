@@ -140,7 +140,11 @@ const PHYSIQUE = {
     fais: ["atelier", "Un atelier avec des champs à dessiner. La limaille est un joli problème de dessin, et il est faisable."],
     etapes: [["Le ballon et les cheveux", "l'électricité statique", "P"], ["Le dessin de la limaille", "le champ magnétique rendu visible", "P"], ["L'aimant cassé", "deux pôles, toujours", "P"], ["La Terre est un aimant", "la boussole", "P"],
       ["Le clou qui attrape", "l'électroaimant", "P"], ["L'aiguille qui sursaute", "un courant dévie une boussole", "C"], ["Ça tourne", "le moteur électrique", "C"], ["Bouger pour allumer", "l'induction", "C"],
-      ["Monter et descendre la tension", "le transformateur", "L"], ["Les lignes invisibles", "le champ électrique", "L"], ["La particule dans le couloir", "une charge dans un champ uniforme", "L"], ["L'étincelle à distance", "les ondes électromagnétiques", "L"]],
+      ["Monter et descendre la tension", "le transformateur", "L"],
+      // 19/12/2026 (PROCHAINE-TRANCHE.md, P5 et l'île « Les charges ») : « Les lignes invisibles » (le champ électrique) et « La particule
+      // dans le couloir » (une charge dans un champ uniforme), de l'électrostatique et non du magnétisme, partent sur l'île des charges ;
+      // « L'étincelle à distance » remonte de la place 12 à la place 10. Rien de cela n'était construit : aimant1 à aimant8 ne bougent pas.
+      ["L'étincelle à distance", "les ondes électromagnétiques", "L"]],
     cartes: [
       { t: "L'aimant cassé", c: "Chercher un pôle tout seul",
         f: `<rect class="f" x="80" y="18" width="80" height="38"/><rect class="w" x="160" y="18" width="80" height="38"/>` + T(120, 45, "N", "W") + T(200, 45, "S") + F.fl(160, 64, 160, 94, true) +
@@ -156,6 +160,16 @@ const PHYSIQUE = {
     ], hp: [["magnetic/magfie.html", "le champ magnétique"], ["magnetic/elemag.html", "l'électroaimant"], ["magnetic/motdc.html", "le moteur à courant continu"], ["electric/farlaw.html", "la loi de Faraday"], ["magnetic/transf.html", "le transformateur"],
       ["electric/elefie.html", "le champ électrique"], ["ems1.html", "le spectre électromagnétique"]] },
 
+  // L'ÎLE DES CHARGES (19/12/2026, PROCHAINE-TRANCHE.md, P5) : l'électrostatique, la troisième île de L'Étincelle, après le
+  // circuit (le courant) et l'aimant (le magnétisme). charges1 reprend l'ancienne étape aimant10, charges3 l'ancienne aimant11 ;
+  // charges2 est l'étape de l'aCreer aimant13 du parcours de physique-chimie de première (la loi de Coulomb, un talon).
+  charges: { nom: "Les charges", arch: "etincelle", sym: "±", sous: "Électrostatique : charges et champ",
+    idee: "Frotte un objet et il attire sans toucher : il porte des charges. Autour de chaque charge, l'espace n'est plus neutre — un champ y attend, prêt à pousser ou tirer la charge suivante. C'est l'autre moitié de l'électricité, celle d'avant le courant.",
+    jeu: "Une table d'électrostatique : un bâton à frotter, des confettis, des charges + et − à poser, deux plaques à brancher. On saupoudre une poudre légère et les lignes du champ apparaissent.",
+    fais: ["atelier", "Un atelier d'électrostatique : on pose des charges et on regarde les lignes du champ."],
+    etapes: [["Les lignes invisibles", "le champ électrique", "L"], ["La force entre deux charges", "la loi de Coulomb", "L"],
+      ["La particule dans le couloir", "une charge dans un champ uniforme", "L"]],
+    cartes: [], hp: [["electric/elefie.html", "le champ électrique"], ["electric/charry.html", "la loi de Coulomb"]] },
   rayon: { nom: "Le rayon", arch: "ondes", sym: "c", sous: "Optique : la lumière et les couleurs",
     idee: "La lumière va tout droit, sauf quand elle rebondit, quand elle tourne, quand elle s'étale en couleurs. Trois règles simples expliquent l'ombre, le miroir, la loupe et l'arc-en-ciel.",
     jeu: "Un banc d'optique : une lampe, des miroirs, des blocs de verre, des lentilles à glisser. On vise une cible, et le rayon obéit aux vraies lois.",

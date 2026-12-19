@@ -8,6 +8,4 @@
 export const RESUMES = {
   // Étape 10, « Le réservoir qui se vide »
   circuit10: "Un petit composant se remplit d'électricité comme un réservoir quand tu le branches sur la pile. Relie-le ensuite à une lampe : elle brille, puis faiblit, faiblit encore. Se vide-t-il à vitesse régulière, ou de moins en moins vite ?",
-  // Étape 11, « Le capteur »
-  circuit11: "Ton robot doit savoir s'il fait jour ou nuit, mais il ne lit que des nombres. Tu as un composant qui freine plus ou moins le courant selon la lumière, et un frein ordinaire. Comment les brancher pour que la lumière devienne un nombre ?",
 };

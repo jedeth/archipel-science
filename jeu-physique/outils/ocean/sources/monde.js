@@ -37,7 +37,7 @@ const ARCHIPELS = {
   formes:    { nom: "Les Formes", k: "#b8612a", boite: [440, 50, 675, 340], champ: "maths" },
   mouvement: { nom: "Le Mouvement", k: "#1f9d6b", boite: [720, 50, 1210, 190], champ: "physique" },
   souffle:   { nom: "Le Souffle et la Braise", k: "#5a8ea6", boite: [720, 200, 965, 340], champ: "physique" },
-  etincelle: { nom: "L'Étincelle", k: "#b98900", boite: [980, 200, 1210, 340], champ: "physique" },
+  etincelle: { nom: "L'Étincelle", k: "#b98900", boite: [980, 200, 1250, 340], champ: "physique" },   // élargie le 19/12/2026 pour l'île des charges
   inconnue:  { nom: "L'Inconnue", k: "#d1495b", boite: [30, 358, 400, 498], champ: "maths" },
   hasard:    { nom: "Le Hasard", k: "#c2408c", boite: [440, 358, 675, 498], champ: "maths" },
   ondes:     { nom: "Les Ondes et la Lumière", k: "#2b78c5", boite: [720, 358, 1210, 498], champ: "physique" },
@@ -50,7 +50,7 @@ const POS = {
   parts: [95, 118], zero: [215, 118], recette: [335, 118], briques: [95, 268], geants: [215, 268], racine: [335, 268],
   compas: [500, 118], mesure: [615, 118], plein: [500, 268], tresor: [615, 268], maquette: [557, 193],
   ressort: [785, 118], chute: [905, 118], pousser: [1025, 118], ciel: [1145, 118],
-  air: [785, 268], chaud: [905, 268], circuit: [1040, 268], aimant: [1150, 268],
+  air: [785, 268], chaud: [905, 268], circuit: [1030, 268], aimant: [1120, 268], charges: [1205, 268],
   parentheses: [95, 426], balance: [215, 426], robot: [335, 426],
   des: [500, 426], sondage: [615, 426],
   vague: [785, 426], rayon: [905, 426], grains: [1025, 426], tambour: [1145, 426],
