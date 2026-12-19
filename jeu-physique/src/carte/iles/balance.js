@@ -17,6 +17,8 @@ export const RESUMES = {
   balance11: "2 est plus petit que 5. Multiplie les deux par 3 : 6 et 15, l'ordre tient. Multiplie-les par −2 : −4 et −10. Lequel est maintenant le plus petit ? Ajouter, multiplier, diviser : quand le sens d'une inégalité se retourne-t-il ?",
   // Étape 12, « Quel que soit le sac » (collège, 15 décembre 2026 : la notion d'identité, en 4e)
   balance12: "Deux fois un sac et 3 billes d'un côté, deux sacs et 6 billes de l'autre : la balance reste droite, quoi qu'il y ait dans les sacs. Mais x + x et x × x, qui s'accordent pour 2, s'accordent-ils pour 3 ?",
+  // Étape 9, « La somme et le produit »
+  balance9: "Je pense à deux nombres. Leur somme vaut 10, leur produit vaut 21. Tu peux tâtonner. Mais existe-t-il une méthode qui les démasque à tous les coups, même quand ils ne tombent pas juste ?",
 };
 
 export const PICTOS = {
@@ -42,4 +44,6 @@ export const PICTOS = {
   balance11: '<path class="t" d="M2 5h20M2 19h20"/><path class="e" d="M8 5l8 14M16 5l-8 14"/><circle class="c" cx="8" cy="5" r="2.2"/><circle class="p" cx="16" cy="5" r="2.2"/><circle class="c" cx="16" cy="19" r="2.2"/><circle class="p" cx="8" cy="19" r="2.2"/>',
   // Une balance droite, et le signe égal au-dessus.
   balance12: '<path class="t" d="M3 9h18M12 9v11M8 20h8"/><path class="c" d="M3 9l-2.5 6h5ZM21 9l-2.5 6h5Z"/><path class="e" d="M8.5 2.5h7M8.5 5.5h7"/>',
+  // La bosse du produit, une ligne qui la coupe en deux points.
+  balance9: '<path class="t" d="M3 21.5C6 2 18 2 21 21.5"/><path class="t" d="M1.5 10H22.5"/><circle class="p" cx="6.2" cy="10" r="2.4"/><circle class="p" cx="17.8" cy="10" r="2.4"/>',
 };

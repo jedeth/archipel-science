@@ -240,13 +240,13 @@ export const LIGNES_DES_FORMES = [
         id: "tresor8",
         numero: "Étape 8",
         titre: "L'équerre invisible",
-        resume: "Un mur part dans la direction (4 ; 3), l'autre dans la direction (−3 ; 4). Sont-ils d'équerre ? Tu n'as ni équerre ni rapporteur, seulement ces quatre nombres. Un seul calcul suffit : cherche-le."
+        resume: "Deux flèches partent du même point : l'une vers (2 ; 1), l'autre vers (−1 ; 2). Font-elles un angle droit ? Tu n'as ni équerre ni rapporteur, seulement ces quatre nombres. Un seul calcul suffit : cherche-le."
       },
       {
         id: "tresor9",
         numero: "Étape 9",
         titre: "Le rond sur la carte",
-        resume: "Le trésor est à 5 pas du puits, dit le parchemin. Le puits est à l'origine du quadrillage. La case (3 ; 4) est-elle une bonne cachette ? Et la case (4 ; 4) ? Trouve la règle que suivent toutes les bonnes cases."
+        resume: "Le trésor est à 5 pas du puits, dit le parchemin. Le puits est en (2 ; 1). La case (6 ; 4) est-elle une bonne cachette ? Et la case (6 ; 5) ? Trouve la règle que suivent toutes les bonnes cases."
       },
       {
         id: "tresor10",

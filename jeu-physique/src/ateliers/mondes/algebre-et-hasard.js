@@ -458,3 +458,9 @@ export const PAQUET_DE_LA_PENTE = paquet(["propre"]);
 export const PAQUET_DE_LA_BALANCE = paquet(["racines"]);
 export const PAQUET_DU_REPERE = paquet(["scalaire", "rond"]);
 export const PAQUET_DU_HASARD = paquet(["portes", "gains"]);
+
+/** Où poser le curseur d'une fiche pour qu'il parte au cran « cran » : { x, y } dans la vue (les fiches, contenus/*.js). */
+export function departDuCurseurDeLAlgebre(donnee, cran = 0) {
+  const r = regler(donnee), n = crans(r, donnee.mode);
+  return { x: Math.round(40 + (240 * Math.min(n, Math.max(0, cran))) / n), y: 256 };
+}

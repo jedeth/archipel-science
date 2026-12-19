@@ -152,6 +152,8 @@ export const MATERIEL = {
   des6: { objets: ["pieces-de-monnaie", "feuille", "crayon"], adulte: false },
   des11: { objets: ["de", "feuille", "crayon"], adulte: false },
   des12: { objets: ["bouteille-plastique", "feuille", "crayon"], adulte: false },
+  des7: { objets: ["jeu-de-cartes", "quelqu-un", "feuille", "crayon"], adulte: false },   // P3, 19 décembre 2026
+  des10: { objets: ["de", "haricots-secs", "feuille", "crayon"], adulte: false },   // P3, 19 décembre 2026 : des haricots pour pièces
   douzaine1: { objets: ["riz-ou-lentilles", "balance-de-cuisine"], adulte: false },
   // Le lycée (14 décembre 2026).
   douzaine2: { objets: ["verre", "balance-de-cuisine"], adulte: false },

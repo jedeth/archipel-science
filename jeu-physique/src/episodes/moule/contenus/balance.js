@@ -29,6 +29,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseurDeLAlgebre } from "../../../ateliers/mondes/algebre-et-hasard.js";
 
 // La balance. Chaque plateau se décrit ainsi : { sacs, billes, otees, groupes }.
 //   sacs    : le nombre de sacs fermés, marqués d'un point d'interrogation ;
@@ -127,6 +128,17 @@ const LE_CHAMP_COUPE_EN_DEUX = `<rect class="eau" x="40" y="44" width="160" heig
       <text x="240" y="80" text-anchor="middle">2 × 3</text>
       <text class="gras" x="160" y="138" text-anchor="middle">2 × (x + 3) = 2x + 6</text>
       <text class="petit doux" x="160" y="160" text-anchor="middle">vrai pour toutes les longueurs x</text>`;
+
+// ---- L'atelier de la première (P3, 19 décembre 2026) ---------------------------------------------
+// Un mode d'algebre-et-hasard.js, branché sur le monde de l'île (src/ateliers/mondes/) ; le curseur part au
+// cran « cran » de la glissière du bas (departDuCurseurDeLAlgebre le place).
+function dansLAlgebre(monde, donnee, { cran = 0, nom, reglages, objectif, alt }) {
+  const { x, y } = departDuCurseurDeLAlgebre(donnee, cran);
+  const figure = { type: "atelier", monde, vue: [320, 280], [monde]: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1085,6 +1097,86 @@ export const ETAPES = {
       { mot: "Une identité", texte: "Une égalité vraie pour toutes les valeurs de la lettre : 2 × (x + 3) = 2x + 6. On la prouve par le calcul, pas en essayant des nombres." },
       { mot: "Un contre-exemple", texte: "Une valeur de la lettre pour laquelle les deux côtés diffèrent. Un seul suffit à montrer qu'une égalité n'est pas une identité." },
       { mot: "Une équation", texte: "Une égalité qui n'est vraie que pour certaines valeurs, ses solutions : x + x = x × x, vraie pour 0 et 2 seulement." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 9 (première, P3, 19 décembre 2026) : la somme et le produit des racines, mode « racines » du monde de la balance.
+  balance9: {
+    accroche: [
+      "Je pense à deux nombres. Leur somme vaut 10, leur produit vaut 21.",
+      "Tu peux tâtonner : 2 et 8 ? 4 et 6 ?",
+      "Existe-t-il une méthode qui les démasque à tous les coups, même quand ils ne tombent pas juste ?",
+    ],
+    figure: dansLAlgebre("balance", { mode: "racines" }, { cran: 40, nom: "le premier nombre", alt: "À gauche, un rectangle de côtés 2 et 8. À droite, la courbe en bosse du produit x (10 − x), et une droite violette à la hauteur 21." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Non : on tâtonne, et parfois on ne trouve pas" },
+        { id: "b", texte: "Oui : ce sont les solutions de X² − 10X + 21 = 0" },
+        { id: "c", texte: "Oui : on divise 21 par 10" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Tâtonner marche pour 3 et 7, pas pour une somme 5 et un produit 5. La méthode existe : les deux nombres sont les solutions de X² − SX + P = 0, une équation du second degré.",
+        b: "Gagné. Si x + y = 10 et xy = 21, alors x(10 − x) = 21, soit x² − 10x + 21 = 0. Δ = 100 − 84 = 16, et les solutions sont 3 et 7. Ça marche même quand elles ne tombent pas juste.",
+        c: "21 ÷ 10 = 2,1 ne donne aucun des deux nombres. Si l'un vaut x, l'autre vaut 10 − x, et x(10 − x) = 21 : c'est l'équation x² − 10x + 21 = 0, de solutions 3 et 7.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tâtonner",
+        figure: dansLAlgebre("balance", { mode: "racines" }, { cran: 40, nom: "le premier nombre", alt: "Le rectangle de côtés x et 10 − x, et la courbe du produit ; le curseur choisit x de 0 à 10." }),
+        texte: "Choisis le premier nombre x ; l'autre vaut 10 − x, pour que la somme fasse 10. Le rectangle de côtés x et 10 − x a pour aire leur produit. 2 et 8 : 16. 4 et 6 : 24. Entre les deux, 3 et 7 : 21.",
+      },
+      {
+        bouton: "L'équation",
+        figure: dansLAlgebre("balance", { mode: "racines" }, { cran: 60, nom: "le premier nombre", alt: "Le rectangle de côtés 3 et 7, et le point de la courbe posé sur la droite violette du 21." }),
+        texte: "Le produit x(10 − x) doit valoir 21 : x² − 10x + 21 = 0. Sur la courbe du produit, ce sont les deux points où elle coupe la droite y = 21. Le discriminant Δ = 10² − 4 × 21 = 16 donne x = (10 ± 4) ÷ 2 : 3 ou 7.",
+      },
+      {
+        bouton: "Quand ça ne tombe pas juste",
+        figure: dansLAlgebre("balance", { mode: "racines", couple: 1 }, { cran: 40, nom: "le premier nombre", reglages: [{ cle: "couple", nom: "Somme et produit" }], alt: "Le rectangle et la courbe du produit, avec un réglage de la somme et du produit : 10 et 21, 7 et 12, 6 et 10, 5 et 5." }),
+        texte: "Somme 5, produit 5 : Δ = 25 − 20 = 5, les nombres sont (5 ± √5) ÷ 2, environ 1,38 et 3,62. Somme 6, produit 10 : Δ = −4, aucun couple. Le produit d'une somme 6 ne dépasse jamais 3 × 3 = 9.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Somme 7, produit 12 : amène le curseur sur l'un des deux nombres.",
+        figure: dansLAlgebre("balance", { mode: "racines", couple: 2 }, { nom: "le premier nombre", objectif: { corps: "c", mode: "arreter", mesure: { cle: "ecart", max: 0.001 } }, alt: "Le rectangle et la courbe du produit x (7 − x), la droite violette à la hauteur 12." }),
+        reussi: "Oui : 3 et 4. Δ = 49 − 48 = 1, et (7 ± 1) ÷ 2 donne 4 et 3. D'un côté ou de l'autre, c'est le même couple.",
+        rate: "Promène le curseur : le produit du compteur doit valoir 12. La courbe touche alors la droite violette.",
+      },
+      {
+        type: "nombre",
+        consigne: "Deux nombres ont pour somme 12 et pour produit 35. Quel est le plus grand ?",
+        attendu: 7,
+        reussi: "Oui : X² − 12X + 35 = 0, Δ = 144 − 140 = 4, X = (12 ± 2) ÷ 2, soit 5 et 7.",
+        rate: "Écris l'équation X² − 12X + 35 = 0, calcule Δ, puis les deux solutions.",
+        indices: {
+          "5": "5 est le plus petit des deux : 5 + 7 = 12 et 5 × 7 = 35.",
+          "6": "6 et 6 font bien 12, mais leur produit vaut 36, pas 35. Écris X² − 12X + 35 = 0 : Δ = 144 − 140 = 4.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Deux nombres ont pour somme 4 et pour produit 5. Un élève écrit l'équation X² + 4X + 5 = 0. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : on écrit la somme et le produit, dans l'ordre" },
+          { id: "b", texte: "Non : c'est X² − 4X + 5 = 0, et elle n'a pas de solution" },
+          { id: "c", texte: "Non : c'est X² − 5X + 4 = 0" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Le signe compte : si x et y sont les nombres, (X − x)(X − y) = X² − (x + y)X + xy. La somme vient avec un moins : X² − 4X + 5 = 0. Et Δ = 16 − 20 = −4 : aucun couple n'existe.",
+          b: "Oui. La somme vient avec un moins : X² − 4X + 5 = 0. Δ = 16 − 20 = −4 : aucun couple de réels n'a pour somme 4 et pour produit 5. Le produit d'une somme 4 ne dépasse jamais 2 × 2 = 4.",
+          c: "Somme et produit ont échangé leurs places : X² − 5X + 4 = 0 cherche une somme 5 et un produit 4 (ce sont 1 et 4). Ici : X² − 4X + 5 = 0, et Δ = −4, pas de solution.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Somme et produit", texte: "Deux nombres de somme S et de produit P sont les solutions de X² − SX + P = 0. La somme vient avec un moins." },
+      { mot: "Le discriminant décide", texte: "Δ = S² − 4P. Positif : deux nombres ; nul : deux fois le même ; négatif : aucun." },
+      { mot: "Dans l'autre sens", texte: "Les racines x₁ et x₂ de ax² + bx + c vérifient x₁ + x₂ = −b ÷ a et x₁x₂ = c ÷ a : on vérifie une solution sans tout refaire." },
     ],
   },
 };

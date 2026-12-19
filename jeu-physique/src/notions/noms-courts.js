@@ -62,4 +62,10 @@ export const NOMS_COURTS = {
   "couple-acide-base": "Le couple acide-base",
   "classement-des-metaux": "Le classement des métaux",
   "reaction-exo-endothermique": "Exothermique ou endothermique",
+  // P3, la première (19/12/2026, sans brief) : l'algèbre et les probabilités. Les deux premiers fournis, le troisième fourni
+  // aussi (des10), le dernier réclamé par tresor9.
+  "suite-recurrence": "La suite par récurrence",
+  "somme-produit-racines": "Somme et produit des racines",
+  "variance-ecart-type-aleatoire": "La variance et l'écart-type",
+  "milieu-distance-repere": "Milieu et distance",
 };
