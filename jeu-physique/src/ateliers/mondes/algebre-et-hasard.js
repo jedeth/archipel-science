@@ -170,9 +170,9 @@ const MODES = ["marches", "propre", "racines", "scalaire", "rond", "portes", "ga
 const REGLAGES = { marches: ["recette", "premier"], propre: ["finesse"], racines: ["couple"], scalaire: ["vecteur"], rond: ["ligne"], portes: ["strategie"], gains: ["lot"] };
 const DEFAUTS = {
   marches: { recette: 1, premier: 100 }, propre: { finesse: 1, vraie: 1 }, racines: { couple: 1 }, scalaire: { vecteur: 1 },
-  rond: { ligne: 4 }, portes: { strategie: 0 }, gains: { lot: 5 },
+  rond: { ligne: 4 }, portes: { strategie: 0 }, gains: { lot: 5, prevue: 1 },
 };
-const BORNES = { recette: [1, 3], premier: [0, 100], finesse: [1, 10], vraie: [0, 1], couple: [1, 4], vecteur: [1, 3], ligne: [1, 6], strategie: [0, 1], lot: [5, 7] };
+const BORNES = { recette: [1, 3], premier: [0, 100], finesse: [1, 10], vraie: [0, 1], couple: [1, 4], vecteur: [1, 3], ligne: [1, 6], strategie: [0, 1], lot: [5, 7], prevue: [0, 1] };
 const VALEURS = {
   recette: [1, 2, 3].map((k) => ({ nom: RECETTES[k].nom, valeur: k })),
   premier: [{ nom: "u₀ = 100", valeur: 100 }, { nom: "u₀ = 0", valeur: 0 }, { nom: "u₀ = 6", valeur: 6 }],
@@ -252,7 +252,7 @@ export function mesuresDeLAlgebre(r, mode, s) {
   return { parties, total, moyenne, esperance: loi.esperance, ecartType: loi.ecartType, jauge: null,
     lignes: [nombre(parties) + (parties > 1 ? " parties, " : " partie, ") + "ton gain : " + euros(total),
       "par partie : " + (parties > 0 ? euros(moyenne, 2) : "pas encore"),
-      "espérance : " + euros(loi.esperance, 2) + ", σ ≈ " + nombre(loi.ecartType, 2) + " €"] };
+      ...(r.prevue === 0 ? [] : ["espérance : " + euros(loi.esperance, 2) + ", σ ≈ " + nombre(loi.ecartType, 2) + " €"])] };
 }
 
 // ---- Le dessin --------------------------------------------------------------------------------
@@ -310,7 +310,6 @@ function dessinerLesMarches(ctx, m, o) {
   let dehors = false;
   u.forEach((t, i) => { if (dansLeCadre(R, i, t)) point(ctx, R.X(i), R.Y(t), i === m.n ? o.accent : "#ffffff", true, i === m.n ? 5 : 3.5); else dehors = true; });
   texteAuHalo(ctx, (RECETTES[o.r.recette] ?? RECETTES[1]).ecrite, 12, 18, { taille: 12, alignement: "left", gras: true });
-  texteAuHalo(ctx, "u₀ = " + nombre(o.r.premier), 12, 35, { taille: 11, alignement: "left" });
   if (dehors) texteAuHalo(ctx, "des marches sortent du cadre", 168, 236, { taille: 10, teinte: ENCRE_DOUCE });
   texteAuHalo(ctx, "100", 30, R.Y(100) + 4, { taille: 10, alignement: "right", teinte: ENCRE_DOUCE });
 }
@@ -409,7 +408,8 @@ function dessinerLesPortes(ctx, m, o) {
   texteAuHalo(ctx, derniere === null ? "trois portes fermées" : "dernière partie", 12, 122, { taille: 10, alignement: "left", teinte: ENCRE_DOUCE });
   // La fréquence des parties gagnées, partie après partie, et les deux repères ⅓ et ⅔.
   const R = repere({ x: 36, y: 134, l: 262, h: 92 }, 0, PARTIES_DES_PORTES, 0, 1);
-  axes(ctx, R); repereViolet(ctx, R, 1 / 3, "⅓"); repereViolet(ctx, R, 2 / 3, "⅔");
+  // Les repères ⅓ et ⅔ seulement une fois la première partie jouée : à l'ouverture, ils souffleraient le pari.
+  axes(ctx, R); if (m.parties > 0) { repereViolet(ctx, R, 1 / 3, "⅓"); repereViolet(ctx, R, 2 / 3, "⅔"); }
   const courbe = [];
   for (let n = 5; n <= m.parties; n += 5) courbe.push([n, gagneesAuxPortes(n, o.r.strategie) / n]);
   ligne(ctx, R, courbe, o.accent, 2.5);
@@ -421,7 +421,8 @@ function dessinerLesGains(ctx, m, o) {
   const R = repere({ x: 44, y: 66, l: 256, h: 160 }, 0, PARTIES_DU_JEU, -260, 260);
   axes(ctx, R);
   // La droite de l'espérance : n parties, n fois l'espérance.
-  ligne(ctx, R, [[0, 0], [PARTIES_DU_JEU, PARTIES_DU_JEU * m.esperance]], VIOLET, 1.8, [5, 4]);
+  // (Pas à l'ouverture, « prevue: 0 » : la droite répondrait au pari.)
+  if (o.r.prevue !== 0) ligne(ctx, R, [[0, 0], [PARTIES_DU_JEU, PARTIES_DU_JEU * m.esperance]], VIOLET, 1.8, [5, 4]);
   const courbe = [[0, 0]];
   let total = 0;
   const lancers = lesLancers();
@@ -431,7 +432,7 @@ function dessinerLesGains(ctx, m, o) {
   texteAuHalo(ctx, "+250 €", 40, R.Y(250) + 4, { taille: 10, alignement: "right", teinte: ENCRE_DOUCE });
   texteAuHalo(ctx, "0", 40, R.Y(0) + 4, { taille: 10, alignement: "right", teinte: ENCRE_DOUCE });
   texteAuHalo(ctx, "−250 €", 40, R.Y(-250) + 4, { taille: 10, alignement: "right", teinte: ENCRE_DOUCE });
-  texteAuHalo(ctx, "mise 1 €, lot " + o.r.lot + " € si 6", 12, 52, { taille: 11, alignement: "left", gras: true });
+  texteAuHalo(ctx, "mise 1 €, lot " + o.r.lot + " € si 6", 12, 18, { taille: 11, alignement: "left", gras: true });
 }
 
 const NOMS_DU_CURSEUR = { marches: "le rang n", propre: "l'abscisse x", racines: "le premier nombre", scalaire: "la pointe de v", rond: "le point M", portes: "les parties", gains: "les parties" };

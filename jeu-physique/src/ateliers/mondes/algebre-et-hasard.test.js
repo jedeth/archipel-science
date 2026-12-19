@@ -148,6 +148,8 @@ describe("le jeu qui rapporte (des10, monde du hasard)", () => {
     const m = mesurer("gains", 50);
     expect(m.total).toBe(-160);
     expect(m.lignes).toEqual(["1 000 parties, ton gain : −160 €", "par partie : −0,16 €", "espérance : −0,17 €, σ ≈ 1,86 €"]);
+    // À l'ouverture (« prevue: 0 »), l'espérance ne s'écrit pas : elle répondrait au pari.
+    expect(mesurer("gains", 0, { prevue: 0 }).lignes).toHaveLength(2);
   });
 });
 
@@ -183,7 +185,7 @@ describe("les sept modes, branchés sur les mondes de leurs îles", () => {
       scalaire: [1, 2, 3].map((vecteur) => ({ vecteur })),
       rond: [4, 1, 6].map((ligne) => ({ ligne })),
       portes: [0, 1].map((strategie) => ({ strategie })),
-      gains: [5, 6, 7].map((lot) => ({ lot })),
+      gains: [5, 6, 7].flatMap((lot) => [0, 1].map((prevue) => ({ lot, prevue }))),
     };
     for (const [mode, choix] of Object.entries(cas)) for (const choisis of choix) {
       const W = MONDES_A_CURSEUR[MONDE_DU_MODE[mode]], r = W.regler({ mode }, choisis), g = W.geometrie(r, mode), n = crans(r, mode);

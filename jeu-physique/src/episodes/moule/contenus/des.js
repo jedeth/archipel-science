@@ -1013,7 +1013,7 @@ export const ETAPES = {
       "Le meneur du jeu, qui sait tout, ouvre une des deux autres : vide. Il te propose de changer.",
       "Tu gardes ta porte ou tu changes ?",
     ],
-    figure: dansLAlgebre("hasard", { mode: "portes" }, { nom: "les parties", alt: "Trois portes fermées, en haut à gauche. Dessous, un repère vide pour la fréquence des parties gagnées, avec deux lignes violettes à ⅓ et à ⅔." }),
+    figure: dansLAlgebre("hasard", { mode: "portes" }, { nom: "les parties", alt: "Trois portes fermées, en haut à gauche. Dessous, un repère vide pour la fréquence des parties gagnées." }),
     pari: {
       reponses: [
         { id: "a", texte: "Je change : je gagne alors deux fois sur trois" },
@@ -1092,7 +1092,7 @@ export const ETAPES = {
       },
     ],
     mots: [
-      { mot: "Sachant que", texte: "P(B sachant A), notée P_A(B) : on ne regarde plus que les cas où A est arrivé. Sachant que le premier choix était mauvais, changer gagne à coup sûr." },
+      { mot: "Sachant que", texte: "P(B sachant A) : on ne regarde plus que les cas où A est arrivé. Sachant que le premier choix était mauvais, changer gagne à coup sûr." },
       { mot: "Multiplier le long des branches", texte: "P(A et B) = P(A) × P(B sachant A). Mauvais premier choix, ⅔, puis gagner en changeant, 1 : ⅔." },
       { mot: "Ne pas retourner", texte: "P(positif sachant malade) n'est pas P(malade sachant positif). La seconde dépend aussi de la part des malades." },
     ],
@@ -1106,7 +1106,7 @@ export const ETAPES = {
       "Une partie, c'est de la chance.",
       "Mais après mille parties, qui s'est enrichi : toi ou le forain ?",
     ],
-    figure: dansLAlgebre("hasard", { mode: "gains" }, { nom: "les parties", alt: "Un repère : en bas, le nombre de parties jusqu'à 1 000 ; en hauteur, ton gain total, de −250 € à +250 €. Rien n'est encore joué." }),
+    figure: dansLAlgebre("hasard", { mode: "gains", prevue: 0 }, { nom: "les parties", alt: "Un repère : en bas, le nombre de parties jusqu'à 1 000 ; en hauteur, ton gain total, de −250 € à +250 €. Rien n'est encore joué." }),
     pari: {
       reponses: [
         { id: "a", texte: "Le forain : tu perds en moyenne 17 centimes par partie" },

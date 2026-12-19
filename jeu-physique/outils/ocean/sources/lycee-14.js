@@ -44,7 +44,7 @@ const LYCEE_14 = {};
         // L'escalier de u ÷ 2 + 3 parti de 100 : chaque marche plus courte que la précédente, tassée contre la mesure du 6.
         f: `<path class="e" d="M30 20V180H304"/>` + `<path class="m" d="M30 ${Y9(6)}H304"/>` + `<path class="a" d="${escalier}"/>` +
           F.ronds(marches.slice(0, 4).map((v, i) => [30 + 30 * i, Y9(v)]), 5, "f") +
-          T(62, 34, "100", "s") + T(14, Y9(6) + 6, "6", "s") + T(236, 74, "÷ 2 + 3", "s"),
+          T(62, 24, "100", "s") + T(14, Y9(6) + 6, "6", "s") + T(236, 74, "÷ 2 + 3", "s"),
         r: "Une suite définie par récurrence est donnée par son premier terme u₀ et une relation uₙ₊₁ = f(uₙ) : chaque terme se calcule avec le précédent. Si la suite converge vers ℓ et que f est continue, alors f(ℓ) = ℓ : ℓ est un point fixe. Un point fixe ne suffit pas : la recette doit en rapprocher.",
         p: "Coupe en deux, ajoute 3, recommence. De 100 comme de 0, on finit sur 6. Et si l'on partait d'un milliard ?",
         pastille: "Au Ier siècle, Héron d'Alexandrie calcule √720 en répétant une recette : la moyenne d'un nombre et de 720 divisé par ce nombre. À chaque tour, on s'approche davantage." },
@@ -104,7 +104,7 @@ const LYCEE_14 = {};
         // Le cercle de centre Ω et de rayon 5 ; le point M à 4 vers l'est et 3 vers le nord, le triangle de Pythagore mesuré.
         f: `<circle class="e" style="fill:none" cx="130" cy="110" r="75"/>` + `<path class="m" d="M130 110H190V65"/>` + `<path class="a" d="M130 110L190 65"/>` +
           F.ronds([[130, 110]], 5, "n") + F.ronds([[190, 65]], 7, "f") +
-          T(160, 130, "4", "s") + T(206, 94, "3", "s") + T(150, 78, "5", "s") + T(116, 130, "Ω", "s") + T(206, 56, "M", "s"),
+          T(160, 130, "4", "s") + T(176, 94, "3", "s") + T(146, 80, "5", "s") + T(116, 130, "Ω", "s") + T(206, 56, "M", "s"),
         r: "Dans un repère orthonormé, le cercle de centre Ω(a ; b) et de rayon r est l'ensemble des points M(x ; y) tels que ΩM = r, soit (x − a)² + (y − b)² = r². Le point M est dans le disque si (x − a)² + (y − b)² < r², dehors si c'est plus grand.",
         p: "Attache une ficelle de 1 m à un piquet et trace un rond au sol en la gardant tendue. Puis, du piquet, fais 60 cm vers l'est et 80 cm vers le nord : tu tombes pile sur le trait.",
         pastille: "1637 : dans La Géométrie, Descartes décrit les courbes par des équations entre deux longueurs, qu'il nomme x et y. Un cercle n'est plus un tracé au compas, mais une relation." },
@@ -120,7 +120,7 @@ const LYCEE_14 = {};
         f: `<rect class="g" x="36" y="26" width="72" height="118" rx="5"/><rect class="f" x="124" y="26" width="72" height="118" rx="5"/><rect class="w" x="212" y="26" width="72" height="118" rx="5"/>` +
           F.ronds([[98, 90], [186, 90]], 4, "n") + T(72, 96, "toi", "s") + T(248, 96, "vide", "s") +
           T(72, 180, "⅓") + T(160, 180, "⅔") + T(248, 180, "0"),
-        r: "La probabilité de B sachant A, notée P_A(B), vaut P(A ∩ B) ÷ P(A), avec P(A) ≠ 0 : on ne compte que parmi les cas où A s'est produit. Sur un arbre, on multiplie le long d'une branche, P(A ∩ B) = P(A) × P_A(B), et on ajoute les branches qui mènent au même résultat.",
+        r: "La probabilité de B sachant A vaut P(A ∩ B) ÷ P(A), avec P(A) ≠ 0 : on ne compte que parmi les cas où A s'est produit. Sur un arbre, on multiplie le long d'une branche, P(A ∩ B) = P(A) × P(B sachant A), et on ajoute les branches qui mènent au même résultat.",
         p: "Dix mille lettres : c'est ce qu'a reçu en 1990 la chroniqueuse américaine qui conseillait de changer de porte. Près de mille venaient de docteurs, sûrs qu'elle se trompait. Elle avait raison.",
         pastille: "1763 : deux ans après la mort de Thomas Bayes, son ami Richard Price fait lire son essai à la Royal Society. On y révise une probabilité quand une information arrive." },
 
