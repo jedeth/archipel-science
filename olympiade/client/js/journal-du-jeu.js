@@ -27,7 +27,7 @@
 // c'est parent.js qui va la chercher.
 
 import {
-  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, CARTE_REVISEE, SU, A_MOITIE, OUBLIE,
+  ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, CARTE_REVISEE, SU, A_MOITIE, OUBLIE, ETAPE_EN_CONSTRUCTION,
   duPlusAncienAuPlusRecent, depuisLeDernierEffacement, jourLocal,
 } from '../../../commun/journal.js';
 // La boîte à cartes de la révision : la même règle que dans le jeu (tranche A3, 16/12/2026).
@@ -40,7 +40,7 @@ const REPONSES = { [SU]: 'je savais', [A_MOITIE]: 'à moitié', [OUBLIE]: 'je ne
 export const FAITS_MONTRES = 20;
 
 /** Vrai si la valeur ressemble assez à un fait pour être lue : un objet avec une date et une sorte. */
-function estLisible(valeur) {
+export function estLisible(valeur) {
   return typeof valeur === 'object' && valeur !== null
     && typeof valeur.id === 'string' && typeof valeur.quand === 'string' && typeof valeur.fait === 'string';
 }
@@ -93,6 +93,8 @@ export function phraseDuFait(fait, titres = null) {
   if (fait.fait === CARTE_REVISEE && Object.hasOwn(REPONSES, fait.resultat)) {
     return `carte ${nomDuSujet(ETAPE_TRAVERSEE, fait.sur, titres)} révisée : ${REPONSES[fait.resultat]}`;
   }
+  // Une étape en construction touchée sur la carte (19/12/2026, V2-F).
+  if (fait.fait === ETAPE_EN_CONSTRUCTION && typeof fait.sur === 'string') return `étape ${nomDuSujet(ETAPE_TRAVERSEE, fait.sur, titres)} touchée, en construction`;
   return typeof fait.sur === 'string' ? `${fait.fait} : ${fait.sur}` : fait.fait;
 }
 
@@ -205,7 +207,7 @@ export function ligneDesCartes(faits, titres = null, validees = null) {
  * getDay() rend 0 pour dimanche, 1 pour lundi… : « (jour + 6) % 7 » compte les jours écoulés
  * depuis lundi (0 un lundi, 6 un dimanche).
  */
-function lundiDeLaSemaine(instant) {
+export function lundiDeLaSemaine(instant) {
   return new Date(instant.getFullYear(), instant.getMonth(), instant.getDate() - ((instant.getDay() + 6) % 7));
 }
 

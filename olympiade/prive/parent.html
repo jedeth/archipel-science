@@ -21,6 +21,33 @@
     <p id="avertissement-totp" class="bandeau-alerte" role="alert" hidden>Ton compte n’a pas encore de code d’application : depuis un appareil inconnu, le mot de passe seul suffit à entrer. Active-le dans le terminal : <code>sudo docker compose exec algebre node outils/compte.js totp <span id="avertissement-compte"></span></code></p>
     <p id="vide" hidden>Aucun compte élève pour l’instant : crée-les avec <code>outils/compte.js</code>.</p>
 
+    <!-- LE TABLEAU DE BORD (19/12/2026, V2-F) : en tête de l'onglet de chaque enfant, sa semaine en
+         trois chiffres, où il en est, et ce qu'il a croisé en construction. Calculé par
+         tableau-de-bord.js, écrit par rendreTableau (parent.js). L'inventaire d'avant suit, replié. -->
+    <section id="tableau" class="tableau" hidden>
+      <h2 id="tableau-titre"></h2>
+      <p id="tableau-depuis" class="note"></p>
+      <ul id="tableau-chiffres" class="chiffres"></ul>
+      <p id="tableau-journal" class="erreur" hidden></p>
+      <p id="tableau-semaine"></p>
+      <ul id="tableau-etapes" class="liste-sobre"></ul>
+      <h3 id="tableau-titre-iles"></h3>
+      <ul id="tableau-iles" class="liste-sobre"></ul>
+      <p id="tableau-fragiles"></p>
+      <h3>Croisé en construction</h3>
+      <p class="note">Les étapes dessinées sur la carte mais pas encore construites, que l’enfant a touchées : ce qu’il faudrait construire ensuite. Depuis le 19 décembre 2026.</p>
+      <ul id="tableau-construction" class="liste-sobre"></ul>
+      <p class="actions-tableau">
+        <!-- L'aperçu : l'écran de jeu de l'enfant, tel qu'il le voit, sans rien enregistrer. -->
+        <a id="voir-ecran" class="bouton-lien" href="/">Voir son écran</a>
+        <button type="button" id="actualiser">Actualiser</button>
+      </p>
+    </section>
+
+    <!-- L'INVENTAIRE : tout ce que la page montrait avant le tableau de bord, replié. -->
+    <details id="inventaire" class="inventaire" hidden>
+      <summary id="inventaire-titre">Tout le détail</summary>
+
     <section id="resume" class="carte-creature" hidden>
       <div id="resume-dessin" class="creature-entete" style="margin: 0 auto"></div>
       <h2 id="resume-titre"></h2>
@@ -28,9 +55,6 @@
       <p id="resume-session"></p>
       <p id="resume-records"></p>
       <p id="resume-physique"></p>
-      <button type="button" id="actualiser">Actualiser</button>
-      <!-- L'aperçu : l'écran de jeu de l'enfant, tel qu'il le voit, sans rien enregistrer. -->
-      <a id="voir-ecran" class="bouton-lien" href="/">Voir son écran</a>
     </section>
 
     <!-- « Ma séance » (tranche E4, 11/12/2026) : les vecteurs que l'enfant travaille dans le jeu,
@@ -52,19 +76,6 @@
     <section id="sessions" hidden>
       <h2>Dernières sessions</h2>
       <ol id="liste-sessions" class="sessions"></ol>
-    </section>
-
-    <!-- Les cartes du jeu (4 décembre 2026) : elles ne dépendent d'aucun enfant, la section
-         est donc toujours visible. Les deux pages vivent dans le jeu, servi sous /jeu-physique/.
-         La planche de relecture (15 décembre 2026) : l'écran « #ocean-cartes » de l'océan, voir
-         jeu-physique/src/ocean/PlancheDesCartes.svelte ; aucun bouton du jeu n'y mène, c'est
-         ce lien qui y conduit. Les cartes à imprimer : jeu-physique/src/imprimer/planches.js. -->
-    <section id="cartes-a-imprimer">
-      <h2>Les cartes du jeu</h2>
-      <p class="note">Toutes les cartes de l’océan d’un coup, le recto à côté du verso, rangées par archipel puis par île : pour relire un dessin, une règle, une phrase. Ce sont les cartes de la version en ligne.</p>
-      <p><a id="planche-des-cartes" href="/jeu-physique/?retour=/exercices#ocean-cartes" target="_blank" rel="noopener">Ouvrir la planche de relecture</a></p>
-      <p class="note">Les cartes du jeu de sciences, une île à la fois, au format du Chimiodex : huit cartes de 70 × 98 mm par feuille A4, la feuille des versos en miroir. On choisit l’île, puis on l’enregistre en PDF.</p>
-      <p><a href="/jeu-physique/imprimer-les-cartes.html" target="_blank" rel="noopener">Ouvrir les cartes à imprimer</a></p>
     </section>
 
     <!-- Le jeu de sciences (chantier 3) : ce que le jeu a déposé dans le compte de l'enfant. -->
@@ -115,6 +126,20 @@
       <label>Une compétence <select id="choix-reinit"></select></label>
       <button type="button" id="reinit-competence">Réinitialiser cette compétence</button>
       <button type="button" id="reinit-tout">Tout réinitialiser</button>
+    </section>
+    </details>
+
+    <!-- Les cartes du jeu (4 décembre 2026) : elles ne dépendent d'aucun enfant, la section
+         est donc toujours visible. Les deux pages vivent dans le jeu, servi sous /jeu-physique/.
+         La planche de relecture (15 décembre 2026) : l'écran « #ocean-cartes » de l'océan, voir
+         jeu-physique/src/ocean/PlancheDesCartes.svelte ; aucun bouton du jeu n'y mène, c'est
+         ce lien qui y conduit. Les cartes à imprimer : jeu-physique/src/imprimer/planches.js. -->
+    <section id="cartes-a-imprimer">
+      <h2>Les cartes du jeu</h2>
+      <p class="note">Toutes les cartes de l’océan d’un coup, le recto à côté du verso, rangées par archipel puis par île : pour relire un dessin, une règle, une phrase. Ce sont les cartes de la version en ligne.</p>
+      <p><a id="planche-des-cartes" href="/jeu-physique/?retour=/exercices#ocean-cartes" target="_blank" rel="noopener">Ouvrir la planche de relecture</a></p>
+      <p class="note">Les cartes du jeu de sciences, une île à la fois, au format du Chimiodex : huit cartes de 70 × 98 mm par feuille A4, la feuille des versos en miroir. On choisit l’île, puis on l’enregistre en PDF.</p>
+      <p><a href="/jeu-physique/imprimer-les-cartes.html" target="_blank" rel="noopener">Ouvrir les cartes à imprimer</a></p>
     </section>
 
     <!-- Les appareils de confiance (tranche sécurité) : tous les comptes, pas seulement l'enfant choisi. -->
