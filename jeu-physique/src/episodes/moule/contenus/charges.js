@@ -45,7 +45,7 @@ export const ETAPES = {
       "Pose une charge positive sur la table, et sème autour une poudre légère, qui s'aligne sur ce qu'elle sent.",
       "Quel dessin la poudre va-t-elle faire ?",
     ],
-    figure: surLaTable({ mode: "lignes", poudre: 0 }, { x: 4, alt: "Une table vue de dessus, une charge positive au milieu, sans poudre encore. Au-dessus, sur une ligne pointillée, une petite charge d'essai et la flèche de la force qu'elle sent." }),
+    figure: surLaTable({ mode: "lignes", poudre: 0 }, { x: 4, alt: "Une table vue de dessus, une charge positive au milieu, sans poudre encore. Au-dessus, sur une ligne pointillée, une petite charge d'essai." }),
     pari: {
       reponses: [
         { id: "a", texte: "Des rayons droits, qui partent de la charge dans tous les sens" },

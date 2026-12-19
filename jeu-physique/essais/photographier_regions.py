@@ -31,7 +31,8 @@ try:
             page = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=1, has_touch=True).new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:200]))
             # Un serveur de développement met parfois une minute à préparer sa première page.
-            page.goto(adresse, timeout=240000); page.wait_for_timeout(2500)
+            # « #carte » : depuis « Aujourd'hui » (18/12/2026), l'accueil n'est plus la carte ; on l'ouvre directement.
+            page.goto(adresse.rstrip("/") + "/#carte", timeout=240000); page.wait_for_timeout(2500)
             noms = [b.inner_text().strip() for b in page.locator("nav.regions button").all()]
             print("==", sens, ":", len(noms), "régions")
             for rang, nom in enumerate(noms):

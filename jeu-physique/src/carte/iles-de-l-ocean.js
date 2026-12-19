@@ -324,7 +324,8 @@ export const ILES_DE_L_OCEAN = [
     collines: 0.12,
     reperes: [
       { dessin: "rose", ancre: [3, -3], cases: [[3, -3]] },
-      { dessin: "obelisque", ancre: [-19, -20], cases: [[-19, -20]] },
+      // L'obélisque suit le bout du sentier, raccourci le 19/12/2026 (il était en [-19, -20]).
+      { dessin: "obelisque", ancre: [-15, -15], cases: [[-15, -15]] },
     ],
   },
   {

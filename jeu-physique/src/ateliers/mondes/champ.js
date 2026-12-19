@@ -159,7 +159,8 @@ function dessinerLesLignes(ctx, m, o) {
   ctx.save(); ctx.strokeStyle = "#cfc9bc"; ctx.lineWidth = 1.2; ctx.setLineDash([3, 4]); ctx.beginPath();
   ctx.moveTo(X(0), Y(HAUTEUR_DE_L_ESSAI)); ctx.lineTo(X(LONGUEUR), Y(HAUTEUR_DE_L_ESSAI)); ctx.stroke(); ctx.restore();
   const px = X(m.x), py = Y(HAUTEUR_DE_L_ESSAI);
-  flecheDeLaForce(ctx, px, py, m.ex, m.ey, o.accent);
+  // (Pas de flèche tant que la poudre n'est pas semée : à l'ouverture, elle soufflerait le dessin des lignes.)
+  if (o.r.poudre !== 0) flecheDeLaForce(ctx, px, py, m.ex, m.ey, o.accent);
   charge(ctx, px, py, 1, o.accent, 6);
   texteAuHalo(ctx, "charges de 1 nC", 12, 18, { taille: 12, alignement: "left", gras: true });
   texteAuHalo(ctx, "q = 1 nC", 12, 35, { taille: 11, alignement: "left" });

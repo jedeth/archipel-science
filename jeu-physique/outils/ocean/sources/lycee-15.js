@@ -47,9 +47,9 @@ const LYCEE_15 = {};
         // Le pont diviseur : la pile, R₁ en haut, la photorésistance en bas sous deux rayons de lumière, le voltmètre à ses bornes.
         f: `<path class="e" d="M70 30H170V50M170 90V110M170 150V170H70V114M70 86V30"/>` + `<path class="e" d="M56 90H84M62 110H78"/>` +
           `<rect class="w" x="156" y="50" width="28" height="40"/>` + `<rect class="f" x="156" y="110" width="28" height="40"/>` +
-          F.fl(236, 78, 196, 110, true) + F.fl(252, 98, 206, 128, true) +
-          `<path class="t" d="M170 104H230M170 158H230"/>` + `<circle class="w" cx="244" cy="131" r="18"/>` + `<path class="t" d="M230 104V117M230 158V145"/>` +
-          T(244, 138, "V", "s") + T(134, 76, "R₁", "s") + T(134, 136, "R₂", "s") + T(40, 106, "U", "s") + T(244, 186, "U₂", "s"),
+          F.fl(230, 58, 194, 104, true) + F.fl(256, 70, 212, 110, true) +
+          `<path class="t" d="M184 120H232M184 142H232"/>` + `<circle class="w" cx="246" cy="131" r="17"/>` +
+          T(246, 138, "V", "s") + T(134, 76, "R₁", "s") + T(134, 136, "R₂", "s") + T(40, 106, "U", "s") + T(246, 176, "U₂", "s"),
         r: "Dans un pont diviseur, deux dipôles en série se partagent la tension au prorata de leur résistance : U₂ = U × R₂ / (R₁ + R₂). Si R₂ dépend d'une grandeur — une photorésistance pour la lumière, une thermistance pour la température — la tension mesurée en dépend aussi : le capteur traduit cette grandeur en tension.",
         p: "Une résistance qui sent la nuit tomber, et la lampe du jardin s'allume seule. Qui lui a soufflé qu'il faisait sombre ?",
         pastille: "Vers 1960, les posemètres des photographes passent de la cellule au sélénium à la photorésistance au sulfure de cadmium, plus sensible : sa résistance baisse quand la lumière augmente." },
