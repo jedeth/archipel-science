@@ -55,6 +55,13 @@ export const A_MOITIE = "a-moitie";
 export const OUBLIE = "oublie";
 export const RESULTATS_D_UNE_REVISION = [SU, A_MOITIE, OUBLIE];
 
+// L'ÉTAPE EN CONSTRUCTION (19 décembre 2026, V2-F). L'enfant a touché, sur la carte, une étape
+// dessinée mais pas encore codée : la fiche lui a dit « en construction ». Le parent le lit sur
+// son tableau de bord : c'est la liste de ce qu'il faut construire ensuite.
+//   { …, fait: "etape-en-construction", sur: "air5" }
+// Un fait au plus par étape, par jour et par joueur.
+export const ETAPE_EN_CONSTRUCTION = "etape-en-construction";
+
 // ---- Reconnaître un fait bien écrit ------------------------------------------------------
 
 // Un identifiant (du fait, de l'appareil) : lettres, chiffres, tirets, 64 signes au plus.

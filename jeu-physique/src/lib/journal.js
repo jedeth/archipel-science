@@ -70,7 +70,7 @@ export const VERSION_DU_JOURNAL = 1;
 */
 import {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, FORME_D_UN_IDENTIFIANT,
-  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION,
+  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION,
   estUnInstant, estUnFait, duPlusAncienAuPlusRecent, depuisLeDernierEffacement, jourLocal,
 } from "../../../commun/journal.js";
 
@@ -80,7 +80,7 @@ export const SERIE_OLYMPIADE = "serie-olympiade";
 
 export {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
-  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION,
+  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION,
   estUnInstant, estUnFait, depuisLeDernierEffacement, jourLocal,
 };
 
@@ -337,6 +337,25 @@ export function faitsDUneRevision(faits, carte, resultat, contexte) {
     (fait) => fait.fait === CARTE_REVISEE && fait.sur === carte && fait.qui === joueur && jourLocal(fait.quand) === jour,
   );
   return dejaNote ? [] : [{ ...nouveauFait(CARTE_REVISEE, carte, contexte), resultat }];
+}
+
+/**
+ * Le joueur a touché, sur la carte, une étape en construction (19 décembre 2026, V2-F) : la
+ * fiche lui a dit qu'elle arrivera bientôt. Le parent lit ces faits sur son tableau de bord.
+ * Reçoit : faits    : le journal ;
+ *          etape    : le nom de l'étape (« air5 ») ;
+ *          contexte : l'instant, l'enfant, l'appareil, le hasard.
+ * Renvoie : les faits à ajouter. Un fait au plus par étape, par jour (à l'heure de l'appareil)
+ * et par joueur : revenir dix fois sur la même fiche dans la journée ne fait pas dix faits.
+ */
+export function faitsDUneEtapeEnConstruction(faits, etape, contexte) {
+  if (typeof etape !== "string" || etape === "") return [];
+  const jour = jourLocal(contexte.quand);
+  const joueur = contexte.qui ?? null;
+  const dejaNote = depuisLeDernierEffacement(faits).some(
+    (fait) => fait.fait === ETAPE_EN_CONSTRUCTION && fait.sur === etape && fait.qui === joueur && jourLocal(fait.quand) === jour,
+  );
+  return dejaNote ? [] : [nouveauFait(ETAPE_EN_CONSTRUCTION, etape, contexte)];
 }
 
 /**

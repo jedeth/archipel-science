@@ -233,6 +233,16 @@
   // null : ce dernier épisode est dans une autre région, le pion n'est pas sur l'image.
   let pion = $derived(placeDuPion(dernier, monde));
 
+  // ---- L'enfant choisit une étape ----
+  // Toucher une étape la montre dans la fiche. Si elle est en construction, le journal le note
+  // (19 décembre 2026, V2-F) : le parent le lit sur son tableau de bord, c'est la liste de ce
+  // qu'il faut construire ensuite. Seulement quand l'ENFANT la choisit : pas quand la carte
+  // s'ouvre d'elle-même sur une étape.
+  function choisirLEtape(nom) {
+    choix = nom;
+    if (estEnConstruction(nom)) journal.noterUneEtapeEnConstruction(nom);
+  }
+
   // ---- La recherche (12 décembre 2026, src/recherche/) ----
   // Le panneau est ouvert ou non ; un résultat choisi mène à son étape, dans sa région.
   let recherche = $state(rechercheAuDepart);
@@ -240,7 +250,7 @@
     recherche = false;
     if (!(resultat.etape in EPISODE)) return;
     if (region !== ILE_DE[resultat.etape].region) souvenirs[region] = choix;
-    choix = resultat.etape;
+    choisirLEtape(resultat.etape);
     await tick();
     defilerJusquAuChoix();
     montrerLOngletChoisi();
@@ -393,7 +403,7 @@
         style="left: {etape.gauche}%; top: {etape.haut}%"
         aria-label={etape.voix}
         aria-pressed={etape.nom === choix}
-        onclick={() => (choix = etape.nom)}
+        onclick={() => choisirLEtape(etape.nom)}
       ></button>
     {/each}
 
