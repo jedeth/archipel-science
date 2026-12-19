@@ -360,9 +360,10 @@ export const TITRES_DU_JEU = {
     "aimant7": "Ça tourne",
     "aimant8": "Bouger pour allumer",
     "aimant9": "Monter et descendre la tension",
-    "aimant10": "Les lignes invisibles",
-    "aimant11": "La particule dans le couloir",
-    "aimant12": "L'étincelle à distance",
+    "aimant10": "L'étincelle à distance",
+    "charges1": "Les lignes invisibles",
+    "charges2": "La force entre deux charges",
+    "charges3": "La particule dans le couloir",
     "rayon1": "Le théâtre d'ombres",
     "rayon2": "Le billard",
     "rayon3": "La paille cassée",
@@ -990,6 +991,7 @@ export const TITRES_DU_JEU = {
     "chaud6",
     "chaud7",
     "chaud8",
+    "chaud9",
     "chaud13",
     "chaud14",
     "chaud15",
@@ -1003,6 +1005,7 @@ export const TITRES_DU_JEU = {
     "circuit7",
     "circuit8",
     "circuit9",
+    "circuit11",
     "circuit12",
     "circuit13",
     "circuit14",
@@ -1014,6 +1017,7 @@ export const TITRES_DU_JEU = {
     "aimant6",
     "aimant7",
     "aimant8",
+    "charges1",
     "rayon1",
     "rayon2",
     "rayon3",
@@ -1662,9 +1666,15 @@ export const TITRES_DU_JEU = {
         "aimant7",
         "aimant8",
         "aimant9",
-        "aimant10",
-        "aimant11",
-        "aimant12"
+        "aimant10"
+      ]
+    },
+    "charges": {
+      "nom": "Les charges",
+      "etapes": [
+        "charges1",
+        "charges2",
+        "charges3"
       ]
     },
     "rayon": {

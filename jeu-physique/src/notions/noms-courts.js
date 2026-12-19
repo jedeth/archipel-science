@@ -68,4 +68,6 @@ export const NOMS_COURTS = {
   "somme-produit-racines": "Somme et produit des racines",
   "variance-ecart-type-aleatoire": "La variance et l'écart-type",
   "milieu-distance-repere": "Milieu et distance",
+  // P5 (19/12/2026) : réclamé par charges1, le champ électrique.
+  "force-vecteur": "La force, une flèche",
 };

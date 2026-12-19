@@ -367,7 +367,7 @@ describe("le parcours de 6e (15 décembre 2026)", () => {
     expect(chapitreDeLEtape(PREMIERE_MATHS, "pente3").etapes).toEqual(["pente1", "pente2", "pente3", "pente4"]);
     expect(disciplinesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)).toEqual(["physique", "chimie"]);
     expect(PREMIERE_PHYSIQUE_CHIMIE.chapitres).toHaveLength(13);
-    expect(etapesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)).toHaveLength(61);
+    expect(etapesDuParcours(PREMIERE_PHYSIQUE_CHIMIE)).toHaveLength(62);   // 62 avec charges2, la loi de Coulomb, qui était un aCreer (19 décembre 2026)
     // Beer-Lambert se joue sur le dosage par la couleur (douzaine9), décision proposée dans PREMIERE.md § 2.3.
     expect(notionsNonCouvertes(PREMIERE_PHYSIQUE_CHIMIE)).toEqual([]);
     // Les étapes à créer portent une clé libre (ou une clé de la brume, dite en note), une notion et un titre.

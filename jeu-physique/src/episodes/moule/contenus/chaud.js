@@ -31,6 +31,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuTravailEtDuCapteur } from "../../../ateliers/mondes/travail-et-capteur.js";
 
 // Une flèche droite, du point (x1, y1) au point (x2, y2). La couleur vient de la classe.
 function fleche(x1, y1, x2, y2, classe = "t-rouge") {
@@ -333,6 +334,17 @@ const CHAINE_DU_PANNEAU = `${maillon(8, 72, "Soleil", "jaune")}
       <text class="petit" x="102" y="134" text-anchor="middle">lumineuse</text>
       <text class="petit" x="230" y="134" text-anchor="middle">électrique</text>
       <text class="petit doux" x="160" y="172" text-anchor="middle">la lampe rend de la lumière, et un peu de chaleur</text>`;
+
+// ---- Le travail qui chauffe (P5, 19 décembre 2026) ------------------------------------------------
+// Le mode « travail » du monde de la matière (src/ateliers/mondes/travail-et-capteur.js) : le curseur compte les chutes du
+// poids, de 0 à 20 ; il part au cran « cran ».
+function auTravail(donnee, { cran = 0, reglages, objectif, alt }) {
+  const { x, y } = departDuTravailEtDuCapteur(cran);
+  const figure = { type: "atelier", monde: "matiere", vue: [320, 280], matiere: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom: "les chutes" }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1494,6 +1506,88 @@ export const ETAPES = {
       { mot: "Renouvelable", texte: "Une ressource que la nature refait aussi vite qu'on l'utilise, à l'échelle d'une vie : le Soleil, le vent, l'eau, le bois qu'on replante." },
       { mot: "Un stock", texte: "Une ressource qui ne se refait pas, ou en millions d'années : le pétrole, le gaz, le charbon, l'uranium. Ce qu'on en prend ne revient pas." },
       { mot: "La chaîne énergétique", texte: "Le chemin de l'énergie, d'une forme à l'autre : du Soleil au panneau, en lumière ; du panneau à la lampe, en électricité." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 9 (première, P5, 19 décembre 2026) : le travail devient chaleur, mode « travail » du monde de la matière.
+  chaud9: {
+    accroche: [
+      "Pas de plaque, pas de bouilloire : un poids qui descend fait tourner un fouet à palettes dans un bol d'eau bien isolé.",
+      "À chaque chute, le poids de 10 kg tombe de 2 m, et le thermomètre monte un tout petit peu.",
+      "D'où vient cette chaleur ?",
+    ],
+    figure: auTravail({ mode: "travail" }, { alt: "Un bol d'eau isolé et son fouet à palettes, une corde sur une poulie, un poids de 10 kg prêt à tomber de 2 m, un thermomètre. À droite, deux barres vides." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Du poids qui tombe : son travail devient chaleur" },
+        { id: "b", texte: "De la pièce : l'eau prend la chaleur de l'air" },
+        { id: "c", texte: "De nulle part : un frottement, ça ne compte pas" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Le poids qui descend fournit un travail, W = m g h, qui fait tourner le fouet. L'eau freine les palettes, et ce travail s'y retrouve en énergie interne : sa température monte, sans aucune flamme.",
+        b: "Le bol est isolé : rien de chaud ne le touche, la pièce ne lui donne rien. Ce qui entre, c'est le travail du poids, transmis par le fouet. C'est lui qui réchauffe l'eau.",
+        c: "Le frottement de l'eau sur les palettes compte : c'est lui qui change le travail du poids en énergie interne de l'eau. Rien ne se perd : le mouvement freiné se retrouve en chaleur.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Faire tomber le poids",
+        figure: auTravail({ mode: "travail" }, { alt: "Le bol, le fouet et le poids ; le curseur compte les chutes, de 0 à 20. Le thermomètre monte à chaque chute." }),
+        texte: "Avance le nombre de chutes. Chacune fournit le même travail, et l'eau gagne à chaque fois le même petit échauffement. Vingt chutes : à peine deux degrés. Il faut beaucoup de travail pour un peu de chaleur.",
+      },
+      {
+        bouton: "Compter l'énergie",
+        figure: auTravail({ mode: "travail" }, { cran: 20, alt: "Après vingt chutes : la barre du travail fourni et celle de la chaleur m c ΔT ont la même hauteur." }),
+        texte: "Chaque chute fournit W = m g h = 10 × 9,8 × 2 = 196 J. Vingt chutes : 3 920 J. Chauffer 0,5 kg d'eau de 1 °C demande 0,5 × 4 180 = 2 090 J. L'eau gagne donc 3 920 ÷ 2 090 ≈ 1,9 °C. Les deux barres sont égales.",
+      },
+      {
+        bouton: "Changer le bol",
+        figure: auTravail({ mode: "travail", bol: 500 }, { reglages: [{ cle: "bol", nom: "Le bol" }, { cle: "poids", nom: "Le poids" }], alt: "Le même appareil, avec deux réglages : la masse d'eau (500 g, 250 g, 1 kg) et le poids (10, 5 ou 20 kg)." }),
+        texte: "Deux fois plus d'eau, deux fois moins d'échauffement pour le même travail ; un poids deux fois plus lourd, deux fois plus. ΔU = W + Q : le bol est isolé, Q = 0, et tout le travail devient énergie interne.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Avec 250 g d'eau, fais monter la température d'au moins 3 °C.",
+        figure: auTravail({ mode: "travail", bol: 500 }, { reglages: [{ cle: "bol", nom: "Le bol" }], objectif: { corps: "c", reglages: { bol: 250 }, mesure: { cle: "echauffement", min: 3 } }, alt: "Le bol, le fouet et le poids de 10 kg, avec le réglage de la masse d'eau ; il s'ouvre sur 500 g." }),
+        reussi: "Oui : 3 °C pour 250 g d'eau, c'est 0,25 × 4 180 × 3 = 3 135 J, soit seize chutes de 196 J. Le même travail, dans deux fois moins d'eau, chauffe deux fois plus.",
+        rate: "Choisis 250 g d'eau dans le réglage, puis avance le nombre de chutes jusqu'à ce que l'eau ait gagné 3 °C.",
+      },
+      {
+        type: "nombre",
+        consigne: "Dans une descente, un frein de vélo change 6 000 J de mouvement en chaleur dans un disque d'acier de 0,1 kg (c = 500 J/(kg·°C)). De combien de degrés le disque chauffe-t-il ?",
+        attendu: 120,
+        unite: "°C",
+        reussi: "Oui : ΔT = W ÷ (m c) = 6 000 ÷ (0,1 × 500) = 120 °C. Voilà pourquoi un disque de frein peut brûler les doigts au bas d'un col.",
+        rate: "L'énergie reçue vaut m c ΔT : ΔT = 6 000 ÷ (0,1 × 500).",
+        indices: {
+          "12": "Tu as divisé par 500 sans tenir compte de la masse : 0,1 × 500 = 50, et 6 000 ÷ 50.",
+          "1200": "Tu as multiplié par 0,1 au lieu de diviser : m c = 0,1 × 500 = 50, et 6 000 ÷ 50.",
+          "60000": "6 000 ÷ 0,1 oublie la capacité thermique de l'acier : il faut diviser par m c = 50.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. On fouette l'eau d'un bol isolé, et sa température monte. Un élève dit : « On lui a donc donné de la chaleur. » A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : quand la température monte, c'est de la chaleur" },
+          { id: "b", texte: "Non : on lui a donné du travail, qui a fait monter son énergie interne" },
+          { id: "c", texte: "Non : sans flamme, sa température n'a pas pu monter" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La chaleur est un transfert entre deux corps de températures différentes : ici, rien de chaud ne touche le bol, Q = 0. Ce qui entre, c'est un travail. ΔU = W : l'énergie interne monte, et la température avec.",
+          b: "Oui. Le bol est isolé : Q = 0. Le fouet fournit un travail W, et ΔU = W + Q = W. Une température qui monte dit que l'énergie interne a grandi, pas par quel chemin elle est entrée.",
+          c: "Elle a monté : c'est l'expérience de Joule. Un travail suffit, sans flamme. ΔU = W + Q, avec ici Q = 0 et W > 0.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Travail et chaleur", texte: "Deux façons de transférer de l'énergie à un corps : par une force qui travaille (frotter, remuer, comprimer), ou par contact avec plus chaud." },
+      { mot: "ΔU = W + Q", texte: "L'énergie interne varie de ce que le corps reçoit en travail et en chaleur. Rien ne se crée : le mouvement freiné se retrouve en énergie interne." },
+      { mot: "L'échauffement", texte: "Pour élever de ΔT une masse m de capacité c, il faut m c ΔT, que l'énergie vienne d'une flamme ou d'un fouet." },
     ],
   },
 };

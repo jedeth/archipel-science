@@ -71,12 +71,14 @@ import { ETAPES as douzaine } from "../episodes/moule/contenus/douzaine.js";
 import { ETAPES as carbone } from "../episodes/moule/contenus/carbone.js";
 // « La pente » (14 décembre 2026) : ses deux étapes du collège, les premières de l'île à se jouer.
 import { ETAPES as pente } from "../episodes/moule/contenus/pente.js";
+// « Les charges » (19 décembre 2026, P5) : l'île neuve de l'électrostatique, son étape du champ électrique.
+import { ETAPES as charges } from "../episodes/moule/contenus/charges.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
   parts, zero, recette, briques, geants, racine, balance, robot, compas,
   plein, tresor, maquette, des, sondage, escaliers, boule, chute, pousser,
-  ciel, air, chaud, circuit, aimant, rayon, tri, coeur,
+  ciel, air, chaud, circuit, aimant, charges, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
   roue, tableau, rouille, tambour, douzaine, carbone, pente,
 );

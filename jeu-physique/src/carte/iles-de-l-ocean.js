@@ -316,7 +316,7 @@ export const ILES_DE_L_OCEAN = [
     nom: "L'aimant",
     couleur: "#a87c00",
     couleurDuTexte: "#7d5c00",
-    chemin: "*ddd*ggg*ddd*ggd*ggd*ggd*ddd*ggg*ddg*ddg*ggd*",
+    chemin: "*ddd*ggg*ddd*ggd*ggd*ggd*ddd*ggg*ddg*",   // dix étoiles depuis le 19/12/2026 : deux étapes sont parties sur l'île des charges
     sol: "herbe",
     graine: 157,
     arbres: ["conifere", "rocher"],

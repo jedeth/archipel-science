@@ -6,8 +6,6 @@
   seconde, jouable le même jour.
 */
 export const RESUMES = {
-  // Étape 9, « Le fouet qui chauffe l'eau »
-  chaud9: "Pas de plaque, pas de bouilloire : seulement un fouet de cuisine qui tourne dans un bol d'eau bien isolé. Tu fouettes longtemps, et le thermomètre monte un tout petit peu. D'où vient cette chaleur ?",
   // Étape 10, « Le ballon dans le congélateur »
   chaud10: "Gonfle un ballon de baudruche, mesure son tour, et laisse-le une heure au congélateur. Il ressort tout ramolli, alors que le nœud n'a pas fui. Qu'est-il arrivé à l'air enfermé, et que fera le ballon en se réchauffant ?",
   // Étape 11, « Rien ne se perd, tout s'éparpille »

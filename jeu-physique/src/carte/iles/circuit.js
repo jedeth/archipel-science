@@ -28,6 +28,8 @@ export const RESUMES = {
   circuit13: "Fais varier la tension aux bornes d'une résistance et note le courant : les points s'alignent sur une droite par l'origine. Recommence avec une lampe : la courbe se couche. Et avec une thermistance réchauffée dans la main ? Lis la température sur sa courbe.",
   // Étape 14, « La courbe qui donne la température » (14 décembre 2026)
   circuit14: "Plonge la thermistance dans une eau de 0 à 100 °C et note sa résistance à chaque température : les points dessinent sa courbe d'étalonnage. Puis plonge-la dans le thé, qui affiche 40 Ω. Quelle est la température du thé ?",
+  // Étape 11, « Le capteur »
+  circuit11: "Ton robot doit savoir s'il fait jour ou nuit, mais il ne lit que des nombres. Tu as un composant qui freine plus ou moins le courant selon la lumière, et un frein ordinaire. Comment les brancher pour que la lumière devienne un nombre ?",
 };
 
 export const PICTOS = {
@@ -55,4 +57,6 @@ export const PICTOS = {
   circuit13: '<path class="t" d="M3 2v19h19"/><path class="t" d="M3 21L19 5"/><path class="p" d="M3 21C6 11 11 9 21 8"/>',
   // La courbe d'étalonnage qui descend, et la lecture à l'envers.
   circuit14: '<path class="t" d="M3 2v19h19"/><path class="p" d="M4 4C7 13 12 17 21 18"/><path class="t" d="M3 13.5h6.5V21"/>',
+  // Deux résistances l'une sur l'autre, la seconde sous un rayon de lumière.
+  circuit11: '<path class="t" d="M8 1v4M8 11v2M8 19v4"/><rect class="c" x="5" y="5" width="6" height="6"/><rect class="p" x="5" y="13" width="6" height="6"/><path class="e" d="M21 9l-6 5M15 14h3M15 14v-3"/>',
 };
