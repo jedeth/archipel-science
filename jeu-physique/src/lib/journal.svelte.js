@@ -35,7 +35,7 @@ import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
   cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDUneRevision, faitsDeLaReprise,
-  faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
+  faitsDUneEtapeEnConstruction, faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
 import { CARTES_DE_DEPART, lireLaCollection } from "./chimiodex-collection.js";
@@ -145,6 +145,11 @@ export const journal = {
   // resultat : "su", "a-moitie" ou "oublie".
   noterUneRevision(carte, resultat) {
     ajouter((dejaNotes, contexte) => faitsDUneRevision(dejaNotes, carte, resultat, contexte));
+  },
+
+  // Le joueur a touché, sur la carte, une étape en construction (19 décembre 2026, V2-F).
+  noterUneEtapeEnConstruction(etape) {
+    ajouter((dejaNotes, contexte) => faitsDUneEtapeEnConstruction(dejaNotes, etape, contexte));
   },
 
   // Le joueur appuie sur « Tout effacer ».

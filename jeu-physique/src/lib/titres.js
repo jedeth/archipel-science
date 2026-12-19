@@ -33,6 +33,11 @@
   gagnées en une ligne : celles de l'océan, celles du Chimiodex, et celles de l'île des
   parenthèses, où une carte est gagnée quand l'appli a validé la compétence de son étape. Une
   cinquième partie, « parentheses », donne les onze compétences de l'île (« DIST », « SIGNE »…).
+
+  LES ÎLES (19 décembre 2026, V2-F). Le tableau de bord du parent dit où en est l'enfant île par
+  île (« Les parts du gâteau : 3 étapes sur 10 ») et range les étapes en construction qu'il a
+  touchées. Une sixième partie, « iles », donne pour chaque île de la carte son nom et ses étapes,
+  dans l'ordre du sentier : { parts: { nom: "Les parts du gâteau", etapes: ["parts1", …] }, … }.
 */
 
 /**
@@ -41,15 +46,18 @@
  *          cartes   : la liste CARTES du Chimiodex ([{ id, nom }, …]) ;
  *          seance   : ce que rend seanceDuJeu (plus bas), les compétences de « Ma séance » avec
  *                     leur nom, leurs façons et les libellés de leurs erreurs ; {} si on ne la donne pas ;
- *          cartesDeLOcean : la liste CARTES de src/ocean/cartes.js ([{ etape }, …]) ; [] si on ne la donne pas.
+ *          cartesDeLOcean : la liste CARTES de src/ocean/cartes.js ([{ etape }, …]) ; [] si on ne la donne pas ;
+ *          etapesDesParentheses : ETAPES_DES_PARENTHESES de src/carte/parentheses.js ; [] si on ne la donne pas ;
+ *          lignes   : LIGNES de src/carte/episodes.js ([{ cle, nom, episodes: [{ id }] }]) ; [] si on ne la donne pas.
  * Renvoie : { etapes: { ep1: "Le message codé", … }, cartes: { "mol-h2o": "EAU", … },
  *             seance: { "vec-somme": { nom, facons, erreurs }, … },
  *             revisables: ["parts1", …] : les étapes qui ont une carte de l'océan,
- *             parentheses: ["DIST", …] : les compétences de l'île des parenthèses, une par carte },
+ *             parentheses: ["DIST", …] : les compétences de l'île des parenthèses, une par carte,
+ *             iles: { parts: { nom, etapes: ["parts1", …] }, … } : les îles de la carte et leurs étapes },
  *           dans l'ordre des catalogues. Une étape ou une carte sans titre n'y entre pas ; la
  *           séance est recopiée telle quelle.
  */
-export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = [], etapesDesParentheses = []) {
+export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = [], etapesDesParentheses = [], lignes = []) {
   const estUnTitre = (texte) => typeof texte === "string" && texte !== "";
   const etapes = {};
   for (const [id, episode] of Object.entries(episodes)) {
@@ -63,7 +71,13 @@ export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = [], 
   const revisables = cartesDeLOcean.map((carte) => carte.etape).filter(estUnTitre);
   // De chaque étape de l'île des parenthèses, on ne garde que le nom de sa compétence.
   const parentheses = etapesDesParentheses.map((etape) => etape.geste).filter(estUnTitre);
-  return { etapes, cartes: nomsDesCartes, seance, revisables, parentheses };
+  // De chaque île, son nom et le nom de ses étapes, rien d'autre (ni résumé, ni dessin).
+  const iles = {};
+  for (const ligne of lignes) {
+    if (!estUnTitre(ligne.cle) || !estUnTitre(ligne.nom)) continue;
+    iles[ligne.cle] = { nom: ligne.nom, etapes: (ligne.episodes ?? []).map((episode) => episode.id).filter(estUnTitre) };
+  }
+  return { etapes, cartes: nomsDesCartes, seance, revisables, parentheses, iles };
 }
 
 /**

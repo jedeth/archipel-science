@@ -494,3 +494,22 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .iles { list-style: none; margin: 12px 0; padding: 0; display: grid; gap: 8px; }
 .iles li { border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); padding: 10px 16px; font-size: 0.95rem; }
 .iles strong { display: block; font-size: 1.05rem; }
+
+/* ── Le tableau de bord du parent (19/12/2026, V2-F) ─────────────────────────
+   En tête de l'onglet d'un enfant : trois chiffres, quelques lignes, puis l'inventaire replié. */
+.tableau { border: 1px solid var(--bord); border-radius: var(--rayon); padding: 14px 16px 16px; margin: 12px 0; background: var(--fond-carte); }
+.tableau h2 { margin: 0 0 2px; }
+.tableau h3 { margin: 16px 0 6px; font-size: 1rem; }
+/* Les trois chiffres, côte à côte : le nombre en grand, son nom dessous. */
+.chiffres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin: 10px 0; padding: 0; list-style: none; }
+.chiffres li { display: flex; flex-direction: column; align-items: center; gap: 2px; padding: 10px 4px; border: 1px solid var(--bord); border-radius: var(--rayon); text-align: center; }
+.chiffres strong { font-size: 1.8rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.chiffres span { font-size: 0.85rem; color: var(--texte-doux); }
+.liste-sobre { margin: 4px 0 8px; padding-left: 1.2em; }
+.liste-sobre li { margin: 2px 0; }
+.actions-tableau { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; }
+.actions-tableau .bouton-lien { margin-top: 0; }
+/* L'inventaire : tout ce que la page montrait avant, replié sous le tableau. */
+.inventaire { margin: 12px 0; }
+.inventaire > summary { cursor: pointer; padding: 10px 0; font-weight: 600; color: var(--accent); }
+.inventaire > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }

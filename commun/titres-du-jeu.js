@@ -1153,5 +1153,859 @@ export const TITRES_DU_JEU = {
     "COMPOSE",
     "PRODUIT_NUL",
     "CANONIQUE"
-  ]
+  ],
+  "iles": {
+    "ressort": {
+      "nom": "Le ressort",
+      "etapes": [
+        "ep1",
+        "ep2",
+        "ep3a",
+        "ep3b",
+        "ep4",
+        "ep5a",
+        "ep5b",
+        "ep6a",
+        "ep6b",
+        "ep7a",
+        "ep7b"
+      ]
+    },
+    "eau": {
+      "nom": "L'eau",
+      "etapes": [
+        "c1",
+        "c2",
+        "c3",
+        "c4"
+      ]
+    },
+    "mesure": {
+      "nom": "La mesure",
+      "etapes": [
+        "m1",
+        "m2",
+        "m3",
+        "m4",
+        "m5",
+        "m6"
+      ]
+    },
+    "vague": {
+      "nom": "La vague",
+      "etapes": [
+        "v1",
+        "v2",
+        "v3",
+        "v4",
+        "v5",
+        "v6"
+      ]
+    },
+    "labo": {
+      "nom": "Le laboratoire",
+      "etapes": [
+        "x1",
+        "x2",
+        "x3",
+        "x4",
+        "x5",
+        "x6",
+        "x7",
+        "x8",
+        "x9",
+        "x10",
+        "x11",
+        "x12",
+        "x13",
+        "x14",
+        "x15",
+        "x16",
+        "x17",
+        "x18"
+      ]
+    },
+    "parentheses": {
+      "nom": "Les parenthèses",
+      "etapes": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11"
+      ]
+    },
+    "air": {
+      "nom": "Le poids de l'air",
+      "etapes": [
+        "air1",
+        "air2",
+        "air3",
+        "air4",
+        "air5",
+        "air6",
+        "air7",
+        "air8",
+        "air9",
+        "air10",
+        "air11",
+        "air12"
+      ]
+    },
+    "parts": {
+      "nom": "Les parts du gâteau",
+      "etapes": [
+        "parts1",
+        "parts2",
+        "parts3",
+        "parts4",
+        "parts5",
+        "parts6",
+        "parts7",
+        "parts8",
+        "parts9",
+        "parts10"
+      ]
+    },
+    "zero": {
+      "nom": "Sous zéro",
+      "etapes": [
+        "zero1",
+        "zero2",
+        "zero3",
+        "zero4",
+        "zero5",
+        "zero6",
+        "zero7",
+        "zero8",
+        "zero9"
+      ]
+    },
+    "recette": {
+      "nom": "La même recette",
+      "etapes": [
+        "recette1",
+        "recette2",
+        "recette3",
+        "recette4",
+        "recette5",
+        "recette6",
+        "recette7",
+        "recette8",
+        "recette9"
+      ]
+    },
+    "briques": {
+      "nom": "Les briques",
+      "etapes": [
+        "briques1",
+        "briques2",
+        "briques3",
+        "briques4",
+        "briques5",
+        "briques6",
+        "briques7",
+        "briques8",
+        "briques9"
+      ]
+    },
+    "geants": {
+      "nom": "Géants et minuscules",
+      "etapes": [
+        "geants1",
+        "geants2",
+        "geants3",
+        "geants4",
+        "geants5",
+        "geants6",
+        "geants7",
+        "geants8",
+        "geants9",
+        "geants10",
+        "geants11"
+      ]
+    },
+    "racine": {
+      "nom": "Le côté du carré",
+      "etapes": [
+        "racine1",
+        "racine2",
+        "racine3",
+        "racine4",
+        "racine5",
+        "racine6",
+        "racine7",
+        "racine8",
+        "racine9"
+      ]
+    },
+    "compas": {
+      "nom": "Règle et compas",
+      "etapes": [
+        "compas1",
+        "compas2",
+        "compas3",
+        "compas4",
+        "compas5",
+        "compas6",
+        "compas7",
+        "compas8",
+        "compas9",
+        "compas10",
+        "compas11",
+        "compas12",
+        "compas13",
+        "compas14",
+        "compas15",
+        "compas16"
+      ]
+    },
+    "plein": {
+      "nom": "Le plein et le creux",
+      "etapes": [
+        "plein1",
+        "plein2",
+        "plein3",
+        "plein4",
+        "plein5",
+        "plein6",
+        "plein7",
+        "plein8",
+        "plein9"
+      ]
+    },
+    "tresor": {
+      "nom": "La carte au trésor",
+      "etapes": [
+        "tresor1",
+        "tresor2",
+        "tresor3",
+        "tresor4",
+        "tresor5",
+        "tresor6",
+        "tresor7",
+        "tresor8",
+        "tresor9",
+        "tresor10",
+        "tresor11",
+        "tresor12",
+        "tresor13"
+      ]
+    },
+    "maquette": {
+      "nom": "La maquette",
+      "etapes": [
+        "maquette1",
+        "maquette2",
+        "maquette3",
+        "maquette4",
+        "maquette5",
+        "maquette6"
+      ]
+    },
+    "balance": {
+      "nom": "La balance",
+      "etapes": [
+        "balance1",
+        "balance2",
+        "balance3",
+        "balance4",
+        "balance5",
+        "balance6",
+        "balance7",
+        "balance8",
+        "balance9",
+        "balance10",
+        "balance11",
+        "balance12"
+      ]
+    },
+    "robot": {
+      "nom": "Le robot",
+      "etapes": [
+        "robot1",
+        "robot2",
+        "robot3",
+        "robot4",
+        "robot5",
+        "robot6",
+        "robot7",
+        "robot8",
+        "robot9",
+        "robot10",
+        "robot11",
+        "robot12",
+        "robot13"
+      ]
+    },
+    "des": {
+      "nom": "Les dés",
+      "etapes": [
+        "des1",
+        "des2",
+        "des3",
+        "des4",
+        "des5",
+        "des6",
+        "des7",
+        "des8",
+        "des9",
+        "des10",
+        "des11",
+        "des12"
+      ]
+    },
+    "sondage": {
+      "nom": "Le sondage",
+      "etapes": [
+        "sondage1",
+        "sondage2",
+        "sondage3",
+        "sondage4",
+        "sondage5",
+        "sondage6",
+        "sondage7",
+        "sondage8",
+        "sondage9",
+        "sondage10",
+        "sondage11"
+      ]
+    },
+    "escaliers": {
+      "nom": "Les escaliers",
+      "etapes": [
+        "escaliers1",
+        "escaliers2",
+        "escaliers3",
+        "escaliers4",
+        "escaliers5",
+        "escaliers6",
+        "escaliers7",
+        "escaliers8",
+        "escaliers9"
+      ]
+    },
+    "pente": {
+      "nom": "La pente",
+      "etapes": [
+        "pente1",
+        "pente2",
+        "pente3",
+        "pente4",
+        "pente5",
+        "pente6",
+        "pente7",
+        "pente8",
+        "pente9",
+        "pente10",
+        "pente11"
+      ]
+    },
+    "boule": {
+      "nom": "La boule de neige",
+      "etapes": [
+        "boule1",
+        "boule2",
+        "boule3",
+        "boule4",
+        "boule5",
+        "boule6",
+        "boule7",
+        "boule8",
+        "boule9",
+        "boule10"
+      ]
+    },
+    "roue": {
+      "nom": "La grande roue",
+      "etapes": [
+        "roue1",
+        "roue2",
+        "roue3",
+        "roue4",
+        "roue5",
+        "roue6",
+        "roue7",
+        "roue8",
+        "roue9"
+      ]
+    },
+    "boite": {
+      "nom": "La boîte noire",
+      "etapes": [
+        "boite1",
+        "boite2",
+        "boite3",
+        "boite4",
+        "boite5",
+        "boite6",
+        "boite7",
+        "boite8",
+        "boite9"
+      ]
+    },
+    "chute": {
+      "nom": "La chute",
+      "etapes": [
+        "chute1",
+        "chute2",
+        "chute3",
+        "chute4",
+        "chute5",
+        "chute6",
+        "chute7",
+        "chute8",
+        "chute9",
+        "chute10",
+        "chute11",
+        "chute12"
+      ]
+    },
+    "pousser": {
+      "nom": "Pousser, tirer",
+      "etapes": [
+        "pousser1",
+        "pousser2",
+        "pousser3",
+        "pousser4",
+        "pousser5",
+        "pousser6",
+        "pousser7",
+        "pousser8",
+        "pousser9",
+        "pousser10",
+        "pousser11",
+        "pousser12"
+      ]
+    },
+    "ciel": {
+      "nom": "Le ciel",
+      "etapes": [
+        "ciel1",
+        "ciel2",
+        "ciel3",
+        "ciel4",
+        "ciel5",
+        "ciel6",
+        "ciel7",
+        "ciel8",
+        "ciel9",
+        "ciel10",
+        "ciel11",
+        "ciel12",
+        "ciel13",
+        "ciel14"
+      ]
+    },
+    "chaud": {
+      "nom": "Le chaud et le froid",
+      "etapes": [
+        "chaud1",
+        "chaud2",
+        "chaud3",
+        "chaud4",
+        "chaud5",
+        "chaud6",
+        "chaud7",
+        "chaud8",
+        "chaud9",
+        "chaud10",
+        "chaud11",
+        "chaud12",
+        "chaud13",
+        "chaud14",
+        "chaud15",
+        "chaud16"
+      ]
+    },
+    "circuit": {
+      "nom": "Le circuit",
+      "etapes": [
+        "circuit1",
+        "circuit2",
+        "circuit3",
+        "circuit4",
+        "circuit5",
+        "circuit6",
+        "circuit7",
+        "circuit8",
+        "circuit9",
+        "circuit10",
+        "circuit11",
+        "circuit12",
+        "circuit13",
+        "circuit14"
+      ]
+    },
+    "aimant": {
+      "nom": "L'aimant",
+      "etapes": [
+        "aimant1",
+        "aimant2",
+        "aimant3",
+        "aimant4",
+        "aimant5",
+        "aimant6",
+        "aimant7",
+        "aimant8",
+        "aimant9",
+        "aimant10",
+        "aimant11",
+        "aimant12"
+      ]
+    },
+    "rayon": {
+      "nom": "Le rayon",
+      "etapes": [
+        "rayon1",
+        "rayon2",
+        "rayon3",
+        "rayon4",
+        "rayon5",
+        "rayon6",
+        "rayon7",
+        "rayon8",
+        "rayon9",
+        "rayon10",
+        "rayon11",
+        "rayon12",
+        "rayon13",
+        "rayon14",
+        "rayon15"
+      ]
+    },
+    "tambour": {
+      "nom": "Le tambour",
+      "etapes": [
+        "tambour1",
+        "tambour2",
+        "tambour3",
+        "tambour4",
+        "tambour5",
+        "tambour6",
+        "tambour7",
+        "tambour8"
+      ]
+    },
+    "tri": {
+      "nom": "Le grand tri",
+      "etapes": [
+        "tri1",
+        "tri2",
+        "tri3",
+        "tri4",
+        "tri5",
+        "tri6",
+        "tri7",
+        "tri8",
+        "tri9",
+        "tri10",
+        "tri11",
+        "tri12",
+        "tri13",
+        "tri14",
+        "tri15"
+      ]
+    },
+    "tableau": {
+      "nom": "Le grand tableau",
+      "etapes": [
+        "tableau1",
+        "tableau2",
+        "tableau3",
+        "tableau4",
+        "tableau5",
+        "tableau6",
+        "tableau7",
+        "tableau8",
+        "tableau9",
+        "tableau10",
+        "tableau11"
+      ]
+    },
+    "coeur": {
+      "nom": "Le cœur de l'atome",
+      "etapes": [
+        "coeur1",
+        "coeur2",
+        "coeur3",
+        "coeur4",
+        "coeur5",
+        "coeur6",
+        "coeur7",
+        "coeur8",
+        "coeur9",
+        "coeur10"
+      ]
+    },
+    "douzaine": {
+      "nom": "La douzaine du chimiste",
+      "etapes": [
+        "douzaine1",
+        "douzaine2",
+        "douzaine3",
+        "douzaine4",
+        "douzaine5",
+        "douzaine6",
+        "douzaine7",
+        "douzaine8",
+        "douzaine9",
+        "douzaine10"
+      ]
+    },
+    "chou": {
+      "nom": "Le chou rouge",
+      "etapes": [
+        "chou1",
+        "chou2",
+        "chou3",
+        "chou4",
+        "chou5",
+        "chou6",
+        "chou7",
+        "chou8",
+        "chou9",
+        "chou10",
+        "chou11",
+        "chou12",
+        "chou13"
+      ]
+    },
+    "rouille": {
+      "nom": "La rouille et la pile",
+      "etapes": [
+        "rouille1",
+        "rouille2",
+        "rouille3",
+        "rouille4",
+        "rouille5",
+        "rouille6",
+        "rouille7",
+        "rouille8",
+        "rouille9",
+        "rouille10"
+      ]
+    },
+    "carbone": {
+      "nom": "Les chaînes de carbone",
+      "etapes": [
+        "carbone1",
+        "carbone2",
+        "carbone3",
+        "carbone4",
+        "carbone5",
+        "carbone6",
+        "carbone7",
+        "carbone8",
+        "carbone9",
+        "carbone10",
+        "carbone11",
+        "carbone12"
+      ]
+    },
+    "vite": {
+      "nom": "Vite ou jamais",
+      "etapes": [
+        "vite1",
+        "vite2",
+        "vite3",
+        "vite4",
+        "vite5",
+        "vite6",
+        "vite7",
+        "vite8",
+        "vite9",
+        "vite10"
+      ]
+    },
+    "paquet": {
+      "nom": "La lettre en morceaux",
+      "etapes": [
+        "paquet1",
+        "paquet2",
+        "paquet3",
+        "paquet4",
+        "paquet5",
+        "paquet6",
+        "paquet7",
+        "paquet8",
+        "paquet9",
+        "paquet10"
+      ]
+    },
+    "cadenas": {
+      "nom": "Le cadenas",
+      "etapes": [
+        "cadenas1",
+        "cadenas2",
+        "cadenas3",
+        "cadenas4",
+        "cadenas5",
+        "cadenas6",
+        "cadenas7",
+        "cadenas8",
+        "cadenas9",
+        "cadenas10"
+      ]
+    },
+    "machine": {
+      "nom": "La machine toute nue",
+      "etapes": [
+        "machine1",
+        "machine2",
+        "machine3",
+        "machine4",
+        "machine5",
+        "machine6",
+        "machine7",
+        "machine8",
+        "machine9",
+        "machine10"
+      ]
+    },
+    "serveur": {
+      "nom": "La cuisine du restaurant",
+      "etapes": [
+        "serveur1",
+        "serveur2",
+        "serveur3",
+        "serveur4",
+        "serveur5",
+        "serveur6",
+        "serveur7",
+        "serveur8",
+        "serveur9",
+        "serveur10"
+      ]
+    },
+    "site": {
+      "nom": "La vitrine",
+      "etapes": [
+        "site1",
+        "site2",
+        "site3",
+        "site4",
+        "site5",
+        "site6",
+        "site7",
+        "site8",
+        "site9",
+        "site10"
+      ]
+    },
+    "donnees": {
+      "nom": "Le grand classeur",
+      "etapes": [
+        "donnees1",
+        "donnees2",
+        "donnees3",
+        "donnees4",
+        "donnees5",
+        "donnees6",
+        "donnees7",
+        "donnees8",
+        "donnees9",
+        "donnees10"
+      ]
+    },
+    "crm": {
+      "nom": "Le carnet de clients",
+      "etapes": [
+        "crm1",
+        "crm2",
+        "crm3",
+        "crm4",
+        "crm5",
+        "crm6",
+        "crm7",
+        "crm8",
+        "crm9",
+        "crm10"
+      ]
+    },
+    "erp": {
+      "nom": "La colonne vertébrale",
+      "etapes": [
+        "erp1",
+        "erp2",
+        "erp3",
+        "erp4",
+        "erp5",
+        "erp6",
+        "erp7",
+        "erp8",
+        "erp9",
+        "erp10"
+      ]
+    },
+    "python": {
+      "nom": "Le python",
+      "etapes": [
+        "python1",
+        "python2",
+        "python3",
+        "python4",
+        "python5",
+        "python6",
+        "python7",
+        "python8",
+        "python9",
+        "python10",
+        "python11",
+        "python12"
+      ]
+    },
+    "chemin": {
+      "nom": "Le plus court chemin",
+      "etapes": [
+        "chemin1",
+        "chemin2",
+        "chemin3",
+        "chemin4",
+        "chemin5",
+        "chemin6",
+        "chemin7",
+        "chemin8",
+        "chemin9",
+        "chemin10"
+      ]
+    },
+    "mbot": {
+      "nom": "Le robot qui sort de l'écran",
+      "etapes": [
+        "mbot1",
+        "mbot2",
+        "mbot3",
+        "mbot4",
+        "mbot5",
+        "mbot6",
+        "mbot7",
+        "mbot8",
+        "mbot9",
+        "mbot10"
+      ]
+    },
+    "ia": {
+      "nom": "Le perroquet savant",
+      "etapes": [
+        "ia1",
+        "ia2",
+        "ia3",
+        "ia4",
+        "ia5",
+        "ia6",
+        "ia7",
+        "ia8",
+        "ia9",
+        "ia10",
+        "ia11"
+      ]
+    }
+  }
 };

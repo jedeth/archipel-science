@@ -21,6 +21,8 @@ import { migrerProgression, aLaFormeDUneProgression } from './migration.js';
 import { creerProgression } from './adaptatif.js';
 import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, ligneDesCartes } from './journal-du-jeu.js';
+// Le tableau de bord (19/12/2026, V2-F) : la semaine de l'enfant, calculée sans DOM, testée en Node.
+import { tableauDeBord, duree } from './tableau-de-bord.js';
 // Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
 // jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
@@ -95,9 +97,10 @@ async function recharger() {
   // Un fichier qui existe est migré ici, jamais remplacé : le serveur ne migre
   // rien, et un fichier sans numéro de version est un fichier, pas un vide.
   etat.progression = aLaFormeDUneProgression(etat.progression) ? migrerProgression(etat.progression) : creerProgression();
-  for (const id of ['resume', 'seance', 'suivi', 'sessions', 'jeu-sciences', 'devoirs', 'reinitialisation']) $(id).hidden = false;
+  for (const id of ['tableau', 'inventaire', 'resume', 'seance', 'suivi', 'sessions', 'jeu-sciences', 'devoirs', 'reinitialisation']) $(id).hidden = false;
   // L'instant présent, lu une seule fois : toute la page compte les jours depuis le même moment.
   const maintenant = Date.now();
+  rendreTableau(maintenant);
   rendreResume();
   rendreSeance(maintenant);
   rendreSuivi(maintenant);
@@ -106,6 +109,91 @@ async function recharger() {
   rendreEnTete();
   rendreEnPreparation();
   rendreDevoirs();
+}
+
+// ── Le tableau de bord (19/12/2026, V2-F) ────────────────────────────────────
+
+/** « 3 étapes », « 1 étape » : le nombre et son nom accordé (le pluriel par défaut ajoute un s). */
+const nombreDe = (nombre, singulier, pluriel = `${singulier}s`) => `${nombre} ${nombre > 1 ? pluriel : singulier}`;
+
+/** « lundi 14 décembre » pour un jour écrit « 2026-12-14 », ou pour un instant. */
+function jourEnToutesLettres(jourOuInstant) {
+  const d = new Date(/^\d{4}-\d{2}-\d{2}$/.test(jourOuInstant) ? `${jourOuInstant}T00:00:00` : jourOuInstant);
+  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+}
+
+/** Ajoute à une liste une ligne de texte (textContent : les noms viennent du fichier de l'enfant). */
+function ajouterUneLigne(liste, texte) {
+  const li = document.createElement('li');
+  li.textContent = texte;
+  liste.append(li);
+}
+
+/**
+ * Le haut de l'onglet : la semaine de l'enfant en trois chiffres, quelques lignes, où il en est,
+ * ce qu'il a croisé en construction. Les calculs sont dans tableau-de-bord.js.
+ * Reçoit : l'instant présent, en millisecondes (lu une fois par recharger).
+ */
+function rendreTableau(maintenant) {
+  // L'état de chaque compétence, pour dire lesquelles sont « à revoir » : celles de « Ma séance »,
+  // puis celles de l'algèbre, chacune une fois.
+  const codesDeLAlgebre = [...new Set(NIVEAUX.flatMap((niveau) => niveau.competences))];
+  const suivis = [
+    ...Object.keys(SEANCE).map((code) => ({ nom: SEANCE[code].nom, etat: suiviDUneCompetence(etat.progression, code, competencesDeLaSeance, maintenant).etat })),
+    ...codesDeLAlgebre.map((code) => ({ nom: LIBELLES_COMPETENCES[code] ?? code, etat: suiviDUneCompetence(etat.progression, code, competencesDuGabarit, maintenant).etat })),
+  ];
+  const t = tableauDeBord({ faits: etat.journal?.faits ?? null, progression: etat.progression, titres: TITRES_DU_JEU, suivis, maintenant: new Date(maintenant) });
+  const { semaine } = t;
+
+  $('tableau-titre').textContent = `La semaine de ${etat.eleve}`;
+  $('tableau-depuis').textContent = `Depuis ${jourEnToutesLettres(t.depuis)}.`;
+  $('inventaire-titre').textContent = `Tout le détail de ${etat.eleve}`;
+
+  // Les trois chiffres.
+  const chiffres = $('tableau-chiffres');
+  chiffres.innerHTML = '';
+  for (const { cle, nombre, libelle } of t.chiffres) {
+    const li = document.createElement('li');
+    li.dataset.cle = cle;
+    const fort = document.createElement('strong');
+    fort.textContent = String(nombre);
+    const mot = document.createElement('span');
+    mot.textContent = libelle;
+    li.append(fort, mot);
+    chiffres.append(li);
+  }
+  $('tableau-journal').hidden = t.journalLu;
+  $('tableau-journal').textContent = t.journalLu ? '' : 'Le journal du jeu n’a pas pu être lu : ce qui vient du jeu manque.';
+
+  // Une ligne pour le reste de la semaine ; rien d'écrit pour ce qui vaut zéro.
+  const morceaux = [];
+  if (semaine.cartes > 0) morceaux.push(nombreDe(semaine.cartes, 'carte gagnée', 'cartes gagnées'));
+  if (semaine.minutes > 0) morceaux.push(`${duree(semaine.minutes)} à répondre aux exercices`);
+  if (semaine.series > 0) morceaux.push(nombreDe(semaine.series, 'série de l’Olympiade', 'séries de l’Olympiade'));
+  if (semaine.revisions.dues > 0) morceaux.push(nombreDe(semaine.revisions.dues, 'carte à revoir', 'cartes à revoir') + ' aujourd’hui');
+  const rien = morceaux.length === 0 && semaine.etapes.length === 0 && semaine.revisions.faites === 0 && semaine.exercices === 0;
+  $('tableau-semaine').textContent = rien ? 'Rien de neuf cette semaine pour l’instant.' : morceaux.length > 0 ? `${morceaux.join(' · ')}.` : '';
+
+  // Les étapes découvertes, par leur titre et leur île.
+  const etapes = $('tableau-etapes');
+  etapes.innerHTML = '';
+  for (const e of semaine.etapes) ajouterUneLigne(etapes, `Découverte : «\u00a0${e.titre}\u00a0»${e.ile ? `, ${e.ile}` : ''}`);
+
+  // Où il en est : ses îles, et ses compétences à revoir.
+  $('tableau-titre-iles').textContent = `Où en est ${etat.eleve}`;
+  const iles = $('tableau-iles');
+  iles.innerHTML = '';
+  if (t.iles.length === 0) ajouterUneLigne(iles, 'Aucune étape traversée pour l’instant.');
+  for (const ile of t.iles) ajouterUneLigne(iles, `${ile.nom} : ${nombreDe(ile.traversees, 'étape')} sur ${ile.total}`);
+  $('tableau-fragiles').textContent = t.fragiles.length > 0 ? `À revoir dans les exercices : ${t.fragiles.join(', ')}.` : 'Aucune compétence à revoir dans les exercices.';
+
+  // Croisé en construction.
+  const construction = $('tableau-construction');
+  construction.innerHTML = '';
+  if (t.enConstruction.length === 0) ajouterUneLigne(construction, 'Rien pour l’instant.');
+  for (const c of t.enConstruction) {
+    ajouterUneLigne(construction, `«\u00a0${c.titre}\u00a0»${c.ile ? `, ${c.ile}` : ''} : touchée ${nombreDe(c.jours, 'jour')}, la dernière fois ${jourEnToutesLettres(c.derniere)}`);
+  }
 }
 
 // ── Les étapes en préparation (17/12/2026) ───────────────────────────────────
