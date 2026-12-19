@@ -7,7 +7,7 @@ import {
   tirerUnIdentifiant, identifiantDeLAppareil, lireLeJoueur, nouveauFait,
   instantDUnNouveauFait, depuisLeDernierEffacement, etapesTraversees, cartesGagnees,
   faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise, faitsDUnEffacement,
-  faitsARecevoir, faitsDUneSerie, SERIE_OLYMPIADE,
+  faitsARecevoir, faitsDUneSerie, SERIE_OLYMPIADE, faitsDUneEtapeEnConstruction, ETAPE_EN_CONSTRUCTION,
 } from "./journal.js";
 import { CLE_DU_PROPRIETAIRE } from "../../../commun/appareil.js";
 
@@ -411,5 +411,33 @@ describe("une série de l'Olympiade (14 décembre 2026)", () => {
 describe("la clé du propriétaire, commune au jeu et à la page des exercices (route A, H3)", () => {
   it("commun/appareil.js lit la même clé que celle où le jeu écrit le joueur", () => {
     expect(CLE_DU_PROPRIETAIRE).toBe(CLE_DU_JOUEUR);
+  });
+});
+
+describe("une étape en construction touchée sur la carte (19 décembre 2026, V2-F)", () => {
+  it("écrit un fait bien formé, de la sorte « etape-en-construction »", () => {
+    const [nouveau] = faitsDUneEtapeEnConstruction([], "air5", contexte(LUNDI));
+    expect(nouveau).toMatchObject({ fait: ETAPE_EN_CONSTRUCTION, sur: "air5", quand: LUNDI });
+    expect(ETAPE_EN_CONSTRUCTION).toBe("etape-en-construction");
+    expect(estUnFait(nouveau)).toBe(true);
+  });
+
+  it("un fait au plus par étape, par jour et par joueur", () => {
+    const deja = [fait("a", LUNDI, ETAPE_EN_CONSTRUCTION, "air5")];
+    expect(faitsDUneEtapeEnConstruction(deja, "air5", contexte(LUNDI_SOIR))).toEqual([]);
+    // Le lendemain, une autre étape, ou un autre enfant : un fait de plus.
+    expect(faitsDUneEtapeEnConstruction(deja, "air5", contexte(MARDI))).toHaveLength(1);
+    expect(faitsDUneEtapeEnConstruction(deja, "air6", contexte(LUNDI_SOIR))).toHaveLength(1);
+    expect(faitsDUneEtapeEnConstruction(deja, "air5", contexte(LUNDI_SOIR, compteur(), "lelio"))).toHaveLength(1);
+  });
+
+  it("n'écrit rien sans nom d'étape", () => {
+    expect(faitsDUneEtapeEnConstruction([], "", contexte(LUNDI))).toEqual([]);
+    expect(faitsDUneEtapeEnConstruction([], null, contexte(LUNDI))).toEqual([]);
+  });
+
+  it("après « Tout effacer », le même jour, la même étape se note à nouveau", () => {
+    const deja = [fait("a", LUNDI, ETAPE_EN_CONSTRUCTION, "air5"), fait("b", LUNDI, PARCOURS_EFFACE, null)];
+    expect(faitsDUneEtapeEnConstruction(deja, "air5", contexte(LUNDI_SOIR))).toHaveLength(1);
   });
 });

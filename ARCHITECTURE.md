@@ -41,6 +41,8 @@ Et autour : `journal/` (les décisions), `audits/`, `decouverte/`, `blender/` (l
 
 `serveur.js` (les routes : `docs/routes.md`), `client/` (servi tel quel), `prive/parent.html` (la page du parent, servie au seul rôle parent), `data/` (hors git en production). Le parent y règle, par enfant, l'en-tête des cartes du jeu et, depuis le 17/12, « montrer les étapes en préparation » (`POST /api/parent/en-preparation/:eleve`).
 
+**Le tableau de bord du parent** (19/12, V2-F) : en tête de l'onglet de chaque enfant (section `#tableau` de `prive/parent.html`, écrite par `rendreTableau` dans `client/js/parent.js`), sa semaine en trois chiffres, où il en est, et ce qu'il a croisé en construction ; l'inventaire d'avant suit, replié (`#inventaire`). Le calcul est dans **`client/js/tableau-de-bord.js`** (pur, testé en Node) : il lit le journal du jeu, la progression de l'appli (`historique`, `validees`), l'état des compétences (`suivi.js`) et les titres du jeu, dont la partie **`iles`** (le nom de chaque île et ses étapes, écrite par `npm run titres` depuis le 19/12). Le fait **`etape-en-construction`** (`commun/journal.js`) est noté par la carte du jeu (`Carte.svelte`, `choisirLEtape`) quand l'enfant touche une étape en construction, une fois par étape et par jour.
+
 ## La règle de vérité
 
 Toute vérité algébrique ou analytique du jeu, et toute réponse tapée par l'enfant, passent par **Giac**. Le codage en dur ne sert que de repli, tant que Giac se charge, et les essais le comparent au vrai Giac.

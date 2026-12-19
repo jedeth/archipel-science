@@ -22,7 +22,7 @@
 import { readFileSync, writeFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { parse } from "yaml";
-import { EPISODE } from "../../src/carte/episodes.js";
+import { EPISODE, LIGNES } from "../../src/carte/episodes.js";
 import { titresDuJeu, texteDesTitres, seanceDuJeu } from "../../src/lib/titres.js";
 // La séance (tranche E4) : ses compétences, leurs gabarits, les façons de répondre admises.
 import { COMPETENCES_DE_LA_SEANCE } from "../../src/seance/seance.js";
@@ -44,8 +44,8 @@ function cartesDeLaPlanche(nom) {
 
 const cartes = PLANCHES.flatMap(cartesDeLaPlanche);
 const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
-const titres = titresDuJeu(EPISODE, cartes, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES);
+const titres = titresDuJeu(EPISODE, cartes, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES, LIGNES);
 const FICHIER = fileURLToPath(new URL("../../../commun/titres-du-jeu.js", import.meta.url));
 
 writeFileSync(FICHIER, texteDesTitres(titres));
-console.log(`commun/titres-du-jeu.js : ${Object.keys(titres.etapes).length} étapes, ${Object.keys(titres.cartes).length} cartes, ${Object.keys(titres.seance).length} compétences de la séance, ${titres.revisables.length} cartes à réviser.`);
+console.log(`commun/titres-du-jeu.js : ${Object.keys(titres.etapes).length} étapes, ${Object.keys(titres.cartes).length} cartes, ${Object.keys(titres.seance).length} compétences de la séance, ${titres.revisables.length} cartes à réviser, ${Object.keys(titres.iles).length} îles.`);
