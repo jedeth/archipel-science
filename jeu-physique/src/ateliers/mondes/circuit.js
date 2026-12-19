@@ -64,6 +64,8 @@
               pointillés, et on cherche sur la courbe la température qui la donne.
 */
 import { ENCRE, ENCRE_DOUCE, CUIVRE, COURANT, COULEURS, nombre, dureeLisible, pointDuChemin, projeterSurLeChemin, longueurDuChemin, auCran, texteAuHalo } from "./commun.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DU_CIRCUIT } from "./travail-et-capteur.js";
 
 const MODES = ["boucle", "tension", "ohm", "facture", "joule", "citron", "noeuds", "mailles", "caracteristique", "etalonnage"];
 const REGLAGES = { boucle: ["lampes", "piles"], tension: ["lampes", "piles"], ohm: ["frein"], facture: ["appareil"], joule: ["filament"], citron: ["metaux"], noeuds: ["branche"], mailles: ["trio"], caracteristique: ["dipole", "bain"], etalonnage: ["milieu"] };
@@ -870,3 +872,6 @@ export const CIRCUIT = {
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
   regler: reglages, mesures, geometrie, ajuster, avancer, dessiner, etatDeDepart, positionDuCurseur,
 };
+
+// 19 décembre 2026, la première, P5 : le pont diviseur et ses capteurs (circuit11), dans travail-et-capteur.js.
+brancherLesModes(CIRCUIT, PAQUET_DU_CIRCUIT);

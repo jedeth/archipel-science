@@ -54,6 +54,9 @@ import * as circuit from "./iles/circuit.js";
 import * as circuitSuite from "./iles/circuit.suite.js";
 import * as aimant from "./iles/aimant.js";
 import * as aimantSuite from "./iles/aimant.suite.js";
+// L'île des charges (19 décembre 2026), la troisième de L'Étincelle.
+import * as charges from "./iles/charges.js";
+import * as chargesSuite from "./iles/charges.suite.js";
 import * as rayon from "./iles/rayon.js";
 import * as rayonSuite from "./iles/rayon.suite.js";
 import * as tambour from "./iles/tambour.js";
@@ -116,6 +119,7 @@ const FICHIERS = {
   chaud: [chaud, chaudSuite],
   circuit: [circuit, circuitSuite],
   aimant: [aimant, aimantSuite],
+  charges: [charges, chargesSuite],
   rayon: [rayon, rayonSuite],
   tambour: [tambour, tambourSuite],
   tri: [tri, triSuite],

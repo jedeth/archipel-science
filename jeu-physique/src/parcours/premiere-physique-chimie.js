@@ -61,8 +61,9 @@ export const PREMIERE_PHYSIQUE_CHIMIE = {
     {
       titre: "Les interactions fondamentales et la notion de champ",
       programme: "Mouvement et interactions : loi de Coulomb, champ électrique, champ de gravitation, champ magnétique",
-      etapes: ["ciel6", "aimant10", "aimant8"],
-      aCreer: [{ cle: "aimant13", notion: "loi-de-coulomb", titre: "La gravitation des charges" }, { cle: "ciel15", notion: "champ-de-gravitation", titre: "La pesanteur en chaque point" }],
+      // 19/12/2026 : le champ électrique est charges1 (ex-aimant10), et l'aCreer aimant13 (la loi de Coulomb) est l'étape charges2.
+      etapes: ["ciel6", "charges2", "charges1", "aimant8"],
+      aCreer: [{ cle: "ciel15", notion: "champ-de-gravitation", titre: "La pesanteur en chaque point" }],
       histoire: "1785 : Coulomb mesure la force entre deux boules chargées avec une balance de torsion, un fil de soie et un cadran gradué. La force décroît comme le carré de la distance, comme la gravitation de Newton, mais 10³⁶ fois plus forte entre deux protons. Un fil de soie contre une planète.",
       refs: ["Interstellar (le champ de gravitation de Gargantua : plus fort près, et la marée qui déchire)", "Le CERN (le champ magnétique de 8 teslas qui courbe les protons sur 27 km)"],
     },
@@ -134,7 +135,7 @@ export const PREMIERE_PHYSIQUE_CHIMIE = {
   routes: [
     { entre: ["chute6", "pente4"], phrase: "L'accélération est la pente de la vitesse : la chute se lit sur la courbe des pentes, dérivée deux fois." },
     { entre: ["douzaine9", "boite3"], phrase: "Le dosage par la couleur lit une concentration sur une droite d'étalonnage : résoudre f(x) = k, avec un spectrophotomètre." },
-    { entre: ["aimant10", "ciel6"], phrase: "Deux champs, une même loi en 1/d² : Coulomb a copié Newton, et le proton le dit 10³⁶ fois plus fort." },
+    { entre: ["charges1", "ciel6"], phrase: "Deux champs, une même loi en 1/d² : Coulomb a copié Newton, et le proton le dit 10³⁶ fois plus fort." },
     { entre: ["v1", "roue6"], phrase: "La vague qui revient et la grande roue qui tourne tracent la même sinusoïde." },
   ],
   // Les routes qui attendent une étape à créer : elles passent dans « routes » le jour où l'étape existe.

@@ -328,6 +328,22 @@ export const ILES_DE_L_OCEAN = [
     ],
   },
   {
+    // LES CHARGES (19 décembre 2026, PROCHAINE-TRANCHE.md, P5) : la troisième île de L'Étincelle, l'électrostatique. Une petite
+    // île de roche, trois étapes ; une tour comme un générateur d'étincelles.
+    cle: "charges",
+    region: "etincelle",
+    nom: "Les charges",
+    couleur: "#a87c00",
+    couleurDuTexte: "#7d5c00",
+    chemin: "*ddd*ggd*",
+    sol: "roche",
+    graine: 163,
+    arbres: ["rocher", "conifere"],
+    bosquet: 0.15,
+    collines: 0.1,
+    reperes: [],
+  },
+  {
     // LE RAYON : une île de sable clair. Un phare lance sa lumière au large, un observatoire
     // la recueille.
     cle: "rayon",
