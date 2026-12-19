@@ -27,6 +27,8 @@
 import { ENCRE, ENCRE_DOUCE, COULEURS, CUIVRE, nombre, auCran, texteAuHalo } from "./commun.js";
 import { relatif } from "./nombres.js";
 import { ecrire, glissiere, graduations, multiples } from "./fonctions.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DES_REELS } from "./algebre-et-hasard.js";
 
 const MODES = ["intervalle", "distance", "decimal", "familles", "evolution", "suite"];
 const REGLAGES = { intervalle: ["intervalle", "zoom"], distance: ["centre", "bande"], decimal: [], familles: [], evolution: ["montee"], suite: ["taux"] };
@@ -475,3 +477,6 @@ export const REELS = {
   // Changer d'intervalle, de centre, de hausse ou de taux efface les essais : ils ne valent plus rien.
   regler, mesures, geometrie, ajuster, etatDeDepart, avancer, refaire: ["intervalle", "centre", "montee", "taux"], dessiner,
 };
+
+// 19 décembre 2026, la première, P3 : la suite définie par récurrence (escaliers9), dans algebre-et-hasard.js.
+brancherLesModes(REELS, PAQUET_DES_REELS);

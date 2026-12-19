@@ -38,6 +38,8 @@
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, nombre, texteAuHalo, auCran } from "./commun.js";
 import { glissiere } from "./son.js";
+import { brancherLesModes } from "./commun.js";
+import { PAQUET_DE_LA_PENTE } from "./algebre-et-hasard.js";
 
 const MODES = ["loupe", "pentes", "signes", "boite", "crans"];
 const REGLAGES = { loupe: ["fx", "grossissement"], pentes: ["fx"], signes: ["fx"], boite: ["carton"], crans: ["planete"] };
@@ -297,3 +299,6 @@ export const PENTE = {
   // Au chargement de l'atelier (Atelier.svelte) : les dérivées par Giac, une fois, en arrière-plan.
   preparer: () => import("../../lib/giac.js").then(({ demanderAGiac }) => preparer(demanderAGiac)),
 };
+
+// 19 décembre 2026, la première, P3 : la courbe qui est sa propre pente (boule5), dans algebre-et-hasard.js.
+brancherLesModes(PENTE, PAQUET_DE_LA_PENTE);

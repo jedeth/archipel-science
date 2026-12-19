@@ -57,6 +57,8 @@ P2 = ["roue2", "roue3", "roue4", "roue5", "roue6", "roue7"]
 P4A = ["tableau11", "carbone2", "carbone3", "carbone4", "carbone5"]
 # Et les sept de P4b (18/12, 14 h 15) : la chimie, mesurer et transformer, « Lycée · première » aussi.
 P4B = ["douzaine7", "douzaine8", "douzaine10", "rouille6", "rouille7", "chou8", "vite7"]
+# Et les sept de P3 (19/12, sans brief) : l'algèbre et les probabilités, « Lycée · première » aussi.
+P3 = ["escaliers9", "boule5", "balance9", "tresor8", "tresor9", "des7", "des10"]
 
 # M4c : le plus petit texte d'une partie de la page, en pixels. Chaque élément visible qui porte
 # directement des lettres, hors des dessins (svg) : sa taille de police. Rend [corps, texte] du plus petit.
@@ -460,10 +462,10 @@ try:
             page.wait_for_timeout(1500)
             feuilles = page.locator("[data-planche=briques] .feuille")
             cases = feuilles.evaluate_all("(liste) => liste.map((f) => [f.dataset.face, [...f.querySelectorAll('.case-a6')].map((c) => c.dataset.etape)])")
-            # Quatre-vingt-trois briques depuis P4b : vingt et une feuilles de rectos, chacune suivie de sa feuille de
-            # versos (la dernière a trois briques et une case vide). Seules les briques sortent : jamais une ancienne carte.
-            verifier("quatre-vingt-trois briques : vingt et une feuilles, chaque recto suivi de son verso, quatre cases chacune",
-                     [c[0] for c in cases] == ["rectos", "versos"] * 21 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D + M4E + P1 + P2 + P4A + P4B), [c[0] for c in cases])
+            # Quatre-vingt-dix briques depuis P3 : vingt-trois feuilles de rectos, chacune suivie de sa feuille de
+            # versos (la dernière a deux briques et deux cases vides). Seules les briques sortent : jamais une ancienne carte.
+            verifier("quatre-vingt-dix briques : vingt-trois feuilles, chaque recto suivi de son verso, quatre cases chacune",
+                     [c[0] for c in cases] == ["rectos", "versos"] * 23 and all(len(c[1]) == 4 for c in cases) and sorted(e for c in cases[::2] for e in c[1] if e) == sorted(M4A + M4B + M4C + M4D + M4E + P1 + P2 + P3 + P4A + P4B), [c[0] for c in cases])
             verifier("les versos sont en miroir : les deux colonnes échangées, sur chaque feuille",
                      all(cases[i + 1][1] == [cases[i][1][1], cases[i][1][0], cases[i][1][3], cases[i][1][2]] for i in range(0, len(cases), 2)), cases[:2])
             verifier("la feuille a les proportions d'une page A4", abs(feuilles.first.evaluate("(e) => e.getBoundingClientRect().width / e.getBoundingClientRect().height") - 210 / 296) < 0.01)
@@ -720,7 +722,7 @@ try:
             contexte = nav.new_context(viewport={"width": largeur, "height": hauteur}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             page = contexte.new_page()
             page.on("pageerror", lambda e: erreurs.append("PAGE: " + str(e)[:300]))
-            for etape in M4A + M4B + M4C + M4D + M4E + P1 + P2 + P4A + P4B:
+            for etape in M4A + M4B + M4C + M4D + M4E + P1 + P2 + P3 + P4A + P4B:
                 page.goto(BASE + "#brique-" + etape)
                 page.reload()
                 # « La chimie au propre » (18/12) : carbone2, carbone3 et carbone5 montrent leurs molécules en volume
@@ -736,7 +738,7 @@ try:
                          and all(not t["coupe"] for t in recto["tenons"]), (recto["debordeMilieu"], verso["debordeDos"], [t["texte"] for t in recto["tenons"] if t["coupe"]]))
                 verifier(ecart + " : contraste 4,5 pour 1 sur les deux faces", recto["faibles"] == [] and verso["faibles"] == [], (recto["faibles"] + verso["faibles"])[:3])
                 verifier(ecart + " : le résumé et l'adresse sont là, en entier", page.locator("[data-brique=grande-recto] .resume").count() == 1
-                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and ("Lycée · première" if etape in P1 + P2 + P4A + P4B else "Lycée · seconde") in recto["texte"])
+                         and "Où ça sert aujourd'hui".upper() in verso["texte"].upper() and ("Lycée · première" if etape in P1 + P2 + P3 + P4A + P4B else "Lycée · seconde") in recto["texte"])
                 relief = page.locator("[data-brique=grande-recto] .face.recto").evaluate("""(f) => ({ tenons: f.querySelectorAll('.tranche.haut .tenon:not(.creux)').length,
                     creux: f.querySelectorAll('.tranche.bas .tenon.creux').length, nomsDuHaut: f.querySelectorAll('.tranche.haut .nom').length,
                     nomsDuBas: f.querySelectorAll('.tranche.bas .nom').length })""")

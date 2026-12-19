@@ -109,7 +109,8 @@ describe("les deux modes à l'atelier", () => {
   });
 
   it("les modes d'avant n'ont pas bougé", () => {
-    expect(HASARD.modes).toEqual(["evenements", "echantillons", "dispersion", "correlation"]);
+    // Le 19/12/2026, la première (P3) branche deux modes de plus au bout : portes et gains (algebre-et-hasard.js).
+    expect(HASARD.modes.slice(0, 4)).toEqual(["evenements", "echantillons", "dispersion", "correlation"]);
     expect(lire({ mode: "echantillons" }, 100).lignes[1]).toBe("fourchette 0,5 ± 0,1");
     expect(departDuCurseur({ mode: "echantillons" }, 10000)).toEqual({ x: 280, y: 252 });
     expect(lire({ mode: "evenements", evenement: 1 }, 5).lignes[0]).toBe("face 5 : pair non, plus de 4 oui");

@@ -19,6 +19,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseurDeLAlgebre } from "../../../ateliers/mondes/algebre-et-hasard.js";
 
 // ---- Le collège (14 décembre 2026) : boule2 à boule4 --------------------------------------
 // LES NOMBRES, tous recalculés : 100 € à 10 % par an font 110, 121, 133,10, 146,41, 161,05,
@@ -98,6 +99,17 @@ const LA_CAFEINE = {
     + [["100 %", 100], ["50 %", 50], ["25 %", 25]].map(([p, v]) => `<text class="petit" x="42" y="${yPart(v) + 4}" text-anchor="end">${p}</text>`).join("")
     + `<text class="petit doux" x="${xHeures(2.5)}" y="192" text-anchor="middle">5 h</text><text class="petit doux" x="${xHeures(7.5)}" y="192" text-anchor="middle">5 h</text>`,
 };
+
+// ---- L'atelier de la première (P3, 19 décembre 2026) ---------------------------------------------
+// Un mode d'algebre-et-hasard.js, branché sur le monde de l'île (src/ateliers/mondes/) ; le curseur part au
+// cran « cran » de la glissière du bas (departDuCurseurDeLAlgebre le place).
+function dansLAlgebre(monde, donnee, { cran = 0, nom, reglages, objectif, alt }) {
+  const { x, y } = departDuCurseurDeLAlgebre(donnee, cran);
+  const figure = { type: "atelier", monde, vue: [320, 280], [monde]: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -513,6 +525,87 @@ export const ETAPES = {
       { mot: "Une décroissance exponentielle", texte: "Une grandeur multipliée à chaque période par le même nombre plus petit que 1 : × 0,5 toutes les 5 heures, pour la caféine." },
       { mot: "La demi-vie", texte: "Le temps pour perdre la moitié. Il est toujours le même : de 100 % à 50 %, puis de 50 % à 25 %." },
       { mot: "Jamais tout à fait zéro", texte: "La moitié, le quart, le huitième… la courbe s'approche de zéro sans l'atteindre. Des pièces, elles, finissent par manquer : on ne coupe pas une pièce." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 5 (première, P3, 19 décembre 2026) : la fonction exponentielle, mode « propre » du monde de la pente.
+  boule5: {
+    accroche: [
+      "Imagine une courbe qui obéit à une seule règle : en chaque point, elle monte aussi fort qu'elle est haute.",
+      "Elle part de la hauteur 1, en x = 0. On la trace pas à pas, en suivant sa pente.",
+      "À quoi ressemble-t-elle ?",
+    ],
+    figure: dansLAlgebre("pente", { mode: "propre", vraie: 0 }, { nom: "l'abscisse x", alt: "Un repère : x de 0 à 2, la hauteur de 0 à 8. Un seul point, en x = 0 à la hauteur 1, et un petit trait violet qui montre sa pente." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Une droite : elle monte toujours de la même façon" },
+        { id: "b", texte: "Une courbe qui grimpe de plus en plus vite" },
+        { id: "c", texte: "Une courbe qui s'aplatit en montant" },
+      ],
+      bonne: "b",
+      relectures: {
+        a: "Elle monterait toujours de la même façon si sa pente restait 1. Mais la pente vaut la hauteur : en montant, la courbe devient plus raide, et plus raide encore. Elle grimpe de plus en plus vite.",
+        b: "Gagné. Plus elle est haute, plus elle grimpe ; et plus elle grimpe, plus elle est haute. En x = 1, elle vaut déjà e ≈ 2,72 ; en x = 2, plus de 7. C'est la fonction exponentielle.",
+        c: "Elle s'aplatirait si sa pente diminuait. Ici la pente vaut la hauteur, qui augmente : la courbe se redresse à mesure qu'elle monte, elle ne s'aplatit jamais.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Tracer pas à pas",
+        figure: dansLAlgebre("pente", { mode: "propre", vraie: 0 }, { nom: "l'abscisse x", alt: "Le repère, et le tracé qui avance avec le curseur, par pas de 1 : un segment droit par pas, de la pente de son point de départ." }),
+        texte: "Avance x. Au départ, hauteur 1, donc pente 1 : on avance d'un pas en montant de 1. On arrive à 2, la pente devient 2 : le pas suivant monte de 2. Avec des pas de 1, la courbe vaut 2 en x = 1, et 4 en x = 2.",
+      },
+      {
+        bouton: "Des pas plus fins",
+        figure: dansLAlgebre("pente", { mode: "propre", finesse: 1 }, { nom: "l'abscisse x", reglages: [{ cle: "finesse", nom: "Le pas" }], alt: "Le repère, la vraie courbe en pointillés gris, et le tracé pas à pas, avec un réglage du pas : 1, 0,5 ou 0,1." }),
+        texte: "Avec des pas de 0,5, on corrige la pente plus souvent : 2,25 en x = 1. Avec des pas de 0,1 : 2,59. Plus le pas est fin, plus on colle à la vraie courbe, en pointillés, dont la hauteur en 1 vaut e ≈ 2,718.",
+      },
+      {
+        bouton: "La règle",
+        figure: dansLAlgebre("pente", { mode: "propre", finesse: 10 }, { cran: 20, nom: "l'abscisse x", alt: "Le tracé par pas de 0,1, mené jusqu'en x = 2, collé à la vraie courbe en pointillés." }),
+        texte: "Cette courbe est celle de la fonction exponentielle, notée exp ou eˣ. Elle est égale à sa dérivée, exp′ = exp, et exp(0) = 1. Elle reste positive, et elle croît : sa pente, égale à sa hauteur, est toujours positive.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis le pas le plus fin, puis amène le tracé en x = 1 et lis sa hauteur.",
+        figure: dansLAlgebre("pente", { mode: "propre", finesse: 1 }, { nom: "l'abscisse x", reglages: [{ cle: "finesse", nom: "Le pas" }], objectif: { corps: "c", mode: "arreter", reglages: { finesse: 10 }, mesure: { cle: "x", min: 0.99, max: 1.01 } }, alt: "Le repère et le tracé pas à pas, avec le réglage du pas ; il s'ouvre sur le pas de 1." }),
+        reussi: "Oui : 2,59 avec des pas de 0,1, contre 2 avec des pas de 1. La vraie hauteur, celle des pas infiniment fins, est e ≈ 2,718.",
+        rate: "Choisis « pas de 0,1 » dans le réglage, puis avance x jusqu'à 1,0.",
+      },
+      {
+        type: "nombre",
+        consigne: "Trace la courbe avec des pas de 0,5, en partant de la hauteur 1 en x = 0. Quelle hauteur atteint-elle en x = 1 ?",
+        attendu: 2.25,
+        reussi: "Oui : de 1, on monte de 0,5 × 1 = 0,5, on est à 1,5 ; puis de 0,5 × 1,5 = 0,75 : 2,25. Chaque pas multiplie la hauteur par 1,5.",
+        rate: "Deux pas de 0,5. À chaque pas, monte de 0,5 fois la hauteur où tu es.",
+        indices: {
+          "1.5": "1,5, c'est la hauteur en x = 0,5. Encore un pas : la pente vaut 1,5, on monte de 0,5 × 1,5 = 0,75.",
+          "2": "2, c'est avec des pas de 1. Avec des pas de 0,5, on corrige la pente à mi-chemin : 1, puis 1,5, puis 2,25.",
+          "2.72": "e ≈ 2,72 est la vraie hauteur, celle des pas infiniment fins. Avec des pas de 0,5, on n'y est pas encore.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. La courbe vaut e ≈ 2,72 en x = 1. Un élève en déduit qu'elle vaut 2 × 2,72 ≈ 5,44 en x = 2. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : deux fois plus loin, deux fois plus haut" },
+          { id: "b", texte: "Non : elle vaut e × e ≈ 7,39" },
+          { id: "c", texte: "Non : elle vaut 2,72 + 1 = 3,72" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Deux fois plus haut, ce serait une droite. Ici la pente grandit avec la hauteur : de x = 1 à x = 2, la courbe refait le chemin de 0 à 1, en partant de 2,72 au lieu de 1. Elle multiplie encore par e : 7,39.",
+          b: "Oui. Entre 0 et 1, la hauteur est multipliée par e. Entre 1 et 2, encore par e : e² ≈ 7,39. L'exponentielle change les additions en multiplications : exp(a + b) = exp(a) × exp(b).",
+          c: "Ajouter 1 à chaque unité, ce serait monter avec une pente fixe. Ici la pente vaut la hauteur : entre 1 et 2, la hauteur est multipliée par e, comme entre 0 et 1. e² ≈ 7,39.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La fonction exponentielle", texte: "La seule fonction égale à sa dérivée qui vaut 1 en 0 : exp′ = exp et exp(0) = 1. On la note aussi eˣ." },
+      { mot: "Le nombre e", texte: "La hauteur de la courbe en x = 1 : e ≈ 2,718. Les tracés aux pas de plus en plus fins s'en approchent : 2, 2,25, 2,59…" },
+      { mot: "Pas à pas", texte: "Suivre la pente à petits pas pour tracer une courbe, c'est la méthode d'Euler. Plus le pas est fin, plus le tracé est juste." },
     ],
   },
 };

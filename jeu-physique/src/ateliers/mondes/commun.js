@@ -100,3 +100,30 @@ export function suiteAuHasard(graine) {
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;       // 4 294 967 296 = 2³² : un nombre de [0 ; 1[
   };
 }
+
+/**
+ * Branche des modes de plus sur un monde qui existe (19 décembre 2026, la première, P3) : le monde
+ * « hote » garde son nom, ses modes et son dessin ; « paquet » apporte ses modes, avec leurs réglages,
+ * leurs nombres, leurs mesures et leur dessin. Chaque fonction du monde regarde le mode : un mode du
+ * paquet va au paquet, les autres vont au monde, comme avant. Le monde est changé SUR PLACE (le même
+ * objet, que MONDES_A_CURSEUR range), et rendu.
+ * paquet : { modes, reglages, defauts, bornes, valeurs, mesurables, regler, mesures, geometrie, ajuster,
+ *            dessiner, refaire? } ; ses modes n'ont pas d'état, ne vivent pas seuls et suivent la glissière.
+ */
+export function brancherLesModes(hote, paquet) {
+  const duPaquet = (mode) => paquet.modes.includes(mode);
+  const avant = { ...hote };
+  hote.modes = [...avant.modes, ...paquet.modes];
+  for (const cle of ["reglages", "defauts", "bornes", "valeurs", "mesurables"]) hote[cle] = { ...avant[cle], ...paquet[cle] };
+  hote.regler = (params, choisis) => (duPaquet(params.mode) ? paquet.regler(params, choisis) : avant.regler(params, choisis));
+  hote.mesures = (r, mode, s, etat) => (duPaquet(mode) ? paquet.mesures(r, mode, s, etat) : avant.mesures(r, mode, s, etat));
+  hote.geometrie = (r, mode) => (duPaquet(mode) ? paquet.geometrie(r, mode) : avant.geometrie(r, mode));
+  hote.ajuster = (r, mode, s) => (duPaquet(mode) ? paquet.ajuster(r, mode, s) : avant.ajuster ? avant.ajuster(r, mode, s) : s);
+  hote.dessiner = (ctx, g, m, o) => (duPaquet(o.mode) ? paquet.dessiner(ctx, g, m, o) : avant.dessiner(ctx, g, m, o));
+  if (avant.etatDeDepart) hote.etatDeDepart = (r, mode) => (duPaquet(mode) ? {} : avant.etatDeDepart(r, mode));
+  if (avant.avancer) hote.avancer = (etat, dt, contexte) => (duPaquet(contexte.mode) ? undefined : avant.avancer(etat, dt, contexte));
+  if (avant.positionDuCurseur) hote.positionDuCurseur = (g, s, mode) => (duPaquet(mode) ? undefined : avant.positionDuCurseur(g, s, mode));
+  if (avant.avecVolume) hote.avecVolume = (mode) => !duPaquet(mode) && avant.avecVolume(mode);
+  if (paquet.refaire) hote.refaire = [...(avant.refaire ?? []), ...paquet.refaire];
+  return hote;
+}

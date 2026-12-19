@@ -24,6 +24,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseurDeLAlgebre } from "../../../ateliers/mondes/algebre-et-hasard.js";
 import { departDuCurseur as departDesFaces } from "../../../ateliers/mondes/hasard.js";
 
 // L'ATELIER DU HASARD (la seconde) : les six faces et les deux événements, la glissière des faces.
@@ -219,6 +220,17 @@ function sacDeTroisCouleurs(alt) {
     alt,
     svg: `<path class="q" d="M104 48L94 24Q150 38 206 24L196 48Z"/><path class="q" d="M104 48Q70 98 88 140Q150 154 212 140Q230 98 196 48Z"/><path class="t" d="M104 48Q150 58 196 48"/>` + billes,
   };
+}
+
+// ---- L'atelier de la première (P3, 19 décembre 2026) ---------------------------------------------
+// Un mode d'algebre-et-hasard.js, branché sur le monde de l'île (src/ateliers/mondes/) ; le curseur part au
+// cran « cran » de la glissière du bas (departDuCurseurDeLAlgebre le place).
+function dansLAlgebre(monde, donnee, { cran = 0, nom, reglages, objectif, alt }) {
+  const { x, y } = departDuCurseurDeLAlgebre(donnee, cran);
+  const figure = { type: "atelier", monde, vue: [320, 280], [monde]: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
 }
 
 export const ETAPES = {
@@ -991,6 +1003,182 @@ export const ETAPES = {
       { mot: "L'événement contraire", texte: "Il se produit exactement quand l'événement ne se produit pas. Gagner un lot et perdre sont contraires : à chaque tour, l'un des deux, jamais les deux." },
       { mot: "1 moins", texte: "La probabilité du contraire vaut 1 moins celle de l'événement : perdre ⅜, gagner 1 − ⅜ = ⅝. Souvent, compter le contraire est plus court." },
       { mot: "Tout le reste", texte: "Le contraire de « rouge » n'est pas « bleue » : c'est tout ce qui n'est pas rouge, ici « bleue ou verte »." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 7 (première, P3, 19 décembre 2026) : les probabilités conditionnelles, mode « portes » du monde du hasard.
+  des7: {
+    accroche: [
+      "Trois portes fermées : un trésor derrière l'une, rien derrière les deux autres. Tu en choisis une.",
+      "Le meneur du jeu, qui sait tout, ouvre une des deux autres : vide. Il te propose de changer.",
+      "Tu gardes ta porte ou tu changes ?",
+    ],
+    figure: dansLAlgebre("hasard", { mode: "portes" }, { nom: "les parties", alt: "Trois portes fermées, en haut à gauche. Dessous, un repère vide pour la fréquence des parties gagnées." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Je change : je gagne alors deux fois sur trois" },
+        { id: "b", texte: "C'est pareil : il reste deux portes, une chance sur deux" },
+        { id: "c", texte: "Je garde : le meneur cherche à me piéger" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Ta première porte a une chance sur trois d'être la bonne, et l'ouverture n'y change rien. Dans les deux autres cas, le trésor est derrière la porte restante : changer gagne avec la probabilité ⅔.",
+        b: "Deux portes, mais pas deux chances égales. Ta porte avait ⅓, et le meneur ouvre toujours une porte vide : il ne t'apprend rien sur la tienne. Les ⅔ des deux autres portes se reportent sur celle qui reste.",
+        c: "Le meneur n'a pas le choix : il ouvre toujours une porte vide, qui n'est pas la tienne. Garder gagne une fois sur trois, quand ton premier choix était bon. Changer gagne les deux autres fois : ⅔.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Jouer en gardant",
+        figure: dansLAlgebre("hasard", { mode: "portes" }, { nom: "les parties", alt: "Les trois portes de la dernière partie jouée, et la courbe de la fréquence des parties gagnées en gardant sa porte, de 0 à 300 parties." }),
+        texte: "Avance le nombre de parties : le jeu les joue toutes en gardant la première porte. La fréquence des parties gagnées se rapproche de ⅓ : 33 sur 100, 100 sur 300. Garder, c'est gagner seulement quand le premier choix était bon.",
+      },
+      {
+        bouton: "Jouer en changeant",
+        figure: dansLAlgebre("hasard", { mode: "portes", strategie: 1 }, { nom: "les parties", reglages: [{ cle: "strategie", nom: "Ma façon", valeurs: [{ nom: "je change", valeur: 1 }, { nom: "je garde", valeur: 0 }] }], alt: "Les mêmes parties, avec un réglage : je change ou je garde. La courbe de la fréquence des parties gagnées." }),
+        texte: "Les mêmes parties, en changeant de porte : 67 sur 100, 200 sur 300. Chaque partie perdue en gardant est gagnée en changeant, et inversement. Les deux fréquences font 1 à elles deux.",
+      },
+      {
+        bouton: "L'arbre",
+        figure: {
+          type: "dessin",
+          vue: [320, 190],
+          alt: "Un arbre lu de gauche à droite. Premier choix bon, ⅓ : changer perd. Premier choix mauvais, ⅔ : changer gagne. Le chemin du mauvais choix est en rouge.",
+          svg: '<path class="t" d="M40 95L130 45"/><path class="t t-rouge epais" d="M40 95L130 145"/><path class="t" d="M150 45H220"/><path class="t t-rouge epais" d="M150 145H220"/>'
+            + '<circle class="e" cx="40" cy="95" r="5"/>'
+            + '<text class="petit" x="70" y="58">⅓</text><text class="petit rouge gras" x="70" y="140">⅔</text>'
+            + '<text class="petit gras" x="140" y="38" text-anchor="middle">bon</text><text class="petit gras rouge" x="140" y="168" text-anchor="middle">mauvais</text>'
+            + '<text class="petit" x="230" y="50">changer : perdu</text><text class="petit rouge gras" x="230" y="150">changer : gagné</text>'
+            + '<text class="petit doux" x="185" y="38" text-anchor="middle">1</text><text class="petit doux" x="185" y="138" text-anchor="middle">1</text>',
+        },
+        texte: "Sachant que ton premier choix est le bon (⅓), changer perd. Sachant qu'il est mauvais (⅔), le meneur ouvre la seule porte vide qui reste, et changer gagne. P(gagner en changeant) = ⅔ × 1 = ⅔.",
+      },
+    ],
+    aRefaire: "Joue avec trois cartes, dont un as, et quelqu'un qui fait le meneur : il regarde les cartes et retourne toujours une carte perdante. Fais vingt parties en gardant, vingt en changeant, et compte les as gagnés.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "En changeant de porte, joue au moins 200 parties, et lis la fréquence des parties gagnées.",
+        figure: dansLAlgebre("hasard", { mode: "portes" }, { nom: "les parties", reglages: [{ cle: "strategie", nom: "Ma façon" }], objectif: { corps: "c", reglages: { strategie: 1 }, mesure: { cle: "parties", min: 200 } }, alt: "Les portes et la courbe des fréquences, avec le réglage je garde ou je change ; il s'ouvre sur je garde." }),
+        reussi: "Oui : environ 0,66. Sur un grand nombre de parties, la fréquence se rapproche de la probabilité, ⅔. Une seule partie, elle, se gagne ou se perd.",
+        rate: "Choisis « je change » dans le réglage, puis avance le nombre de parties jusqu'à 200 au moins.",
+      },
+      {
+        type: "nombre",
+        consigne: "Un test repère une maladie chez 90 % des malades. Une personne sur 100 est malade. Sur 1 000 personnes, combien sont malades et testées positives ?",
+        attendu: 9,
+        reussi: "Oui : 1 000 × 0,01 = 10 malades, et 90 % d'entre eux, 9, sont positifs. P(malade et positif) = P(malade) × P(positif sachant malade) = 0,01 × 0,9.",
+        rate: "Prends d'abord les malades parmi les 1 000, puis 90 % d'entre eux : on multiplie le long des branches de l'arbre.",
+        indices: {
+          "10": "10, ce sont tous les malades. Le test n'en repère que 90 % : 0,9 × 10.",
+          "900": "900, c'est 90 % des 1 000 personnes. Il faut d'abord garder les malades, 10, puis 90 % d'entre eux.",
+          "90": "Les malades sont 1 sur 100 parmi 1 000 : 10, pas 100. Et 90 % de 10 font 9.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Ce test est aussi positif chez 5 % des bien portants. Ton test est positif. Un ami dit : « Il repère 90 % des malades, donc tu es malade à 90 %. » A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : le test est fiable à 90 %" },
+          { id: "b", texte: "Non : parmi les positifs, la plupart sont bien portants" },
+          { id: "c", texte: "Non : c'est 5 %, la part des faux positifs" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "90 %, c'est P(positif sachant malade). La question est l'inverse : P(malade sachant positif). Sur 1 000 personnes : 9 malades positifs, mais près de 50 bien portants positifs aussi. Seuls 9 positifs sur 58 sont malades.",
+          b: "Oui. Sur 1 000 personnes : 10 malades, dont 9 positifs ; 990 bien portants, dont 5 %, près de 50, positifs. Sur environ 58 positifs, 9 sont malades : P(malade sachant positif) ≈ 0,15.",
+          c: "5 %, c'est P(positif sachant bien portant). On cherche P(malade sachant positif) : sur 1 000 personnes, environ 58 positifs, dont 9 malades. Un peu plus de 15 %.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Sachant que", texte: "P(B sachant A) : on ne regarde plus que les cas où A est arrivé. Sachant que le premier choix était mauvais, changer gagne à coup sûr." },
+      { mot: "Multiplier le long des branches", texte: "P(A et B) = P(A) × P(B sachant A). Mauvais premier choix, ⅔, puis gagner en changeant, 1 : ⅔." },
+      { mot: "Ne pas retourner", texte: "P(positif sachant malade) n'est pas P(malade sachant positif). La seconde dépend aussi de la part des malades." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 10 (première, P3, 19 décembre 2026) : l'espérance et l'écart-type, mode « gains » du monde du hasard.
+  des10: {
+    accroche: [
+      "À la fête foraine, tu paies 1 € pour lancer un dé. Si le 6 sort, on te donne 5 €. Sinon, rien.",
+      "Une partie, c'est de la chance.",
+      "Mais après mille parties, qui s'est enrichi : toi ou le forain ?",
+    ],
+    figure: dansLAlgebre("hasard", { mode: "gains", prevue: 0 }, { nom: "les parties", alt: "Un repère : en bas, le nombre de parties jusqu'à 1 000 ; en hauteur, ton gain total, de −250 € à +250 €. Rien n'est encore joué." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Le forain : tu perds en moyenne 17 centimes par partie" },
+        { id: "b", texte: "Toi : un 6 rapporte 5 €, bien plus que la mise" },
+        { id: "c", texte: "Personne : c'est le hasard, tout s'équilibre" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. Ton gain d'une partie vaut +4 € avec ⅙ et −1 € avec ⅚. En moyenne : 4 × ⅙ − 1 × ⅚ = −⅙ € ≈ −0,17 €. C'est l'espérance de ton gain. Sur mille parties, environ 167 € pour le forain.",
+        b: "Le 6 rapporte 5 €, mais tu as déjà payé 1 € : ton gain est de 4 €, une fois sur six seulement. Les cinq autres fois, tu perds 1 €. En moyenne : 4 × ⅙ − 1 × ⅚ ≈ −0,17 € par partie.",
+        c: "Le hasard ne s'équilibre pas en ta faveur : il suit les probabilités. Gagner 4 € une fois sur six, perdre 1 € cinq fois sur six : −⅙ € par partie en moyenne. Sur mille parties, environ −167 €.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Jouer mille parties",
+        figure: dansLAlgebre("hasard", { mode: "gains" }, { nom: "les parties", alt: "La courbe du gain total, partie après partie, et la droite violette de l'espérance, n fois −⅙ €." }),
+        texte: "Avance le nombre de parties. Au début, ton gain saute dans tous les sens : un 6, et il remonte. Puis il suit la droite violette, n fois l'espérance : après mille parties, −160 €, tout près des −167 € prévus.",
+      },
+      {
+        bouton: "Changer le lot",
+        figure: dansLAlgebre("hasard", { mode: "gains", lot: 5 }, { nom: "les parties", reglages: [{ cle: "lot", nom: "Le lot" }], alt: "La courbe du gain et la droite de l'espérance, avec un réglage du lot : 5, 6 ou 7 €." }),
+        texte: "Avec un lot de 6 €, l'espérance vaut 5 × ⅙ − 1 × ⅚ = 0 : le jeu est équitable. Avec 7 €, elle devient +⅙ € : c'est toi qui gagnes à la longue. Le forain choisit le lot pour que l'espérance reste négative pour toi.",
+      },
+      {
+        bouton: "L'écart-type",
+        figure: dansLAlgebre("hasard", { mode: "gains" }, { cran: 50, nom: "les parties", alt: "Mille parties jouées avec le lot de 5 € : la courbe du gain a fini près de la droite de l'espérance." }),
+        texte: "L'espérance dit la moyenne ; l'écart-type dit de combien chaque partie s'en écarte. Ici σ ≈ 1,86 €, bien plus que 0,17 €. Une partie ne dit presque rien ; mille parties disent tout.",
+      },
+    ],
+    aRefaire: "Avec un dé et des haricots secs pour pièces : paie un haricot par lancer, reçois-en cinq quand le 6 sort. Joue cinquante parties et compte ce qui te reste. Recommence en recevant six haricots pour le 6.",
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Trouve le lot qui rend le jeu équitable : une espérance de gain nulle.",
+        figure: dansLAlgebre("hasard", { mode: "gains" }, { nom: "les parties", reglages: [{ cle: "lot", nom: "Le lot" }], objectif: { corps: "c", mesure: { cle: "esperance", min: -0.001, max: 0.001 } }, alt: "La courbe du gain et la droite de l'espérance, avec le réglage du lot ; il s'ouvre sur 5 €." }),
+        reussi: "Oui : avec un lot de 6 €, 5 × ⅙ − 1 × ⅚ = 0. À la longue, ni toi ni le forain ne gagnez : la courbe hésite autour de zéro.",
+        rate: "Essaie les trois lots et lis l'espérance du compteur : elle doit valoir 0.",
+      },
+      {
+        type: "nombre",
+        consigne: "À un jeu, tu gagnes 10 € avec la probabilité 0,2, et tu perds 2 € sinon. Calcule l'espérance de ton gain.",
+        attendu: 0.4,
+        unite: "€",
+        reussi: "Oui : 10 × 0,2 + (−2) × 0,8 = 2 − 1,6 = 0,4 €. Jeu favorable : en moyenne, 40 centimes gagnés par partie.",
+        rate: "Multiplie chaque gain par sa probabilité, la perte comptée en négatif, puis ajoute.",
+        indices: {
+          "2": "2, c'est 10 × 0,2 seulement : il faut retirer ce qu'on perd, 2 × 0,8 = 1,6.",
+          "8": "10 − 2 = 8 oublie les probabilités : chaque gain se pèse par sa chance.",
+          "3.6": "2 + 1,6 ajoute la perte au lieu de la retirer : 2 − 1,6.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Le jeu au lot de 5 € a une espérance de −0,17 €. Un joueur se dit : « Je ne joue qu'une partie, donc je perdrai 17 centimes. » A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : l'espérance dit ce qu'on perd" },
+          { id: "b", texte: "Non : en une partie, il gagne 4 € ou perd 1 €" },
+          { id: "c", texte: "Non : il perdra 1 €, puisque le 6 est rare" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "−0,17 € n'arrive jamais en une partie : le gain vaut +4 € ou −1 €. L'espérance est la moyenne sur un grand nombre de parties, pas le résultat d'une seule.",
+          b: "Oui. Une partie donne +4 € ou −1 €, jamais −0,17 €. L'espérance est ce que le gain moyen devient sur un grand nombre de parties. L'écart-type, 1,86 €, dit qu'une partie s'en écarte beaucoup.",
+          c: "Le plus probable, oui, c'est −1 € (⅚). Mais il peut aussi gagner 4 €. Ni l'un ni l'autre ne vaut −0,17 € : l'espérance est une moyenne sur beaucoup de parties.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'espérance", texte: "La moyenne des gains, chacun pesé par sa probabilité : E(X) = x₁p₁ + x₂p₂ + … Sur beaucoup de parties, le gain moyen s'en approche." },
+      { mot: "Équitable", texte: "Un jeu est équitable quand l'espérance du gain vaut 0. Négative, il ruine le joueur à la longue ; positive, l'organisateur." },
+      { mot: "La variance et l'écart-type", texte: "V(X) = E((X − E(X))²) mesure la dispersion ; l'écart-type est σ = √V. Ici 1,86 € : une partie s'écarte beaucoup de la moyenne." },
     ],
   },
 };

@@ -16,6 +16,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseurDeLAlgebre } from "../../../ateliers/mondes/algebre-et-hasard.js";
 
 // Arrondit une coordonnée au dixième, pour des dessins courts à relire.
 const arrondi = (x) => Math.round(x * 10) / 10;
@@ -97,6 +98,17 @@ function etangs(jours, alt) {
     if (jour.dit) svg += `<text class="petit doux" x="${x + largeur / 2}" y="114" text-anchor="middle">${jour.dit}</text>`;
   });
   return { type: "dessin", vue: [320, 124], alt, svg };
+}
+
+// ---- L'atelier de la première (P3, 19 décembre 2026) ---------------------------------------------
+// Un mode d'algebre-et-hasard.js, branché sur le monde de l'île (src/ateliers/mondes/) ; le curseur part au
+// cran « cran » de la glissière du bas (departDuCurseurDeLAlgebre le place).
+function dansLAlgebre(monde, donnee, { cran = 0, nom, reglages, objectif, alt }) {
+  const { x, y } = departDuCurseurDeLAlgebre(donnee, cran);
+  const figure = { type: "atelier", monde, vue: [320, 280], [monde]: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
 }
 
 export const ETAPES = {
@@ -661,6 +673,87 @@ export const ETAPES = {
       { mot: "Une suite géométrique", texte: "Une suite où l'on passe d'un terme au suivant en multipliant toujours par le même nombre : 3, 6, 12, 24. Toujours le même zoom." },
       { mot: "La raison", texte: "Le nombre par lequel on multiplie : 2 pour 3, 6, 12, 24 ; 1,5 pour la photocopieuse à 150 %." },
       { mot: "Le terme de rang n", texte: "Le premier terme multiplié n fois par la raison : uₙ = u₀ × qⁿ. Pour la feuille pliée n fois : 0,1 × 2ⁿ mm." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 9 (première, P3, 19 décembre 2026) : la suite définie par récurrence, mode « marches » du monde des réels.
+  escaliers9: {
+    accroche: [
+      "Une seule recette pour fabriquer la marche suivante : coupe le nombre en deux, puis ajoute 3.",
+      "Pars de 100 et applique-la vingt fois. Recommence en partant de 0.",
+      "Où ces deux escaliers t'emmènent-ils ?",
+    ],
+    figure: dansLAlgebre("reels", { mode: "marches" }, { nom: "le rang n", alt: "Un repère : en bas, le rang n de 0 à 20 ; en hauteur, les termes. Le premier, 100, est posé. Une ligne violette marque la hauteur 6." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "Vers 6, tous les deux : l'un descend, l'autre monte" },
+        { id: "b", texte: "Le premier tombe vers 0, le second reste à 0" },
+        { id: "c", texte: "Ils montent sans fin : on ajoute 3 à chaque fois" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. De 100 : 53, 29,5, 17,75… De 0 : 3, 4,5, 5,25… Les deux s'approchent de 6, le seul nombre que la recette ne change pas : 6 ÷ 2 + 3 = 6.",
+        b: "Couper en deux ferait tomber vers 0, mais on ajoute 3 à chaque marche. De 0, on passe à 3, puis 4,5, puis 5,25 : l'escalier monte. Les deux s'approchent de 6, que la recette laisse en place.",
+        c: "On ajoute 3, mais après avoir coupé en deux : au-dessus de 6, on perd plus qu'on ne gagne. De 100 : 53, 29,5, 17,75… Les deux escaliers s'approchent de 6 sans jamais l'atteindre.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Monter l'escalier",
+        figure: dansLAlgebre("reels", { mode: "marches", premier: 100 }, { nom: "le rang n", reglages: [{ cle: "premier", nom: "Le départ" }], alt: "Le repère des termes, avec un réglage du premier terme : 100, 0 ou 6. Chaque cran du curseur ajoute une marche." }),
+        texte: "Avance le rang n : chaque terme se calcule avec le précédent, uₙ₊₁ = uₙ ÷ 2 + 3. C'est une suite définie par récurrence : pour connaître u₁₀, il faut passer par u₉. Change le départ : de 6, l'escalier reste à plat.",
+      },
+      {
+        bouton: "Le point fixe",
+        figure: dansLAlgebre("reels", { mode: "marches" }, { cran: 14, nom: "le rang n", alt: "L'escalier parti de 100, monté jusqu'au rang 14 : les marches se tassent contre la ligne violette du 6." }),
+        texte: "Pourquoi 6 ? C'est le nombre que la recette laisse tel quel : ℓ = ℓ ÷ 2 + 3 donne ℓ = 6. Et l'écart à 6 est coupé en deux à chaque marche : 94, 47, 23,5… Au rang 14, il passe sous 0,01.",
+      },
+      {
+        bouton: "Changer de recette",
+        figure: dansLAlgebre("reels", { mode: "marches", recette: 1 }, { nom: "le rang n", reglages: [{ cle: "recette", nom: "La recette" }], alt: "Le repère des termes, avec un réglage de la recette : u ÷ 2 + 3, 2u − 6 ou 9 − u ÷ 2. Toutes les trois laissent 6 en place." }),
+        texte: "Trois recettes, toutes avec 6 pour point fixe. 2u − 6 s'en éloigne : de 100, on passe à 194, puis 382. 9 − u ÷ 2 y va en sautant d'un côté à l'autre. Un point fixe ne suffit pas : il faut que la recette rapproche.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Pars de 100 avec la recette uₙ₊₁ = uₙ ÷ 2 + 3, et avance jusqu'à un terme à moins de 0,01 de 6.",
+        figure: dansLAlgebre("reels", { mode: "marches" }, { nom: "le rang n", objectif: { corps: "c", mode: "arreter", mesure: { cle: "ecart", max: 0.01 } }, alt: "L'escalier de la recette u ÷ 2 + 3, parti de 100, au rang 0." }),
+        reussi: "Oui : u₁₄ ≈ 6,0057. L'écart, 94 au départ, est divisé par deux à chaque marche : 94 ÷ 2¹⁴ ≈ 0,006. Au rang 13, il valait encore 0,011.",
+        rate: "Avance le rang n jusqu'à ce que l'écart à 6, écrit par le compteur, passe sous 0,01.",
+      },
+      {
+        type: "nombre",
+        consigne: "Avec la recette uₙ₊₁ = 2uₙ − 6 et u₀ = 7, calcule u₃.",
+        attendu: 14,
+        reussi: "Oui : u₁ = 2 × 7 − 6 = 8, u₂ = 10, u₃ = 14. L'écart à 6 double à chaque marche : 1, 2, 4, 8. Cet escalier-là s'éloigne de son point fixe.",
+        rate: "Applique la recette trois fois de suite, en partant de 7 : u₁ = 2 × 7 − 6, puis u₂ avec u₁, puis u₃ avec u₂.",
+        indices: {
+          "8": "8, c'est u₁. Encore deux marches : u₂ = 2 × 8 − 6 = 10, puis u₃.",
+          "10": "10, c'est u₂. Encore une marche : u₃ = 2 × 10 − 6.",
+          "50": "Tu as multiplié trois fois par 2 et retiré 6 une seule fois : la recette retire 6 à chaque marche.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève lit uₙ₊₁ = uₙ ÷ 2 + 3, avec u₀ = 100, et calcule u₂₀ = 20 ÷ 2 + 3 = 13. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : on remplace n par 20" },
+          { id: "b", texte: "Non : la recette part du terme d'avant, pas du rang" },
+          { id: "c", texte: "Non : il fallait calculer 19 ÷ 2 + 3" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "La recette ne prend pas le rang, elle prend le terme d'avant : u₂₀ = u₁₉ ÷ 2 + 3. Il faut monter les vingt marches depuis u₀ = 100, et on arrive tout près de 6, pas à 13.",
+          b: "Oui. Dans uₙ₊₁ = uₙ ÷ 2 + 3, on divise le terme uₙ, pas le rang n. On monte les marches une à une depuis 100 : u₂₀ ≈ 6,0001.",
+          c: "19 ÷ 2 + 3 confond encore le rang et le terme. La recette prend u₁₉, le terme d'avant, qui vaut environ 6,0002 : u₂₀ ≈ 6,0001.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "La suite par récurrence", texte: "Chaque terme se fabrique avec le précédent : uₙ₊₁ = f(uₙ), à partir d'un premier terme u₀. Pour aller loin, on monte les marches une à une." },
+      { mot: "Le point fixe", texte: "Le nombre que la recette ne change pas : f(ℓ) = ℓ. Pour u ÷ 2 + 3, c'est 6. Si l'escalier converge, c'est vers un point fixe." },
+      { mot: "Rapprocher ou éloigner", texte: "u ÷ 2 + 3 divise l'écart à 6 par deux, 2u − 6 le double. Le même point fixe, deux destins." },
     ],
   },
 };

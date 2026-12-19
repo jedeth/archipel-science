@@ -3,8 +3,6 @@
   Les étapes du collège et du lycée, encore en construction : seulement leur résumé.
 */
 export const RESUMES = {
-  // Étape 5, « La courbe qui est sa propre pente »
-  boule5: "Imagine une courbe qui obéit à une seule règle : en chaque point, elle monte exactement aussi fort qu'elle est haute. Plus elle est haute, plus elle grimpe. Pars de la hauteur 1 et trace-la pas à pas : à quoi ressemble-t-elle ?",
   // Étape 6, « Le nombre 2,718… »
   boule6: "Une banque de rêve double ton euro en un an. Elle te propose aussi 50 % tous les six mois, ou un tout petit pourcentage chaque jour, chaque seconde. En découpant toujours plus fin, ta fortune grimpe-t-elle sans limite ?",
   // Étape 7, « Compter les zéros, version luxe »

@@ -30,6 +30,7 @@
   Ce fichier ne contient que des données : des textes, des nombres, des listes.
   contenus.test.js relit chaque fiche.
 */
+import { departDuCurseurDeLAlgebre } from "../../../ateliers/mondes/algebre-et-hasard.js";
 import { departDuCurseur as departDansLeRepere } from "../../../ateliers/mondes/repere.js";
 
 // L'ATELIER DU REPÈRE (la seconde, et le collège depuis le 14 décembre 2026) : une figure « atelier »
@@ -209,6 +210,17 @@ const LA_LONGITUDE = (() => {
     svg: svg + '<text class="petit bleu gras" x="166" y="194">Greenwich, 0°</text><text class="petit doux" x="246" y="104">est</text><text class="petit doux" x="74" y="104" text-anchor="end">ouest</text>',
   };
 })();
+
+// ---- L'atelier de la première (P3, 19 décembre 2026) ---------------------------------------------
+// Un mode d'algebre-et-hasard.js, branché sur le monde de l'île (src/ateliers/mondes/) ; le curseur part au
+// cran « cran » de la glissière du bas (departDuCurseurDeLAlgebre le place).
+function dansLAlgebre(monde, donnee, { cran = 0, nom, reglages, objectif, alt }) {
+  const { x, y } = departDuCurseurDeLAlgebre(donnee, cran);
+  const figure = { type: "atelier", monde, vue: [320, 280], [monde]: donnee, corps: [{ id: "c", forme: "disque", x, y, r: 11, classe: "p", nom }], alt };
+  if (reglages !== undefined) figure.reglages = reglages;
+  if (objectif !== undefined) figure.objectif = objectif;
+  return figure;
+}
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -1116,6 +1128,168 @@ export const ETAPES = {
       { mot: "Le déterminant", texte: "Pour u (a ; b) et v (c ; d), le nombre ad − bc. On le note det(u, v)." },
       { mot: "L'aire du parallélogramme", texte: "La valeur absolue du déterminant, en carreaux d'un repère orthonormé." },
       { mot: "Le test de colinéarité", texte: "u et v sont colinéaires exactement quand det(u, v) = 0 : le parallélogramme s'écrase." },
+    ],
+  },
+  // -------------------------------------------------------------------------------------
+  // Étape 8 (première, P3, 19 décembre 2026) : le produit scalaire, mode « scalaire » du monde du repère.
+  tresor8: {
+    accroche: [
+      "Deux flèches partent du même point : u = (2 ; 1) et v = (−1 ; 2).",
+      "Tu n'as ni équerre ni rapporteur, seulement leurs coordonnées.",
+      "Comment savoir si elles font un angle droit ?",
+    ],
+    figure: dansLAlgebre("repere", { mode: "scalaire" }, { nom: "la pointe de v", alt: "Un quadrillage. La flèche u = (2 ; 1) part de l'origine, à la couleur de l'île ; la flèche v, noire, part du même point vers (−4 ; 2)." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "On calcule 2 × (−1) + 1 × 2 : zéro, l'angle est droit" },
+        { id: "b", texte: "On ne peut pas : il faut mesurer l'angle" },
+        { id: "c", texte: "On regarde si les deux flèches ont la même longueur" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. xx′ + yy′ = 2 × (−1) + 1 × 2 = 0 : c'est le produit scalaire u · v, et il est nul exactement quand les flèches sont perpendiculaires. Un calcul remplace l'équerre.",
+        b: "Les coordonnées suffisent. Le produit scalaire u · v = xx′ + yy′ vaut ici 2 × (−1) + 1 × 2 = 0 : nul, l'angle est droit. C'est l'équerre invisible.",
+        c: "Ici les deux longueurs valent √5, mais c'est un hasard : deux flèches de même longueur peuvent faire n'importe quel angle. Le test est xx′ + yy′ = 0 : 2 × (−1) + 1 × 2 = 0, droit.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener v",
+        figure: dansLAlgebre("repere", { mode: "scalaire" }, { nom: "la pointe de v", alt: "Le quadrillage, u fixe, et la pointe de v = (x ; 2) qu'on promène de x = −4 à 4. Le compteur écrit u · v et l'angle." }),
+        texte: "Promène la pointe de v = (x ; 2). Le compteur calcule u · v = 2 × x + 1 × 2. Positif, l'angle est aigu ; négatif, il est obtus ; nul, en v = (−1 ; 2), il est droit, et l'équerre apparaît.",
+      },
+      {
+        bouton: "L'ombre de v",
+        figure: dansLAlgebre("repere", { mode: "scalaire" }, { cran: 5, nom: "la pointe de v", alt: "v = (1 ; 2) : un pointillé violet descend de sa pointe sur la droite de u, et l'ombre de v sur cette droite est surlignée." }),
+        texte: "Le produit scalaire mesure l'ombre de v sur la droite de u, multipliée par la longueur de u : u · v = ‖u‖ × ‖v‖ × cos θ. Ombre dans le sens de u, positif ; à l'envers, négatif ; pas d'ombre, zéro.",
+      },
+      {
+        bouton: "Changer de flèche",
+        figure: dansLAlgebre("repere", { mode: "scalaire", vecteur: 1 }, { nom: "la pointe de v", reglages: [{ cle: "vecteur", nom: "La flèche u" }], alt: "Le quadrillage, avec un réglage de la flèche u : (2 ; 1), (1 ; 1) ou (2 ; −1)." }),
+        texte: "Avec u = (1 ; 1), l'angle droit est en v = (−2 ; 2) ; avec u = (2 ; −1), en v = (1 ; 2). Chaque fois, xx′ + yy′ = 0. Le calcul ne dépend ni du dessin ni de l'échelle.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Choisis u = (1 ; 1), et trouve la flèche v qui lui est perpendiculaire.",
+        figure: dansLAlgebre("repere", { mode: "scalaire", vecteur: 1 }, { nom: "la pointe de v", reglages: [{ cle: "vecteur", nom: "La flèche u" }], objectif: { corps: "c", mode: "arreter", reglages: { vecteur: 2 }, mesure: { cle: "scalaire", min: 0, max: 0 } }, alt: "Le quadrillage et les deux flèches, avec le réglage de u ; il s'ouvre sur u = (2 ; 1)." }),
+        reussi: "Oui : v = (−2 ; 2), et 1 × (−2) + 1 × 2 = 0. L'angle est droit sans qu'on l'ait mesuré.",
+        rate: "Choisis u = (1 ; 1) dans le réglage, puis promène v jusqu'à ce que le compteur écrive u · v = 0.",
+      },
+      {
+        type: "nombre",
+        consigne: "Calcule le produit scalaire de u = (3 ; −2) et v = (4 ; 5).",
+        attendu: 2,
+        reussi: "Oui : 3 × 4 + (−2) × 5 = 12 − 10 = 2. Pas nul : ces deux flèches ne sont pas perpendiculaires ; positif, l'angle est aigu.",
+        rate: "Multiplie les abscisses entre elles, les ordonnées entre elles, puis ajoute : xx′ + yy′.",
+        indices: {
+          "22": "3 × 4 + 2 × 5 oublie le signe : (−2) × 5 = −10. Donc 12 − 10 = 2.",
+          "12": "12, c'est 3 × 4 seul. Il faut ajouter (−2) × 5 = −10.",
+          "-2": "Le signe s'est inversé : 3 × 4 = 12, (−2) × 5 = −10, et 12 − 10 = 2.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Pour u = (2 ; 1) et v = (−1 ; 2), un élève multiplie en croix : 2 × 2 − 1 × (−1) = 5. Il dit que le produit scalaire vaut 5. A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : on multiplie en croix" },
+          { id: "b", texte: "Non : ça, c'est le déterminant ; le produit scalaire vaut 0" },
+          { id: "c", texte: "Non : le produit scalaire est le vecteur (−2 ; 2)" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "En croix, xy′ − x′y, c'est le déterminant, qui teste si deux flèches sont parallèles. Le produit scalaire multiplie les abscisses entre elles et les ordonnées entre elles : 2 × (−1) + 1 × 2 = 0.",
+          b: "Oui. Le déterminant xy′ − x′y vaut 5 : pas nul, les flèches ne sont pas parallèles. Le produit scalaire xx′ + yy′ vaut 0 : elles sont perpendiculaires. Deux calculs, deux questions.",
+          c: "Le produit scalaire est un nombre, pas un vecteur : on ajoute les deux produits. 2 × (−1) + 1 × 2 = 0. D'où son nom : scalaire veut dire « nombre ».",
+        },
+      },
+    ],
+    mots: [
+      { mot: "Le produit scalaire", texte: "u · v = xx′ + yy′ dans un repère orthonormé. C'est un nombre, pas une flèche." },
+      { mot: "Nul, c'est droit", texte: "u · v = 0 exactement quand u et v sont perpendiculaires (ou que l'un est nul). Un calcul remplace l'équerre." },
+      { mot: "L'ombre et le cosinus", texte: "u · v = ‖u‖ × ‖v‖ × cos θ. Angle aigu, positif ; obtus, négatif ; droit, zéro." },
+    ],
+  },
+
+  // -------------------------------------------------------------------------------------
+  // Étape 9 (première, P3, 19 décembre 2026) : l'équation d'un cercle, mode « rond » du monde du repère.
+  tresor9: {
+    accroche: [
+      "Sur la carte, le trésor est enterré à 5 pas exactement du vieux puits, qui est en (2 ; 1).",
+      "Un point M a pour coordonnées (x ; y).",
+      "Quelle relation entre x et y dit que M est à 5 pas du puits ?",
+    ],
+    figure: dansLAlgebre("repere", { mode: "rond" }, { nom: "le point M", alt: "Un quadrillage, le cercle de centre Ω (2 ; 1) et de rayon 5, une ligne horizontale en pointillés à la hauteur 4, et le point M posé dessus, à gauche, en (−5 ; 4)." }),
+    pari: {
+      reponses: [
+        { id: "a", texte: "(x − 2)² + (y − 1)² = 25" },
+        { id: "b", texte: "x + y = 5" },
+        { id: "c", texte: "(x − 2) + (y − 1) = 5" },
+      ],
+      bonne: "a",
+      relectures: {
+        a: "Gagné. La distance de M au puits se calcule par Pythagore : √((x − 2)² + (y − 1)²). Elle vaut 5 quand (x − 2)² + (y − 1)² = 25. C'est l'équation du cercle.",
+        b: "x + y = 5 est l'équation d'une droite, et elle oublie le puits. La distance de M à (2 ; 1) se calcule par Pythagore : (x − 2)² + (y − 1)² = 5² = 25.",
+        c: "Ajouter les écarts ne donne pas la distance : de (2 ; 1) à (6 ; 4), 4 + 3 = 7, mais la distance vaut 5. Par Pythagore : (x − 2)² + (y − 1)² = 25.",
+      },
+    },
+    gestes: [
+      {
+        bouton: "Promener M",
+        figure: dansLAlgebre("repere", { mode: "rond" }, { nom: "le point M", alt: "Le cercle, et M qu'on promène sur la ligne y = 4, de x = −5 à 9. Un triangle violet relie le centre à M : un côté horizontal, un vertical." }),
+        texte: "M glisse sur la ligne y = 4. Le compteur calcule (x − 2)² + (y − 1)², le carré de la distance au puits, avec le triangle de Pythagore. 25 en (−2 ; 4) et (6 ; 4) : M est sur le cercle. Moins : dedans ; plus : dehors.",
+      },
+      {
+        bouton: "Trois lignes",
+        figure: dansLAlgebre("repere", { mode: "rond", ligne: 4 }, { nom: "le point M", reglages: [{ cle: "ligne", nom: "La ligne" }], alt: "Le cercle et M, avec un réglage de la ligne où M glisse : y = 4, y = 1 ou y = 6." }),
+        texte: "Sur y = 4, deux points du cercle. Sur y = 1, qui passe par le centre, aussi : (−3 ; 1) et (7 ; 1). Sur y = 6, un seul : (2 ; 6). Cette ligne touche le cercle sans le traverser : elle lui est tangente.",
+      },
+      {
+        bouton: "L'équation",
+        figure: dansLAlgebre("repere", { mode: "rond" }, { cran: 11, nom: "le point M", alt: "M en (6 ; 4), sur le cercle : le triangle violet a pour côtés 4 et 3, et ΩM vaut 5." }),
+        texte: "Le cercle de centre Ω(a ; b) et de rayon r est l'ensemble des points M tels que ΩM = r, soit (x − a)² + (y − b)² = r². Une équation à deux inconnues, une infinité de points : un dans chaque direction.",
+      },
+    ],
+    defis: [
+      {
+        type: "atelier",
+        consigne: "Sur la ligne y = 4, pose M sur le cercle.",
+        figure: dansLAlgebre("repere", { mode: "rond" }, { nom: "le point M", objectif: { corps: "c", mode: "arreter", mesure: { cle: "somme", min: 25, max: 25 } }, alt: "Le cercle de centre (2 ; 1) et de rayon 5, et M sur la ligne y = 4, à gauche." }),
+        reussi: "Oui : (x − 2)² + 3² = 25 donne (x − 2)² = 16, donc x = 6 ou x = −2. Deux cachettes possibles sur cette ligne.",
+        rate: "Promène M jusqu'à ce que le compteur écrive 25 : ni plus, ni moins.",
+      },
+      {
+        type: "nombre",
+        consigne: "Le cercle de centre (0 ; 0) passe par le point (3 ; 4). Quel est son rayon ?",
+        attendu: 5,
+        reussi: "Oui : r² = 3² + 4² = 25, donc r = 5. Son équation : x² + y² = 25.",
+        rate: "Par Pythagore, le carré du rayon vaut 3² + 4².",
+        indices: {
+          "7": "3 + 4 = 7 ajoute les écarts. Par Pythagore, r² = 3² + 4² = 25.",
+          "25": "25, c'est r². Le rayon est sa racine carrée.",
+        },
+      },
+      {
+        type: "choix",
+        consigne: "Le piège. Un élève lit l'équation (x + 3)² + (y − 1)² = 16 et dit : « Centre (3 ; 1), rayon 16. » A-t-il raison ?",
+        reponses: [
+          { id: "a", texte: "Oui : on lit les nombres de l'équation" },
+          { id: "b", texte: "Non : centre (−3 ; 1), rayon 4" },
+          { id: "c", texte: "Non : centre (3 ; 1), rayon 4" },
+        ],
+        bonne: "b",
+        relectures: {
+          a: "Deux erreurs. (x + 3)² s'écrit (x − (−3))² : le centre a pour abscisse −3. Et 16 est le carré du rayon : r = 4. Centre (−3 ; 1), rayon 4.",
+          b: "Oui. (x + 3)² = (x − (−3))² : l'abscisse du centre est −3. Le second membre est r² = 16 : le rayon vaut 4.",
+          c: "Le rayon est juste, 4, mais le signe trompe : (x + 3)² = (x − (−3))², l'abscisse du centre vaut −3, pas 3.",
+        },
+      },
+    ],
+    mots: [
+      { mot: "L'équation du cercle", texte: "(x − a)² + (y − b)² = r² : tous les points M à la distance r du centre Ω(a ; b). C'est Pythagore, écrit une fois pour toutes." },
+      { mot: "Dedans, dehors", texte: "Si (x − a)² + (y − b)² est plus petit que r², M est dans le disque ; plus grand, il est dehors." },
+      { mot: "Lire le centre", texte: "(x + 3)² = (x − (−3))² : le signe change. Et le second membre est r², pas r." },
     ],
   },
 };

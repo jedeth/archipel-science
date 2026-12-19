@@ -553,14 +553,16 @@ describe("l'archipel « Les Formes »", () => {
     expect(resume("tresor7")).toContain("avance de 2 et monte de 3");
     expect(resume("tresor7")).toContain("avance de 6 et monte de 9");
     expect(2 * 9 - 3 * 6).toBe(0);                       // même pente : ils ne se croisent jamais
-    expect(resume("tresor8")).toContain("(4 ; 3)");
-    expect(resume("tresor8")).toContain("(−3 ; 4)");
-    expect(4 * -3 + 3 * 4).toBe(0);                      // d'équerre
+    // Le 19/12/2026 (P3), les résumés de tresor8 et tresor9 prennent les nombres de leurs fiches.
+    expect(resume("tresor8")).toContain("(2 ; 1)");
+    expect(resume("tresor8")).toContain("(−1 ; 2)");
+    expect(2 * -1 + 1 * 2).toBe(0);                      // d'équerre
     expect(resume("tresor9")).toContain("5 pas du puits");
-    expect(resume("tresor9")).toContain("(3 ; 4)");
-    expect(3 ** 2 + 4 ** 2).toBe(5 ** 2);                // bonne cachette
-    expect(resume("tresor9")).toContain("(4 ; 4)");
-    expect(4 ** 2 + 4 ** 2).not.toBe(5 ** 2);            // trop loin
+    expect(resume("tresor9")).toContain("(2 ; 1)");
+    expect(resume("tresor9")).toContain("(6 ; 4)");
+    expect((6 - 2) ** 2 + (4 - 1) ** 2).toBe(5 ** 2);    // bonne cachette
+    expect(resume("tresor9")).toContain("(6 ; 5)");
+    expect((6 - 2) ** 2 + (5 - 1) ** 2).not.toBe(5 ** 2); // trop loin
     expect(resume("tresor10")).toContain("troisième étage");
   });
 });
@@ -628,7 +630,7 @@ describe("les vingt-deux îles posées le 4 décembre 2026", () => {
     // Et les deux du lycée de « La boîte noire », le 8 décembre 2026, puis les sept autres le soir même ;
     // puis trois de seconde sur ces îles : balance8, robot11 et robot12 ; puis, le 9 décembre, des11,
     // sondage9, python7 et python12 ; puis, le 14 décembre 2026, sondage6, sondage7 et roue1, et six du collège : python2 à python6 et robot8 ; puis des12, de 4e, le même jour ; puis tri12, ciel12 et chaud14, avec leur fiche ; puis rouille1 à rouille4, hors parcours.
-    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(232);   // 232 avec douzaine7, douzaine8, douzaine10, rouille6, rouille7, chou8 et vite7, la chimie de première, jouables (P4b, 18 décembre 2026) ; 225 avec tableau11 et carbone2 à carbone5, la chimie de première, jouables (P4a, 18 décembre 2026) ; 220 avec roue2 à roue7, la trigonométrie de première, jouables (P2, 17 décembre 2026) ; 214 avec pente3 à pente6 et chute6, la dérivation de première, jouables (P1, 17 décembre 2026) ; 209 avec sondage11 et chou13, les derniers manques de la 3e (15 décembre 2026) ; 207 avec balance12, la notion d'identité de 4e (15 décembre 2026) ; 206 avec chaud16 et tambour8, la 6e en physique-chimie (15 décembre 2026) ; 204 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 201 avec ciel13, pousser12 et rayon15, la physique de 5e ; ... ; puis robot6 et robot7 (14 décembre 2026), puis chaud15 la nuit même
+    expect(LIGNES_DE_L_OCEAN.reduce((somme, ligne) => somme + etapesJouables(ligne).length, 0)).toBe(237);   // 237 avec escaliers9, boule5, balance9, des7 et des10, l'algèbre et les probabilités de première, jouables (P3, 19 décembre 2026 ; tresor8 et tresor9 sont sur la ligne des Formes) ; 232 avec douzaine7, douzaine8, douzaine10, rouille6, rouille7, chou8 et vite7, la chimie de première, jouables (P4b, 18 décembre 2026) ; 225 avec tableau11 et carbone2 à carbone5, la chimie de première, jouables (P4a, 18 décembre 2026) ; 220 avec roue2 à roue7, la trigonométrie de première, jouables (P2, 17 décembre 2026) ; 214 avec pente3 à pente6 et chute6, la dérivation de première, jouables (P1, 17 décembre 2026) ; 209 avec sondage11 et chou13, les derniers manques de la 3e (15 décembre 2026) ; 207 avec balance12, la notion d'identité de 4e (15 décembre 2026) ; 206 avec chaud16 et tambour8, la 6e en physique-chimie (15 décembre 2026) ; 204 avec ciel14, tri15 et chou12, la 6e en physique-chimie (15 décembre 2026) ; 201 avec ciel13, pousser12 et rayon15, la physique de 5e ; ... ; puis robot6 et robot7 (14 décembre 2026), puis chaud15 la nuit même
   });
 
   it("chaque résumé pose une question, sans phrase interminable", () => {

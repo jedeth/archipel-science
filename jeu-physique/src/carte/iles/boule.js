@@ -9,6 +9,8 @@ export const RESUMES = {
   boule3: "Une colonie de bactéries met vingt minutes à passer de 100 à 200. Combien de temps lui faudra-t-il pour passer de 200 à 400, puis d'un million à deux millions ? Parie, puis laisse tourner le chronomètre.",
   // Étape 4, « La moitié, toujours la moitié »
   boule4: "Mille pièces sur la table. Tu les lances toutes et tu retires celles qui tombent sur face. Tu relances celles qui restent, et ainsi de suite. Au bout de combien de lancers la table sera-t-elle vide ? Parie, puis trace la courbe.",
+  // Étape 5, « La courbe qui est sa propre pente »
+  boule5: "Imagine une courbe qui obéit à une seule règle : en chaque point, elle monte exactement aussi fort qu'elle est haute. Plus elle est haute, plus elle grimpe. Pars de la hauteur 1 et trace-la pas à pas : à quoi ressemble-t-elle ?",
 };
 
 export const PICTOS = {
@@ -20,4 +22,6 @@ export const PICTOS = {
   boule3: '<ellipse class="c" cx="12" cy="12" rx="10" ry="9"/><circle class="p" cx="8" cy="9" r="1.6"/><circle class="p" cx="13" cy="7.5" r="1.6"/><circle class="p" cx="16" cy="12" r="1.6"/><circle class="p" cx="10" cy="14" r="1.6"/><circle class="p" cx="14.5" cy="16" r="1.6"/><circle class="p" cx="7" cy="16.5" r="1.6"/>',
   // Des pièces de moins en moins nombreuses : quatre, deux, une.
   boule4: '<circle class="c" cx="4.5" cy="7" r="2.6"/><circle class="c" cx="4.5" cy="12.5" r="2.6"/><circle class="c" cx="4.5" cy="18" r="2.6"/><circle class="c" cx="11.5" cy="12.5" r="2.6"/><circle class="c" cx="11.5" cy="18" r="2.6"/><circle class="p" cx="18.5" cy="18" r="2.6"/>',
+  // La courbe qui grimpe de plus en plus vite, et le point où sa pente vaut sa hauteur.
+  boule5: '<path class="t" d="M2.5 2v19.5H22"/><path class="t" d="M4 18.5C11 18 16 14 20.5 3"/><circle class="p" cx="14" cy="14.2" r="2.6"/>',
 };
