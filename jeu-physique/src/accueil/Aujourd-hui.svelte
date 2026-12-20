@@ -21,7 +21,6 @@
   navigateur ({ jour, discipline }) : le même jour, la journée ne change pas quand on revient.
 -->
 <script>
-  import { onMount } from "svelte";
   import "../polices/polices-brique.css";
   import { journeeDe, jourLocal } from "../seance/aujourdhui.js";
   import { progression } from "../lib/progression.svelte.js";
@@ -51,25 +50,34 @@
     try { window.localStorage.setItem(CLE, JSON.stringify({ jour, discipline })); } catch { /* sans carnet, l'alternance repart chaque jour des maths */ }
   }
 
-  // ---- La journée, composée UNE fois, à l'ouverture de l'écran -----------------------------
+  // ---- La journée, composée à l'ouverture de l'écran, et RECOMPOSÉE quand ce qu'elle lit arrive -----
+  // (20 décembre 2026, pré-version V2 : trouvé par essais/pre-version.py.) Composée une seule fois, elle
+  // l'était souvent AVANT la première synchronisation : la classe de l'enfant arrive avec elle, un instant
+  // après l'ouverture (depot.vue.classe, null jusque-là). Un élève de 2nde recevait alors la journée d'un
+  // enfant sans classe, la suite de la carte (« Le lustre de Pise »), jusqu'à sa prochaine visite. De même,
+  // un « parcours effacé » reçu du serveur (la case « Repartir de zéro » de la page du parent) ne se voyait
+  // qu'à la visite suivante. La journée suit donc la classe, les étapes, le journal et les comptes ; l'heure
+  // et la veille, elles, sont lues une fois : le même jour, la discipline reste la même (disciplineDuJour).
   const maintenant = new Date();
-  // svelte-ignore state_referenced_locally
-  const journee = journeeDe({ classe }, {
+  const veille = lireLaVeille();
+  const journee = $derived(journeeDe({ classe }, {
     traverses: progression.traverses, faits: journal.faits, comptes: comptes ?? {}, maintenant, devoir,
-    hier: lireLaVeille(), dernier: progression.dernier,
-  });
-  if (journee.discipline !== null) retenir(jourLocal(maintenant), journee.discipline);
+    hier: veille, dernier: progression.dernier,
+  }));
+  $effect(() => { if (journee.discipline !== null) retenir(jourLocal(maintenant), journee.discipline); });
 
   // La date, à la française : « Jeudi 18 décembre ».
   const date = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   const laDate = date.charAt(0).toUpperCase() + date.slice(1);
 
-  // Les cartes à revoir, et leurs dessins, chargés seulement s'il y en a (ils pèsent lourd).
-  const aRevoir = journee.revisions.map(carteDeLEtape).filter(Boolean);
+  // Les cartes à revoir, et leurs dessins, chargés seulement s'il y en a (ils pèsent lourd), une fois.
+  const aRevoir = $derived(journee.revisions.map(carteDeLEtape).filter(Boolean));
   let figures = $state(null);
   let degrades = $state("");
-  onMount(() => {
-    if (aRevoir.length === 0) return;
+  let dessinsDemandes = false;
+  $effect(() => {
+    if (aRevoir.length === 0 || dessinsDemandes) return;
+    dessinsDemandes = true;
     import("../ocean/figures.js").then((module) => { figures = module.FIGURES; degrades = module.DEGRADES; });
   });
   let blocDesDegrades = $derived(`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${degrades}</defs></svg>`);

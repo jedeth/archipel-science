@@ -232,6 +232,11 @@ try:
         # Un onglet par enfant : celui de zoe, puis celui de leo, qui n'a rien fait.
         pp.get_by_role("button", name="zoe", exact=True).click()
         pp.wait_for_timeout(1500)
+        # Depuis le tableau de bord (19/12/2026, V2-F), la section « Jeu de sciences » est dans
+        # « Tout le détail », replié : on l'ouvre, sinon son texte se lit vide (20/12/2026).
+        if not pp.locator("#inventaire").evaluate("(d) => d.open"):
+            pp.locator("#inventaire-titre").click()
+            pp.wait_for_timeout(300)
         ligne = pp.locator("#jeu-revisions").inner_text()
         note(ligne == "Révisions : 2 faites cette semaine · 0 due aujourd’hui.", "zoe : « " + ligne + " »")
         note("révisée : je savais" in pp.locator("#jeu-faits").inner_text() and "révisée : je ne savais plus" in pp.locator("#jeu-faits").inner_text(), "et la liste de ses faits dit les deux révisions, avec les mots de l'enfant")

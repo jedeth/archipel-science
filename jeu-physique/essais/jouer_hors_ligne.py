@@ -120,6 +120,10 @@ def repondre_a_la_seance(pg):
         champs = pg.locator("math-field")
         for i in range(champs.count()):
             champs.nth(i).click()
+            # Un temps de doigt (20/12/2026) : une touche pressée dans la même milliseconde que le
+            # clic sur la case pouvait encore écrire dans la case d'avant (« 11 » dans l'abscisse, rien
+            # dans l'ordonnée, « Valider » éteint), selon l'exercice tiré.
+            pg.wait_for_timeout(300)
             pg.locator(".touche.chiffre").filter(has_text=re.compile(r"^1$")).first.click()
             pg.wait_for_timeout(300)
     pg.locator("button:not([disabled])", has_text="Valider").first.click()
