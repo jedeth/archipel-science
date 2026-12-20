@@ -400,9 +400,12 @@ try:
         print("R3. Lou, connectée sur l'appareil de zoe, perd le réseau pendant sa visite (relecture de H3, point 3)")
         connecter(ctx, "lou", "lou12345")
         ouvrir(pg, "/jeu-physique/?retour=/exercices", 3000)
-        pg.get_by_role("button", name=re.compile("^Ma séance")).wait_for(timeout=20000)  # la classe de lou, dite par l'hôte
+        # Le bouton de la séance : « Lancer ma séance » sur « Aujourd'hui », l'accueil d'un enfant depuis
+        # le 18/12 (V2-C), ou « Ma séance… » sur les portes (20/12/2026 : le banc n'attendait que le second).
+        LA_SEANCE = re.compile("^Ma séance|^Lancer ma séance")
+        pg.get_by_role("button", name=LA_SEANCE).first.wait_for(timeout=20000)  # la classe de lou, dite par l'hôte
         arreter()
-        pg.get_by_role("button", name=re.compile("^Ma séance")).click()  # dans la même page : la visite continue
+        pg.get_by_role("button", name=LA_SEANCE).first.click()  # dans la même page : la visite continue
         note(attendre_texte(pg, "Pas de réseau : tes réponses sont gardées sur cet appareil, au nom de lou.", 20), "« Ma séance » reste au nom de lou, pas de zoe : " + texte(pg)[:120])
         repondre_a_la_seance(pg)
         de_lou = json.loads(pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:lou')") or "[]")
