@@ -50,9 +50,10 @@ export const QUATRIEME = programme("quatrieme", "le calcul de 4e", ["4e", "3e"],
 
 // Le calcul du CE2 (Lélio), choisi par Jérôme le 20 décembre 2026 : les tables et le calcul mental ;
 // les opérations ; la numération ; les petits problèmes (../olympiade/ce2.js). Le pavé de chiffres.
-// Le même jour, Jérôme l'a donné aussi au CM1 et au CM2 : il s'appelle depuis « le calcul du
-// primaire » (un CM2 ne lit pas « le calcul du CE2 ») ; sa clé reste « ce2 », on ne la renomme pas.
-export const CE2 = programme("ce2", "le calcul du primaire", ["CE2", "CM1", "CM2"], [
+// Le même jour, Jérôme l'a donné aussi au CM1 et au CM2, puis l'a nommé « la course aux maths » (il
+// avait d'abord pris le nom de « calcul du CE2 », puis « du primaire ») ; sa clé reste « ce2 », on
+// ne la renomme pas.
+export const CE2 = programme("ce2", "la course aux maths", ["CE2", "CM1", "CM2"], [
   "ce2-table", "ce2-double", "ce2-moitie", "ce2-complement-100",
   "ce2-addition", "ce2-soustraction", "ce2-multiplication",
   "ce2-ecrire-nombre", "ce2-dizaines",

@@ -63,11 +63,12 @@ describe("le programme d'une classe", () => {
     expect(gabaritsDuProgramme(QUATRIEME).map((g) => g.id)).toEqual([...QUATRIEME.competences]);
   });
 
-  it("CE2, CM1, CM2 : le calcul du primaire (la clé reste « ce2 »), douze gabarits, le pavé de chiffres ; les autres, le pavé des nombres exacts", () => {
+  it("CE2, CM1, CM2 : la course aux maths (la clé reste « ce2 »), douze gabarits, le pavé de chiffres ; les autres, le pavé des nombres exacts", () => {
     // Le CM1 et le CM2 l'ont reçu le 20/12/2026, à la demande de Jérôme ; le nom a suivi.
     for (const classe of ["CE2", "CM1", "CM2"]) expect(programmeDeLaClasse(classe), classe).toBe(CE2);
     expect(CE2.cle).toBe("ce2");
-    expect(CE2.nom).toBe("le calcul du primaire");
+    // Le nom choisi par Jérôme le 20/12/2026 (« la course au math », écrit « aux maths »).
+    expect(CE2.nom).toBe("la course aux maths");
     expect(CE2.competences.length).toBe(12);
     expect(CE2.pave).toBe("chiffres");
     expect(VECTEURS.pave).toBe("nombres-exacts");

@@ -188,9 +188,9 @@ describe("l'entraînement", () => {
     expect(journee([seance("quatrieme:6/10")]).entrainement.faite).toBe(true);
   });
 
-  it("en CE2 (Lélio), en CM1, en CM2 : le calcul du primaire, en commençant par les tables", () => {
+  it("en CE2 (Lélio), en CM1, en CM2 : la course aux maths, en commençant par les tables", () => {
     for (const classe of ["CE2", "CM1", "CM2"]) {
-      expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toMatchObject({ sorte: "seance", programme: "ce2", nomDuProgramme: "le calcul du primaire", competence: "ce2-table", faite: false });
+      expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toMatchObject({ sorte: "seance", programme: "ce2", nomDuProgramme: "la course aux maths", competence: "ce2-table", faite: false });
     }
   });
 

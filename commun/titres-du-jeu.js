@@ -1038,7 +1038,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-double": {
@@ -1052,7 +1052,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-moitie": {
@@ -1066,7 +1066,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-complement-100": {
@@ -1079,7 +1079,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-addition": {
@@ -1092,7 +1092,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-soustraction": {
@@ -1106,7 +1106,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-multiplication": {
@@ -1120,7 +1120,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-ecrire-nombre": {
@@ -1134,7 +1134,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-dizaines": {
@@ -1147,7 +1147,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-probleme-groupes": {
@@ -1160,7 +1160,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-probleme-partage": {
@@ -1174,7 +1174,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     },
     "ce2-probleme-ecart": {
@@ -1187,7 +1187,7 @@ export const TITRES_DU_JEU = {
       },
       "programme": {
         "cle": "ce2",
-        "nom": "le calcul du primaire"
+        "nom": "la course aux maths"
       }
     }
   },
