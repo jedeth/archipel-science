@@ -126,6 +126,14 @@
       <label>Une compétence <select id="choix-reinit"></select></label>
       <button type="button" id="reinit-competence">Réinitialiser cette compétence</button>
       <button type="button" id="reinit-tout">Tout réinitialiser</button>
+
+      <!-- « Repartir de zéro » (20/12/2026, pré-version V2) : la vraie remise à neuf, celle de la
+           commande « remettre-a-neuf » (client/js/repartir-de-zero.js, outils/compte.js). -->
+      <h3>Repartir de zéro</h3>
+      <p class="note" id="zero-explication"></p>
+      <label>Pour confirmer, tape <strong id="zero-nom"></strong> <input id="zero-confirmation" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
+      <button type="button" id="zero-repartir" disabled>Repartir de zéro</button>
+      <p id="zero-etat" role="status"></p>
     </section>
     </details>
 

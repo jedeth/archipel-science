@@ -279,6 +279,9 @@ dialog input { width: 100%; padding: 10px; margin: 12px 0; border: 1px solid var
 .devoir p { margin: 4px 0; }
 .actions-devoir button, #reinit-competence, #reinit-tout, #actualiser { padding: 8px 12px; border: 1px solid var(--bord); border-radius: var(--rayon); background: var(--fond-carte); color: var(--texte); margin-top: 6px; }
 #reinit-tout { border-color: var(--faux); color: var(--faux); }
+/* « Repartir de zéro » (20/12/2026) : rouge comme « Tout réinitialiser », éteint tant que le nom n'est pas retapé. */
+#zero-repartir { padding: 8px 12px; border: 1px solid var(--faux); border-radius: var(--rayon); background: var(--fond-carte); color: var(--faux); margin-top: 6px; }
+#zero-repartir:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* ── Devoirs, côté élève ──────────────────────────────────────────────────── */
 .devoirs { margin: 12px 0; }
