@@ -88,6 +88,35 @@ export const PAVE_NOMBRES_EXACTS = Object.freeze([
 ]);
 
 /*
+  LE PAVÉ « CHIFFRES » (la séance commune, 20 décembre 2026) : pour le CE2, des chiffres et rien
+  d'autre. Un enfant de huit ans n'a que faire de √ ou de a/b, et un résultat se tape sans signe
+  d'opération (resultat(…), gabarits.js). Cinq colonnes, comme l'autre pavé :
+
+    [ 7 ][ 8 ][ 9 ][    ⌫    ]
+    [ 4 ][ 5 ][ 6 ][ ← ][ → ]
+    [ 1 ][ 2 ][ 3 ][    0    ]
+    [         Valider        ]
+*/
+export const PAVE_CHIFFRES = Object.freeze([
+  Object.freeze([
+    chiffre("7"), chiffre("8"), chiffre("9"),
+    touche("effacer", "⌫", "effacer", { sorte: "commande", nom: "deleteBackward" }, 2),
+  ]),
+  Object.freeze([
+    chiffre("4"), chiffre("5"), chiffre("6"),
+    touche("reculer", "←", "reculer", { sorte: "commande", nom: "moveToPreviousChar" }),
+    touche("avancer", "→", "avancer", { sorte: "commande", nom: "moveToNextChar" }),
+  ]),
+  Object.freeze([
+    chiffre("1"), chiffre("2"), chiffre("3"),
+    touche("0", "0", "0", { sorte: "taper", texte: "0" }, 2),
+  ]),
+  Object.freeze([
+    touche("valider", "Valider", "valider", { sorte: "valider" }, 5),
+  ]),
+]);
+
+/*
   Une flèche du pavé doit-elle faire changer de case ?
   Pour un couple (x ; y), il y a deux cases. Au bout de la case x, → passe à la case y : le
   pouce n'a pas à quitter le pavé pour toucher l'autre case (validé par Jérôme). Au début de la

@@ -47,7 +47,19 @@ export function fraction(numerateur, denominateur) {
   return m === 1 ? String(n) : `${n}/${m}`;
 }
 export const couple = (x, y) => ({ sorte: "couple", x: String(x), y: String(y) });
-export const nombre = (valeur) => ({ sorte: "nombre", valeur: String(valeur) });
+// Un nombre, et, s'il le faut, son écriture pour l'écran (« 0{,}001 » pour 1/1000 : la séance
+// commune du 20 décembre 2026 montre les décimaux à la française). La valeur, elle, reste exacte.
+export const nombre = (valeur, latex) => (latex === undefined ? { sorte: "nombre", valeur: String(valeur) } : { sorte: "nombre", valeur: String(valeur), latex });
+// Deux nombres a et b, écrits « ax + b » (réduire, développer : la séance commune). C'est un couple
+// pour la correction (deux cases, chacune jugée par Giac) ; seule l'écriture change à l'écran.
+export const affine = (a, b) => ({ ...couple(a, b), ecriture: "affine" });
+/*
+  Une réponse qui doit être ÉCRITE COMME UN RÉSULTAT (la séance commune, 20 décembre 2026) : un
+  nombre, entier, décimal ou fraction, sans opération. Giac calcule ce qu'on tape : sans cette
+  garde, « 6 × 7 » passait pour juste à « Combien font 6 × 7 ? », et « 2^5 » à « Calcule 2⁵ ».
+  Reçoit : une réponse (nombre(…), affine(…)). Renvoie : la même, marquée forme = "resultat".
+*/
+export const resultat = (reponse) => ({ ...reponse, forme: "resultat" });
 export const ouinon = (valeur) => ({ sorte: "ouinon", valeur: Boolean(valeur) });
 
 // Le texte d'une réponse, pour l'écran et pour comparer deux choix d'un QCM.
@@ -60,10 +72,26 @@ export function texteDe(reponse) {
 // Le LaTeX d'une réponse, pour KaTeX.
 export function latexDe(reponse) {
   const l = (v) => String(v).replace(/^(-?)(\d+)\/(\d+)$/, "$1\\frac{$2}{$3}").replace(/sqrt\(([^)]+)\)/g, "\\sqrt{$1}").replace(/\*/g, "\\cdot ");
+  if (reponse.sorte === "couple" && reponse.ecriture === "affine") return latexAffine(reponse.x, reponse.y, l);
   if (reponse.sorte === "couple") return `\\left(${l(reponse.x)}\\ ;\\ ${l(reponse.y)}\\right)`;
-  if (reponse.sorte === "nombre") return l(reponse.valeur);
+  if (reponse.sorte === "nombre") return reponse.latex ?? l(reponse.valeur);
   if (reponse.sorte === "ouinon") return reponse.valeur ? "\\text{oui}" : "\\text{non}";
   return reponse.latex ?? reponse.texte;
+}
+
+/*
+  « ax + b » en LaTeX, comme on l'écrit dans un cahier : « 3x - 12 », « x + 4 », « -x », « 7 ».
+  Reçoit : a et b écrits comme les gabarits les écrivent (« 3 », « -12 », « 7/2 »), et la fonction
+           qui écrit un nombre en LaTeX.
+*/
+function latexAffine(a, b, l) {
+  const negatif = (v) => String(v).startsWith("-");
+  const sansSigne = (v) => String(v).replace(/^-/, "");
+  let x = "";
+  if (a !== "0") x = (a === "1" ? "" : a === "-1" ? "-" : l(a)) + "x";
+  if (b === "0") return x === "" ? "0" : x;
+  if (x === "") return l(b);
+  return `${x} ${negatif(b) ? "-" : "+"} ${l(sansSigne(b))}`;
 }
 
 // Les commandes Giac de la correction : l'écart entre deux valeurs, nul si elles sont égales.
@@ -105,6 +133,17 @@ export function chiffresApresLaVirgule(ecriture) {
 // Une réponse tapée, nettoyée pour Giac (virgule décimale, ×, ÷, ², √).
 export function enEcritureGiac(texte) {
   return String(texte ?? "").replace(/,/g, ".").replace(/[×·]/g, "*").replace(/÷/g, "/").replace(/²/g, "^2").replace(/√\s*\(/g, "sqrt(").replace(/√\s*([a-z0-9.]+)/gi, "sqrt($1)").replace(/−/g, "-").replace(/\s+/g, "");
+}
+
+/*
+  Une case tapée est-elle écrite comme un résultat : un entier, un décimal ou une fraction, avec son
+  signe, sans opération ? (La séance commune, 20 décembre 2026 ; voir resultat(…).)
+  Reçoit : l'écriture pour Giac (« 42 », « -12 », « 0.001 », « ((-14)/(3)) », « 6*7 »).
+  Renvoie : vrai pour les quatre premières, faux pour « 6*7 », « 2^(5) », « sqrt(13) », « 3+4 ».
+  Les parenthèses ne comptent pas : la traduction en met autour d'une fraction.
+*/
+export function estUnResultat(ecriture) {
+  return /^-?\d+(\.\d+)?(\/-?\d+)?$/.test(String(ecriture).replace(/[()]/g, ""));
 }
 
 /*
@@ -276,6 +315,8 @@ export async function jugerUneSaisie(item, saisie, interroger) {
   const tapees = attendu.sorte === "couple" ? [enEcritureGiac(saisie.x), enEcritureGiac(saisie.y)] : [enEcritureGiac(saisie.n)];
   // Une case qui n'est pas l'écriture d'un nombre : illisible, sans rien demander à Giac.
   if (!tapees.every(estUneEcritureDeNombre)) return { verdict: "illisible", erreur: null };
+  // Un calcul là où l'on attend un résultat (resultat(…)) : à reprendre, sans rien demander à Giac.
+  if (attendu.forme === "resultat" && !tapees.every(estUnResultat)) return { verdict: "illisible", erreur: null, raison: "calcul" };
   // Les valeurs d'une réponse, dans le même ordre que les cases.
   const valeursDe = (reponse) => (reponse.sorte === "couple" ? [reponse.x, reponse.y] : [reponse.valeur]);
   // Les écarts entre les cases tapées et une réponse : une liste de nombres, ou de null.
@@ -326,6 +367,8 @@ export async function jugerUneSaisie(item, saisie, interroger) {
 export const MESSAGES_ILLISIBLE = Object.freeze({
   "case-vide": "Une case est restée vide.",
   lettre: "Écris un nombre : pas de lettre ici.",
+  // Un calcul tapé là où l'on attend un résultat (resultat(…), la séance commune, 20/12/2026).
+  calcul: "Écris seulement le résultat : un nombre, sans opération.",
   illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
 });
 
@@ -366,7 +409,7 @@ export function messageAReprendre(jugement) {
 
 // Quand plusieurs cases sont illisibles, la raison montrée est la plus utile : une case vide
 // d'abord (« il te reste une case »), puis une lettre, puis le reste.
-const ORDRE_DES_RAISONS = ["case-vide", "lettre", "illisible"];
+const ORDRE_DES_RAISONS = ["case-vide", "lettre", "calcul", "illisible"];
 
 /*
   Corrige une réponse écrite dans les champs du clavier mathématique.
@@ -393,7 +436,8 @@ export async function jugerDesChamps(item, champs, interroger) {
   const saisie = Object.fromEntries(cles.map((cle, rang) => [cle, traductions[rang].ecriture]));
   const jugement = await jugerUneSaisie(item, saisie, interroger);
   // Une écriture traduite que Giac ne sait pas calculer (une division par zéro) : illisible aussi.
-  if (jugement.verdict === "illisible") return { ...jugement, raison: "illisible" };
+  // (Un calcul tapé à la place d'un résultat garde sa raison, « calcul ».)
+  if (jugement.verdict === "illisible") return { ...jugement, raison: jugement.raison ?? "illisible" };
   // Une valeur approchée (tranche E2 ter) : sa raison, pour que l'écran dise quoi réécrire.
   if (jugement.verdict === "approchee") return { ...jugement, raison: "approchee" };
   return jugement;

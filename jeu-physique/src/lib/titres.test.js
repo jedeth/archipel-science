@@ -5,6 +5,7 @@ import { fileURLToPath } from "node:url";
 import { titresDuJeu, texteDesTitres, seanceDuJeu } from "./titres.js";
 import { COMPETENCES_DE_LA_SEANCE } from "../seance/seance.js";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { TOUTES_LES_COMPETENCES, GABARIT_DE_LA_SEANCE, programmeDuGabarit } from "../seance/programmes.js";
 import { faconsAdmises } from "../seance/modes.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { EPISODE, LIGNES } from "../carte/episodes.js";
@@ -103,6 +104,17 @@ describe("les titres du jeu", () => {
     }
   });
 
+  it("la séance de tous les programmes (la séance commune) : chaque compétence dit son programme, dans l'ordre", () => {
+    const seance = seanceDuJeu(TOUTES_LES_COMPETENCES, GABARIT_DE_LA_SEANCE, faconsAdmises, programmeDuGabarit);
+    expect(Object.keys(seance)).toEqual([...TOUTES_LES_COMPETENCES]);
+    expect(seance["vec-somme"].programme).toEqual({ cle: "vecteurs", nom: "les vecteurs" });
+    expect(seance["pui-produit"].programme).toEqual({ cle: "quatrieme", nom: "le calcul de 4e" });
+    expect(seance["lit-reduire"].facons).toEqual(["trous"]);
+    expect(seance["ce2-table"]).toMatchObject({ nom: "Les tables de multiplication", facons: ["trous"], programme: { cle: "ce2", nom: "le calcul du CE2" } });
+    // Sans la fonction des programmes, rien de plus qu'avant.
+    expect(seanceDuJeu(["vec-somme"], GABARIT_DE_LA_SEANCE, faconsAdmises)["vec-somme"].programme).toBe(undefined);
+  });
+
   it("texteDesTitres : un module JavaScript que l'on peut relire, toujours écrit de la même façon", () => {
     const titres = { etapes: { ep1: "Le message codé" }, cartes: { "mol-h2o": "EAU" } };
     const texte = texteDesTitres(titres);
@@ -128,7 +140,7 @@ describe("les titres du jeu", () => {
   // un fichier écrit par « npm run titres ». Si une étape change de titre, ou qu'une île
   // arrive, ce test échoue tant que l'outil n'a pas été relancé.
   it("commun/titres-du-jeu.js est à jour (sinon : « npm run titres », depuis jeu-physique)", () => {
-    const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
+    const seance = seanceDuJeu(TOUTES_LES_COMPETENCES, GABARIT_DE_LA_SEANCE, faconsAdmises, programmeDuGabarit);
     const attendu = texteDesTitres(titresDuJeu(EPISODE, CARTES, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES, LIGNES));
     expect(readFileSync(FICHIER, "utf8")).toBe(attendu);
     expect(TITRES_DU_JEU).toEqual(titresDuJeu(EPISODE, CARTES, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES, LIGNES));

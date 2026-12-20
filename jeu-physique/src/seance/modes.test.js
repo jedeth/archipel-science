@@ -12,6 +12,7 @@ import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { fabriquerItem, texteDe, messageDe } from "../olympiade/gabarits.js";
 import { latexDUneDemarche } from "../olympiade/demarches.js";
 import { CONFIG } from "../../../commun/adaptatif.js";
+import { QUATRIEME, GABARIT_DE_LA_SEANCE } from "./programmes.js";
 
 // Un exercice d'un gabarit, aux nombres donnés (pour suivre les exemples de la conception).
 function exercice(id, coefficients, graine = 12345) {
@@ -200,6 +201,35 @@ describe("la chasse à l'erreur : quatre démarches (conception § 4)", () => {
     }
     // Presque tous les exercices s'y prêtent (la garde n'écarte que les tirages pauvres).
     expect(eligibles).toBeGreaterThan(850);
+  });
+
+  it("le calcul de 4e (la séance commune) : la chasse se prépare sur chaque tirage, sans jamais casser", () => {
+    // Une recopie décale un nombre de l'énoncé : dans ax + b = cx + d, a − c peut alors valoir 0, et
+    // la démarche juste devient une division par zéro. Ce n'est pas une recopie : on en cherche une autre.
+    let eligibles = 0, essais = 0;
+    for (const id of QUATRIEME.competences.filter((c) => typeof GABARIT_DE_LA_SEANCE[c].demarches === "function")) {
+      for (let i = 1; i <= 200; i++) {
+        const item = fabriquerItem(GABARIT_DE_LA_SEANCE[id], i * 104729, "saisie");
+        essais++;
+        expect(() => chasseEligible(item), `${id} ${JSON.stringify(item.coefficients)}`).not.toThrow();
+        if (!chasseEligible(item)) continue;
+        eligibles++;
+        const { propositions } = preparerChasse(item);
+        expect(propositions.filter((p) => p.juste)).toHaveLength(1);
+        expect(new Set(propositions.map((p) => p.valeur)).size).toBe(4);
+        expect(propositions.find((p) => p.juste).valeur).toBe(texteDe(item.attendu));
+        for (const p of propositions.filter((q) => q.code)) expect(p.valeur).toBe(texteDe(item.erreurs.find((e) => e.code === p.code).valeur));
+      }
+    }
+    expect(eligibles).toBeGreaterThan(essais * 0.8);
+  });
+
+  it("une recopie qui rendrait le calcul impossible (une division par zéro) est écartée", () => {
+    // a − c = 1 : décaler a de −1, ou c de +1, rendrait a − c nul.
+    const item = fabriquerItem(GABARIT_DE_LA_SEANCE["eq-deux-membres"], 1, "saisie");
+    item.coefficients = { a: 3, b: 2, c: 2, d: 7 };
+    Object.assign(item, GABARIT_DE_LA_SEANCE["eq-deux-membres"].construire(item.coefficients));
+    for (let graine = 1; graine <= 30; graine++) expect(() => preparerChasse({ ...item, graine }), `graine ${graine}`).not.toThrow();
   });
 
   it("mélange les démarches et les tuiles : la juste n'est pas toujours à la même place", () => {

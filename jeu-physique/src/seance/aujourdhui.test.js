@@ -180,6 +180,18 @@ describe("l'entraînement", () => {
     expect(competenceLaPlusFragile({}, VECTEURS).competence).toBe("vec-coordonnees");
   });
 
+  it("en 4e (Saul) : le calcul de 4e, en commençant par la valeur d'une puissance ; fait par une séance de 4e", () => {
+    const journee = (faits) => journeeDe({ classe: "4e" }, { maintenant: JEUDI, faits });
+    expect(journee([]).entrainement).toMatchObject({ sorte: "seance", programme: "quatrieme", nomDuProgramme: "le calcul de 4e", competence: "pui-valeur", faite: false });
+    const seance = (sur) => ({ fait: SEANCE_FINIE, sur, quand: new Date(2026, 11, 18, 9).toISOString() });
+    expect(journee([seance("vecteurs:10/10")]).entrainement.faite).toBe(false);
+    expect(journee([seance("quatrieme:6/10")]).entrainement.faite).toBe(true);
+  });
+
+  it("en CE2 (Lélio) : le calcul du CE2, en commençant par les tables", () => {
+    expect(journeeDe({ classe: "CE2" }, { maintenant: JEUDI }).entrainement).toMatchObject({ sorte: "seance", programme: "ce2", nomDuProgramme: "le calcul du CE2", competence: "ce2-table", faite: false });
+  });
+
   it("une classe sans programme n'a pas d'entraînement : la séance se fait sans lui", () => {
     for (const classe of ["CP", "CM2", "6e", "5e"]) expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toBeNull();
   });

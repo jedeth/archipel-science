@@ -9,6 +9,7 @@ import {
   COMPETENCES_DE_LA_SEANCE, GABARITS_DE_LA_SEANCE, progressionNeuve, estLisible,
   tirerUnItem, itemNeuf, ranger, gesteARetravailler, seanceConvient,
 } from "./seance.js";
+import { QUATRIEME } from "./programmes.js";
 import { FACONS, preparerTuiles, preparerChasse, tuilesEligibles, chasseEligible } from "./modes.js";
 
 // Un instant fixe, pour que les essais ne dépendent pas de l'horloge.
@@ -294,6 +295,8 @@ describe("le geste à retravailler", () => {
 describe("à qui la séance s'ouvre (tranche E2, relecture)", () => {
   it("aux classes à partir de la 2nde, et quand la classe n'est pas connue ; pas avant", () => {
     for (const classe of [null, undefined, "2nde", "1re", "Tle", "BTS"]) expect(seanceConvient(classe), String(classe)).toBe(true);
+    // Depuis la séance commune (20/12/2026), la 4e et la 3e ont leur programme : le calcul de 4e.
+    for (const classe of ["4e", "3e", "CE2"]) expect(seanceConvient(classe), classe).toBe(true);
     for (const classe of ["CP", "CE1", "CM1", "CM2", "6e", "5e"]) expect(seanceConvient(classe), classe).toBe(false);
   });
 });
@@ -305,5 +308,19 @@ describe("le tirage dans un programme (la séance commune, 20 décembre 2026)", 
     const p = progressionNeuve();
     for (let i = 0; i < 40; i += 1) expect(petit.competences).toContain(tirerUnItem(p, hasard, MAINTENANT, petit).gabarit);
     for (let i = 0; i < 20; i += 1) expect(COMPETENCES_DE_LA_SEANCE).toContain(tirerUnItem(p, hasard, MAINTENANT).gabarit);
+  });
+
+  it("le calcul de 4e : chaque exercice tiré est de 4e, se tape, et s'écrit « ax + b » quand il le faut", () => {
+    const hasard = creerHasard(11);
+    const p = progressionNeuve();
+    const vus = new Set();
+    for (let i = 0; i < 300; i += 1) {
+      const item = tirerUnItem(p, hasard, MAINTENANT, QUATRIEME);
+      expect(QUATRIEME.competences).toContain(item.gabarit);
+      expect(item.mode).toBe("saisie");
+      vus.add(item.gabarit);
+      if (item.gabarit === "lit-reduire" || item.gabarit === "lit-developper") expect(item.attendu.ecriture).toBe("affine");
+    }
+    expect(vus.size).toBe(QUATRIEME.competences.length);
   });
 });

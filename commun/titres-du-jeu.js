@@ -665,6 +665,10 @@ export const TITRES_DU_JEU = {
         "SIGNE": "A − B au lieu de B − A",
         "ECHANGE": "x et y échangés",
         "SOMME": "les coordonnées des points additionnées"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-somme": {
@@ -677,6 +681,10 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "DIFFERENCE": "une soustraction au lieu d'une somme",
         "PRODUIT": "les coordonnées multipliées"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-difference": {
@@ -689,6 +697,10 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "INVERSE": "v − u au lieu de u − v",
         "SOMME": "une somme au lieu d'une différence"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-produit": {
@@ -702,6 +714,10 @@ export const TITRES_DU_JEU = {
         "AJOUT": "le nombre ajouté au lieu d'être multiplié",
         "UNE-SEULE": "seule la première coordonnée multipliée",
         "SIGNE": "le signe du nombre oublié"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-milieu": {
@@ -714,6 +730,10 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "DEMI-VECTEUR": "la moitié du vecteur, pas le milieu",
         "SANS-DIVISION": "la somme, sans diviser par 2"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-distance": {
@@ -725,6 +745,10 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "SANS-RACINE": "la racine carrée oubliée",
         "SOMME-DES-ECARTS": "la somme des écarts au lieu de Pythagore"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-gravite": {
@@ -737,6 +761,10 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "DIVISE-PAR-2": "divisé par 2 au lieu de 3",
         "MILIEU-AB": "le milieu de [AB], le sommet C oublié"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-point": {
@@ -749,6 +777,10 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "SOUSTRAIT": "le vecteur soustrait au lieu d'être ajouté",
         "ECHANGE": "les coordonnées du vecteur échangées"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
       }
     },
     "vec-parallelogramme": {
@@ -761,6 +793,401 @@ export const TITRES_DU_JEU = {
       "erreurs": {
         "SOMMET-OPPOSE": "le sommet qui ferait ACBD",
         "SOMME": "le sommet qui ferait ABDC"
+      },
+      "programme": {
+        "cle": "vecteurs",
+        "nom": "les vecteurs"
+      }
+    },
+    "pui-valeur": {
+      "nom": "La valeur d'une puissance",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "PRODUIT": "la base multipliée par l'exposant",
+        "INVERSE": "la base et l'exposant échangés",
+        "ZERO": "un zéro de trop"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "pui-dix-negatif": {
+      "nom": "Les puissances de 10 d'exposant négatif",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "NEGATIF": "un exposant négatif lu comme un nombre négatif",
+        "ZERO_DE_TROP": "un zéro de trop",
+        "ZERO_DE_MOINS": "un zéro de moins"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "pui-produit": {
+      "nom": "Le produit de deux puissances de 10",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "PRODUIT": "les exposants multipliés",
+        "SOUSTRACTION": "les exposants soustraits"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "pui-quotient": {
+      "nom": "Le quotient de deux puissances de 10",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "ADDITION": "les exposants ajoutés",
+        "INVERSE": "le bas moins le haut",
+        "DIVISION": "les exposants divisés"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "pui-scientifique": {
+      "nom": "L'écriture scientifique",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "ZEROS": "les zéros comptés au lieu des rangs",
+        "CHIFFRES": "les chiffres comptés au lieu des rangs",
+        "SIGNE": "le signe de l'exposant oublié"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "lit-valeur": {
+      "nom": "Calculer une expression pour une valeur de x",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "CARRE": "le carré d'un nombre négatif pris négatif",
+        "SIGNE": "une erreur de signe dans le produit",
+        "DOUBLE": "(ax)² au lieu de a × x²"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "lit-reduire": {
+      "nom": "Réduire une expression",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "SIGNE": "le signe d'un terme en x oublié",
+        "MELANGE": "les x et les nombres seuls mélangés"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "lit-developper": {
+      "nom": "Développer une expression",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "OUBLI": "le second terme pas multiplié",
+        "SIGNE": "une erreur de signe",
+        "ADDITION": "k ajouté au lieu d'être multiplié"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "eq-premier-degre": {
+      "nom": "Résoudre une équation",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "TRANSPOSE": "un nombre changé de membre sans changer de signe",
+        "MULTIPLIE": "multiplié par a au lieu de diviser",
+        "SOUSTRAIT": "a soustrait au lieu de diviser"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "eq-deux-membres": {
+      "nom": "Une équation, des x des deux côtés",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SIGNE_X": "un terme en x changé de membre sans changer de signe",
+        "SIGNE_NOMBRE": "un nombre changé de membre sans changer de signe",
+        "INVERSE": "la division à l'envers"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "pyth-hypotenuse": {
+      "nom": "Pythagore : l'hypoténuse",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOMME": "les longueurs ajoutées, pas leurs carrés",
+        "RACINE": "la racine carrée oubliée",
+        "DIFFERENCE": "une différence de carrés au lieu d'une somme"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "pyth-cote": {
+      "nom": "Pythagore : un côté de l'angle droit",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOMME": "une somme de carrés au lieu d'une différence",
+        "RACINE": "la racine carrée oubliée",
+        "DIFFERENCE": "les longueurs soustraites, pas leurs carrés"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "prop-quatrieme": {
+      "nom": "La quatrième proportionnelle",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "ADDITIF": "un écart ajouté au lieu d'un rapport",
+        "INVERSE": "le rapport pris à l'envers"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "prop-pourcentage": {
+      "nom": "Appliquer un pourcentage",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "PRODUIT": "la division par 100 oubliée",
+        "SOUSTRACTION": "t soustrait au lieu de prendre t %"
+      },
+      "programme": {
+        "cle": "quatrieme",
+        "nom": "le calcul de 4e"
+      }
+    },
+    "ce2-table": {
+      "nom": "Les tables de multiplication",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "ADDITION": "les deux nombres ajoutés",
+        "VOISINE": "un rang trop bas dans la table"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-double": {
+      "nom": "Le double d'un nombre",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PLUS_DEUX": "2 ajouté au lieu de doubler",
+        "RETENUE": "la retenue oubliée"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-moitie": {
+      "nom": "La moitié d'un nombre",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "DOUBLE": "le double au lieu de la moitié",
+        "MOINS_DEUX": "2 enlevé au lieu de partager en deux"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-complement-100": {
+      "nom": "Aller jusqu'à 100",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "DIZAINE_DE_TROP": "une dizaine de trop (chaque chiffre complété à 10)"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-addition": {
+      "nom": "Additionner avec une retenue",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "RETENUE": "une retenue oubliée"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-soustraction": {
+      "nom": "Soustraire avec une retenue",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PETIT_DU_GRAND": "le petit chiffre ôté du grand",
+        "RETENUE": "la retenue pas rendue"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-multiplication": {
+      "nom": "Multiplier par un chiffre",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "UNITES": "seules les unités multipliées",
+        "RETENUE": "la retenue oubliée"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-ecrire-nombre": {
+      "nom": "Écrire un nombre en chiffres",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "ORDRE": "les chiffres dans l'ordre de la phrase",
+        "SANS_ZERO": "le zéro des dizaines oublié"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-dizaines": {
+      "nom": "Le nombre de dizaines, de centaines",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "CHIFFRE": "le chiffre au lieu du nombre"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-probleme-groupes": {
+      "nom": "Problème : des groupes égaux",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "ADDITION": "les deux nombres ajoutés"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-probleme-partage": {
+      "nom": "Problème : partager en parts égales",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "SOUSTRACTION": "le nombre d'enfants enlevé",
+        "MULTIPLICATION": "multiplié au lieu de partager"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
+      }
+    },
+    "ce2-probleme-ecart": {
+      "nom": "Problème : combien de plus ?",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "ADDITION": "ajouté au lieu de chercher l'écart"
+      },
+      "programme": {
+        "cle": "ce2",
+        "nom": "le calcul du CE2"
       }
     }
   },

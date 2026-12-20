@@ -92,3 +92,75 @@ progression que celles de l'appli (la page du parent les lit).
 
 Chaque morceau : TDD, essais dans le navigateur, puis une ligne ici. Une PR à la fin, rien en ligne sans
 la demande de Jérôme ; Lélio passe en CE2 à la mise en ligne.
+
+## Où on en est
+
+- **Morceau 1, fait** (`51e2f65`). En plus du prévu : après « Repartir de zéro » dans la journée, une
+  révision faite le matin comptait encore pour « faite » ; la journée ne lit plus que les faits d'après
+  le dernier effacement. « L'océan est à toi » est monté sous le titre : sur un téléphone, il faut le
+  voir sans faire défiler. Essais : jeu 4318, appli 17/17 sur les comptes ; navigateur : pré-version
+  62/62, installer 22/22, hors ligne 57/57, révision 23/23, album.
+- **Morceau 2, les exercices de 4e** (`jeu-physique/src/olympiade/quatrieme.js`) : quatorze gabarits,
+  tous tapés, aucun QCM.
+  - Puissances : la valeur d'une puissance ; 10 d'exposant négatif ; produit et quotient de puissances
+    de 10 ; l'écriture scientifique.
+  - Calcul littéral et équations : la valeur d'une expression pour un x négatif ; réduire ;
+    développer k(x + a) ; ax + b = c ; ax + b = cx + d.
+  - Pythagore et proportions : l'hypoténuse ; un côté de l'angle droit, en valeur exacte (√ au
+    clavier) ; la quatrième proportionnelle ; appliquer un pourcentage.
+
+  Chaque gabarit a ses erreurs nommées, celles d'un élève de 4e : exposants multipliés, exposant
+  négatif lu comme un nombre négatif, carré d'un négatif pris négatif, terme changé de membre sans
+  changer de signe, racine oubliée, division par 100 oubliée… Onze gabarits ont aussi leurs démarches
+  pour la chasse à l'erreur. Les trois autres (écriture scientifique, réduire, développer) se
+  répondent aux cases seulement.
+
+  Pour réduire et développer, la réponse s'écrit « ☐ x + ☐ » (un couple écrit `affine`). Les
+  décimaux s'affichent à la française (« 0,001 »), et Giac accepte aussi « 0,001 » tapé.
+
+  La page du parent montre « Ma séance » par programme : un titre par programme commencé.
+
+  Le § 7 de `CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md` disait : pour Saul, les niveaux 1 à 3 du brief
+  existent déjà. C'est vrai, mais dans l'ancienne page « Exercices », sans Giac. Jérôme a choisi
+  de créer le contenu dans la séance du jeu, et les thèmes qui vont avec. Les deux coexistent.
+- **Morceau 3, les exercices du CE2** (`jeu-physique/src/olympiade/ce2.js`) : douze gabarits, trois
+  par thème.
+  - Tables et calcul mental : les tables ; le double ; la moitié ; aller jusqu'à 100.
+  - Opérations : additionner et soustraire avec une retenue ; multiplier par un chiffre.
+  - Numération : écrire un nombre donné en centaines, dizaines et unités, dans le désordre ; le
+    nombre de dizaines (ou de centaines).
+  - Petits problèmes : des groupes égaux ; un partage ; « combien de plus ? ».
+
+  Les erreurs nommées sont celles d'un CE2 : la retenue oubliée, le petit chiffre ôté du grand, la
+  dizaine pas rendue, le chiffre des dizaines au lieu du nombre de dizaines, « de plus » lu comme
+  une addition… On répond aux cases seulement, sans chasse ni tuiles, qui montrent des calculs en
+  ligne. Le pavé est fait de chiffres seuls (`PAVE_CHIFFRES`), et les prénoms des problèmes sont
+  inventés.
+- **Défauts trouvés en route et corrigés :**
+  - **Un calcul passait pour un résultat.** Giac calcule ce qu'on tape : « 6 × 7 » était juste à
+    « Combien font 6 × 7 ? », et « 2^5 » à « Calcule 2⁵ ». Désormais, une réponse marquée
+    `resultat(…)` n'accepte qu'un nombre écrit (entier, décimal ou fraction). Sinon : « Écris
+    seulement le résultat : un nombre, sans opération. » La réponse ne compte pas, on reprend.
+    C'est le cas de tout le CE2 et de toute la 4e, sauf Pythagore (une racine). Les vecteurs sont
+    inchangés.
+  - **La chasse à l'erreur pouvait casser.** Sa « recopie » décale un nombre de l'énoncé : dans
+    ax + b = cx + d, a − c devenait nul, et la démarche divisait par zéro. Une telle recopie est
+    maintenant écartée.
+  - **« La réponse : 300,00 »** (vu sur la capture du banc) : le décimal est simplifié avant d'être
+    écrit, on lit 300.
+
+  Essais :
+  - les gabarits, 300 tirages chacun, réponses recalculées ;
+  - le vrai Giac juge les 35 gabarits des trois programmes, 30 tirages chacun : juste, décimal à la
+    française, chaque erreur reconnue ;
+  - jeu 4435, appli 836 ;
+  - navigateur : leo (4e) et noe (CE2) lancent leur séance, avec le bon pavé, et leur réponse est
+    rangée sous un exercice de leur programme.
+
+## Ce qui reste à décider (Jérôme)
+
+- Essayer la branche (par le tunnel), puis la fusionner et la mettre en ligne ; à la mise en ligne,
+  Lélio passe en CE2 (`compte.js classe lelio CE2`).
+- Le CE1, le CM1 et le CM2 n'ont pas encore d'exercices : leur séance se fait sans entraînement. Les
+  exercices du CE2 leur conviendraient-ils en attendant ? Et la 5e, la 6e ?
+- Les thèmes non choisis pour Saul (les relatifs, les fractions) : plus tard ?

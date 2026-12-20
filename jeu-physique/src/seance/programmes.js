@@ -23,10 +23,13 @@
   Logique pure, vérifiée par programmes.test.js.
 */
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { GABARIT_QUATRIEME } from "../olympiade/quatrieme.js";
+import { GABARIT_CE2 } from "../olympiade/ce2.js";
 
 // Un programme figé : ni lui, ni ses listes ne peuvent changer, même par erreur.
-function programme(cle, nom, classes, competences) {
-  return Object.freeze({ cle, nom, classes: Object.freeze(classes), competences: Object.freeze(competences) });
+// « pave » : le jeu de touches de l'écran, « nombres-exacts » (√, a/b, aⁿ…) ou « chiffres » (le CE2).
+function programme(cle, nom, classes, competences, pave = "nombres-exacts") {
+  return Object.freeze({ cle, nom, classes: Object.freeze(classes), competences: Object.freeze(competences), pave });
 }
 
 // Les vecteurs de seconde : les neuf gabarits qui admettent la saisie, dans l'ordre du chapitre
@@ -37,11 +40,28 @@ export const VECTEURS = programme("vecteurs", "les vecteurs", ["2nde", "1re", "T
   "vec-distance", "vec-gravite", "vec-point", "vec-parallelogramme",
 ]);
 
+// Le calcul de 4e (Saul), choisi par Jérôme le 20 décembre 2026 : les puissances ; le calcul littéral et
+// les équations ; Pythagore et les proportions (../olympiade/quatrieme.js). La 3e le reprend.
+export const QUATRIEME = programme("quatrieme", "le calcul de 4e", ["4e", "3e"], [
+  "pui-valeur", "pui-dix-negatif", "pui-produit", "pui-quotient", "pui-scientifique",
+  "lit-valeur", "lit-reduire", "lit-developper", "eq-premier-degre", "eq-deux-membres",
+  "pyth-hypotenuse", "pyth-cote", "prop-quatrieme", "prop-pourcentage",
+]);
+
+// Le calcul du CE2 (Lélio), choisi par Jérôme le 20 décembre 2026 : les tables et le calcul mental ;
+// les opérations ; la numération ; les petits problèmes (../olympiade/ce2.js). Le pavé de chiffres.
+export const CE2 = programme("ce2", "le calcul du CE2", ["CE2"], [
+  "ce2-table", "ce2-double", "ce2-moitie", "ce2-complement-100",
+  "ce2-addition", "ce2-soustraction", "ce2-multiplication",
+  "ce2-ecrire-nombre", "ce2-dizaines",
+  "ce2-probleme-groupes", "ce2-probleme-partage", "ce2-probleme-ecart",
+], "chiffres");
+
 // Tous les programmes. On en ajoute ; on n'en renomme jamais un.
-export const PROGRAMMES = Object.freeze([VECTEURS]);
+export const PROGRAMMES = Object.freeze([VECTEURS, QUATRIEME, CE2]);
 
 // Les gabarits de tous les programmes, par identifiant.
-const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR };
+const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR, ...GABARIT_QUATRIEME, ...GABARIT_CE2 };
 export const GABARIT_DE_LA_SEANCE = Object.freeze(Object.fromEntries(
   PROGRAMMES.flatMap((p) => p.competences.map((id) => [id, TOUS_LES_GABARITS[id]])),
 ));

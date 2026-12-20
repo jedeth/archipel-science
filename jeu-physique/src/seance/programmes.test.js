@@ -2,8 +2,9 @@
 // a son programme d'exercices, ou n'en a pas ; une classe inconnue garde les vecteurs, comme avant.
 import { describe, it, expect } from "vitest";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { NOTIONS } from "../notions/notions.js";
 import {
-  PROGRAMMES, VECTEURS, GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES,
+  PROGRAMMES, VECTEURS, QUATRIEME, CE2, GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES,
   programmeDeLaClasse, gabaritsDuProgramme, programmeDuGabarit,
 } from "./programmes.js";
 
@@ -55,6 +56,25 @@ describe("les programmes", () => {
 });
 
 describe("le programme d'une classe", () => {
+  it("4e et 3e : le calcul de 4e, quatorze gabarits (puissances ; calcul littéral et équations ; Pythagore et proportions)", () => {
+    for (const classe of ["4e", "3e"]) expect(programmeDeLaClasse(classe), classe).toBe(QUATRIEME);
+    expect(QUATRIEME.cle).toBe("quatrieme");
+    expect(QUATRIEME.competences.length).toBe(14);
+    expect(gabaritsDuProgramme(QUATRIEME).map((g) => g.id)).toEqual([...QUATRIEME.competences]);
+  });
+
+  it("CE2 : le calcul du CE2, douze gabarits, le pavé de chiffres ; les autres, le pavé des nombres exacts", () => {
+    expect(programmeDeLaClasse("CE2")).toBe(CE2);
+    expect(CE2.competences.length).toBe(12);
+    expect(CE2.pave).toBe("chiffres");
+    expect(VECTEURS.pave).toBe("nombres-exacts");
+    expect(QUATRIEME.pave).toBe("nombres-exacts");
+  });
+
+  it("chaque gabarit de chaque programme a une notion du catalogue (src/notions)", () => {
+    for (const id of TOUTES_LES_COMPETENCES) expect(NOTIONS[GABARIT_DE_LA_SEANCE[id].notion], `${id} : ${GABARIT_DE_LA_SEANCE[id].notion}`).toBeDefined();
+  });
+
   it("2nde, 1re, Tle : les vecteurs", () => {
     for (const classe of ["2nde", "1re", "Tle"]) expect(programmeDeLaClasse(classe), classe).toBe(VECTEURS);
   });

@@ -165,6 +165,11 @@ function nombresDeLEnonce(coefficients) {
            décalage (+1 ou −1).
   Renvoie : une copie des coefficients où ce nombre est décalé ; l'original ne change pas.
 */
+// Le calcul d'une démarche se fait-il ? (Pas de division par zéro, pas de racine d'un négatif.)
+function calculPossible(expression) {
+  try { valeurDUneDemarche(expression); return true; } catch { return false; }
+}
+
 function avecUnNombreDecale(coefficients, chemin, pas) {
   const copie = structuredClone(coefficients);
   if (chemin.length === 1) copie[chemin[0]] += pas;
@@ -217,6 +222,9 @@ export function preparerChasse(item) {
     cherche: for (const chemin of chemins) {
       for (const p of pas) {
         const expression = gabarit.demarches(avecUnNombreDecale(item.coefficients, chemin, p)).juste.expression;
+        // Un nombre décalé peut rendre le calcul impossible (ax + b = cx + d, de 4e : a − c devient
+        // nul, une division par zéro ; la séance commune, 20/12/2026) : ce n'est pas une recopie.
+        if (!calculPossible(expression)) continue;
         if (ajouter(expression, { juste: false, code: null, recopie: true, note: NOTE_RECOPIE })) break cherche;
       }
     }

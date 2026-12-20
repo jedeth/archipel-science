@@ -23,8 +23,11 @@
 #      parcours de 6e) ; « S'entraîner » : « Ma séance » de leur programme, ou « pas encore
 #      d'exercices » ; aucune étape de première dans la liste ;
 #   8. pia (CM1, sans programme) traverse sa découverte : « Fait », « L'océan est à toi », et
-#      « Explorer l'océan » ouvre l'océan.
-# LA SÉANCE COMMUNE (20/12/2026, journal/2026-12-20-seance-commune.md) a changé les parties 1, 7 et 8 :
+#      « Explorer l'océan » ouvre l'océan ;
+#   9. leo (4e) et noe (CE2) lancent « Ma séance » : un exercice de leur programme (le calcul de 4e,
+#      le calcul du CE2), le pavé qui va avec (des chiffres seuls pour noe), une réponse tapée, rangée
+#      dans leur progression sous un exercice de leur programme.
+# LA SÉANCE COMMUNE (20/12/2026, journal/2026-12-20-seance-commune.md) a changé les parties 1, 7 et 8, et ajouté la 9 :
 # « Aujourd'hui » s'appelle « Ta séance », noe est en CE2 comme Lélio, pia (CM1) s'ajoute.
 # L'HORLOGE : le jour 1 est AVANT-HIER, le jour 2 HIER ; la remise à zéro, faite par le serveur, est
 # donc datée APRÈS tout ce que zoe a joué, comme dans la vraie vie (le journal range ses faits par date).
@@ -64,6 +67,7 @@ ATTENDU = json.loads(subprocess.run([NODE, "--input-type=module", "-e", """
   console.log(JSON.stringify({
     zoe: titre('2nde'), leo: titre('4e'), noe: titre('CE2'), pia: titre('CM1'), pia_etape: etape('CM1'),
     programmes: { zoe: programme('2nde'), leo: programme('4e'), noe: programme('CE2'), pia: programme('CM1') },
+    exercices: { leo: [...(programmeDeLaClasse('4e')?.competences ?? [])], noe: [...(programmeDeLaClasse('CE2')?.competences ?? [])] },
     zoe_le_lendemain: titre('2nde', { traverses: ['racine5'], hier: { jour: 'la veille', discipline: 'maths' } }),
     racine5: TITRES_DU_JEU.etapes.racine5,
     cachees: ETAPES_EN_PREPARATION.map((id) => ({ id, titre: TITRES_DU_JEU.etapes[id] })),
@@ -325,7 +329,7 @@ try:
         note(trouvees == [], "aucune étape de première dans la liste de zoe : " + str(trouvees))
 
         # ------------------------------------------------------------------------------------------
-        print("7. LEO (4e), NOE (CE2) ET PIA (CM1), CHACUN SUR SON APPAREIL : LE MÊME ÉCRAN")
+        print("7. LEO (4e), NOE (CE2) ET PIA (CM1), CHACUN SUR SON APPAREIL : LE MÊME ÉCRAN (9 : LES SÉANCES DE LEO ET NOE)")
         for qui, mdp, classe in [("leo", "leo12345", "4e"), ("noe", "noe12345", "CE2"), ("pia", "pia12345", "CM1")]:
             autre = nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             connecter(autre, qui, mdp)
@@ -344,6 +348,27 @@ try:
                 note("Lancer ma séance" in lu and programme in lu, f"{qui} : « Lancer ma séance », sur {programme}")
             note("Choisir une série" not in lu, f"{qui} : plus de « Choisir une série »")
             pa.screenshot(path=str(CAPTURES / f"pre-version-8-{qui}.png"))
+            if qui in ("leo", "noe"):
+                print(f"9. {qui.upper()} ({classe}) : SA SÉANCE, {programme.upper()}")
+                pa.get_by_role("button", name="Lancer ma séance").click()
+                pa.wait_for_timeout(1500)
+                note(pa.locator(".seance h1").count() == 1, f"{qui} : « Ma séance » s'ouvre")
+                enonce = texte(pa)
+                note("vecteur" not in enonce.lower(), f"{qui} : l'exercice n'est pas de vecteurs : « " + enonce[:140].replace("\n", " ") + "… »")
+                # Le pavé : des chiffres seuls en CE2 ; √, a/b, aⁿ en 4e.
+                pa.wait_for_selector(".touche", timeout=30000)
+                etiquettes = [e.strip() for e in pa.locator(".touche").all_inner_texts()]
+                if qui == "noe":
+                    note("√" not in etiquettes and "a/b" not in etiquettes and "×" not in etiquettes and "0" in etiquettes,
+                         f"noe : le pavé de chiffres, sans √ ni a/b ni × ({etiquettes})")
+                else:
+                    note("√" in etiquettes and "a/b" in etiquettes, "leo : le pavé des nombres exacts, avec √ et a/b")
+                pa.screenshot(path=str(CAPTURES / f"pre-version-11-seance-{qui}.png"))
+                note(repondre_a_la_seance(pa), f"{qui} : une réponse tapée, « Valider »")
+                pa.screenshot(path=str(CAPTURES / f"pre-version-12-seance-{qui}-corrigee.png"))
+                gabarits = lambda: [r.get("gabarit") for r in progression_du_serveur(qui).get("historique", [])]
+                note(attendre(lambda: len(gabarits()) >= 1) and all(g in ATTENDU["exercices"][qui] for g in gabarits()),
+                     f"{qui} : sa réponse arrive dans sa progression, sous un exercice de son programme ({gabarits()})")
             if qui == "pia":
                 print("8. PIA (CM1) : SA DÉCOUVERTE FAITE, L'OCÉAN EST À ELLE")
                 ouvrir(pa, LE_JEU + "#" + ATTENDU["pia_etape"] + "-carte", 3000)

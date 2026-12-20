@@ -38,6 +38,7 @@
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
   import SaisieMath from "../clavier/SaisieMath.svelte";
+  import { PAVE_CHIFFRES, PAVE_NOMBRES_EXACTS } from "../clavier/touches.js";
   import Tuiles from "./Tuiles.svelte";
   import Chasse from "./Chasse.svelte";
   import { jugerTuiles, jugerChasse } from "./modes.js";
@@ -272,7 +273,9 @@
             {:else if item.facon === "chasse"}
               <Chasse propositions={item.propositions} bind:choisie apres={verdict !== null} {peutValider} onvalider={valider} />
             {:else}
-              <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
+              <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
+              <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
+                touches={programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
                 lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
             {/if}
           {/key}
