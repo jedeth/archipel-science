@@ -27,6 +27,15 @@
     - un « Non » vaut pour toute la visite, même si l'appareil ne peut pas le retenir ; et
       quand un « Oui » ne peut pas aboutir, le jeu dit pourquoi (voir « avis »).
 
+  LA SONDE DU SERVEUR (la synchro pour un serveur intermittent, 20/12/2026 ; sonde.js). Le
+  serveur n'est allumé qu'environ un jour par semaine. Tant que le jeu est ouvert et visible,
+  « sonderLeServeur » demande s'il est là : au lancement, au retour sur l'onglet, au retour du
+  réseau, puis toutes les quatre minutes (en reculant jusqu'à dix quand il ne répond pas). Quand il
+  répond, la synchronisation part si la dernière n'a pas abouti, et la version qu'il sert est
+  confiée à la copie de l'appareil. Le carnet de la synchro retient la dernière réussie et depuis
+  quand le serveur ne répond plus : c'est la phrase discrète du bas de l'accueil (« synchro »).
+  Vérifié par sonde-vivante.test.js.
+
   Le nom du fichier finit par « .svelte.js » : c'est ce qui autorise $state en dehors
   d'un composant.
 */
@@ -40,6 +49,9 @@ import { progression } from "./progression.svelte.js";
 import { accorderLeLaboratoire } from "../carte/laboratoire.js";
 import { envoyerLesReponsesGardees } from "../seance/chez-l-hote.js";
 import { retenirLaClasse, classeRetenue } from "../../../commun/appareil.js";
+import {
+  delaiAvantLaSonde, ecrireLeCarnetDeSynchro, laSynchroEstAFaire, lireLeCarnetDeSynchro, noterLeContact, phraseDeLaSynchro, sonder,
+} from "./sonde.js";
 
 // Ce que demande une synchronisation, du moins au plus (route A, H3) : seulement « qui joue ? »
 // (au milieu d'un épisode), déposer sans rien recevoir (le retour du réseau au milieu d'une
@@ -76,6 +88,16 @@ let vue = $state.raw({
 
 // Un mot à dire au joueur quand sa réponse « Oui » n'a pas pu aboutir, ou null.
 let avis = $state(null);
+
+// LE CARNET DE LA SYNCHRO (sonde.js) : { reussie, horsLigne }, gardé d'une visite à l'autre.
+let carnet = $state.raw(lireLeCarnetDeSynchro(stockage()));
+
+// Note un contact avec le serveur, ou son absence, dans le carnet (voir noterLeContact, sonde.js).
+// Reçoit : joint (le serveur a répondu), synchronise (la synchronisation a abouti).
+function noterLeServeur(joint, synchronise = false) {
+  carnet = noterLeContact(carnet, { joint, synchronise }, new Date().toISOString());
+  ecrireLeCarnetDeSynchro(stockage(), carnet);
+}
 
 // Les comptes qui ont répondu « Non » pendant CETTE visite. La réponse est aussi écrite
 // dans le stockage (retenirLeRefus), pour les visites suivantes ; mais si le stockage
@@ -167,6 +189,8 @@ async function unTour(mode) {
       vue = { etat, compte, role, classe, joueur, question: question && !refusDeLaVisite.has(compte) };
     }
     if (etat === "depose" && role === "eleve" && compte !== null) envoyerLaSeance(compte);
+    // Le carnet de la synchro : le serveur a-t-il répondu, et le journal est-il déposé ?
+    if (etat !== "sans-hote") noterLeServeur(etat !== "injoignable", etat === "depose");
   } catch {
     // Une surprise ne doit ni casser le jeu, ni bloquer la file des synchronisations.
   }
@@ -176,6 +200,9 @@ async function unTour(mode) {
 // attend qu'elle soit finie. « attendue » est la demande qui attend son tour, ou null.
 let fil = Promise.resolve();
 let attendue = null;
+// Combien de synchronisations sont demandées et pas encore finies (celle en cours comprise). La
+// sonde n'en ajoute pas une quand la file travaille déjà : celle qui passe suffit.
+let enFile = 0;
 
 // Demande une synchronisation. Si une demande attend déjà son tour, on ne l'empile pas :
 // on la complète (la plus grande des deux l'emporte : TOUT, puis DEPOSER, puis QUI).
@@ -189,11 +216,60 @@ function lancer(mode) {
   }
   const demande = { mode };
   attendue = demande;
+  enFile += 1;
   fil = fil.then(() => {
     attendue = null;
     return unTour(demande.mode);
-  });
+  }).finally(() => { enFile -= 1; });
   return fil;
+}
+
+/*
+  LA SONDE, VIVANTE. Une seule à la fois (« sondeEnRoute ») ; le minuteur de la suivante n'est posé
+  que si l'onglet est visible. Rien ne tourne quand l'enfant ne joue pas : la batterie et les
+  données sont ménagées, et le serveur qui dort n'est dérangé par personne.
+*/
+let sondeActive = false;
+let sondeEnRoute = false;
+let minuteurDeLaSonde = null;
+let echecsDeSuite = 0;
+
+// Pose le minuteur de la prochaine sonde, si l'onglet est visible. Reçoit : les options de la sonde.
+function programmerLaSonde(options) {
+  clearTimeout(minuteurDeLaSonde);
+  minuteurDeLaSonde = null;
+  if (!sondeActive || window.document.visibilityState !== "visible") return;
+  minuteurDeLaSonde = setTimeout(() => { unCoupDeSonde(options); }, delaiAvantLaSonde(echecsDeSuite));
+}
+
+// Sonde le serveur une fois, puis pose la suivante. Ne lève jamais d'erreur.
+// Reçoit : { surLaCarte (la carte est-elle à l'écran ?), auServeur (la version qu'il sert, ou null) }.
+async function unCoupDeSonde(options) {
+  if (!sondeActive || sondeEnRoute) return;
+  sondeEnRoute = true;
+  clearTimeout(minuteurDeLaSonde);
+  minuteurDeLaSonde = null;
+  try {
+    const reponse = await sonder({ retour, chercher: (adresse, demande) => window.fetch(adresse, demande) });
+    if (reponse === null) {
+      echecsDeSuite += 1;
+      noterLeServeur(false);
+    } else {
+      echecsDeSuite = 0;
+      noterLeServeur(true);
+      // La version qu'il sert : la copie de l'appareil la compare à la sienne (hors-ligne.svelte.js).
+      try { options.auServeur?.(reponse.version); } catch { /* la copie ne gêne pas la synchro */ }
+      // La synchronisation déjà écrite : sur la carte, tout ; au milieu d'une étape, on dépose
+      // sans rien recevoir (comme au retour du réseau). Seulement si la dernière n'a pas abouti,
+      // et si la file ne travaille pas déjà (voir laSynchroEstAFaire, sonde.js).
+      if (enFile === 0 && laSynchroEstAFaire(vue.etat)) await lancer(options.surLaCarte() ? TOUT : DEPOSER);
+    }
+  } catch {
+    // Une surprise ne doit ni casser le jeu, ni arrêter la sonde.
+  } finally {
+    sondeEnRoute = false;
+    programmerLaSonde(options);
+  }
 }
 
 export const depot = {
@@ -220,6 +296,12 @@ export const depot = {
   // Un mot pour le joueur dont le « Oui » n'a pas abouti ("Pas de réseau…"), ou null.
   get avis() {
     return avis;
+  },
+
+  // La phrase de la synchro, discrète, pour le bas de l'accueil : « Synchronisé le 20/12 à
+  // 15 h 42. », « Hors ligne depuis le… », ou null (voir phraseDeLaSynchro, sonde.js).
+  get synchro() {
+    return retour === null ? null : phraseDeLaSynchro({ carnet, etat: vue.etat });
   },
 
   // Tout faire : demander qui joue, déposer, recevoir. Pour l'écran de la carte.
@@ -301,6 +383,33 @@ export const depot = {
     return () => {
       arreterLeRetour();
       window.removeEventListener("online", auRetourDuReseau);
+    };
+  },
+
+  // LA SONDE DU SERVEUR (la synchro pour un serveur intermittent, 20/12/2026 ; voir plus haut).
+  // Reçoit : { surLaCarte (une fonction : la carte est-elle à l'écran ?), auServeur (facultatif :
+  //          une fonction qui reçoit la version que sert le serveur, { date, commit } ou null) }.
+  // Sonde tout de suite, puis : au retour sur l'onglet (tout de suite, et la cadence reprend), à
+  // son départ en arrière-plan (la sonde se met en pause), au retour du réseau (tout de suite).
+  // Renvoie : la fonction qui arrête la sonde. Sans hôte : rien n'est écouté, rien n'est demandé.
+  sonderLeServeur({ surLaCarte, auServeur = null }) {
+    if (retour === null) return () => {};
+    const options = { surLaCarte, auServeur };
+    sondeActive = true;
+    const quandLOngletChange = () => {
+      if (window.document.visibilityState === "visible") unCoupDeSonde(options);
+      else programmerLaSonde(options);        // en arrière-plan : le minuteur est retiré
+    };
+    const quandLeReseauRevient = () => { unCoupDeSonde(options); };
+    window.document.addEventListener("visibilitychange", quandLOngletChange);
+    window.addEventListener("online", quandLeReseauRevient);
+    if (window.document.visibilityState === "visible") unCoupDeSonde(options);
+    return () => {
+      sondeActive = false;
+      clearTimeout(minuteurDeLaSonde);
+      minuteurDeLaSonde = null;
+      window.document.removeEventListener("visibilitychange", quandLOngletChange);
+      window.removeEventListener("online", quandLeReseauRevient);
     };
   },
 };

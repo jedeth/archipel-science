@@ -133,6 +133,16 @@ export function adresseDuJournal(retour) {
 }
 
 /**
+  L'adresse où l'hôte dit s'il est là, et quelle version du jeu il sert (la synchro pour un
+  serveur intermittent, 20/12/2026 ; voir sonde.js).
+  Reçoit : l'adresse de retour ("/"), ou null.
+  Renvoie : "/api/etat", ou null s'il n'y a pas d'hôte.
+*/
+export function adresseDeLEtat(retour) {
+  return adresseChezLHote(retour, "api/etat");
+}
+
+/**
   Une page de dépôt neuve.
   Reçoit : le compte qu'elle va suivre (ou rien), et la liste des refus à garder.
   Renvoie : { pour, curseur: 0, lignes: 0, deposes: [], refus }.

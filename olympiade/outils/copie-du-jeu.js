@@ -79,3 +79,29 @@ export function verifierLaCopie({ dossierJeu, client, commun }) {
   }
   return { etat: ecarts.length === 0 ? 'accord' : 'ecart', nombre, ecarts: ecarts.sort() };
 }
+
+// ── La version du jeu servi (la synchro pour un serveur intermittent, 20/12/2026) ──────────────
+// Le serveur n'est allumé qu'un jour par semaine environ. L'appli installée le sonde (GET /api/etat,
+// serveur.js) et compare la version qu'il sert à la sienne : si elle diffère, son service worker
+// prépare la copie neuve. « npm run build » écrit cette version dans dist/version.json : la même que
+// celle gravée dans le jeu (__VERSION_DU_JEU__, jeu-physique/vite.config.js), { date, commit }.
+// La route est PUBLIQUE : on ne redit qu'une version de forme connue, jamais le fichier tel quel.
+const DATE_DE_VERSION = /^\d{2}\/\d{2}$/;
+const COMMIT = /^[0-9a-f]{7,40}$/;
+
+/**
+ * Lit la version du jeu servi.
+ * Reçoit : le dossier dist/ du jeu, ou null (pas de jeu installé).
+ * Renvoie : { date: "20/12", commit: "e314020" }, ou null (pas de jeu, pas de fichier, ou un fichier
+ *           qui n'a pas la forme attendue).
+ */
+export function lireLaVersionDuJeu(dossierJeu) {
+  if (!dossierJeu) return null;
+  try {
+    const { date, commit } = JSON.parse(fs.readFileSync(path.join(dossierJeu, 'version.json'), 'utf8'));
+    if (typeof date !== 'string' || typeof commit !== 'string') return null;
+    return DATE_DE_VERSION.test(date) && COMMIT.test(commit) ? { date, commit } : null;
+  } catch {
+    return null;
+  }
+}

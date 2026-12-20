@@ -30,7 +30,7 @@ import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
-import { verifierLaCopie } from './outils/copie-du-jeu.js';
+import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
 import { confirmationValable } from './client/js/repartir-de-zero.js';
 import {
@@ -247,6 +247,17 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.set('Cache-Control', 'no-store');
     next();
   });
+
+  // ── L'état du serveur (la synchro pour un serveur intermittent, 20/12/2026) ──
+  // Le serveur n'est allumé qu'un jour par semaine environ. Éteint, il ne peut prévenir personne :
+  // c'est l'appli installée qui le SONDE (jeu-physique/src/lib/sonde.js). S'il répond, elle lance
+  // la synchronisation et compare la version du jeu. Quand il dort, cette route ne répond pas, et
+  // c'est tout ce que l'appli a besoin de savoir.
+  // PUBLIQUE, et posée AVANT la session : elle ne lit ni n'écrit aucun cookie. Une sonde toutes les
+  // quelques minutes ne fait donc pas « glisser » la session d'un enfant (une heure sans activité,
+  // demande de Jérôme). Elle ne dit rien d'un enfant : « je suis là », et la version du jeu servi
+  // ({ date, commit }, écrite par le build du jeu dans dist/version.json), comme le manifeste.
+  app.get('/api/etat', (req, res) => res.json({ enLigne: true, version: lireLaVersionDuJeu(dossierJeu) }));
 
   // Le corps d'une requête (du JSON) n'est PAS lu ici, avant la garde : un inconnu pourrait
   // faire lire un mégaoctet au serveur à chaque requête (audit, C1). Les deux routes publiques

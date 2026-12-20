@@ -267,6 +267,10 @@
     {/if}
     <!-- La version du jeu, toujours : elle dit si l'appareil a la dernière (conception, D4). -->
     <p class="version">{horsLigne.version}</p>
+    <!-- Où en est la synchro (la synchro pour un serveur intermittent, 20/12/2026 ; lib/sonde.js). -->
+    {#if depot.synchro !== null}
+      <p class="version">{depot.synchro}</p>
+    {/if}
   </div>
 </div>
 

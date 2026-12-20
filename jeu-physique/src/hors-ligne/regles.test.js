@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADRESSES_INTERDITES } from "./liste.js";
 import {
-  ACCUEIL_DU_JEU, BOUTON_INSTALLER, INTERDITES, PHRASE_INSTALLE, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, quoiFaire, raisonDeLEchec, suivreLesNouvellesVersions,
+  ACCUEIL_DU_JEU, BOUTON_INSTALLER, INTERDITES, PHRASE_INSTALLE, doitGarder, estUnePageDeJeu, etatDeLaCopie, faireRevoirLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, quoiFaire, raisonDeLEchec, suivreLesNouvellesVersions,
 } from "./regles.js";
 
 const LISTE = new Set(["/jeu-physique/index.html", "/jeu-physique/assets/jeu-A1.js", "/exercices", "/js/interface.js", "/style.css", "/commun/journal.js"]);
@@ -272,5 +272,27 @@ describe("proposerDInstaller (route A, tranche H2)", () => {
     const manifeste = JSON.parse(readFileSync(new URL("../../public/manifest.webmanifest", import.meta.url), "utf8"));
     expect(PHRASE_INSTALLE).toContain(`« ${manifeste.short_name} »`);
     expect(BOUTON_INSTALLER).toBe("Installer le jeu sur cet appareil");
+  });
+});
+
+// La synchro pour un serveur intermittent (20/12/2026) : quand la sonde trouve le serveur, faut-il
+// réinscrire le service worker pour qu'il voie la version neuve ?
+describe("faireRevoirLaCopie", () => {
+  const rien = { differe: false, nouvelle: false, echec: null, enCours: false };
+  it("le serveur sert une autre version, que rien n'attend encore : oui", () => {
+    expect(faireRevoirLaCopie({ ...rien, differe: true })).toBe(true);
+  });
+  it("la même version, ou une autre qui attend déjà la fermeture des pages : non", () => {
+    expect(faireRevoirLaCopie(rien)).toBe(false);
+    expect(faireRevoirLaCopie({ ...rien, differe: true, nouvelle: true })).toBe(false);
+  });
+  it("une copie que le réseau avait fait échouer se refait ; pas une mémoire pleine, ni une session éteinte", () => {
+    expect(faireRevoirLaCopie({ ...rien, echec: "reseau" })).toBe(true);
+    expect(faireRevoirLaCopie({ ...rien, echec: "stockage" })).toBe(false);
+    expect(faireRevoirLaCopie({ ...rien, echec: "session" })).toBe(false);
+  });
+  it("jamais pendant qu'un service worker s'installe", () => {
+    expect(faireRevoirLaCopie({ ...rien, differe: true, enCours: true })).toBe(false);
+    expect(faireRevoirLaCopie({ ...rien, echec: "reseau", enCours: true })).toBe(false);
   });
 });

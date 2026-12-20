@@ -10,9 +10,13 @@ Les commandes se tapent **sur le serveur** (`ssh scw-zealous-molina`), telles qu
 
 > **Fait le 20/12, vers 15 h 15**, à la demande de Jérôme (PR #95, `33e567e`) ; Lélio est en CE2.
 > **Les branches suivantes** : `ce2-au-cm` (le CM1 et le CM2), en ligne le 20/12 vers 15 h 30 ;
-> `course-aux-maths` (le nom). Pour une telle branche : les étapes 1, 2, 3 et 5, telles quelles, en
-> nommant l'image d'avant d'après la branche (`avant-course-aux-maths`) ; pas l'étape 4 ; le retour
-> (étape 7) se fait vers le `main` d'avant (`f6a0a27` pour `course-aux-maths`).
+> `course-aux-maths` (le nom), en ligne le 20/12 vers 15 h 40 ; `synchro-serveur-intermittent` (la
+> sonde du serveur), pas en ligne. Pour une telle branche : les étapes 1, 2, 3 et 5, telles quelles,
+> en nommant l'image d'avant d'après la branche (`avant-synchro-serveur-intermittent`) ; pas
+> l'étape 4 ; le retour (étape 7) se fait vers le `main` d'avant (`e314020` pour
+> `synchro-serveur-intermittent`). Pour celle-ci, une vérification de plus après l'étape 5 :
+> `curl -s https://algebre.etabl-ia.fr/api/etat` répond `{"enLigne":true,"version":{"date":…,"commit":…}}`,
+> le commit étant celui du `main` mis en ligne.
 
 ## 0. Où on en est
 

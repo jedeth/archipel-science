@@ -8,7 +8,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { createHash } from 'node:crypto';
-import { lireLaListe, verifierLaCopie } from '../outils/copie-du-jeu.js';
+import { lireLaListe, lireLaVersionDuJeu, verifierLaCopie } from '../outils/copie-du-jeu.js';
 
 const empreinte = (texte) => createHash('sha256').update(texte).digest('hex').slice(0, 16);
 let dossier;
@@ -66,4 +66,23 @@ test('verifierLaCopie : une adresse qui sortirait des dossiers est un écart, ja
   ecrire('secret', 'chut');
   ecrire('dist/sw.js', swAvec([{ chemin: '/js/../../secret', empreinte: empreinte('chut') }, { chemin: '/commun/../client/index.html', empreinte: empreinte('<html>ex</html>') }]));
   assert.deepEqual(verifierLaCopie(dossiers()).ecarts, ['/commun/../client/index.html', '/js/../../secret']);
+});
+
+// La version du jeu servi (la synchro pour un serveur intermittent, 20/12/2026) : la route publique
+// /api/etat la redit. Seule une version de forme connue sort ; tout le reste vaut « inconnue ».
+test('lireLaVersionDuJeu : la version écrite par le build, ou null', () => {
+  assert.equal(lireLaVersionDuJeu(null), null);
+  const dist = path.join(dossier, 'dist-version');
+  fs.mkdirSync(dist, { recursive: true });
+  assert.equal(lireLaVersionDuJeu(dist), null, 'pas de fichier');
+  const versionJson = path.join(dist, 'version.json');
+  fs.writeFileSync(versionJson, JSON.stringify({ date: '20/12', commit: 'e314020' }));
+  assert.deepEqual(lireLaVersionDuJeu(dist), { date: '20/12', commit: 'e314020' });
+  // Un champ de plus n'est pas redit.
+  fs.writeFileSync(versionJson, JSON.stringify({ date: '20/12', commit: 'e314020', secret: 'non' }));
+  assert.deepEqual(lireLaVersionDuJeu(dist), { date: '20/12', commit: 'e314020' });
+  for (const abime of ['pas du json', 'null', '[]', JSON.stringify({ date: '20/12' }), JSON.stringify({ date: '2026-12-20', commit: 'e314020' }), JSON.stringify({ date: '20/12', commit: '<script>' }), JSON.stringify({ date: 2012, commit: 'e314020' })]) {
+    fs.writeFileSync(versionJson, abime);
+    assert.equal(lireLaVersionDuJeu(dist), null, abime);
+  }
 });
