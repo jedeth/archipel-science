@@ -57,10 +57,13 @@ serveur, et absente de la copie.
   `tableau_de_bord.py` tout vrai (il ouvre la page du parent).
 - **`npm test` à la racine, vert** : 58, 841, 4 470 (159 fichiers).
 
-## La question pour Jérôme
+## La question pour Jérôme, et sa réponse
 
 **L'essai sur ton téléphone**, une fois en ligne : compte parent, sur ta page, sans ouvrir le jeu,
 ⋮ → « Installer l'application ». Puis l'icône : en ligne, ta page ; serveur éteint, le jeu.
+— **Jérôme, le 20/12 au soir : « c'est bon, ça marche sur mon téléphone ».** Question close.
 
-*(Pas en ligne. La mise en service : `MISE-EN-SERVICE.md`, la note du haut ; l'image d'avant
-`avant-manifeste-page-parent`, le retour vers `21bd4bc`.)*
+*(PR #100 fusionnée par Jérôme à 19 h 35 (`74b84a8`), puis, à sa demande, **en ligne le 20/12 vers
+19 h 37** : l'image d'avant `avant-manifeste-page-parent`, les données d'avant dans
+`/root/algebre-data-avant-manifeste-page-parent-2026-12-20-1936`, le retour vers `21bd4bc`. Le
+serveur annonce `74b84a8` ; la branche est supprimée depuis : `2026-12-20-menage-des-branches.md`.)*
