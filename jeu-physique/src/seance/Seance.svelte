@@ -22,6 +22,13 @@
   pourquoi vient de messageAReprendre (une case vide, une lettre, la valeur exacte à écrire).
   RETENIR : chaque réponse est rangée dans la progression de l'appli de la famille, quand elle a
   ouvert le jeu (chez-l-hote.js). Sinon, la séance se joue quand même, et un bandeau le dit.
+
+  LA SÉANCE COMMUNE (20 décembre 2026, journal/2026-12-20-seance-commune.md). La séance tire dans le
+  PROGRAMME de la classe de l'élève (programmes.js) : les vecteurs en 2nde, d'autres exercices ailleurs.
+  La classe vient de l'hôte (chez-l-hote.js), sinon du dépôt du jeu (retenue pour les visites sans
+  réseau). Une classe sans programme a une phrase et le retour au jeu. Un exercice sans figure (tout
+  ce qui n'est pas un vecteur) prend toute la largeur. Au bilan, le journal note « seance-finie » :
+  l'écran « Ta séance » sait alors que l'entraînement du jour est fait.
 -->
 <script>
   import { onMount } from "svelte";
@@ -37,7 +44,9 @@
   import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
+  import { programmeDeLaClasse } from "./programmes.js";
   import { depot } from "../lib/depot.svelte.js";
+  import { journal } from "../lib/journal.svelte.js";
 
   let { auQuitter } = $props();
 
@@ -75,6 +84,8 @@
   let seReconnecter = $derived(retour !== null && (etat === ETATS.PERSONNE || etat === ETATS.DECONNECTE || etat === ETATS.AU_PROPRIETAIRE));
 
   // ---- L'état de la séance ----
+  // Le programme de la classe de l'élève, lu au début de chaque séance (undefined : pas encore lu).
+  let programme = $state(undefined);
   let hasard = null;
   let rang = $state(0);               // l'exercice en cours, de 0 à 9
   let item = $state(null);
@@ -91,8 +102,10 @@
 
   let bilan = $derived(bilanDUneSerie(resultats));
 
-  // Commence une séance : un nouveau hasard, et le premier exercice.
+  // Commence une séance : le programme de la classe, un nouveau hasard, et le premier exercice.
   function commencer() {
+    programme = programmeDeLaClasse(chezLHote.classe ?? depot.vue.classe);
+    if (programme === null) return;
     hasard = creerHasard(Math.floor(Math.random() * 4294967295));
     rang = 0;
     resultats = [];
@@ -103,7 +116,7 @@
 
   // Tire l'exercice suivant d'après la progression à jour (les réponses de la séance comprises).
   function tirer() {
-    item = tirerUnItem(chezLHote.vue(), hasard, Date.now());
+    item = tirerUnItem(chezLHote.vue(), hasard, Date.now(), programme);
     verdict = null;
     avertissement = null;
     saisieX = ""; saisieY = ""; saisieN = "";
@@ -178,6 +191,9 @@
     if (rang + 1 >= EXERCICES_PAR_SEANCE) {
       fini = true;
       geste = gesteARetravailler(resultats, chezLHote.vue(), Date.now());
+      // La séance est allée jusqu'au bilan : le journal le note (l'écran « Ta séance » le lit).
+      const { justes, total } = bilanDUneSerie(resultats);
+      if (total > 0) journal.noterUneSeance(programme.cle, justes, total);
       return;
     }
     rang += 1;
@@ -210,7 +226,12 @@
     </p>
   {/if}
 
-  {#if item === null}
+  {#if programme === null}
+    <section class="bilan">
+      <p class="mot">Il n'y a pas encore d'exercices pour ta classe. Le monde, lui, est ouvert.</p>
+      <button type="button" class="bouton-principal" onclick={auQuitter}>Revenir au jeu</button>
+    </section>
+  {:else if item === null}
     <p class="attente">Je regarde où tu en es…</p>
   {:else if fini}
     <section class="bilan">
@@ -239,8 +260,8 @@
       {:else if item.facon === "chasse"}
         <p class="consigne">Un seul de ces calculs est juste. Lequel ?</p>
       {/if}
-      <div class="corps">
-        <div class="figure"><MiniRepere figure={item.figure} /></div>
+      <div class="corps" class:sans-figure={!item.figure}>
+        {#if item.figure}<div class="figure"><MiniRepere figure={item.figure} /></div>{/if}
         <div class="reponse">
           <!-- La façon de répondre : les tuiles, la chasse, ou les cases, la ligne d'aide et le pavé
                (dont Valider). {#key item} : un exercice neuf a des cases neuves (vides,
@@ -294,7 +315,9 @@
      ordinateur, le jeu tient dans une colonne de la largeur d'un téléphone (app.css), où la
      réponse n'aurait que 160 px et le pavé s'écraserait (constat du banc du clavier, 10/12). */
   .exercice { container-type: inline-size; }
-  @container (min-width: 720px) { .corps { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  @container (min-width: 720px) { .corps:not(.sans-figure) { grid-template-columns: 320px minmax(0, 1fr); align-items: start; } }
+  /* Sans figure, la réponse garde une largeur de cahier, même sur un écran large. */
+  .corps.sans-figure { max-width: 560px; }
   .figure { max-width: 320px; }
   .reponse { display: grid; gap: 10px; align-content: start; min-width: 0; }
   .verdict { padding: 10px 12px; border-radius: 10px; border-left: 4px solid; display: grid; gap: 4px; }

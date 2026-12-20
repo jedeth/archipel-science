@@ -29,14 +29,28 @@
   L'ENTRAÎNEMENT : « Ma séance » (seance.js), qui choisit elle-même ses dix exercices. Ce module la
     DÉSIGNE sur la compétence la plus fragile du moment, lue dans les comptes de l'hôte (les dix
     dernières réponses de chaque compétence) : le plus petit taux de réussite, une compétence jamais
-    pratiquée comptant pour zéro, à égalité la première dans l'ordre du chapitre. Pour une classe
-    d'avant la 2nde, où la séance ne s'ouvre pas (seanceConvient), l'entraînement est la porte
-    « S'entraîner » des chapitres.
+    pratiquée comptant pour zéro, à égalité la première dans l'ordre du chapitre. Jusqu'au 20 décembre,
+    une classe d'avant la 2nde avait à la place la porte « S'entraîner » des chapitres (voir plus bas).
   LES RÉVISIONS : les cartes dues aujourd'hui (la boîte, revision/boite.js), au plus trois, dans l'ordre
     de la boîte. Moins de trois : on en montre moins ; aucune : la liste est vide, l'écran n'en dit rien.
   LE DEVOIR : passé tel quel. Pour ce premier pas, aucun compositeur de devoir côté parent : il vaut null.
 
+  LA SÉANCE COMMUNE (20 décembre 2026, journal/2026-12-20-seance-commune.md). Jérôme veut le même écran
+  pour ses trois enfants, une séance à leur niveau, et l'océan en liberté quand il n'y a rien de prévu :
+    - LE PRIMAIRE (CP à CM2) suit les deux parcours de 6e, sans les étapes dont une notion dépasse le
+      cycle 3 (aSaHauteur). Avant, il suivait la suite de la carte, qui ne regarde pas le niveau : un CM2
+      recevait « Le lustre de Pise » (seconde). La suite de la carte reste pour la 1re et la Tle.
+    - L'ÉTAPE DU JOUR est retenue avec la discipline (hier.decouverte) : traversée, elle reste celle du
+      jour, « faite », jusqu'au lendemain (avant, la journée passait aussitôt à la suivante).
+    - L'ENTRAÎNEMENT est « Ma séance » dans le programme de la classe (programmes.js) ; une classe sans
+      programme n'en a pas (null). Il est fait quand une séance de ce programme est allée jusqu'au bilan
+      aujourd'hui (le fait « seance-finie »).
+    - LA RÉVISION est faite quand une carte a été revue aujourd'hui et qu'il n'en reste plus de due.
+    - etapesDeLaSeance dit, pour l'écran, l'état des trois étapes (à faire, faite, rien), la prochaine,
+      et si la séance est finie : alors l'océan est à lui.
+
   RIEN N'EST IMPOSÉ : ni score, ni verrou, ni chrono. Une journée sans révision due est une journée valide.
+  « Faite » n'est pas une note : rien n'empêche de rouvrir une étape.
   Logique pure : l'heure est passée en argument. Vérifié par aujourdhui.test.js.
 */
 import { PARCOURS, etapesDuParcours } from "../parcours/parcours.js";
@@ -49,7 +63,11 @@ import { gesteDeLEtape } from "../carte/parentheses.js";
 import { cartesDuJour } from "../revision/boite.js";
 import { cartesGagnees, carteDeLEtape, ILE } from "../ocean/ocean.js";
 import { NATURES_DE_LA_BRIQUE } from "../ocean/brique.js";
-import { seanceConvient, COMPETENCES_DE_LA_SEANCE, GABARITS_DE_LA_SEANCE } from "./seance.js";
+import { CARTE_REVISEE, SEANCE_FINIE, depuisLeDernierEffacement } from "../lib/journal.js";
+import { duPlusAncienAuPlusRecent } from "../../../commun/journal.js";
+import { VECTEURS, programmeDeLaClasse, gabaritsDuProgramme } from "./programmes.js";
+
+export { SEANCE_FINIE };
 
 // Combien de révisions, au plus, dans la journée.
 export const REVISIONS_PAR_JOUR = 3;
@@ -69,11 +87,19 @@ export function seJoueIci(etape) {
   return EPISODE[etape] !== undefined && !estEnConstruction(etape) && gesteDeLEtape(etape) === null;
 }
 
-// Les parcours de la classe de l'enfant, dans l'ordre de PARCOURS (les maths d'abord).
+// Les classes du primaire : elles lisent les parcours de 6e (le cycle 3), sans les étapes trop hautes.
+const PRIMAIRE = new Set(["CP", "CE1", "CE2", "CM1", "CM2"]);
+
+// Les parcours de la classe de l'enfant, dans l'ordre de PARCOURS (les maths d'abord). Le primaire n'a pas
+// de parcours à lui : il prend ceux de 6e (la séance commune, 20 décembre 2026).
 export function parcoursDeLaClasse(classe) {
-  const laSienne = CLASSE_DES_PARCOURS[classe] ?? classe;
+  const laSienne = PRIMAIRE.has(classe) ? "6e" : CLASSE_DES_PARCOURS[classe] ?? classe;
   return PARCOURS.filter((p) => p.classe === laSienne);
 }
+
+// Le plus haut cycle qu'une étape peut viser pour cette classe, ou null s'il n'y a pas de plafond (à partir
+// de la 6e, le parcours de la classe est déjà à sa hauteur).
+const plafondDeLaClasse = (classe) => (PRIMAIRE.has(classe) ? "C3" : null);
 
 // Les prérequis d'une étape : les notions que réclament les notions qu'elle touche (sans elles-mêmes).
 function prerequisDe(etape) {
@@ -84,7 +110,7 @@ function prerequisDe(etape) {
 // Les cycles, du premier au dernier ; et celui de la classe de l'enfant (le primaire et une classe
 // inconnue : le cycle 3, le plus bas qu'une étape du jeu vise).
 const CYCLES = ["C2", "C3", "C4", "2de", "1re", "Tle", "TleX", "U1", "U2", "U3"];
-const CYCLE_DE_LA_CLASSE = { CM1: "C3", CM2: "C3", "6e": "C3", "5e": "C4", "4e": "C4", "3e": "C4", "2nde": "2de", "2de": "2de", "1re": "1re", Tle: "Tle" };
+const CYCLE_DE_LA_CLASSE = { CP: "C2", CE1: "C2", CE2: "C2", CM1: "C3", CM2: "C3", "6e": "C3", "5e": "C4", "4e": "C4", "3e": "C4", "2nde": "2de", "2de": "2de", "1re": "1re", Tle: "Tle" };
 export const cycleDeLaClasse = (classe) => CYCLE_DE_LA_CLASSE[classe] ?? "C3";
 
 // Une notion est acquise si une étape traversée la touche, si elle est d'un cycle antérieur à celui de
@@ -95,10 +121,26 @@ function notionAcquise(cle, traversees, cycle) {
   return !Object.keys(ETAPES).some((e) => ETAPES[e].includes(cle) && seJoueIci(e));
 }
 
-// La prochaine étape d'une liste ordonnée : la première non traversée qui se joue et dont les prérequis
-// sont acquis ; à défaut, la première non traversée qui se joue ; null s'il n'y en a plus.
-export function prochaineEtape(ordre, traverses, cycle = "C3") {
-  const restantes = ordre.filter((e) => !traverses.includes(e) && seJoueIci(e));
+// Le cycle d'une étape : le plus haut des cycles des notions qu'elle touche (« C3 », « 2de »), ou null
+// si elle n'en touche aucune.
+export function cycleDeLEtape(etape) {
+  const cycles = (ETAPES[etape] ?? []).map((cle) => NOTIONS[cle]?.cycle).filter((c) => CYCLES.includes(c));
+  return cycles.sort((a, b) => CYCLES.indexOf(b) - CYCLES.indexOf(a))[0] ?? null;
+}
+
+// Une étape est-elle à la hauteur d'un plafond (« C3 ») ? Sans plafond, toujours. Une étape qui ne touche
+// aucune notion n'a pas de cycle : elle passe.
+export function aSaHauteur(etape, plafond) {
+  if (plafond === null || plafond === undefined) return true;
+  const cycle = cycleDeLEtape(etape);
+  return cycle === null || CYCLES.indexOf(cycle) <= CYCLES.indexOf(plafond);
+}
+
+// La prochaine étape d'une liste ordonnée : la première non traversée qui se joue, à la hauteur du plafond,
+// et dont les prérequis sont acquis ; à défaut, la première non traversée qui se joue à cette hauteur ;
+// null s'il n'y en a plus.
+export function prochaineEtape(ordre, traverses, cycle = "C3", plafond = null) {
+  const restantes = ordre.filter((e) => !traverses.includes(e) && seJoueIci(e) && aSaHauteur(e, plafond));
   return restantes.find((e) => prerequisDe(e).every((cle) => notionAcquise(cle, traverses, cycle))) ?? restantes[0] ?? null;
 }
 
@@ -140,16 +182,22 @@ export function disciplineDuJour(possibles, hier, aujourdHui) {
   return possibles[0];
 }
 
-// La compétence la plus fragile de la séance, d'après les comptes de l'hôte ({ nom: { justes, sur } }).
-export function competenceLaPlusFragile(comptes = {}) {
+// La compétence la plus fragile d'un programme (les vecteurs s'il n'est pas dit), d'après les comptes de
+// l'hôte ({ nom: { justes, sur } }).
+export function competenceLaPlusFragile(comptes = {}, programme = VECTEURS) {
+  const gabarits = gabaritsDuProgramme(programme);
   let retenue = 0, tauxRetenu = Infinity;
-  COMPETENCES_DE_LA_SEANCE.forEach((id, rang) => {
+  programme.competences.forEach((id, rang) => {
     const c = comptes[id];
     const taux = c && c.sur > 0 ? c.justes / c.sur : 0;
     if (taux < tauxRetenu) { retenue = rang; tauxRetenu = taux; }
   });
-  return { competence: COMPETENCES_DE_LA_SEANCE[retenue], nom: GABARITS_DE_LA_SEANCE[retenue].nom };
+  return { competence: programme.competences[retenue], nom: gabarits[retenue].nom };
 }
+
+// Des faits d'une sorte écrits aujourd'hui (à l'heure de l'appareil), qui vérifient une condition.
+const aujourdhui = (faits, sorte, jour, condition = () => true) =>
+  faits.some((f) => f?.fait === sorte && typeof f.quand === "string" && jourLocal(f.quand) === jour && condition(f));
 
 /*
   LA JOURNÉE.
@@ -159,34 +207,78 @@ export function competenceLaPlusFragile(comptes = {}) {
            comptes     : les comptes de l'hôte, compétence par compétence (hote.lecture.comptes), ou {} ;
            maintenant  : l'instant présent (une Date) ;
            devoir      : le devoir posé par le parent, ou null ;
-           hier        : ce que l'écran a retenu la dernière fois, { jour, discipline }, ou null ;
+           hier        : ce que l'écran a retenu la dernière fois, { jour, discipline, decouverte? }, ou null ;
            dernier     : la dernière étape ouverte (pour une classe sans parcours), ou null.
-  Renvoie : { decouverte, discipline, entrainement, revisions, devoir } :
-           decouverte   : descriptionDeLEtape(…) de l'étape à découvrir, ou null ;
-           discipline   : le champ du parcours d'où elle vient (« maths », « physique-chimie »), ou null ;
-           entrainement : { sorte: "seance", competence, nom } ou { sorte: "chapitres" } ;
-           revisions    : les identifiants des cartes dues, trois au plus ;
-           devoir       : le devoir, tel quel.
+  Renvoie : { decouverte, discipline, entrainement, revisions, revisionFaite, devoir } :
+           decouverte    : descriptionDeLEtape(…) de l'étape du jour, avec « faite » (traversée), ou null ;
+           discipline    : le champ du parcours d'où elle vient (« maths », « physique-chimie »), ou null ;
+           entrainement  : { sorte: "seance", programme, nomDuProgramme, competence, nom, faite }, ou null
+                           pour une classe sans programme ;
+           revisions     : les identifiants des cartes dues, trois au plus ;
+           revisionFaite : vrai si une carte a été revue aujourd'hui et qu'il n'en reste plus de due ;
+           devoir        : le devoir, tel quel.
 */
 export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, maintenant, devoir = null, hier = null, dernier = null } = {}) {
   if (!(maintenant instanceof Date)) throw new TypeError("journeeDe : il faut l'instant présent, une Date, donné par celui qui appelle");
   const classe = enfant?.classe ?? null;
   const cycle = cycleDeLaClasse(classe);
+  const plafond = plafondDeLaClasse(classe);
+  const jour = jourLocal(maintenant);
+  // Ce qui dit qu'une étape est faite se lit depuis le dernier effacement : après « Repartir de zéro »
+  // dans la journée, la révision ou la séance du matin ne comptent plus (trouvé par pre-version.py).
+  const faitsDuParcours = depuisLeDernierEffacement(faits.filter((f) => f && typeof f.quand === "string").sort(duPlusAncienAuPlusRecent));
 
-  // La découverte : une étape par parcours de la classe, puis la discipline du jour.
+  // La découverte. L'étape retenue aujourd'hui, si elle se joue encore et reste à sa hauteur : elle est
+  // celle du jour, traversée ou non. Sinon, une étape par parcours de la classe, puis la discipline du jour.
   const parcours = parcoursDeLaClasse(classe);
   let decouverte = null, discipline = null;
-  if (parcours.length > 0) {
-    const candidates = parcours.map((p) => ({ champ: p.champ, etape: prochaineEtape(etapesDuParcours(p), traverses, cycle) })).filter((c) => c.etape !== null);
-    discipline = disciplineDuJour(candidates.map((c) => c.champ), hier, jourLocal(maintenant));
+  const retenue = hier?.jour === jour && typeof hier.decouverte === "string" && seJoueIci(hier.decouverte) && aSaHauteur(hier.decouverte, plafond) ? hier.decouverte : null;
+  if (retenue !== null) {
+    decouverte = descriptionDeLEtape(retenue);
+    discipline = hier.discipline ?? null;
+  } else if (parcours.length > 0) {
+    const candidates = parcours.map((p) => ({ champ: p.champ, etape: prochaineEtape(etapesDuParcours(p), traverses, cycle, plafond) })).filter((c) => c.etape !== null);
+    discipline = disciplineDuJour(candidates.map((c) => c.champ), hier, jour);
     const choisie = candidates.find((c) => c.champ === discipline);
     if (choisie) decouverte = descriptionDeLEtape(choisie.etape);
   } else {
     const etape = suiteDeLaCarte(traverses, dernier, cycle);
     if (etape !== null) decouverte = descriptionDeLEtape(etape);
   }
+  if (decouverte !== null) decouverte = { ...decouverte, faite: traverses.includes(decouverte.etape) };
 
-  const entrainement = seanceConvient(classe) ? { sorte: "seance", ...competenceLaPlusFragile(comptes) } : { sorte: "chapitres" };
+  // L'entraînement : « Ma séance » dans le programme de la classe, s'il y en a un.
+  const programme = programmeDeLaClasse(classe);
+  const entrainement = programme === null ? null : {
+    sorte: "seance",
+    programme: programme.cle,
+    nomDuProgramme: programme.nom,
+    ...competenceLaPlusFragile(comptes, programme),
+    faite: aujourdhui(faitsDuParcours, SEANCE_FINIE, jour, (f) => typeof f.sur === "string" && f.sur.startsWith(programme.cle + ":")),
+  };
+
   const revisions = cartesDuJour(faits, cartesGagnees(traverses), maintenant).slice(0, REVISIONS_PAR_JOUR);
-  return { decouverte, discipline, entrainement, revisions, devoir };
+  const revisionFaite = revisions.length === 0 && aujourdhui(faitsDuParcours, CARTE_REVISEE, jour);
+  return { decouverte, discipline, entrainement, revisions, revisionFaite, devoir };
+}
+
+/*
+  LES TROIS ÉTAPES DE LA SÉANCE, pour l'écran (la séance commune, 20 décembre 2026).
+  Reçoit : une journée (journeeDe).
+  Renvoie : { etapes, prochaine, finie } :
+           etapes    : [{ cle, etat }] pour « decouvrir », « entrainer », « revoir », dans cet ordre ;
+                       etat vaut « a-faire », « faite » ou « rien » (rien à proposer : il ne compte pas) ;
+           prochaine : la clé de la première étape à faire, ou null ;
+           finie     : vrai quand il ne reste rien à faire (tout est fait, ou rien n'était prévu) :
+                       alors l'océan est à lui.
+*/
+export function etapesDeLaSeance(journee) {
+  const etat = (presente, faite) => (!presente ? "rien" : faite ? "faite" : "a-faire");
+  const etapes = [
+    { cle: "decouvrir", etat: etat(journee.decouverte !== null, journee.decouverte?.faite === true) },
+    { cle: "entrainer", etat: etat(journee.entrainement !== null, journee.entrainement?.faite === true) },
+    { cle: "revoir", etat: journee.revisions.length > 0 ? "a-faire" : journee.revisionFaite ? "faite" : "rien" },
+  ];
+  const prochaine = etapes.find((e) => e.etat === "a-faire")?.cle ?? null;
+  return { etapes, prochaine, finie: prochaine === null };
 }

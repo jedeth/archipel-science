@@ -13,16 +13,30 @@
     - les TROIS LIEUX : Aujourd'hui, Le monde (les portes, la carte, l'océan : rien n'est retiré),
       Mon album (l'album unifié des cartes gagnées, album/MonAlbum.svelte, depuis le 19 décembre 2026).
 
-      <AujourdHui classe={…} comptes={…} auOuvrir={(etape) => …} auSeance={…} auEntrainer={…}
+      <AujourdHui classe={…} comptes={…} auOuvrir={(etape) => …} auSeance={…} auOcean={…} auCarte={…}
                   auMonde={…} auAlbum={…} auAncienAccueil={…} />
 
   NI SCORE, NI VERROU, NI CHRONO : tout se propose, rien ne s'impose. Aucune animation.
   LA DISCIPLINE DU JOUR (maths ou physique-chimie, un jour sur deux) est retenue dans le carnet du
   navigateur ({ jour, discipline }) : le même jour, la journée ne change pas quand on revient.
+
+  « TA SÉANCE » (la séance commune, 20 décembre 2026, journal/2026-12-20-seance-commune.md). Jérôme veut
+  le même écran pour ses trois enfants, à leur niveau, et l'océan en liberté quand il n'y a rien de prévu :
+    - TROIS ÉTAPES NUMÉROTÉES, dans une liste : 1. Découvrir, 2. S'entraîner, 3. Revoir. Chacune dit
+      si elle est à faire, faite aujourd'hui, ou s'il n'y a rien (etapesDeLaSeance, dans aujourdhui.js) ;
+    - LA SUIVANTE EN AVANT : seule la première étape à faire porte le bouton plein ; les autres gardent
+      un bouton discret, et s'ouvrent quand même ;
+    - S'ENTRAÎNER est « Ma séance » dans le programme de la classe, pour toutes les classes qui en ont
+      un ; « Choisir une série » (les chapitres) n'est plus proposé ici ;
+    - QUAND IL NE RESTE RIEN À FAIRE : « L'océan est à toi », « Explorer l'océan » (tout ce qui est
+      prévu, rangé en mers et en îles) et « La carte des îles » (où l'on joue, rien n'y est verrouillé).
+  L'étape du jour est retenue avec la discipline ({ jour, discipline, decouverte }) : traversée, elle
+  reste « faite » jusqu'au lendemain. Elle ne l'est que si la classe est connue : avant la première
+  synchronisation, la journée d'un enfant sans classe ne doit pas devenir la sienne.
 -->
 <script>
   import "../polices/polices-brique.css";
-  import { journeeDe, jourLocal } from "../seance/aujourdhui.js";
+  import { journeeDe, jourLocal, etapesDeLaSeance } from "../seance/aujourdhui.js";
   import { progression } from "../lib/progression.svelte.js";
   import { journal } from "../lib/journal.svelte.js";
   import { carteDeLEtape } from "../ocean/ocean.js";
@@ -35,7 +49,8 @@
     devoir = null,          // le devoir posé par le parent : null pour ce premier pas
     auOuvrir,               // (etape) => … : ouvre une étape, comme depuis la carte
     auSeance,               // ouvre « Ma séance »
-    auEntrainer,            // ouvre la porte « S'entraîner » (les chapitres)
+    auOcean,                // ouvre l'océan : tout ce qui est prévu, en mers et en îles
+    auCarte,                // ouvre la carte des îles, où l'on joue
     auMonde,                // ouvre « Le monde » : l'ancien accueil, ses portes, la carte, l'océan
     auAlbum,                // ouvre « Mon album » : l'album unifié des cartes gagnées
     auAncienAccueil = null, // revient à l'ancien accueil, le temps de la bascule (null : pas de lien)
@@ -46,8 +61,9 @@
   function lireLaVeille() {
     try { const v = JSON.parse(window.localStorage.getItem(CLE)); return v && typeof v.jour === "string" ? v : null; } catch { return null; }
   }
-  function retenir(jour, discipline) {
-    try { window.localStorage.setItem(CLE, JSON.stringify({ jour, discipline })); } catch { /* sans carnet, l'alternance repart chaque jour des maths */ }
+  function retenir(jour, discipline, decouverte) {
+    const veille = { jour, discipline, ...(decouverte ? { decouverte } : {}) };
+    try { window.localStorage.setItem(CLE, JSON.stringify(veille)); } catch { /* sans carnet, l'alternance repart chaque jour des maths */ }
   }
 
   // ---- La journée, composée à l'ouverture de l'écran, et RECOMPOSÉE quand ce qu'elle lit arrive -----
@@ -64,7 +80,17 @@
     traverses: progression.traverses, faits: journal.faits, comptes: comptes ?? {}, maintenant, devoir,
     hier: veille, dernier: progression.dernier,
   }));
-  $effect(() => { if (journee.discipline !== null) retenir(jourLocal(maintenant), journee.discipline); });
+  // On retient la discipline, et l'étape du jour quand la classe est connue (voir l'en-tête).
+  $effect(() => {
+    const etape = classe !== null ? journee.decouverte?.etape ?? null : null;
+    if (journee.discipline !== null || etape !== null) retenir(jourLocal(maintenant), journee.discipline, etape);
+  });
+  // Les trois étapes : leur état, la prochaine, et si la séance est finie.
+  const seance = $derived(etapesDeLaSeance(journee));
+  const etatDe = (cle) => seance.etapes.find((e) => e.cle === cle).etat;
+  const rienDePrevu = $derived(seance.etapes.every((e) => e.etat === "rien"));
+  // Le bouton d'une étape : plein pour la prochaine, discret pour les autres.
+  const sorteDeBouton = (cle) => (seance.prochaine === cle ? "principal" : "secondaire");
 
   // La date, à la française : « Jeudi 18 décembre ».
   const date = maintenant.toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
@@ -94,56 +120,75 @@
   <div class="aujourdhui">
     <header>
       <p class="date">{laDate}</p>
-      <h1>Ta journée</h1>
-      <p class="ligne">Une chose à découvrir, une à travailler, quelques cartes à revoir. Rien n'est obligatoire.</p>
+      <h1>Ta séance</h1>
+      {#if !seance.finie}
+        <p class="ligne">Trois étapes : commence par celle qui est en avant, ou choisis. Rien n'est obligatoire.</p>
+      {/if}
     </header>
 
-    <!-- DÉCOUVRIR -->
-    <section class="bloc decouvrir" aria-labelledby="titre-decouvrir">
-      <h2 id="titre-decouvrir">Découvrir</h2>
-      {#if journee.decouverte}
-        {@const d = journee.decouverte}
-        <div class="etape" style:--ile={d.couleur ?? "var(--action)"} style:--nature={d.nature?.couleur ?? "var(--encre-douce)"}>
-          <p class="ile">{d.nomDeLIle}</p>
-          <p class="titre">{d.titre}</p>
-          {#if d.nature}<p class="nature"><span aria-hidden="true">{d.nature.icone}</span> {d.nature.nom}</p>{/if}
-          <button type="button" class="principal" onclick={() => auOuvrir(d.etape)}>Commencer</button>
+    <!-- QUAND IL NE RESTE RIEN À FAIRE : l'océan, en liberté, tout en haut (sans défiler sur un téléphone). -->
+    {#if seance.finie}
+      <section class="bloc ocean" aria-labelledby="titre-ocean">
+        <h2 id="titre-ocean">L'océan est à toi</h2>
+        <p class="texte">{rienDePrevu ? "Rien de prévu aujourd'hui." : "Ta séance est faite."} Toutes les îles sont ouvertes : va où tu veux, découvre ce qui te plaît.</p>
+        <div class="boutons">
+          <button type="button" class="principal" onclick={auOcean}>Explorer l'océan</button>
+          <button type="button" class="secondaire" onclick={auCarte}>La carte des îles</button>
         </div>
-      {:else}
-        <p class="vide">Ton parcours est entièrement découvert. Le monde garde toutes ses îles ouvertes.</p>
-        <button type="button" class="secondaire" onclick={auMonde}>Aller dans le monde</button>
-      {/if}
-    </section>
-
-    <!-- S'ENTRAÎNER -->
-    <section class="bloc entrainer" aria-labelledby="titre-entrainer">
-      <h2 id="titre-entrainer">S'entraîner</h2>
-      {#if journee.entrainement.sorte === "seance"}
-        <p class="texte">Ma séance : dix exercices choisis pour toi. Aujourd'hui, elle insiste sur <strong>{journee.entrainement.nom.charAt(0).toLowerCase() + journee.entrainement.nom.slice(1)}</strong>.</p>
-        <button type="button" class="principal" onclick={auSeance}>Lancer ma séance</button>
-      {:else}
-        <p class="texte">Les séries de tes chapitres, à ton rythme.</p>
-        <button type="button" class="principal" onclick={auEntrainer}>Choisir une série</button>
-      {/if}
-    </section>
-
-    <!-- REVOIR : seulement s'il y a des cartes dues. -->
-    {#if aRevoir.length > 0}
-      <section class="bloc revoir" aria-labelledby="titre-revoir">
-        <h2 id="titre-revoir">Revoir</h2>
-        <ul class="vignettes">
-          {#each aRevoir as carte (carte.etape)}
-            <li>
-              <button type="button" class="vignette" onclick={revoir} aria-label={"Revoir la carte « " + carte.titre + " »"}>
-                <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} taille="vignette" />
-              </button>
-            </li>
-          {/each}
-        </ul>
-        <p class="texte">{aRevoir.length === 1 ? "Une carte revient aujourd'hui." : aRevoir.length + " cartes reviennent aujourd'hui."} Jamais obligé : tu peux {aRevoir.length === 1 ? "la garder" : "les garder"} pour demain.</p>
-        <button type="button" class="secondaire" onclick={revoir}>Revoir</button>
       </section>
     {/if}
+
+    <ol class="etapes">
+      <!-- 1. DÉCOUVRIR -->
+      <li class="bloc decouvrir" class:prochaine={seance.prochaine === "decouvrir"} class:faite={etatDe("decouvrir") === "faite"} aria-labelledby="titre-decouvrir">
+        <div class="tete"><span class="numero" aria-hidden="true">1</span><h2 id="titre-decouvrir">Découvrir</h2>{#if etatDe("decouvrir") === "faite"}<span class="fait">Fait</span>{/if}</div>
+        {#if journee.decouverte}
+          {@const d = journee.decouverte}
+          <div class="etape" style:--ile={d.couleur ?? "var(--action)"} style:--nature={d.nature?.couleur ?? "var(--encre-douce)"}>
+            <p class="ile">{d.nomDeLIle}</p>
+            <p class="titre">{d.titre}</p>
+            {#if d.nature}<p class="nature"><span aria-hidden="true">{d.nature.icone}</span> {d.nature.nom}</p>{/if}
+            <button type="button" class={sorteDeBouton("decouvrir")} onclick={() => auOuvrir(d.etape)}>{d.faite ? "Y retourner" : "Commencer"}</button>
+          </div>
+        {:else}
+          <p class="vide">Rien de nouveau à découvrir à ta hauteur pour l'instant.</p>
+        {/if}
+      </li>
+
+      <!-- 2. S'ENTRAÎNER -->
+      <li class="bloc entrainer" class:prochaine={seance.prochaine === "entrainer"} class:faite={etatDe("entrainer") === "faite"} aria-labelledby="titre-entrainer">
+        <div class="tete"><span class="numero" aria-hidden="true">2</span><h2 id="titre-entrainer">S'entraîner</h2>{#if etatDe("entrainer") === "faite"}<span class="fait">Fait</span>{/if}</div>
+        {#if journee.entrainement}
+          {@const e = journee.entrainement}
+          <p class="texte">Ma séance : dix exercices sur {e.nomDuProgramme}, choisis pour toi. Aujourd'hui, elle insiste sur <strong>{e.nom.charAt(0).toLowerCase() + e.nom.slice(1)}</strong>.</p>
+          <button type="button" class={sorteDeBouton("entrainer")} onclick={auSeance}>{e.faite ? "Encore une séance" : "Lancer ma séance"}</button>
+        {:else}
+          <p class="vide">Pas encore d'exercices pour ta classe.</p>
+        {/if}
+      </li>
+
+      <!-- 3. REVOIR -->
+      <li class="bloc revoir" class:prochaine={seance.prochaine === "revoir"} class:faite={etatDe("revoir") === "faite"} aria-labelledby="titre-revoir">
+        <div class="tete"><span class="numero" aria-hidden="true">3</span><h2 id="titre-revoir">Revoir</h2>{#if etatDe("revoir") === "faite"}<span class="fait">Fait</span>{/if}</div>
+        {#if aRevoir.length > 0}
+          <ul class="vignettes">
+            {#each aRevoir as carte (carte.etape)}
+              <li>
+                <button type="button" class="vignette" onclick={revoir} aria-label={"Revoir la carte « " + carte.titre + " »"}>
+                  <CarteDuJeu {carte} figure={figures?.[carte.etape] ?? null} taille="vignette" />
+                </button>
+              </li>
+            {/each}
+          </ul>
+          <p class="texte">{aRevoir.length === 1 ? "Une carte revient aujourd'hui." : aRevoir.length + " cartes reviennent aujourd'hui."} Jamais obligé : tu peux {aRevoir.length === 1 ? "la garder" : "les garder"} pour demain.</p>
+          <button type="button" class={sorteDeBouton("revoir")} onclick={revoir}>Revoir</button>
+        {:else if journee.revisionFaite}
+          <p class="vide">Tes cartes du jour sont revues.</p>
+        {:else}
+          <p class="vide">Aucune carte à revoir aujourd'hui.</p>
+        {/if}
+      </li>
+    </ol>
 
     <!-- LE DEVOIR : seulement s'il y en a un (jamais pour ce premier pas). -->
     {#if journee.devoir}
@@ -177,6 +222,19 @@
   .ligne { margin: 4px 0 0; font-size: 16px; line-height: 1.45; color: var(--encre-douce); }
 
   .bloc { display: grid; gap: 10px; padding: 16px 16px 18px; border: 2px solid var(--trait); border-radius: 18px; background: var(--carte); }
+
+  /* Les trois étapes : une liste numérotée ; la prochaine a le trait de l'action, une étape faite est
+     plus calme (pas grisée : elle se rouvre). */
+  .etapes { display: grid; gap: 14px; margin: 0; padding: 0; list-style: none; }
+  .bloc.prochaine { border-color: var(--action); box-shadow: 0 0 0 2px color-mix(in srgb, var(--action) 18%, transparent); }
+  .bloc.faite { background: color-mix(in srgb, var(--carte) 70%, var(--fond)); }
+  .tete { display: flex; align-items: center; gap: 10px; }
+  .numero { display: grid; place-items: center; width: 30px; height: 30px; flex: none; border-radius: 50%; border: 2px solid var(--trait); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 15px; color: var(--encre-douce); }
+  .prochaine .numero { border-color: var(--action); background: var(--action); color: #ffffff; }
+  .fait { margin-left: auto; padding: 3px 10px; border-radius: 999px; background: color-mix(in srgb, #0b6e4f 14%, var(--carte)); color: #0b6e4f; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; font-size: 13px; }
+  .ocean { border-color: var(--action); }
+  .ocean h2 { font-size: 22px; letter-spacing: 0; text-transform: none; color: var(--encre); }
+  .boutons { display: flex; flex-wrap: wrap; gap: 10px; }
   h2 { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 14px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--encre-douce); }
   .texte, .vide { margin: 0; font-size: 16px; line-height: 1.45; }
 

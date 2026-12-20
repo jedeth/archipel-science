@@ -294,6 +294,16 @@ describe("le geste à retravailler", () => {
 describe("à qui la séance s'ouvre (tranche E2, relecture)", () => {
   it("aux classes à partir de la 2nde, et quand la classe n'est pas connue ; pas avant", () => {
     for (const classe of [null, undefined, "2nde", "1re", "Tle", "BTS"]) expect(seanceConvient(classe), String(classe)).toBe(true);
-    for (const classe of ["CM1", "CM2", "6e", "5e", "4e", "3e"]) expect(seanceConvient(classe), classe).toBe(false);
+    for (const classe of ["CP", "CE1", "CM1", "CM2", "6e", "5e"]) expect(seanceConvient(classe), classe).toBe(false);
+  });
+});
+
+describe("le tirage dans un programme (la séance commune, 20 décembre 2026)", () => {
+  it("ne tire que les gabarits du programme qu'on lui donne ; les vecteurs s'il n'est pas dit", () => {
+    const petit = { cle: "essai", nom: "un essai", classes: [], competences: ["vec-milieu", "vec-somme"] };
+    const hasard = creerHasard(7);
+    const p = progressionNeuve();
+    for (let i = 0; i < 40; i += 1) expect(petit.competences).toContain(tirerUnItem(p, hasard, MAINTENANT, petit).gabarit);
+    for (let i = 0; i < 20; i += 1) expect(COMPETENCES_DE_LA_SEANCE).toContain(tirerUnItem(p, hasard, MAINTENANT).gabarit);
   });
 });

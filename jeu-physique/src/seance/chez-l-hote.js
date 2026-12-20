@@ -307,6 +307,9 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
   const adresseProgression = adresseDeLaProgression(retour);
   let etat = ETATS.OUVERTURE;
   let compte = null;
+  // La classe de l'élève, quand l'hôte la donne (« 4e », « CE2 ») : la séance tire dans le programme de
+  // cette classe (programmes.js, la séance commune du 20 décembre 2026). null sinon.
+  let classe = null;
   // La dernière version lisible de la progression de l'hôte, ou null tant qu'on ne l'a pas lue.
   let base = null;
   // Sans l'hôte, sur un appareil rattaché : la copie que garde la page des exercices, pour le
@@ -505,6 +508,7 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     const memoire = GARDE.has(etat) && compte !== null ? { compte, reponses: enAttente } : null;
     enAttente = sansCompte ? enAttente : [];
     compte = null;
+    classe = null;
     base = null;
     baseLocale = null;
     dateDeLaBase = "";
@@ -560,6 +564,7 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
       return etat;
     }
     compte = qui.identifiant;
+    classe = qui.classe ?? null;
     enAttente = reprendre(compte);
     if (lesExercicesAttendent(carnet, compte)) {
       // Les exercices faits sans réseau partent d'abord (voir l'en-tête) : on garde, on n'écrit pas.
@@ -618,6 +623,7 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     relancer: () => enFile(() => (REDEMANDE.has(etat) ? ouvrirMaintenant() : synchroniser())),
     get etat() { return etat; },
     get compte() { return compte; },
+    get classe() { return classe; },
   };
 }
 

@@ -4,7 +4,7 @@
 # =============================================================================
 # Avant que Côme (2nde), Saul (4e) et Lélio (CM2) jouent : le chemin d'un enfant, de bout en bout, sur
 # le VRAI serveur de l'appli (essais/serveur_hors_ligne.mjs, des données jetables), le jeu compilé de ce
-# dépôt (dist/) et Chrome. zoe joue Côme (2nde), leo joue Saul (4e), noe joue Lélio (CM2). Aucun compte
+# dépôt (dist/) et Chrome. zoe joue Côme (2nde), leo joue Saul (4e), noe joue Lélio (CE2). Aucun compte
 # des enfants n'est touché : tout se passe dans un dossier temporaire, effacé à la fin.
 #   1. zoe, son appareil : connexion, « Oui, c'est le mien », « Prêt à jouer sans réseau. » ;
 #      « Aujourd'hui » propose la première étape du parcours de 2nde ; « Commencer » l'ouvre ;
@@ -18,8 +18,14 @@
 #   6. le parent : « Repartir de zéro » pour zoe (son nom retapé) ; l'ancienne progression est gardée ;
 #      sur l'appareil de zoe, « Aujourd'hui » repropose la même première découverte, « Mon album » est
 #      vide, rien à revoir, et le journal de l'appareil repart de zéro ;
-#   7. leo (4e), noe (CM2) : « Aujourd'hui » propose la première étape attendue, « S'entraîner » mène
-#      aux séries (« Ma séance » ne s'ouvre qu'en 2nde) ; aucune étape de première dans la liste.
+#   7. leo (4e), noe (CE2), pia (CM1) : le MÊME écran « Ta séance » (trois étapes numérotées, la
+#      découverte en avant) ; la première étape attendue, à leur hauteur (le CE2 et le CM1 lisent les
+#      parcours de 6e) ; « S'entraîner » : « Ma séance » de leur programme, ou « pas encore
+#      d'exercices » ; aucune étape de première dans la liste ;
+#   8. pia (CM1, sans programme) traverse sa découverte : « Fait », « L'océan est à toi », et
+#      « Explorer l'océan » ouvre l'océan.
+# LA SÉANCE COMMUNE (20/12/2026, journal/2026-12-20-seance-commune.md) a changé les parties 1, 7 et 8 :
+# « Aujourd'hui » s'appelle « Ta séance », noe est en CE2 comme Lélio, pia (CM1) s'ajoute.
 # L'HORLOGE : le jour 1 est AVANT-HIER, le jour 2 HIER ; la remise à zéro, faite par le serveur, est
 # donc datée APRÈS tout ce que zoe a joué, comme dans la vraie vie (le journal range ses faits par date).
 # AVANT : « npm run build » dans jeu-physique/.
@@ -48,12 +54,16 @@ JOUR = 24 * 3600 * 1000
 ATTENDU = json.loads(subprocess.run([NODE, "--input-type=module", "-e", """
   const { ETAPES_EN_PREPARATION, masquerLesEtapesEnPreparation } = await import('./src/carte/chantiers.js');
   const { journeeDe } = await import('./src/seance/aujourdhui.js');
+  const { programmeDeLaClasse } = await import('./src/seance/programmes.js');
   const { TITRES_DU_JEU } = await import('../commun/titres-du-jeu.js');
   masquerLesEtapesEnPreparation(true);
   const maintenant = new Date();
   const titre = (classe, plus = {}) => journeeDe({ classe }, { maintenant, ...plus }).decouverte.titre;
+  const etape = (classe) => journeeDe({ classe }, { maintenant }).decouverte.etape;
+  const programme = (classe) => programmeDeLaClasse(classe)?.nom ?? null;
   console.log(JSON.stringify({
-    zoe: titre('2nde'), leo: titre('4e'), noe: titre('CM2'),
+    zoe: titre('2nde'), leo: titre('4e'), noe: titre('CE2'), pia: titre('CM1'), pia_etape: etape('CM1'),
+    programmes: { zoe: programme('2nde'), leo: programme('4e'), noe: programme('CE2'), pia: programme('CM1') },
     zoe_le_lendemain: titre('2nde', { traverses: ['racine5'], hier: { jour: 'la veille', discipline: 'maths' } }),
     racine5: TITRES_DU_JEU.etapes.racine5,
     cachees: ETAPES_EN_PREPARATION.map((id) => ({ id, titre: TITRES_DU_JEU.etapes[id] })),
@@ -126,6 +136,17 @@ def titre_de_la_decouverte(pg):
     titre = pg.locator(".aujourdhui .bloc.decouvrir .titre")
     return titre.inner_text().strip() if titre.count() else None
 
+def la_meme_seance(pg):
+    """L'écran commun aux trois enfants (la séance commune, 20/12) : le titre « Ta séance », trois étapes
+    numérotées 1, 2, 3 (Découvrir, S'entraîner, Revoir), et la découverte en avant."""
+    h1 = pg.locator(".aujourdhui h1")
+    numeros = [n.strip() for n in pg.locator(".aujourdhui .etapes .numero").all_inner_texts()]
+    titres = [t.strip() for t in pg.locator(".aujourdhui .etapes h2").all_inner_texts()]
+    prochaine = pg.locator(".aujourdhui .bloc.prochaine")
+    return (h1.count() == 1 and h1.inner_text().strip() == "Ta séance" and numeros == ["1", "2", "3"]
+            and [t.lower() for t in titres] == ["découvrir", "s'entraîner", "revoir"]
+            and prochaine.count() == 1 and "decouvrir" in (prochaine.get_attribute("class") or ""))
+
 def aujourd_hui(pg, attendu=None):
     """Ouvre « Aujourd'hui », UNE fois ; rend le titre de la découverte (ou None) et le texte de l'écran.
     Avec « attendu » : laisse à l'écran quinze secondes pour le montrer. La classe, les faits du serveur
@@ -197,7 +218,8 @@ try:
         titre, lu = aujourd_hui(pg, ATTENDU["zoe"])
         note(titre == ATTENDU["zoe"], f"« Aujourd'hui » propose la première étape de 2nde : « {titre} » (attendu « {ATTENDU['zoe']} »)")
         note("Lancer ma séance" in lu, "« S'entraîner » : « Lancer ma séance »")
-        note(pg.locator(".bloc.revoir").count() == 0, "rien à revoir")
+        note(la_meme_seance(pg), "« Ta séance » : trois étapes numérotées, la découverte en avant")
+        note(pg.locator(".bloc.revoir .vignette").count() == 0 and "Aucune carte à revoir aujourd'hui." in texte(pg), "rien à revoir : « Aucune carte à revoir aujourd'hui. »")
         pg.screenshot(path=str(CAPTURES / "pre-version-1-aujourd-hui.png"))
         pg.locator(".bloc.decouvrir").get_by_role("button", name="Commencer").click()
         pg.wait_for_timeout(2500)
@@ -233,7 +255,7 @@ try:
         note(titre_du_lendemain == ATTENDU["zoe_le_lendemain"], f"la découverte du lendemain : « {titre_du_lendemain} » (attendu « {ATTENDU['zoe_le_lendemain']} »)")
         veille = json.loads(pg.evaluate("localStorage.getItem('jeu-physique:aujourd-hui:v1')") or "{}")
         note(veille.get("discipline") == "physique-chimie", "un jour sur deux, l'autre discipline : " + str(veille))
-        note(pg.locator(".bloc.revoir").count() == 1 and "Une carte revient aujourd'hui." in lu, "« Revoir » : « Une carte revient aujourd'hui. »")
+        note(pg.locator(".bloc.revoir .vignette").count() == 1 and "Une carte revient aujourd'hui." in lu, "« Revoir » : « Une carte revient aujourd'hui. »")
         pg.screenshot(path=str(CAPTURES / "pre-version-5-lendemain.png"))
         pg.locator(".bloc.revoir").get_by_role("button", name="Revoir", exact=True).click()
         pg.wait_for_timeout(1500)
@@ -291,7 +313,7 @@ try:
         print("   …puis l'appareil de zoe")
         titre, lu = aujourd_hui(pg, titre_du_lendemain)
         note(titre == titre_du_lendemain, f"« Aujourd'hui » repropose la première découverte du jour : « {titre} »")
-        note(pg.locator(".bloc.revoir").count() == 0, "rien à revoir")
+        note(pg.locator(".bloc.revoir .vignette").count() == 0 and "Aucune carte à revoir aujourd'hui." in texte(pg), "rien à revoir : « Aucune carte à revoir aujourd'hui. »")
         pg.screenshot(path=str(CAPTURES / "pre-version-7-apres-remise.png"))
         note(depuis_le_dernier_effacement(journal_de_l_appareil(pg)) == [], "le journal de l'appareil repart de zéro")
         pg.get_by_role("button", name="Mon album").click()
@@ -303,8 +325,8 @@ try:
         note(trouvees == [], "aucune étape de première dans la liste de zoe : " + str(trouvees))
 
         # ------------------------------------------------------------------------------------------
-        print("7. LEO (4e) ET NOE (CM2), CHACUN SUR SON APPAREIL")
-        for qui, mdp, classe in [("leo", "leo12345", "4e"), ("noe", "noe12345", "CM2")]:
+        print("7. LEO (4e), NOE (CE2) ET PIA (CM1), CHACUN SUR SON APPAREIL : LE MÊME ÉCRAN")
+        for qui, mdp, classe in [("leo", "leo12345", "4e"), ("noe", "noe12345", "CE2"), ("pia", "pia12345", "CM1")]:
             autre = nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             connecter(autre, qui, mdp)
             pa = autre.new_page()
@@ -314,8 +336,28 @@ try:
             pa.wait_for_timeout(1000)
             titre, lu = aujourd_hui(pa, ATTENDU[qui])
             note(titre == ATTENDU[qui], f"{qui} ({classe}) : « Aujourd'hui » propose « {titre} » (attendu « {ATTENDU[qui]} »)")
-            note("Choisir une série" in lu and "Lancer ma séance" not in lu, f"{qui} : « S'entraîner » mène aux séries")
+            note(la_meme_seance(pa), f"{qui} : « Ta séance », trois étapes numérotées, la découverte en avant")
+            programme = ATTENDU["programmes"][qui]
+            if programme is None:
+                note("Pas encore d'exercices pour ta classe." in lu and "Lancer ma séance" not in lu, f"{qui} : pas encore d'exercices pour sa classe")
+            else:
+                note("Lancer ma séance" in lu and programme in lu, f"{qui} : « Lancer ma séance », sur {programme}")
+            note("Choisir une série" not in lu, f"{qui} : plus de « Choisir une série »")
             pa.screenshot(path=str(CAPTURES / f"pre-version-8-{qui}.png"))
+            if qui == "pia":
+                print("8. PIA (CM1) : SA DÉCOUVERTE FAITE, L'OCÉAN EST À ELLE")
+                ouvrir(pa, LE_JEU + "#" + ATTENDU["pia_etape"] + "-carte", 3000)
+                titre, lu = aujourd_hui(pa, ATTENDU["pia"])
+                note(titre == ATTENDU["pia"], f"pia : l'étape du jour reste « {titre} », une fois traversée")
+                fait = pa.locator(".bloc.decouvrir .fait")
+                note(fait.count() == 1 and fait.inner_text().strip() == "Fait", "pia : « Découvrir » dit « Fait »")
+                note("L'océan est à toi" in lu and "Ta séance est faite." in lu, "pia : « L'océan est à toi », « Ta séance est faite. »")
+                note(pa.locator(".bloc.decouvrir").get_by_role("button", name="Y retourner").count() == 1, "pia : « Y retourner » rouvre l'étape, si elle veut")
+                pa.screenshot(path=str(CAPTURES / "pre-version-9-ocean-est-a-toi.png"))
+                pa.get_by_role("button", name="Explorer l'océan").click()
+                pa.wait_for_timeout(1500)
+                note(pa.locator(".ocean").count() == 1 and pa.locator(".aujourdhui").count() == 0, "pia : « Explorer l'océan » ouvre l'océan")
+                pa.screenshot(path=str(CAPTURES / "pre-version-10-ocean.png"))
             trouvees = montre_une_etape_cachee(pa)
             note(trouvees == [], f"{qui} : aucune étape de première dans sa liste : " + str(trouvees))
             autre.close()

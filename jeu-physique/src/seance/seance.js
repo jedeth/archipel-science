@@ -29,22 +29,20 @@
   Vérifié par seance.test.js.
 */
 import { CONFIG, poidsCompetence, tirerPondere, gabaritsEspaces, dejaTire, enregistrerTentative } from "../../../commun/adaptatif.js";
-import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { VECTEURS, TOUTES_LES_COMPETENCES, gabaritsDuProgramme, programmeDeLaClasse } from "./programmes.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { FACONS, choisirLaFacon, preparerTuiles, preparerChasse } from "./modes.js";
 
-// Les neuf compétences de la séance : les gabarits de vecteurs qui admettent la saisie, dans
-// l'ordre du chapitre. Les trois autres (deux vecteurs égaux, colinéaires, points alignés) ne
+// Les neuf compétences de la séance de vecteurs : les gabarits de vecteurs qui admettent la saisie,
+// dans l'ordre du chapitre. Les trois autres (deux vecteurs égaux, colinéaires, points alignés) ne
 // se jouent qu'en QCM : ils demandent une autre forme de réponse (taper le déterminant, écrire
 // le vecteur égal), dans une tranche à part (décidé par Jérôme le 11 décembre 2026, E3 § 9).
-// Object.freeze : la liste ne peut plus être changée, même par erreur.
-export const COMPETENCES_DE_LA_SEANCE = Object.freeze([
-  "vec-coordonnees", "vec-somme", "vec-difference", "vec-produit", "vec-milieu",
-  "vec-distance", "vec-gravite", "vec-point", "vec-parallelogramme",
-]);
+// Depuis la séance commune (20 décembre 2026), chaque classe a son programme (programmes.js) ; ces
+// deux noms désignent toujours celui des vecteurs, le premier, pour ce qui ne connaît que lui.
+export const COMPETENCES_DE_LA_SEANCE = VECTEURS.competences;
 
 // Les gabarits de ces compétences, dans le même ordre.
-export const GABARITS_DE_LA_SEANCE = Object.freeze(COMPETENCES_DE_LA_SEANCE.map((id) => GABARIT_VECTEUR[id]));
+export const GABARITS_DE_LA_SEANCE = Object.freeze(gabaritsDuProgramme(VECTEURS));
 
 // La version de la progression que la séance sait lire et écrire : celle de l'appli.
 export const VERSION_DE_LA_PROGRESSION = 2;
@@ -65,20 +63,17 @@ export const EXERCICES_PAR_SEANCE = CONFIG.ITEMS_PAR_SESSION;
 // Combien d'exercices on fabrique, au plus, pour en trouver un aux nombres neufs (comme l'appli).
 export const ESSAIS_POUR_DES_NOMBRES_NEUFS = 30;
 
-// Les classes d'avant la 2nde (tranche E2, relecture) : les vecteurs y sont hors programme, et
-// « Ma séance » ne s'y ouvre pas (la porte n'apparaît pas). Saul est en 4e, Lélio en CM2. Même
-// règle que l'onglet Physique de l'appli (olympiade/client/js/classes.js : la chute libre
-// commence en 2nde). Une classe inconnue ne cache rien : on ne devine pas.
-const CLASSES_AVANT_LES_VECTEURS = new Set(["CM1", "CM2", "6e", "5e", "4e", "3e"]);
-
 /*
   « Ma séance » convient-elle à cette classe ?
   Reçoit : la classe de l'élève, telle que l'appli la donne (« 4e », « 2nde »), ou null si on ne
            la connaît pas (le jeu sans l'appli, un compte sans classe, l'appli qui ne répond pas).
-  Renvoie : faux pour une classe d'avant la 2nde, vrai sinon.
+  Renvoie : vrai si la classe a un programme (programmes.js). Depuis la tranche E2 (relecture), les
+            vecteurs ne s'ouvrent pas avant la 2nde ; depuis la séance commune (20 décembre 2026),
+            une classe d'avant a la séance de son programme, quand elle en a un. Une classe inconnue
+            ne cache rien : on ne devine pas, elle a les vecteurs.
 */
 export function seanceConvient(classe) {
-  return !CLASSES_AVANT_LES_VECTEURS.has(classe);
+  return programmeDeLaClasse(classe) !== null;
 }
 
 // Vrai si la valeur est un objet ordinaire : ni null, ni une liste.
@@ -101,8 +96,8 @@ export function progressionNeuve() {
   Reçoit : n'importe quoi (la réponse de l'hôte).
   Renvoie : vrai si c'est une progression de version 2 avec des compétences (un objet), un
             historique (une liste d'objets), une série entière (ou pas de série), une date de
-            modification écrite en texte (ou aucune), et si chacune des neuf compétences de la
-            séance est absente ou bien formée. Le reste (le dragon, les compétences de l'appli…)
+            modification écrite en texte (ou aucune), et si chacune des compétences de la séance,
+            tous programmes confondus (programmes.js), est absente ou bien formée. Le reste (le dragon, les compétences de l'appli…)
             n'est pas regardé : la séance n'y touche pas.
   Mieux vaut ne rien écrire que d'abîmer une progression : à faux, la séance se joue sans
   rien enregistrer.
@@ -112,7 +107,7 @@ export function estLisible(p) {
   if (!estUnObjet(p.competences) || !Array.isArray(p.historique) || !p.historique.every(estUnObjet)) return false;
   if (p.serie !== undefined && !Number.isInteger(p.serie)) return false;
   if (p.modifieLe !== undefined && p.modifieLe !== null && typeof p.modifieLe !== "string") return false;
-  return COMPETENCES_DE_LA_SEANCE.every((code) => {
+  return TOUTES_LES_COMPETENCES.every((code) => {
     // « hasOwn » : la compétence est-elle écrite dans CET objet ? (Pas « __proto__ » ni ses cousins.)
     if (!Object.hasOwn(p.competences, code)) return true;
     const competence = p.competences[code];
@@ -122,7 +117,7 @@ export function estLisible(p) {
 
 /*
   Fabrique un exercice d'un gabarit, aux nombres neufs si possible.
-  Reçoit : gabarit : un des neuf gabarits ;
+  Reçoit : gabarit : un gabarit de la séance ;
            p       : la progression (son historique) ;
            hasard  : le hasard à graine de la séance (../olympiade/hasard.js).
   Renvoie : l'item, en saisie. On en fabrique jusqu'à trente : le premier dont les nombres ne
@@ -143,8 +138,9 @@ export function itemNeuf(gabarit, p, hasard) {
   Tire l'exercice suivant de la séance.
   Reçoit : p          : la progression (elle n'est pas modifiée) ;
            hasard     : le hasard à graine de la séance ;
-           maintenant : l'instant présent, en millisecondes (Date.now(), dans l'écran).
-  Renvoie : l'item. Quatre temps :
+           maintenant : l'instant présent, en millisecondes (Date.now(), dans l'écran) ;
+           programme  : le programme de la classe (programmes.js) ; les vecteurs s'il n'est pas dit.
+  Renvoie : l'item, tiré parmi les gabarits du programme. Quatre temps :
     1. on écarte les gestes joués dans les cinq derniers exercices, s'il en reste (la séance
        MÉLANGE les gestes au lieu d'en répéter un) ;
     2. parmi ceux qui restent, on en tire un au poids : fragile, il pèse lourd ; maîtrisé, il
@@ -153,8 +149,8 @@ export function itemNeuf(gabarit, p, hasard) {
     4. l'engin choisit la façon d'y répondre (item.facon), et on prépare ses tuiles
        (item.tuiles) ou ses quatre démarches (item.propositions) (tranche E3).
 */
-export function tirerUnItem(p, hasard, maintenant) {
-  const candidats = gabaritsEspaces(GABARITS_DE_LA_SEANCE, p.historique);
+export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS) {
+  const candidats = gabaritsEspaces(gabaritsDuProgramme(programme), p.historique);
   const gabarit = tirerPondere(hasard, candidats.map((g) => ({ valeur: g, poids: poidsCompetence(p, g.id, maintenant) })));
   const item = itemNeuf(gabarit, p, hasard);
   item.facon = choisirLaFacon(p, item, hasard);
@@ -166,14 +162,14 @@ export function tirerUnItem(p, hasard, maintenant) {
 /*
   Range une réponse dans la progression (elle est modifiée sur place).
   Reçoit : p         : la progression ;
-           item      : l'exercice joué (un des neuf gabarits) ;
+           item      : l'exercice joué (un gabarit d'un programme de la séance) ;
            jugement  : ce que la correction a rendu, { verdict, erreur } (jugerUneSaisie) ;
            tempsMs   : le temps de réponse, en millisecondes (jamais montré à l'élève) ;
            date      : la date de la réponse, « 2026-12-10T08:00:00.000Z ».
   Renvoie : la progression.
   Lève une erreur, sans rien écrire, pour une réponse illisible ou une panne de Giac (on ne
-  compte pas contre l'élève une faute qui n'est pas la sienne), pour un exercice qui n'est pas
-  d'un des neuf gabarits, ou pour une façon de répondre inconnue.
+  compte pas contre l'élève une faute qui n'est pas la sienne), pour un exercice qui n'est d'aucun
+  programme de la séance, ou pour une façon de répondre inconnue.
   La façon de répondre (item.facon) est écrite dans le champ « mode » de la réponse ; un
   exercice qui n'en dit rien (une réponse gardée par la tranche E2) compte comme « trous ».
 */
@@ -181,7 +177,7 @@ export function ranger(p, item, jugement, tempsMs, date) {
   if (jugement.verdict !== "juste" && jugement.verdict !== "faux") {
     throw new TypeError(`ranger : une réponse « ${jugement.verdict} » ne s'enregistre pas`);
   }
-  if (!COMPETENCES_DE_LA_SEANCE.includes(item.gabarit)) {
+  if (!TOUTES_LES_COMPETENCES.includes(item.gabarit)) {
     throw new TypeError(`ranger : « ${item.gabarit} » n'est pas une compétence de la séance`);
   }
   const facon = item.facon ?? MODE_ENREGISTRE;

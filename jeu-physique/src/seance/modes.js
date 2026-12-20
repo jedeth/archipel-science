@@ -31,7 +31,7 @@
   Logique pure, sans écran : vérifiée par modes.test.js.
 */
 import { CONFIG, MODES, modeSouhaite, modeAdmis } from "../../../commun/adaptatif.js";
-import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { GABARIT_DE_LA_SEANCE } from "./programmes.js";
 import { couple, texteDe } from "../olympiade/gabarits.js";
 import { latexDUneDemarche, valeurDUneDemarche } from "../olympiade/demarches.js";
 import { creerHasard } from "../olympiade/hasard.js";
@@ -56,10 +56,12 @@ export const MESSAGE_RECOPIE = "Un nombre a été mal recopié : compare chaque 
 /*
   Les façons de répondre qu'un gabarit admet.
   Reçoit : l'identifiant du gabarit (« vec-milieu »).
-  Renvoie : une liste de FACONS, dans l'ordre de l'échelle.
+  Renvoie : une liste de FACONS, dans l'ordre de l'échelle : celles de FACONS_RESTREINTES, sinon
+            celles que le gabarit déclare lui-même (son champ « facons », depuis la séance commune
+            du 20 décembre 2026 : une table de multiplication ne se chasse pas), sinon les trois.
 */
 export function faconsAdmises(gabarit) {
-  return FACONS_RESTREINTES[gabarit] ?? FACONS;
+  return FACONS_RESTREINTES[gabarit] ?? GABARIT_DE_LA_SEANCE[gabarit]?.facons ?? FACONS;
 }
 
 /*
@@ -172,7 +174,7 @@ function avecUnNombreDecale(coefficients, chemin, pas) {
 
 /*
   Les quatre démarches de la chasse.
-  Reçoit : un exercice d'un des neuf gabarits de la séance.
+  Reçoit : un exercice d'un gabarit de la séance (programmes.js).
   Renvoie : { propositions, nbNommees }. Chaque proposition est
               { latex, valeur, juste, code, recopie, note } :
               latex   le calcul montré, sans son résultat ;
@@ -189,7 +191,7 @@ function avecUnNombreDecale(coefficients, chemin, pas) {
             « nbNommees » compte les démarches d'erreurs connues.
 */
 export function preparerChasse(item) {
-  const gabarit = GABARIT_VECTEUR[item.gabarit];
+  const gabarit = GABARIT_DE_LA_SEANCE[item.gabarit];
   if (typeof gabarit?.demarches !== "function") throw new TypeError(`chasse : « ${item.gabarit} » n'a pas de démarches`);
   const h = hasardDeLExercice(item);
   const demarches = gabarit.demarches(item.coefficients);
@@ -230,7 +232,7 @@ export function preparerChasse(item) {
             échangés quand x = y), et que les quatre démarches ont pu se faire.
 */
 export function chasseEligible(item) {
-  if (typeof GABARIT_VECTEUR[item.gabarit]?.demarches !== "function") return false;
+  if (typeof GABARIT_DE_LA_SEANCE[item.gabarit]?.demarches !== "function") return false;
   const { propositions, nbNommees } = preparerChasse(item);
   return nbNommees >= CONFIG.CHASSE_MIN_ERREURS_NOMMEES && propositions.length === 4;
 }

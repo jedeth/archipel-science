@@ -893,3 +893,19 @@ describe("ce que l'écran dit", () => {
     expect(vus).toEqual([ETATS.ENREGISTRE, ETATS.EN_ATTENTE, ETATS.ENREGISTRE]);
   });
 });
+
+// LA SÉANCE COMMUNE (20 décembre 2026) : la séance tire dans le programme de la classe de l'élève ; elle
+// l'apprend de l'hôte, avec le compte.
+describe("la classe de l'élève", () => {
+  it("vient de l'hôte avec le compte ; null quand il ne la donne pas ou ne répond pas", async () => {
+    const avecClasse = await ouvrir(fauxHote({ connecte: { identifiant: "lelio", role: "eleve", classe: "CE2" }, fichiers: { lelio: progressionDeLAppli() } }));
+    expect(avecClasse.compte).toBe("lelio");
+    expect(avecClasse.classe).toBe("CE2");
+    const sansClasse = await ouvrir(fauxHote({ fichiers: { come: progressionDeLAppli() } }));
+    expect(sansClasse.classe).toBe(null);
+    const hote = fauxHote({ connecte: { identifiant: "saul", role: "eleve", classe: "4e" }, fichiers: { saul: progressionDeLAppli() } });
+    hote.pannes = 99;
+    const enPanne = await ouvrir(hote, { carnet: fauxCarnet({ [CLE_DU_JOUEUR]: "come" }), connu: () => ({ compte: "saul", role: "eleve" }) });
+    expect(enPanne.classe).toBe(null);
+  });
+});

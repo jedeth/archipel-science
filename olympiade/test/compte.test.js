@@ -5,7 +5,7 @@ import bcrypt from 'bcryptjs';
 import { PassThrough } from 'node:stream';
 import path from 'node:path';
 import { ajouterCompte, changerMotDePasse, changerClasse, demanderSansEcho, cheminComptes } from '../outils/compte.js';
-import { modeleAccessible } from '../client/js/classes.js';
+import { modeleAccessible, CLASSES } from '../client/js/classes.js';
 import { CHUTE_LIBRE } from '../client/donnees/chute_libre.js';
 
 test('ajouterCompte hache le mot de passe et refuse les doublons et les identifiants invalides', () => {
@@ -113,6 +113,16 @@ test('changerClasse : un élève reçoit une classe connue, la perd avec « aucu
   assert.throws(() => changerClasse(comptes, 'papa', '4e'), /Seul un élève/);
   assert.throws(() => changerClasse(comptes, 'fantome', '4e'), /inconnu/);
   assert.equal('classe' in changerClasse(comptes, 'saul', 'aucune')[0], false);
+});
+
+// La séance commune (20/12/2026) : Lélio est en CE2, et l'appli commençait au CM1.
+test('changerClasse : les classes du primaire, du CP au CM2, dans l’ordre de l’école', () => {
+  const comptes = [{ identifiant: 'lelio', role: 'eleve', hachage: 'x' }];
+  for (const classe of ['CP', 'CE1', 'CE2', 'CM1', 'CM2']) assert.equal(changerClasse(comptes, 'lelio', classe)[0].classe, classe);
+  assert.deepEqual(CLASSES.slice(0, 6), ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e']);
+  assert.throws(() => changerClasse(comptes, 'lelio', 'ce2'), /Classe inconnue/);
+  // Une classe du primaire ne voit pas la chute libre (2nde).
+  assert.equal(modeleAccessible(CHUTE_LIBRE, 'CE2'), false);
 });
 
 test('modeleAccessible : la chute libre est de 2nde ; sans classe, tout est visible', () => {

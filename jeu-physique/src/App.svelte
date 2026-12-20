@@ -430,7 +430,7 @@
     <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
   {/key}
 {:else if accueilDuJour}
-  <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={() => ouvrir("seance")} auEntrainer={() => voirLesChapitres("entrainer")}
+  <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={() => ouvrir("seance")} auOcean={voirLOcean} auCarte={() => voirLaCarte()}
               auMonde={voirLesPortes} auAlbum={voirLAlbum} auAncienAccueil={() => choisirLAccueil("portes")} />
 {:else if vue === "album"}
   <MonAlbum auRevenir={revenirDeLAlbum} />
