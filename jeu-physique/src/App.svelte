@@ -392,6 +392,16 @@
   // La fonction passée est appelée au moment du retour : elle lit « ecran » à cet instant.
   onMount(() => depot.surveiller(() => ecran === "accueil"));
 
+  // LA SONDE DU SERVEUR (la synchro pour un serveur intermittent, 20/12/2026 ; lib/sonde.js). Le
+  // serveur n'est allumé qu'environ un jour par semaine : tant que le jeu est visible, on lui demande
+  // s'il est là (au lancement, au retour sur l'onglet ou du réseau, puis toutes les quatre minutes).
+  // Quand il répond, la synchronisation part si la dernière n'a pas abouti, et la version qu'il sert
+  // va à la copie de l'appareil, qui prépare la nouvelle s'il y en a une.
+  onMount(() => depot.sonderLeServeur({
+    surLaCarte: () => ecran === "accueil",
+    auServeur: (version) => horsLigne.voirLaVersionDuServeur(version),
+  }));
+
   // Entre deux affichages de la carte, l'onglet peut rester ouvert longtemps pendant que
   // le compte change à côté : un autre enfant se connecte dans un autre onglet, ou le
   // joueur revient par le bouton « page précédente ». hote.surveiller() écoute ces

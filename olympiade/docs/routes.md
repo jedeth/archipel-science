@@ -42,6 +42,7 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 
 | Adresse | Méthode | Accès | Ce qu'elle fait |
 |---|---|---|---|
+| `/api/etat` | GET | public | **l'état du serveur** (20/12/2026, la synchro pour un serveur intermittent) : `{ enLigne: true, version }`, `version` étant celle du jeu servi (`{ date, commit }`, lue dans `dist/version.json`, ou `null`). Posée **avant la session** : elle ne lit ni n'écrit aucun cookie, une sonde ne prolonge donc pas la session d'un enfant. Rien d'un enfant. L'appli installée la sonde pour savoir si le serveur est allumé (`jeu-physique/src/lib/sonde.js`) |
 | `/connexion` | GET | public | la page de connexion |
 | `/style.css` | GET | public | la feuille de style (la page de connexion en a besoin) |
 | `/jeu-physique/manifest.webmanifest` | GET | public | le manifeste d'installation du jeu (20/12/2026, route A, H2) : le navigateur le demande sans cookie. Seulement si un jeu est installé (`dossierJeu`) ; sinon, la garde |

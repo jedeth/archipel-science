@@ -9,7 +9,9 @@
       (accorder) ;
     · la liste (Accueil.svelte) lit la phrase de la copie, celle d'une nouvelle version qui attend
       (tranche H3), la ligne de la version, et le bouton « Installer le jeu sur cet appareil »
-      (tranche H2, 20/12/2026).
+      (tranche H2, 20/12/2026) ; « Ta séance » (Aujourd-hui.svelte) lit aussi la nouvelle version ;
+    · la sonde du serveur (lib/sonde.js, la synchro pour un serveur intermittent, 20/12/2026) lui
+      dit quelle version le serveur sert (voirLaVersionDuServeur).
 
   Sur un appareil RATTACHÉ à un enfant, ouvert par l'appli, il inscrit le service worker de la
   copie (./sw.js, fabriqué au build par outils/hors-ligne/fabriquer.mjs), avec la portée « / » :
@@ -21,7 +23,8 @@
   testé. Cette partie-ci est vérifiée au banc, dans un vrai navigateur (essais/hors_ligne.py).
 */
 import { adresseDeRetour } from "../lib/retour.js";
-import { PHRASE_INSTALLE, doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, suivreLesNouvellesVersions } from "./regles.js";
+import { PHRASE_INSTALLE, doitGarder, etatDeLaCopie, faireRevoirLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, suivreLesNouvellesVersions } from "./regles.js";
+import { laVersionDiffere } from "../lib/sonde.js";
 
 const PREFIXE = "archipel-copie-";
 const retour = adresseDeRetour(window.location.search);
@@ -179,6 +182,38 @@ export const horsLigne = {
     if (retour === null || developpement || !possible) return fil;
     const voulu = garder;
     fil = fil.then(() => (voulu ? inscrire() : oublier()));
+    return fil;
+  },
+
+  /**
+    Le serveur vient de répondre à la sonde (la synchro pour un serveur intermittent, 20/12/2026 ;
+    lib/sonde.js). Le navigateur ne cherche une nouvelle version du service worker qu'à l'ouverture
+    d'une page : une appli ouverte pendant que le serveur dormait ne la verrait pas. Si le serveur
+    sert une autre version que cette page, et qu'aucune n'attend déjà, on le lui demande donc :
+    « update() » fait retélécharger sw.js et, s'il a changé, préparer la copie neuve ; la phrase
+    « Une nouvelle version du jeu est prête » vient quand elle attend (D4 : elle s'ouvre au prochain
+    lancement). ATTENTION : « register() » ne suffit pas. Pour une inscription qui existe déjà avec
+    la même adresse, il rend l'inscription sans rien retélécharger (la règle du navigateur ; le banc
+    serveur_intermittent.py l'a montré). Une copie que le réseau avait fait échouer se refait :
+    on redemande son état au service worker, qui reprend ce qui manque (faireRevoirLaCopie).
+    Reçoit : la version du serveur, { date, commit }, ou null.
+    Renvoie : une promesse, tenue quand c'est fait.
+  */
+  voirLaVersionDuServeur(versionDuServeur) {
+    if (retour === null || developpement || !possible || !garder) return fil;
+    fil = fil.then(async () => {
+      if (!garder) return;
+      const inscription = await navigator.serviceWorker.getRegistration("/").catch(() => undefined);
+      const differe = laVersionDiffere(versionDuServeur, version);
+      if (!faireRevoirLaCopie({ differe, nouvelle, echec, enCours: Boolean(inscription?.installing) })) return;
+      // Pas encore de service worker (la première visite s'était faite sans serveur) : l'inscrire.
+      if (!inscription) return inscrire();
+      ecouter();
+      suivreLaNouvelle(inscription);
+      // Sans session (redirigé vers la connexion), sw.js ne vient pas : on réessaiera à la sonde suivante.
+      if (differe && !nouvelle) await inscription.update().catch(() => {});
+      if (echec !== null) demanderLEtat();
+    }).catch(() => {}); // une surprise ici ne doit pas arrêter les demandes suivantes de la file
     return fil;
   },
 

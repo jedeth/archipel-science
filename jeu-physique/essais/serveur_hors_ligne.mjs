@@ -3,6 +3,7 @@
 // argument), avec un parent et quatre élèves d'essai (zoe et lou en 2nde, leo en 4e, noe en CE2 comme Lélio depuis la séance commune du 20/12, pia en 6e, une classe sans exercices ; elle était en CM1 jusqu'à ce que le CM1 reçoive les exercices du primaire, le 20/12), et le jeu compilé de ce dépôt (dist/).
 //   node essais/serveur_hors_ligne.mjs <dossier des données> <port>
 import fs from "node:fs";
+import http from "node:http";
 import path from "node:path";
 import { createRequire } from "node:module";
 import { fileURLToPath, pathToFileURL } from "node:url";
@@ -25,4 +26,16 @@ if (!fs.existsSync(path.join(dossier, "comptes.json"))) {
   ]));
 }
 const app = creerApplication({ dossierData: dossier, secret: "essai-hors-ligne", nomAppProvisoire: "Essai", delaiEchecMs: 0, dossierJeu: path.join(JEU, "dist") });
-app.listen(Number(port), "127.0.0.1", () => console.log("prêt sur " + port));
+// JOURNAL_DES_DEMANDES=1 (serveur_intermittent.py, 20/12/2026) : chaque demande à l'API est écrite,
+// datée, sur la sortie. Le banc voit ainsi ce que la page demande, même tenue par le service worker
+// (Playwright ne voit pas toujours ces demandes-là).
+if (process.env.JOURNAL_DES_DEMANDES === "1") {
+  const servir = app;
+  const avecJournal = (req, res) => {
+    if (req.url.startsWith("/api/")) res.on("finish", () => console.log(`demande ${Date.now()} ${req.method} ${req.url.split("?")[0]} ${res.statusCode}`));
+    servir(req, res);
+  };
+  http.createServer(avecJournal).listen(Number(port), "127.0.0.1", () => console.log("prêt sur " + port));
+} else {
+  app.listen(Number(port), "127.0.0.1", () => console.log("prêt sur " + port));
+}

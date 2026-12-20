@@ -30,6 +30,9 @@
       un ; « Choisir une série » (les chapitres) n'est plus proposé ici ;
     - QUAND IL NE RESTE RIEN À FAIRE : « L'océan est à toi », « Explorer l'océan » (tout ce qui est
       prévu, rangé en mers et en îles) et « La carte des îles » (où l'on joue, rien n'y est verrouillé).
+  LE PIED (la synchro pour un serveur intermittent, 20/12/2026) : tout en bas, discret, une nouvelle
+  version prête (elle s'ouvre au prochain lancement) et où en est la synchro (« Synchronisé le 20/12 à
+  15 h 42. », « Hors ligne depuis le… ») : pour que Jérôme voie que ça marche. Un état, pas une alerte.
   L'étape du jour est retenue avec la discipline ({ jour, discipline, decouverte }) : traversée, elle
   reste « faite » jusqu'au lendemain. Elle ne l'est que si la classe est connue : avant la première
   synchronisation, la journée d'un enfant sans classe ne doit pas devenir la sienne.
@@ -39,6 +42,8 @@
   import { journeeDe, jourLocal, etapesDeLaSeance } from "../seance/aujourdhui.js";
   import { progression } from "../lib/progression.svelte.js";
   import { journal } from "../lib/journal.svelte.js";
+  import { depot } from "../lib/depot.svelte.js";
+  import { horsLigne } from "../hors-ligne/hors-ligne.svelte.js";
   import { carteDeLEtape } from "../ocean/ocean.js";
   import CarteDuJeu from "../composants/CarteDuJeu.svelte";
   import Revision from "../revision/Revision.svelte";
@@ -210,6 +215,14 @@
     {#if auAncienAccueil}
       <p class="ancien"><button type="button" class="lien" onclick={auAncienAccueil}>Revenir à l'ancien accueil</button></p>
     {/if}
+
+    <!-- LE PIED : une nouvelle version prête, et où en est la synchro. Rien quand il n'y a rien à dire. -->
+    {#if horsLigne.nouvelle !== null || depot.synchro !== null}
+      <footer class="pied">
+        {#if horsLigne.nouvelle !== null}<p role="status">{horsLigne.nouvelle}</p>{/if}
+        {#if depot.synchro !== null}<p>{depot.synchro}</p>{/if}
+      </footer>
+    {/if}
   </div>
 {/if}
 
@@ -260,6 +273,8 @@
   .lieu { display: grid; place-items: center; min-height: 48px; padding: 6px; border: 2px solid var(--trait); border-radius: 14px; background: var(--carte); color: var(--action); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
   .lieu.actif { border-color: var(--action); background: color-mix(in srgb, var(--action) 12%, var(--carte)); color: var(--encre); cursor: default; }
   .ancien { margin: 0; text-align: center; }
+  .pied { display: grid; gap: 4px; margin: 0; text-align: center; font-size: 13px; line-height: 1.4; color: var(--encre-douce); }
+  .pied p { margin: 0; }
   .lien { padding: 8px; border: none; background: none; color: var(--encre-douce); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }
 
   button:focus-visible { outline: 3px solid var(--action); outline-offset: 2px; }

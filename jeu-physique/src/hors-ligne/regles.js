@@ -180,6 +180,23 @@ export function phraseDeLaNouvelleVersion({ garder, nouvelle }) {
 }
 
 /**
+  FAUT-IL REVOIR LA COPIE quand le serveur répond à la sonde ? (la synchro pour un serveur
+  intermittent, 20/12/2026 ; jeu-physique/src/lib/sonde.js)
+  L'appli a pu rester ouverte pendant que le serveur dormait : son service worker n'a pas vu la
+  nouvelle version, que le navigateur ne cherche qu'à l'ouverture d'une page. On le réinscrit donc
+  quand la sonde trouve le serveur.
+  Reçoit : { differe (le serveur sert une autre version que cette page), nouvelle (une version
+           installée attend déjà la fermeture des pages), echec (la raison du dernier échec de la
+           préparation, ou null), enCours (un service worker s'installe en ce moment) }.
+  Renvoie : true pour une autre version que rien n'attend encore, ou pour une copie que le réseau
+            avait fait échouer ; jamais pendant une installation.
+*/
+export function faireRevoirLaCopie({ differe, nouvelle, echec, enCours }) {
+  if (enCours === true) return false;
+  return (differe === true && nouvelle !== true) || echec === "reseau";
+}
+
+/**
   FAUT-IL PROPOSER « INSTALLER LE JEU SUR CET APPAREIL » ? (route A, tranche H2, 20/12/2026 ;
   conception § 2, point 2)
   Reçoit : { etat (etatDeLaCopie), invitation (le navigateur a-t-il offert d'installer le site :

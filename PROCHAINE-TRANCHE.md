@@ -1,86 +1,64 @@
-# PROCHAINE TRANCHE — PAUSE : la pré-version V2 pour le test des garçons
+# PROCHAINE TRANCHE — la synchro pour un serveur intermittent
 
 *La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 20 décembre 2026, recopié à la racine du clone, puis « lis PROCHAINE-TRANCHE.md et fais-le ». Ses bilans vont dans journal/.*
 
+*(Recopié ici par Claude Code le 20/12, à partir du texte que Jérôme a collé dans la conversation. Le bilan : `journal/2026-12-20-synchro-serveur-intermittent.md`. La version précédente de ce fichier, la pré-version V2 : `git show e314020:PROCHAINE-TRANCHE.md`.)*
+
 ## Le but
 
-main à b8f6875. On fait une pause dans le contenu pour poser une pré-version V2 que Côme, Saul et Lélio pourront installer et tester pour de vrai. Pas de nouvelle île : on rend l'existant installable proprement, on vérifie la remise à zéro, et on écrit la check-list de mise en service. Jérôme garde la main : rien n'est mis en ligne par Claude Code.
+main à 73df1e7 (la pré-version V2, PR #94, est fusionnée). Le serveur Scaleway n'est allumé qu'environ un jour par semaine. Les appareils des garçons, eux, ont presque toujours du réseau. Il faut que, pendant ce jour où le serveur est là, l'appli installée synchronise le parcours de chaque enfant dans les deux sens (ce qu'il a joué monte, ce qui vient d'ailleurs et la nouvelle version descendent) — sans que personne ait à y penser.
 
-Ce qu'on a vérifié à l'audit, et qu'on ne refait pas :
+## Ce qui manque aujourd'hui (constaté à l'audit)
 
-- La remise à zéro marche déjà pour la V2. Les étapes traversées (donc les briques gagnées) viennent du journal (progression.svelte.js, depuis le 3/12). La remise à neuf (olympiade/outils/compte.js remettre-a-neuf) écrit un fait daté « parcours effacé » : tous les appareils, même les vieux téléphones des garçons, repartent de zéro, sans re-pousser leurs anciennes cartes. La boîte de révision se recalcule à partir du journal, donc elle se vide aussi.
-- Le service worker (hors-ligne/sw.js) installe une copie neuve et la remplace au lancement suivant quand la VERSION change : après un déploiement, un appareil déjà installé passe à la V2 tout seul.
+La synchro existe et est robuste (lib/depot.js, /api/journal), mais elle ne se déclenche que sur trois évènements : revenir sur l'onglet (visibilitychange), le device qui retrouve le réseau (online), et l'affichage de la carte. Le piège : l'évènement online guette le réseau du device, pas la disponibilité du serveur. Si le device a toujours du réseau et que seul le serveur est éteint, rien ne re-déclenche, il n'y a pas de ré-essai périodique ni de sonde « le serveur est-il là ? ». Avec un serveur allumé un jour par semaine, la synchro ne tomberait juste que par chance.
 
-Ce qui manque pour un test propre : l'icône et le nom à l'installation (H2, pas fait), un filet de vérification de la remise à zéro côté V2, et une check-list pour Jérôme.
+Le principe : un serveur éteint ne peut alerter personne. Le déclencheur vient donc de l'appli, qui sonde le serveur et, quand il répond, lance la synchro (déjà écrite) et vérifie la version. La fenêtre étant large (un jour), une sonde périodique suffit — pas de push.
 
-## Partie A — H2 : l'icône et le manifeste d'installation (le vrai travail)
+## Partie A — une route d'état légère côté serveur
 
-Aujourd'hui le site s'installe mais sans icône ni nom propres. Les SVG de l'icône « B » (l'île-étoile) existent dans outils/icone/ ; « rien ne s'en sert encore » (son LISEZ-MOI).
+Dans olympiade/serveur.js, une route GET /api/etat, sans authentification, qui répond seulement quand le serveur est allumé :
 
-- Tirer les PNG des SVG icone-b.svg (cadre arrondi, pour les onglets et le PC) et icone-b-decoupable.svg (sans cadre, pour Android qui découpe), aux tailles usuelles (192, 512, et un maskable 512 depuis la découpable ; un apple-touch-icon 180).
-- Un manifeste web (manifest.webmanifest) : name « Archipel science », short_name « Archipel », start_url, display: "standalone", background_color et theme_color aux couleurs de l'appli, les icons (dont un "purpose": "maskable").
-- Le brancher dans index.html : <link rel="manifest">, <link rel="apple-touch-icon">, <meta name="theme-color">.
-- L'inclure dans la copie hors ligne : le manifeste et les PNG entrent dans la liste de outils/hors-ligne/fabriquer.mjs (via src/hors-ligne/regles.js), pour que l'install marche sans réseau.
-- Vérifier : npm run build, puis une capture de l'écran d'installation (le nom et l'icône sur l'écran d'accueil) ; l'icône n'est pas floue, le maskable ne se fait pas rogner le dessin.
+    { enLigne: true, version: { date, commit } }
 
-Il y a un doc INSTALLER-EN-LOCAL.md (la route A) : mets-le à jour avec H2.
+version = celle du jeu servi (lue depuis dist/). Le plus simple : npm run build écrit un dist/version.json (le même {date, commit} que __VERSION_DU_JEU__ au build), et /api/etat le relit. La route est minuscule et ne touche à rien : quand le serveur dort, elle ne répond pas, et c'est tout ce que l'appli a besoin de savoir.
 
-## Partie B — le filet : vérifier la remise à zéro côté V2
+## Partie B — la sonde opportuniste côté appli
 
-Un essai (node ou Playwright) qui part d'un compte ayant gagné des briques, révisé, ouvert « Aujourd'hui », lance la remise à neuf, et vérifie qu'ensuite :
+Une sonde (dans lib/depot.svelte.js, à côté de la veille d'onglet existante) qui appelle /api/etat :
 
-- « Aujourd'hui » propose de nouveau une première découverte (aucune étape traversée) ;
-- « Mon album » est vide (monAlbum(traverses) → 0 carte) ;
-- la boîte de révision est vide (aucune carte due) ;
-- un appareil qui tenait l'ancien état (son jeu-physique:parcours:v1 plein) ne le re-pousse pas : le fait daté « parcours effacé » gagne (c'est la règle neuveDepuis).
+- au lancement, au retour sur l'onglet, au retour réseau (ces deux-là existent déjà), et périodiquement tant que l'appli est ouverte : toutes les ~3 à 5 minutes.
+- Recul progressif quand ça échoue (1 min → 2 → 5, plafond ~10 min), remis au plus court dès qu'une sonde réussit. La sonde a un délai court (réutilise DELAI_DU_RESEAU_MS) pour qu'un serveur éteint échoue vite, sans bloquer.
+- Seulement quand l'onglet est visible : on met la sonde en pause quand l'onglet passe en arrière-plan, et on sonde une fois tout de suite au retour. (Rien ne tourne en tâche de fond quand l'enfant ne joue pas : ménage la batterie et les données.)
+- Quand la sonde réussit (le serveur est là) :
+  - lancer la synchro complète existante (synchroniser) — elle pousse le journal accumulé (appli → serveur) et reçoit les faits distants (serveur → appli). On ne réécrit pas cette logique, on la déclenche ;
+  - comparer la version de /api/etat à __VERSION_DU_JEU__ de l'appli : si le serveur sert une version plus récente, laisser le service worker préparer la copie neuve (il le fait déjà au contact du serveur) et montrer l'indicateur « nouvelle version prête » (au prochain lancement, comme aujourd'hui).
+- Garder la règle une synchro à la fois (déjà dans depot.svelte.js) : la sonde ne lance pas une deuxième synchro par-dessus une en cours.
 
-Les clés d'interface pures qui ne passent pas par le journal (jeu-physique:aujourd-hui:v1 la discipline du jour, jeu-physique:accueil le choix d'accueil, chimiodex:v1, atelier-formules:v1) survivent à la remise à zéro, mais ne portent aucune progression : confirme qu'elles ne font pas réapparaître de carte ni de révision. Si l'une d'elles ressuscitait quoi que ce soit, note-le — on ajouterait son effacement au « parcours effacé ».
+## Partie C — un indicateur discret « dernière synchro »
 
-## Partie C — une case « Repartir de zéro » sur la page du parent (pratique, à l'avis de Jérôme)
-
-Aujourd'hui, la remise à zéro complète passe par la ligne de commande sur le serveur (remettre-a-neuf). La page du parent n'a qu'un « Réinitialiser tout » léger (les tentatives d'exercices, en gardant dragon et records). Pour le test, une case « Repartir de zéro » sur la page du parent, qui lance la vraie remise à neuf d'un enfant (le fait daté + la progression de l'appli + la copie de sauvegarde), serait plus commode et plus sûre qu'un SSH.
-
-- Elle demande une confirmation ferme (retaper le prénom de l'enfant, par exemple), car elle efface les cartes gagnées.
-- Elle réutilise la fonction existante de compte.js (ne pas en écrire une seconde).
-- C'est optionnel : si Jérôme préfère garder la commande, on saute cette partie. Question à Jérôme : la case sur la page du parent, ou la commande suffit ?
-
-## Partie D — le smoke test de bout en bout
-
-
-Un parcours Playwright qui joue le fil d'un enfant sur la pré-version, pour garantir qu'elle tient avant la mise en ligne :
-
-- se connecter sur un compte d'essai, atterrir sur « Aujourd'hui » (l'accueil par défaut) ;
-- faire la séance : la découverte, l'entraînement, une révision ;
-- gagner une brique, la voir dans « Mon album » ;
-- réviser le lendemain (horloge simulée) ;
-- couper le réseau, jouer, revenir : la réconciliation au retour (H3).
-
-Au moins pour une 2de (comme Côme). Vérifie aussi, plus légèrement, que « Aujourd'hui » compose bien pour une 4e (Saul) et un primaire (Lélio) : leur classe pointe sur un parcours en service (PARCOURS, pas EN_PREPARATION), et le contenu de première leur reste caché.
-
-## Partie E — la check-list de mise en service (pour Jérôme)
-
-Un doc court MISE-EN-SERVICE.md (ou une section d'INSTALLER-EN-LOCAL.md), la suite des gestes que Jérôme fera, dans l'ordre :
-
-- npm run build du jeu (dist/ + la copie hors ligne + le manifeste).
-- Déployer olympiade (le docker compose existant) sur Scaleway ; le serveur sert dist/ en lecture seule.
-- Remettre chaque enfant à zéro : remettre-a-neuf come, saul, lelio (ou la case de la partie C). Rappeler que la sauvegarde d'avant est gardée (data/avant-remise-a-neuf/).
-- Installer la PWA sur chaque appareil (le bouton « Installer » / « Ajouter à l'écran d'accueil ») ; vérifier que l'appareil passe bien à la nouvelle VERSION (relancer une fois).
-- Vérifier qu'un enfant connecté atterrit sur « Aujourd'hui » et part d'une page vierge.
-- Le repli : rien n'était en ligne ; en cas de souci, la version d'avant et les sauvegardes sont là.
+Pour que Jérôme (et seulement lui, pas l'enfant au milieu d'un jeu) voie que ça marche : une ligne sobre « synchronisé le <date> » / « hors ligne depuis <date> », par exemple sur la page du parent (ou tout en bas de l'accueil, discrète). Pas de score, pas de chrono, pas d'alerte anxiogène pour l'enfant — juste un état lisible. La date de dernière synchro réussie est déjà connue du dépôt ; il s'agit de l'afficher.
 
 ## Ce que cette tranche ne fait pas
 
+- Pas de notifications push. Avec un serveur allumé un jour entier, la sonde attrape la fenêtre dès que l'appli est ouverte. Le push (réveiller les appareils quand le serveur démarre) ne serait utile que si la fenêtre tombait à quelques minutes — on le garde en réserve, pas pour aujourd'hui.
+- Une limite assumée, à dire dans le journal : si un appareil n'est jamais ouvert le jour où le serveur est allumé, sa synchro attend le prochain jour où il l'est. Aucune donnée n'est perdue (les faits sont datés et gardés en local) ; la synchro est seulement différée.
 
-Pas de nouvelle île, pas de nouveau contenu. Pas l'APK (route Capacitor, abandonnée). Pas l'administration complète du parent (V2-F suite). La décision A5 (une révision réussie allume-t-elle la lanterne ?) touche l'expérience du test : question ouverte pour Jérôme — on peut la trancher avant ou laisser la lanterne éteinte pour ce premier test.
+## La vérification
+
+Un essai (node/Vitest avec un fetch simulé, ou Playwright) qui joue le scénario du serveur intermittent :
+
+- serveur éteint : des parties s'accumulent en local, les sondes échouent, l'appli tourne hors ligne, l'indicateur dit « hors ligne depuis … » ;
+- serveur allumé : la sonde réussit, la synchro complète part, les faits accumulés montent au serveur, des faits distants descendent, et une version plus récente servie par /api/etat est détectée (l'indicateur « nouvelle version prête ») ;
+- le recul progressif et la remise au plus court sont vérifiés.
+
+npm test à la racine au vert.
 
 ## Les règles (rappel)
 
-- Rien en ligne sans l'accord de Jérôme : cette tranche prépare, elle ne déploie pas.
-- Jamais les comptes des enfants touchés par Claude Code : la remise à zéro est un outil que Jérôme lance ; les données des enfants restent sur le serveur.
-- Commentaires en français. Dater avec git log. Clés jamais renommées. Pas de score, de verrou, de chrono. L'install et le jeu marchent hors ligne (polices comprises).
-- Une branche, un journal dans journal/, une PR. npm test à la racine au vert.
+Rien en ligne sans l'accord de Jérôme. Commentaires en français. Dater avec git log. Clés jamais renommées. Pas de score, de verrou, de chrono visibles pour l'enfant. L'appli marche hors ligne (polices comprises) ; la sonde ne gêne rien quand le serveur dort.
+
+Une branche, un journal dans journal/, une PR.
 
 ## Le journal
 
-
-Dans journal/2026-12-20-pre-version-v2.md : H2 (l'icône, le manifeste, l'install capturée), le filet de la remise à zéro, la case parent si faite, le smoke test, la check-list. Mets ARCHITECTURE.md, INSTALLER-EN-LOCAL.md et V2-PLAN-DE-REFONTE.md à jour (H2 fait, la pré-version). Et tes questions s'il en reste.
+Dans journal/2026-12-??-synchro-serveur-intermittent.md : la route /api/etat et le dist/version.json, la sonde (sa cadence, son recul, la pause en arrière-plan), l'indicateur, l'essai, la limite assumée. Mets ARCHITECTURE.md et V2-PLAN-DE-REFONTE.md à jour (la synchro pour serveur intermittent). Et tes questions s'il en reste.

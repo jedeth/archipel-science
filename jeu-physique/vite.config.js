@@ -42,6 +42,22 @@ function versionDuJeu() {
 }
 
 /*
+  LA VERSION, ÉCRITE AUSSI DANS dist/version.json (la synchro pour un serveur intermittent,
+  20/12/2026). Le serveur la relit et la redit par sa route publique /api/etat : l'appli installée,
+  qui le sonde, sait ainsi s'il sert une autre version que la sienne. Le même objet que celui gravé
+  dans le jeu (__VERSION_DU_JEU__), calculé une seule fois. Seulement à l'assemblage (« apply »).
+*/
+function ecrireLaVersion(version) {
+  return {
+    name: "ecrire-la-version",
+    apply: "build",
+    generateBundle() {
+      this.emitFile({ type: "asset", fileName: "version.json", source: JSON.stringify(version) + "\n" });
+    }
+  };
+}
+
+/*
   LIRE LE YAML
   Les cartes du Chimiodex sont écrites en YAML, dans le dossier chimiodex/donnees, à la
   racine du dépôt : ces mêmes fichiers servent à imprimer les planches (voir
@@ -67,10 +83,13 @@ function lireLeYaml() {
   };
 }
 
+// La version du jeu, lue une fois : gravée dans le code, et écrite dans dist/version.json.
+const VERSION_DU_JEU = versionDuJeu();
+
 export default defineConfig({
-  plugins: [svelte(), lireLeYaml()],
+  plugins: [svelte(), lireLeYaml(), ecrireLaVersion(VERSION_DU_JEU)],
   // La version du jeu, écrite dans le code au moment de l'assemblage (voir versionDuJeu, plus haut).
-  define: { __VERSION_DU_JEU__: JSON.stringify(versionDuJeu()) },
+  define: { __VERSION_DU_JEU__: JSON.stringify(VERSION_DU_JEU) },
 
   // Les adresses des fichiers produits seront relatives ("./...") et non absolues ("/...") :
   // l'application fonctionne alors quel que soit l'endroit d'où elle est servie.

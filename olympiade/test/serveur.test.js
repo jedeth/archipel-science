@@ -817,6 +817,54 @@ test('route A, H2 : sans jeu installé, le manifeste n\'est pas inventé (la gar
   }
 });
 
+// ── L'état du serveur (la synchro pour un serveur intermittent, 20/12/2026) ──
+// L'appli installée sonde GET /api/etat : le serveur est-il allumé, et quelle version du jeu sert-il ?
+// Publique, et sans session : une sonde ne prolonge pas la session d'un enfant.
+
+test('/api/etat : sans connexion, « je suis là » et la version du jeu servi ; rien d\'autre', async () => {
+  const versionJson = path.join(dossierJeu, 'version.json');
+  fs.writeFileSync(versionJson, JSON.stringify({ date: '20/12', commit: 'e314020' }));
+  try {
+    const r = await fetch(`${base}/api/etat`, { redirect: 'manual' });
+    assert.equal(r.status, 200);
+    assert.equal(r.headers.get('cache-control'), 'no-store');
+    assert.equal(r.headers.get('set-cookie'), null, 'aucun cookie posé');
+    assert.deepEqual(await r.json(), { enLigne: true, version: { date: '20/12', commit: 'e314020' } });
+    // Sans fichier de version (un jeu assemblé avant cette tranche) : le serveur est là, sa version est inconnue.
+    fs.rmSync(versionJson);
+    assert.deepEqual(await (await fetch(`${base}/api/etat`)).json(), { enLigne: true, version: null });
+  } finally {
+    fs.rmSync(versionJson, { force: true });
+  }
+});
+
+test('/api/etat : une sonde ne prolonge pas la session (la règle d\'une heure sans activité tient)', async () => {
+  const { cookies } = await connexion('eleve', 'secret123');
+  // Deux minutes plus tard, une requête derrière la garde renverrait un cookie neuf (la session
+  // « glisse ») : la sonde, elle, n'en renvoie aucun.
+  maintenant += 2 * 60 * 1000;
+  const sonde = await fetch(`${base}/api/etat`, { headers: { cookie: cookies } });
+  assert.equal(sonde.status, 200);
+  assert.equal(sonde.headers.get('set-cookie'), null);
+  const compte = await fetch(`${base}/api/compte`, { headers: { cookie: cookies } });
+  assert.equal(compte.status, 200);
+  assert.notEqual(compte.headers.get('set-cookie'), null, 'témoin : une vraie requête, elle, prolonge la session');
+});
+
+test('/api/etat : sans jeu installé, le serveur est là, sans version', async () => {
+  const autre = fs.mkdtempSync(path.join(os.tmpdir(), 'algebre-'));
+  fs.writeFileSync(path.join(autre, 'comptes.json'), '[]');
+  const sansJeu = creerApplication({ dossierData: autre, secret: 'test', delaiEchecMs: 0 });
+  const s = await new Promise((ok) => { const x = sansJeu.listen(0, () => ok(x)); });
+  try {
+    const r = await fetch(`http://127.0.0.1:${s.address().port}/api/etat`);
+    assert.deepEqual(await r.json(), { enLigne: true, version: null });
+  } finally {
+    s.close();
+    fs.rmSync(autre, { recursive: true, force: true });
+  }
+});
+
 // ── Le dossier commun au jeu et à l'appli (réunion des deux dépôts, 04/12/2026) ──
 
 test('le dossier commun : servi sous /commun/ derrière la garde, pour que la page du parent lise les règles du jeu', async () => {
