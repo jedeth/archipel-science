@@ -122,17 +122,22 @@ describe("raisonDeLEchec", () => {
   });
 });
 
-describe("doitGarder", () => {
-  const base = { retour: "/exercices", joueur: "come", developpement: false, possible: true };
-  it("garde la copie sur un appareil rattaché, ouvert par l'appli", () => {
+describe("doitGarder (élargie le 20/12/2026 : l'appli installable partout)", () => {
+  const base = { developpement: false, possible: true, chemin: "/jeu-physique/" };
+  it("garde la copie sur tout appareil où le site sert le jeu : rattaché ou non, compte parent, jeu ouvert seul", () => {
     expect(doitGarder(base)).toBe(true);
+    expect(doitGarder({ ...base, chemin: "/jeu-physique/index.html" })).toBe(true);
+    // Ce qui décidait avant le 20/12 ne compte plus : l'adresse de retour, l'enfant rattaché.
+    expect(doitGarder({ ...base, retour: null, joueur: null })).toBe(true);
   });
-  it("ne garde rien sans appli, sans appareil rattaché, en développement, ou si le navigateur ne sait pas", () => {
-    expect(doitGarder({ ...base, retour: null })).toBe(false);
-    expect(doitGarder({ ...base, joueur: null })).toBe(false);
-    expect(doitGarder({ ...base, joueur: "" })).toBe(false);
+  it("ne garde rien hors du site (l'APK, « vite preview »), en développement, ni si le navigateur ne sait pas", () => {
+    expect(doitGarder({ ...base, chemin: "/" })).toBe(false); // l'APK : https://localhost/
+    expect(doitGarder({ ...base, chemin: "/index.html" })).toBe(false);
+    expect(doitGarder({ ...base, chemin: "/jeu-physique" })).toBe(false); // pas la page du jeu
+    expect(doitGarder({ ...base, chemin: undefined })).toBe(false);
     expect(doitGarder({ ...base, developpement: true })).toBe(false);
     expect(doitGarder({ ...base, possible: false })).toBe(false);
+    expect(doitGarder({})).toBe(false);
   });
 });
 

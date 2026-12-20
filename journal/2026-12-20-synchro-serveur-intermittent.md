@@ -139,7 +139,12 @@ serveur revenir. Un serveur éteint ne prévient personne : c'est l'appli qui le
 3. **Pas de notifications push** (le brief) : la sonde attrape une fenêtre d'un jour dès que l'appli
    est ouverte.
 
-## Les questions pour Jérôme
+## Les questions pour Jérôme — tranchées le 20/12
+
+**Décidé par Jérôme le 20/12** : « on garde la reconnexion, la ligne reste en bas ». La session
+d'une heure reste (chaque enfant se reconnecte une fois le jour du serveur, pas de jeton d'appareil),
+et la ligne « Synchronisé le… » reste tout en bas de « Ta séance ». Les questions, telles qu'elles
+étaient posées :
 
 1. **La session d'une heure.** On la garde, et chaque enfant se connecte une fois le jour du serveur ?
    Ou bien, pour un appareil de confiance rattaché, un dépôt sans session : un jeton d'appareil qui ne
@@ -149,5 +154,7 @@ serveur revenir. Un serveur éteint ne prévient personne : c'est l'appli qui le
    On la garde là ? Ou seulement dans la liste des épisodes, ou sur la page du parent (« dernier dépôt
    reçu le… », par enfant, lu côté serveur) ?
 
-*(Pas en ligne. La mise en service : `MISE-EN-SERVICE.md`, les étapes 1, 2, 3 et 5, l'image d'avant
-`avant-synchro-serveur-intermittent`, plus la vérification de `/api/etat`.)*
+*(**PR #98, fusionnée par Jérôme (`e8df7d5`) et en ligne le 20/12 vers 17 h 15**, à sa demande :
+`MISE-EN-SERVICE.md`, les étapes 1, 2, 3 et 5, l'image d'avant `avant-synchro-serveur-intermittent`,
+et `/api/etat` vérifié en ligne. Le brief suivant, qui la redemandait avec l'installation :
+`2026-12-20-installable-et-synchro.md`.)*

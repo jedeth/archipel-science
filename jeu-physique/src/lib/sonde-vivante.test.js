@@ -163,7 +163,7 @@ async function ouvrirLeJeu({ stockage, serveur, sw = fauxServiceWorker(), surLaC
   vi.resetModules();
   const fenetre = fausseCible({
     localStorage: stockage,
-    location: { search: "?retour=/exercices" },
+    location: { search: "?retour=/exercices", pathname: "/jeu-physique/" },
     fetch: serveur.chercher,
     document: fausseCible({ visibilityState: "visible" }),
   });
@@ -176,7 +176,7 @@ async function ouvrirLeJeu({ stockage, serveur, sw = fauxServiceWorker(), surLaC
   const { depot } = await import("./depot.svelte.js");
   const { horsLigne } = await import("../hors-ligne/hors-ligne.svelte.js");
   const versions = [];
-  horsLigne.accorder(depot.vue.joueur);
+  horsLigne.accorder();
   depot.synchroniser();
   const arreterLaSonde = depot.sonderLeServeur({
     surLaCarte,

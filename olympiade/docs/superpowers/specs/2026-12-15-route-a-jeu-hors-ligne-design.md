@@ -91,6 +91,18 @@ rattaché, garde le jeu en ligne seulement. Pour essayer, Jérôme utilise le co
 **Pourquoi :** l'identité hors ligne y est déjà réglée (les faits portent le nom du propriétaire) ;
 10 Mo ne se téléchargent pas sur chaque PC où quelqu'un ouvre le jeu une fois.
 
+**Élargie le 20/12/2026** (brief de claude.ai, « rendre l'appli installable partout » ;
+`journal/2026-12-20-installable-et-synchro.md`). Jérôme, sur son téléphone, compte parent :
+« installation pas possible ». Sans copie, pas de service worker, et le navigateur n'installe pas.
+Depuis, **la copie se prépare sur tout appareil où le site sert le jeu** (une page sous
+`/jeu-physique/`), rattaché ou non, compte parent compris ; « Ce n'est pas mon appareil » détache
+l'appareil, mais ne l'efface plus. Le rattachement ne règle plus que la donnée (les faits sans nom ne
+partent que chez le propriétaire, la séance et la page des exercices hors ligne), sans changement.
+L'APK et `vite preview` n'inscrivent toujours rien. Conséquence de D3 : hors ligne, le jeu et la page
+des exercices s'ouvrent désormais depuis la copie sur tout appareil qui l'a, sans mot de passe ; sur
+un appareil non rattaché, la page des exercices montre le dernier compte vu (§ 5.8). Le service
+worker d'arrêt reste le moyen de tout retirer.
+
 ### D3. Hors ligne, le jeu installé s'ouvre sans mot de passe — validée le 15/12
 
 La session s'éteint toujours après une heure sans activité, et **en ligne rien ne change** : le jeu
@@ -450,6 +462,7 @@ aucun service worker. L'APK reste comme elle est.
 - Les données de l'enfant restent où elles sont aujourd'hui : le carnet de l'appareil et le serveur.
 - Le service worker n'intervient jamais sur l'API, la connexion, la page du parent ni l'aperçu.
 - Une copie n'existe que sur un appareil rattaché, et « Ce n'est pas mon appareil » l'efface.
+  **Plus vrai depuis le 20/12/2026** (D2 élargie) : sur tout appareil où le site sert le jeu.
 - Le manifeste et les icônes sont les seuls fichiers servis sans connexion.
 
 ## 8. Les essais

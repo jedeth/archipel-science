@@ -5,30 +5,34 @@
   olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md, § 5.6 et D2.
 
   Un seul objet, « horsLigne », partagé par le jeu :
-    · App.svelte lui dit, à l'ouverture et à chaque changement, à qui l'appareil est rattaché
-      (accorder) ;
+    · App.svelte lui demande, à l'ouverture, de préparer la copie (accorder) ;
     · la liste (Accueil.svelte) lit la phrase de la copie, celle d'une nouvelle version qui attend
       (tranche H3), la ligne de la version, et le bouton « Installer le jeu sur cet appareil »
       (tranche H2, 20/12/2026) ; « Ta séance » (Aujourd-hui.svelte) lit aussi la nouvelle version ;
     · la sonde du serveur (lib/sonde.js, la synchro pour un serveur intermittent, 20/12/2026) lui
       dit quelle version le serveur sert (voirLaVersionDuServeur).
 
-  Sur un appareil RATTACHÉ à un enfant, ouvert par l'appli, il inscrit le service worker de la
-  copie (./sw.js, fabriqué au build par outils/hors-ligne/fabriquer.mjs), avec la portée « / » :
-  il couvre ainsi le jeu, la page des exercices et l'accueil. Sur un appareil qui ne l'est pas, ou
-  plus (« Ce n'est pas mon appareil »), il le désinscrit et efface les copies. Sans appli (l'APK, le
-  jeu ouvert seul) ou en développement, il ne fait rien.
+  Il inscrit le service worker de la copie (./sw.js, fabriqué au build par
+  outils/hors-ligne/fabriquer.mjs), avec la portée « / » : il couvre ainsi le jeu, la page des
+  exercices et l'accueil, et c'est lui dont le navigateur a besoin pour installer l'appli.
+  DEPUIS LE 20/12/2026 (« rendre l'appli installable partout », journal/2026-12-20-installable-et-
+  synchro.md), il le fait sur TOUT appareil où le site sert le jeu et où le navigateur sait le
+  faire : un enfant rattaché ou non, un compte parent, un jeu ouvert sans adresse de retour. Jusque-là, seulement sur un appareil
+  rattaché à un enfant, ouvert par l'appli ; « Ce n'est pas mon appareil » désinscrivait et effaçait
+  la copie. Mettre en cache les fichiers du jeu n'est pas réclamer le parcours d'un enfant : la
+  copie n'a aucune donnée d'un enfant, et le rattachement des données ne change pas (lib/depot.js).
+  Hors du site (l'APK, « vite preview ») ou en développement, il ne fait rien (regles.js,
+  doitGarder).
 
   Les règles (faut-il garder une copie, où en est-elle, quelle phrase) sont dans regles.js, qui est
   testé. Cette partie-ci est vérifiée au banc, dans un vrai navigateur (essais/hors_ligne.py).
 */
-import { adresseDeRetour } from "../lib/retour.js";
 import { PHRASE_INSTALLE, doitGarder, etatDeLaCopie, faireRevoirLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, suivreLesNouvellesVersions } from "./regles.js";
 import { laVersionDiffere } from "../lib/sonde.js";
 
-const PREFIXE = "archipel-copie-";
-const retour = adresseDeRetour(window.location.search);
 const developpement = import.meta.env.DEV;
+// Le chemin de la page : le site sert le jeu sous « /jeu-physique/ » ; l'APK, à « / » (doitGarder).
+const chemin = typeof window !== "undefined" ? window.location?.pathname : undefined;
 // Le navigateur sait-il garder une copie ? (un service worker, et le stockage des réponses)
 const possible = typeof navigator !== "undefined" && "serviceWorker" in navigator && typeof caches !== "undefined";
 // La version, posée au build par vite.config.js : { date, commit }, ou null.
@@ -52,7 +56,9 @@ let invitation = $state.raw(null); // l'évènement gardé (un objet du navigate
 let installe = $state(false); // le jeu vient d'être installé (évènement « appinstalled »)
 // Le jeu tourne-t-il déjà installé, dans sa fenêtre à lui ?
 const autonome = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches;
-if (typeof window !== "undefined" && retour !== null && !developpement) {
+// Depuis le 20/12/2026, sans condition d'adresse de retour ni de compte : seulement une page du jeu
+// servie par le site (doitGarder), là où le navigateur peut installer.
+if (typeof window !== "undefined" && doitGarder({ developpement, possible, chemin })) {
   window.addEventListener("beforeinstallprompt", (evenement) => {
     evenement.preventDefault();
     invitation = evenement;
@@ -148,40 +154,25 @@ async function inscrire() {
   demanderLEtat();
 }
 
-// Désinscrit le service worker du site et efface les copies. Les pages ouvertes gardent le leur
-// jusqu'à leur fermeture ; il passe alors au réseau ce qui manque à la copie effacée.
-async function oublier() {
-  pret = false;
-  arret = false;
-  nouvelle = false;
-  suivie = null;
-  avance = null;
-  echec = null;
-  try {
-    const inscription = await navigator.serviceWorker.getRegistration("/");
-    if (inscription) await inscription.unregister();
-    for (const nom of await caches.keys()) if (nom.startsWith(PREFIXE)) await caches.delete(nom);
-  } catch {
-    // Un navigateur qui refuse : il n'y a rien à oublier.
-  }
-}
+// (Jusqu'au 20/12/2026, « oublier » désinscrivait le service worker et effaçait les copies quand
+// l'appareil n'était pas, ou plus, rattaché. Depuis que la copie est pour tout appareil, plus rien ne
+// l'efface de la page : le service worker d'arrêt (npm run hors-ligne:arret) reste le moyen de tout
+// retirer, partout.)
 
-// Les demandes passent l'une après l'autre : un rattachement suivi d'un détachement ne se
-// croisent pas.
+// Les demandes passent l'une après l'autre : elles ne se croisent pas.
 let fil = Promise.resolve();
 
 export const horsLigne = {
   /**
-    Accorde la copie à l'appareil.
-    Reçoit : l'enfant à qui l'appareil est rattaché (depot.vue.joueur), ou null.
+    Prépare la copie de l'appareil : inscrit le service worker, qui prépare ou complète sa copie.
+    Sur tout appareil depuis le 20/12/2026 (voir doitGarder) ; hors du site, en développement, ou si
+    le navigateur ne sait pas, rien.
     Renvoie : une promesse, tenue quand c'est fait.
   */
-  accorder(joueur) {
-    garder = doitGarder({ retour, joueur, developpement, possible });
-    // Sans appli, en développement, ou si le navigateur ne sait pas : on ne touche à rien.
-    if (retour === null || developpement || !possible) return fil;
-    const voulu = garder;
-    fil = fil.then(() => (voulu ? inscrire() : oublier()));
+  accorder() {
+    garder = doitGarder({ developpement, possible, chemin });
+    if (!garder) return fil;
+    fil = fil.then(() => inscrire());
     return fil;
   },
 
@@ -200,7 +191,7 @@ export const horsLigne = {
     Renvoie : une promesse, tenue quand c'est fait.
   */
   voirLaVersionDuServeur(versionDuServeur) {
-    if (retour === null || developpement || !possible || !garder) return fil;
+    if (developpement || !possible || !garder) return fil;
     fil = fil.then(async () => {
       if (!garder) return;
       const inscription = await navigator.serviceWorker.getRegistration("/").catch(() => undefined);
