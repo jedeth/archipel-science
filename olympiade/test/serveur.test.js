@@ -802,6 +802,16 @@ test('route A, H2 : le manifeste et les icônes sont servis sans connexion, et a
   }
 });
 
+// L'installation depuis la page du parent (20/12/2026, décision de Jérôme) : elle porte le même
+// manifeste que la page des exercices, donc la même appli, et l'élève, lui, ne la voit jamais.
+test('l\'installation : la page du parent et celle des exercices nomment le même manifeste', async () => {
+  const lien = '<link rel="manifest" href="/jeu-physique/manifest.webmanifest">';
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  assert.ok((await (await fetch(`${base}/parent`, { headers: { cookie: parent } })).text()).includes(lien), 'la page du parent');
+  assert.ok((await (await fetch(`${base}/exercices`, { headers: { cookie: eleve } })).text()).includes(lien), 'la page des exercices');
+});
+
 test('route A, H2 : sans jeu installé, le manifeste n\'est pas inventé (la garde, comme avant)', async () => {
   const autre = fs.mkdtempSync(path.join(os.tmpdir(), 'algebre-'));
   fs.writeFileSync(path.join(autre, 'comptes.json'), '[]');

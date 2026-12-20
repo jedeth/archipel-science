@@ -5,6 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Page parent</title>
   <link rel="stylesheet" href="/style.css">
+  <!-- L'installation depuis cette page (20/12/2026, décision de Jérôme) : le même manifeste que le
+       jeu et la page des exercices, donc la même appli, « Archipel science ». Son adresse de départ
+       est « / » : en ligne, l'icône ouvre cette page au parent ; sans réseau, le jeu de la copie.
+       Le service worker ne garde jamais cette page (« /parent » est une adresse interdite). -->
+  <link rel="manifest" href="/jeu-physique/manifest.webmanifest">
+  <link rel="icon" href="/jeu-physique/icones/icone.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/jeu-physique/icones/apple-touch-icon.png">
+  <meta name="theme-color" content="#f7f5ef">
 </head>
 <body>
   <!-- La page parent : un onglet par enfant, puis le suivi, les devoirs et la

@@ -12,16 +12,20 @@ Les commandes se tapent **sur le serveur** (`ssh scw-zealous-molina`), telles qu
 > **Les branches suivantes** : `ce2-au-cm` (le CM1 et le CM2), en ligne le 20/12 vers 15 h 30 ;
 > `course-aux-maths` (le nom), en ligne le 20/12 vers 15 h 40 ; `synchro-serveur-intermittent` (la
 > sonde du serveur), en ligne le 20/12 vers 17 h 15 ; `installable-partout` (la copie, et donc
-> l'installation, sur tout appareil), pas en ligne. Pour une telle branche : les étapes 1, 2, 3 et 5,
-> telles quelles, en nommant l'image d'avant d'après la branche (`avant-installable-partout`) ; pas
-> l'étape 4 ; le retour (étape 7) se fait vers le `main` d'avant (`e314020` pour
-> `synchro-serveur-intermittent`, `e8df7d5` pour `installable-partout`). Après l'étape 5 :
+> l'installation, sur tout appareil), en ligne le 20/12 vers 18 h 15 ; `manifeste-page-parent`
+> (installer depuis la page du parent), pas en ligne. Pour une telle branche : les étapes 1, 2, 3
+> et 5, telles quelles, en nommant l'image d'avant d'après la branche
+> (`avant-manifeste-page-parent`) ; pas l'étape 4 ; le retour (étape 7) se fait vers le `main`
+> d'avant (`e314020` pour `synchro-serveur-intermittent`, `e8df7d5` pour `installable-partout`,
+> `21bd4bc` pour `manifeste-page-parent`). Après l'étape 5 :
 > `curl -s https://algebre.etabl-ia.fr/api/etat` répond `{"enLigne":true,"version":{"date":…,"commit":…}}`,
 > le commit étant celui du `main` mis en ligne. Pour `installable-partout`, l'essai se fait sur le
 > téléphone, compte parent : « Jouer », attendre « Prêt à jouer sans réseau. » en bas de la liste
 > des épisodes, puis ⋮ → « Installer l'application » (ou le bouton « Installer le jeu sur cet
 > appareil »). Après un retour arrière, l'ancien jeu efface de lui-même, à la visite suivante,
 > la copie d'un appareil non rattaché ou d'un parent (il désinscrit son service worker, comme avant).
+> Pour `manifeste-page-parent`, l'essai se fait aussi sur le téléphone, compte parent : sur la page
+> du parent, sans ouvrir le jeu, ⋮ → « Installer l'application ».
 
 ## 0. Où on en est
 
