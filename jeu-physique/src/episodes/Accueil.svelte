@@ -233,8 +233,8 @@
     {#if sortie !== null}
       <p class="depot" role="status">{sortie}</p>
     {/if}
-    <!-- Jouer sans réseau (route A) : où en est la copie de cet appareil. Rien sur un appareil
-         qui n'est pas rattaché (voir hors-ligne/regles.js, phraseDeLaCopie). -->
+    <!-- Jouer sans réseau (route A) : où en est la copie de cet appareil. Depuis le 20/12/2026, sur
+         tout appareil, rattaché ou non (voir hors-ligne/regles.js, doitGarder et phraseDeLaCopie). -->
     {#if horsLigne.phrase !== null}
       <p class="depot" role="status">{horsLigne.phrase}</p>
     {/if}

@@ -379,12 +379,11 @@
   });
 
   // ---- Jouer sans réseau -----------------------------------------------------------
-  // La copie suit le rattachement de l'appareil : « C'est mon appareil » la prépare, « Ce n'est
-  // pas mon appareil » l'efface (voir hors-ligne/hors-ligne.svelte.js). Ce bloc se relance quand
-  // « depot.vue.joueur » change, et seulement pour cela.
-  $effect(() => {
-    horsLigne.accorder(depot.vue.joueur);
-  });
+  // La copie se prépare à l'ouverture, sur tout appareil (voir hors-ligne/hors-ligne.svelte.js).
+  // Jusqu'au 20/12/2026, elle suivait le rattachement de l'appareil : « C'est mon appareil » la
+  // préparait, « Ce n'est pas mon appareil » l'effaçait. Depuis, l'appli s'installe partout ; les
+  // données, elles, restent rattachées comme avant (lib/depot.js).
+  onMount(() => { horsLigne.accorder(); });
 
   // Quand le joueur revient sur l'onglet, le compte a pu changer à côté. Sur la carte, on
   // synchronise tout. Au milieu d'un épisode, on demande seulement qui joue, pour que les

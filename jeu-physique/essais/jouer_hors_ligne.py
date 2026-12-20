@@ -21,7 +21,9 @@
 #   7. le service worker d'arrêt : les copies effacées, la page vient du réseau ;
 #   R3. (relecture de H3) lou, connectée sur l'appareil de zoe, perd le réseau pendant sa visite :
 #      « Ma séance » reste à son nom, et sa réponse part dans sa progression, pas dans celle de zoe ;
-#   « Ce n'est pas mon appareil » efface la copie ; un appareil non rattaché n'a rien.
+#   D2. « Ce n'est pas mon appareil » détache l'appareil, mais garde la copie ; un appareil non
+#      rattaché la reçoit aussi (depuis le 20/12/2026 : l'appli installable partout, journal/
+#      2026-12-20-installable-et-synchro.md ; jusque-là, elle était effacée, et il n'avait rien).
 # AVANT : « npm run build » dans jeu-physique/ (le script retouche dist/index.html et dist/sw.js
 # le temps de l'étape 6 et de l'étape 7, puis les remet).
 #   python essais/jouer_hors_ligne.py
@@ -421,22 +423,27 @@ try:
         ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
         attendre_texte(pg, "Prêt à jouer sans réseau.", 20)
 
-        print("D2. « Ce n'est pas mon appareil »")
+        # Depuis le 20/12/2026, la copie est pour tout appareil où le site sert le jeu : le
+        # rattachement ne règle plus que la donnée (journal/2026-12-20-installable-et-synchro.md).
+        print("D2. « Ce n'est pas mon appareil » : l'appareil est détaché, la copie reste")
         pg.get_by_text("Ce n'est pas mon appareil").click()
         pg.wait_for_timeout(2500)
         e = etat_sw(pg)
-        note(not e["inscrit"] and e["copies"] == [] and "Prêt à jouer" not in texte(pg), f"la copie est effacée, le service worker désinscrit : {e}")
+        detache = pg.evaluate("localStorage.getItem('jeu-physique:joueur:v1')") is None
+        note(detache and e["active"] and len(e["copies"]) == 1 and e["fichiers"] == nombre_de_la_liste() and "Prêt à jouer sans réseau." in texte(pg),
+             f"plus rattaché ({detache}), mais la copie et le service worker restent : {e}")
 
-        print("D2. Un appareil non rattaché")
+        print("D2. Un appareil non rattaché : il reçoit la copie aussi")
         ctx2 = b.new_context()
         connecter(ctx2, "leo", "leo12345")
         pg2 = ctx2.new_page()
         pg2.goto(ICI + "/")
         pg2.get_by_role("button", name="Non").click()
         ouvrir(pg2, "/jeu-physique/?retour=/exercices#liste")
-        pg2.wait_for_timeout(4000)
+        pret = attendre_texte(pg2, "Prêt à jouer sans réseau.", 60)
         e = etat_sw(pg2)
-        note(not e["inscrit"] and e["copies"] == [] and "sans réseau" not in texte(pg2), f"rien n'est gardé : {e}")
+        detache = pg2.evaluate("localStorage.getItem('jeu-physique:joueur:v1')") is None
+        note(pret and detache and e["active"] and e["fichiers"] == nombre_de_la_liste(), f"la copie est prête, l'appareil reste sans propriétaire ({detache}) : {e}")
         pg2.screenshot(path=str(VUES / "hors-ligne-non-rattache.png"))
 
         print("erreurs de page :", erreurs)

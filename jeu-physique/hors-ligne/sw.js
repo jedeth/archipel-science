@@ -6,8 +6,10 @@
 
   Un service worker est un petit programme que le navigateur garde pour un site, et qui voit
   passer toutes ses requêtes. Celui-ci tient une COPIE de tout ce qui se joue (le jeu, la page des
-  exercices, les modules communs), pour qu'un enfant joue sans réseau. Il n'est inscrit que sur un
-  appareil rattaché à un enfant (src/hors-ligne/hors-ligne.svelte.js).
+  exercices, les modules communs), pour qu'un enfant joue sans réseau. Depuis le 20/12/2026, il est
+  inscrit sur tout appareil où le site sert le jeu, rattaché à un enfant ou non, compte parent
+  compris : c'est aussi lui dont le navigateur a besoin pour installer l'appli
+  (src/hors-ligne/hors-ligne.svelte.js ; jusque-là, seulement sur un appareil rattaché).
 
   CE FICHIER N'EST PAS SERVI TEL QUEL. outils/hors-ligne/fabriquer.mjs écrit dist/sw.js : d'abord
   VERSION et LISTE (les adresses de la copie et leurs empreintes), puis src/hors-ligne/regles.js

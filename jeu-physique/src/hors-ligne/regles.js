@@ -90,14 +90,27 @@ export function raisonDeLEchec(erreur) {
 }
 
 /**
-  FAUT-IL GARDER UNE COPIE SUR CET APPAREIL ? (conception, D2)
-  Reçoit : { retour (l'adresse de retour vers l'appli, ou null), joueur (l'enfant à qui
-           l'appareil est rattaché, ou null), developpement (vrai sous « npm run dev »),
-           possible (le navigateur sait-il le faire) }.
-  Renvoie : true seulement pour un appareil rattaché, ouvert par l'appli, hors développement.
+  FAUT-IL GARDER UNE COPIE SUR CET APPAREIL ? (conception, D2 ; élargie le 20/12/2026, « rendre
+  l'appli installable partout », journal/2026-12-20-installable-et-synchro.md)
+  Jusqu'au 20/12, seulement un appareil RATTACHÉ à un enfant, et ouvert par l'appli (avec une
+  adresse de retour). Un compte parent, un appareil où l'enfant avait répondu « Non », un jeu ouvert
+  seul n'avaient donc pas de service worker, et le navigateur ne pouvait pas installer l'appli
+  (Jérôme, sur son téléphone : « installation pas possible »). Depuis, TOUT APPAREIL où le jeu
+  s'ouvre garde la copie : elle ne contient que des fichiers de code et d'images, les mêmes pour
+  tous, aucune donnée d'un enfant. Les données, elles, restent rattachées comme avant (« Cet appareil
+  est-il à toi ? », lib/depot.js) ; le bouton de retour vers l'exerciseur suit toujours l'adresse de
+  retour.
+  Une condition reste : que la page soit servie PAR LE SITE, sous « /jeu-physique/ », le seul endroit
+  où le serveur sert sw.js avec sa portée « / » (l'en-tête Service-Worker-Allowed, olympiade/
+  serveur.js). L'APK (« https://localhost/ », sans sw.js : « npm run android » ne le fabrique pas) et
+  le jeu ouvert par « vite preview » n'en ont pas ; ils n'essaient donc rien, comme avant, quand
+  l'absence d'adresse de retour les écartait.
+  Reçoit : { developpement (vrai sous « npm run dev »), possible (le navigateur sait-il le faire),
+           chemin (le chemin de la page, window.location.pathname) }.
+  Renvoie : true sur une page du jeu servie par le site, hors développement, si le navigateur sait.
 */
-export function doitGarder({ retour, joueur, developpement, possible }) {
-  return typeof retour === "string" && typeof joueur === "string" && joueur !== "" && !developpement && possible === true;
+export function doitGarder({ developpement, possible, chemin }) {
+  return !developpement && possible === true && typeof chemin === "string" && chemin.startsWith("/jeu-physique/");
 }
 
 /**
