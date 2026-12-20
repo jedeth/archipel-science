@@ -17,6 +17,9 @@
       addition…), avec un message qui dit quoi faire, en « tu ».
   Les prénoms des problèmes sont inventés : jamais ceux des enfants de la famille.
 
+  Le CM1 et le CM2 s'en servent aussi depuis le 20 décembre 2026 (demande de Jérôme) : le programme
+  s'appelle « le calcul du primaire » (../seance/programmes.js).
+
   Les identifiants sont posés une fois pour toutes : on en AJOUTE, on n'en renomme jamais (la
   progression de l'enfant range ses réponses sous ces noms). Vérifié par ce2.test.js.
 */

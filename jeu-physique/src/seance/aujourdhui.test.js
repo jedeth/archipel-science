@@ -188,12 +188,14 @@ describe("l'entraînement", () => {
     expect(journee([seance("quatrieme:6/10")]).entrainement.faite).toBe(true);
   });
 
-  it("en CE2 (Lélio) : le calcul du CE2, en commençant par les tables", () => {
-    expect(journeeDe({ classe: "CE2" }, { maintenant: JEUDI }).entrainement).toMatchObject({ sorte: "seance", programme: "ce2", nomDuProgramme: "le calcul du CE2", competence: "ce2-table", faite: false });
+  it("en CE2 (Lélio), en CM1, en CM2 : le calcul du primaire, en commençant par les tables", () => {
+    for (const classe of ["CE2", "CM1", "CM2"]) {
+      expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toMatchObject({ sorte: "seance", programme: "ce2", nomDuProgramme: "le calcul du primaire", competence: "ce2-table", faite: false });
+    }
   });
 
   it("une classe sans programme n'a pas d'entraînement : la séance se fait sans lui", () => {
-    for (const classe of ["CP", "CM2", "6e", "5e"]) expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toBeNull();
+    for (const classe of ["CP", "CE1", "6e", "5e"]) expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toBeNull();
   });
 
   it("est fait quand une séance de son programme est allée jusqu'au bilan aujourd'hui", () => {

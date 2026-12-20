@@ -1,6 +1,6 @@
 // LE SERVEUR DE L'APPLI POUR jouer_hors_ligne.py (route A, tranche H1, 15/12/2026).
 // Le vrai serveur de l'appli (olympiade/serveur.js), sur des données jetables (le dossier passé en
-// argument), avec un parent et quatre élèves d'essai (zoe et lou en 2nde, leo en 4e, noe en CE2 comme Lélio depuis la séance commune du 20/12, pia en CM1, une classe sans exercices), et le jeu compilé de ce dépôt (dist/).
+// argument), avec un parent et quatre élèves d'essai (zoe et lou en 2nde, leo en 4e, noe en CE2 comme Lélio depuis la séance commune du 20/12, pia en 6e, une classe sans exercices ; elle était en CM1 jusqu'à ce que le CM1 reçoive les exercices du primaire, le 20/12), et le jeu compilé de ce dépôt (dist/).
 //   node essais/serveur_hors_ligne.mjs <dossier des données> <port>
 import fs from "node:fs";
 import path from "node:path";
@@ -21,7 +21,7 @@ if (!fs.existsSync(path.join(dossier, "comptes.json"))) {
     { identifiant: "lou", hachage: bcrypt.hashSync("lou12345", 4), role: "eleve", classe: "2nde" },
     // (20/12/2026, pré-version V2) Une élève du primaire, comme Lélio : pre-version.py.
     { identifiant: "noe", hachage: bcrypt.hashSync("noe12345", 4), role: "eleve", classe: "CE2" },
-    { identifiant: "pia", hachage: bcrypt.hashSync("pia12345", 4), role: "eleve", classe: "CM1" },
+    { identifiant: "pia", hachage: bcrypt.hashSync("pia12345", 4), role: "eleve", classe: "6e" },
   ]));
 }
 const app = creerApplication({ dossierData: dossier, secret: "essai-hors-ligne", nomAppProvisoire: "Essai", delaiEchecMs: 0, dossierJeu: path.join(JEU, "dist") });
