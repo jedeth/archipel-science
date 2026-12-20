@@ -290,6 +290,11 @@ disait « Prêt » sur une copie vide. Donc :
   échouerait. Le serveur sert donc, avant la garde, `/jeu-physique/manifest.webmanifest` et
   `/jeu-physique/icones/*` : un nom et trois images. Le reste du jeu et des exercices reste derrière
   la garde.
+  *Le 20/12/2026, décision de Jérôme : la page du parent nomme aussi ce manifeste (il l'annonçait
+  déjà dans le jeu et la page des exercices). Le parent installe l'appli depuis sa page ; c'est la
+  même appli (« / » pour identité et pour adresse de départ). Chrome la juge installable même avant
+  qu'un service worker n'existe sur l'appareil (`essais/installable_partout.py`). La page du parent
+  reste hors de la copie (`/parent`, adresse interdite).*
 
 Des essais de l'appli le vérifient : l'en-tête est sur `sw.js` et nulle part ailleurs ; le manifeste
 et les icônes sont servis sans connexion, et aucun autre fichier.

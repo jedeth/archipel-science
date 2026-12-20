@@ -121,16 +121,21 @@ manifeste ni au serveur. Ce que le banc a vu, dans un vrai Chrome, avec un vrai 
 
 C'est ce qui est en ligne depuis 17 h 15 : rien à changer.
 
-## Les questions pour Jérôme
+## Les questions pour Jérôme, et ses réponses du 20/12
 
 1. **La portée de la copie** (la question du brief) : tout appareil où le jeu s'ouvre, compte parent
    compris (fait ainsi, c'est la recommandation du brief et ton objectif de diffusion) ; ou bien les
-   seuls appareils des enfants ?
+   seuls appareils des enfants ? — **Jérôme : « tout appareil ».** Ce qui est en ligne reste.
 2. **Installer depuis ta page de parent ?** Elle n'annonce pas le manifeste : Chrome ne propose
    « Installer l'application » que depuis le jeu ou la page des exercices. Faut-il l'ajouter à
-   `/parent` ?
+   `/parent` ? — **Jérôme : « oui le manifeste sur la page du parent ».** Fait sur la branche
+   suivante : `2026-12-20-manifeste-page-parent.md`.
 3. **L'essai sur ton téléphone**, une fois en ligne : compte parent, « Jouer », attendre « Prêt à
    jouer sans réseau. » en bas de la liste des épisodes, puis ⋮ → « Installer l'application ».
+   Toujours ouvert.
 
-*(Pas en ligne. La mise en service : `MISE-EN-SERVICE.md`, la note du haut ; l'image d'avant
-`avant-installable-partout`, le retour vers `e8df7d5`.)*
+*(PR #99 fusionnée (`21bd4bc`), **en ligne le 20/12 vers 18 h 15** : l'image d'avant
+`avant-installable-partout`, les données d'avant dans
+`/root/algebre-data-avant-installable-partout-2026-12-20-1813`, le retour vers `e8df7d5`. Les
+chiffres des bancs ci-dessus sont arrivés après la fusion (`ca4aaaa`) : ils entrent dans `main` avec
+la branche `manifeste-page-parent`, comme cette note.)*

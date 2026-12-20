@@ -8,11 +8,14 @@
 # rattachement ne règle plus que la donnée. Ce banc le vérifie, avec le VRAI serveur de l'appli
 # (essais/serveur_hors_ligne.mjs), sur des données jetables, le jeu compilé et Chrome, chaque
 # personne dans SON profil (un vrai dossier : dans une fenêtre privée, Chrome refuse d'installer) :
-#   P. le parent : « / » mène à sa page ; « Jouer » ouvre le jeu ; la copie se prépare, le service
+#   P. le parent : « / » mène à sa page, qui porte le manifeste (le même que le jeu) : Chrome juge
+#      le site installable DEPUIS sa page, avant même que le jeu ait été ouvert (ajouté le 20/12,
+#      décision de Jérôme) ; « Jouer » ouvre le jeu ; la copie se prépare, le service
 #      worker a la portée « / » (celle de l'adresse de départ du manifeste) et contrôle les pages ;
 #      Chrome lit le manifeste sans erreur et juge le site installable ; le bouton vient ; puis le
 #      jeu ouvert SEUL (sans adresse de retour) : pas de bouton de retour, mais la copie et
-#      l'installation ; sans réseau, le manifeste, les icônes et le jeu viennent de la copie ;
+#      l'installation ; sa page, revue, reste installable et n'est jamais dans la copie ; sans
+#      réseau, le manifeste, les icônes et le jeu viennent de la copie ;
 #   E. une élève, depuis l'exerciseur, « Oui, c'est le mien » : tout comme avant, et le bouton de
 #      retour est là ;
 #   N. un élève qui répond « Non » : l'appareil reste sans propriétaire, mais il a la copie et
@@ -174,6 +177,8 @@ try:
         pg.goto(ICI + "/")
         pg.wait_for_timeout(1500)
         note(pg.url.endswith("/parent"), f"« / » mène le parent à sa page ({pg.url})")
+        note(not pg.evaluate("!!navigator.serviceWorker.controller"), "sa page, sur un téléphone neuf : pas encore de service worker")
+        ce_que_chrome_en_pense(ctx, pg, "la page du parent, avant le jeu")
         pg.get_by_role("link", name="Jouer").click()
         pg.wait_for_url("**/jeu-physique/**")
         ouvrir(pg, pg.url.split("#")[0][len(ICI):] + "#liste")
@@ -189,6 +194,18 @@ try:
         note(etat_sw(pg)["controle"], "la page est contrôlée par le service worker")
         ce_que_chrome_en_pense(ctx, pg, "le jeu ouvert seul")
         le_bouton(pg, "le jeu ouvert seul", "installable-direct.png")
+        # Sa page reçoit ses fichiers du réseau, jamais de la copie (estUnePageDeJeu, relecture de
+        # H1, point 5) : la vérification sans réseau, plus bas, part donc de la page des exercices.
+        ouvrir(pg, "/parent")
+        pg.wait_for_timeout(1500)
+        note(pg.title() == "Page parent", f"sa page, la copie prête, vient du serveur ({pg.title()})")
+        ce_que_chrome_en_pense(ctx, pg, "la page du parent, la copie prête")
+        gardees = pg.evaluate("""async () => {
+          const r = [];
+          for (const n of await caches.keys()) for (const q of await (await caches.open(n)).keys()) r.push(new URL(q.url).pathname);
+          return r.filter((c) => c.startsWith('/parent'));
+        }""")
+        note(gardees == [], f"sa page n'est jamais dans la copie ({gardees})")
         pg.goto(ICI + "/exercices")
         pg.wait_for_timeout(1500)
         note(etat_sw(pg)["controle"], "la page des exercices est contrôlée aussi (la portée couvre le site)")
