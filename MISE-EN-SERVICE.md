@@ -9,9 +9,10 @@ est dans l'historique : `git show 73df1e7:MISE-EN-SERVICE.md`.)*
 Les commandes se tapent **sur le serveur** (`ssh scw-zealous-molina`), telles quelles.
 
 > **Fait le 20/12, vers 15 h 15**, à la demande de Jérôme (PR #95, `33e567e`) ; Lélio est en CE2.
-> **Pour la branche suivante, `ce2-au-cm`** (les exercices du primaire donnés au CM1 et au CM2) : les
-> étapes 1, 2, 3 et 5, telles quelles, en nommant l'image d'avant `avant-ce2-au-cm` au lieu de
-> `avant-seance-commune` ; pas l'étape 4 ; le retour (étape 7) se fait vers `33e567e`.
+> **Les branches suivantes** : `ce2-au-cm` (le CM1 et le CM2), en ligne le 20/12 vers 15 h 30 ;
+> `course-aux-maths` (le nom). Pour une telle branche : les étapes 1, 2, 3 et 5, telles quelles, en
+> nommant l'image d'avant d'après la branche (`avant-course-aux-maths`) ; pas l'étape 4 ; le retour
+> (étape 7) se fait vers le `main` d'avant (`f6a0a27` pour `course-aux-maths`).
 
 ## 0. Où on en est
 
@@ -86,15 +87,15 @@ L'enfant se connecte. Il arrive sur **« Ta séance »** : trois étapes numéro
 - **Lélio (CE2)** :
   - « Découvrir » : une étape des parcours de 6e, jamais au-dessus du cycle 3 ; par exemple « Le
     sondage de la cantine » ;
-  - « S'entraîner » : « Ma séance », sur le calcul du primaire (le même au CM1 et au CM2), avec un
-    pavé de chiffres seuls.
+  - « S'entraîner » : « Ma séance — La course aux maths » (la même au CM1 et au CM2), avec un pavé
+    de chiffres seuls.
 
 Quand les trois étapes sont faites, ou quand rien n'est prévu, « L'océan est à toi » s'affiche sous
 le titre, avec « Explorer l'océan ». Si « Découvrir » montre d'abord autre chose, il se corrige en un
 instant, dès que la classe arrive du serveur.
 
 Sur la page du parent, « Ma séance » montre un titre par programme commencé (« Les vecteurs », « Le
-calcul de 4e », « Le calcul du primaire »).
+calcul de 4e », « La course aux maths »).
 
 ## 7. Revenir en arrière
 

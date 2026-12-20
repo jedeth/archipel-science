@@ -160,7 +160,9 @@
         <div class="tete"><span class="numero" aria-hidden="true">2</span><h2 id="titre-entrainer">S'entraîner</h2>{#if etatDe("entrainer") === "faite"}<span class="fait">Fait</span>{/if}</div>
         {#if journee.entrainement}
           {@const e = journee.entrainement}
-          <p class="texte">Ma séance : dix exercices sur {e.nomDuProgramme}, choisis pour toi. Aujourd'hui, elle insiste sur <strong>{e.nom.charAt(0).toLowerCase() + e.nom.slice(1)}</strong>.</p>
+          <!-- Le nom du programme en tête, avec sa majuscule : « Ma séance — La course aux maths ». (La
+               phrase d'avant, « dix exercices sur la course aux maths », se lisait mal ; 20/12/2026.) -->
+          <p class="texte">Ma séance — {e.nomDuProgramme.charAt(0).toUpperCase() + e.nomDuProgramme.slice(1)} : dix exercices choisis pour toi. Aujourd'hui, elle insiste sur <strong>{e.nom.charAt(0).toLowerCase() + e.nom.slice(1)}</strong>.</p>
           <button type="button" class={sorteDeBouton("entrainer")} onclick={auSeance}>{e.faite ? "Encore une séance" : "Lancer ma séance"}</button>
         {:else}
           <p class="vide">Pas encore d'exercices pour ta classe.</p>

@@ -110,7 +110,7 @@ describe("les titres du jeu", () => {
     expect(seance["vec-somme"].programme).toEqual({ cle: "vecteurs", nom: "les vecteurs" });
     expect(seance["pui-produit"].programme).toEqual({ cle: "quatrieme", nom: "le calcul de 4e" });
     expect(seance["lit-reduire"].facons).toEqual(["trous"]);
-    expect(seance["ce2-table"]).toMatchObject({ nom: "Les tables de multiplication", facons: ["trous"], programme: { cle: "ce2", nom: "le calcul du primaire" } });
+    expect(seance["ce2-table"]).toMatchObject({ nom: "Les tables de multiplication", facons: ["trous"], programme: { cle: "ce2", nom: "la course aux maths" } });
     // Sans la fonction des programmes, rien de plus qu'avant.
     expect(seanceDuJeu(["vec-somme"], GABARIT_DE_LA_SEANCE, faconsAdmises)["vec-somme"].programme).toBe(undefined);
   });

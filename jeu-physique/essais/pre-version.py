@@ -25,7 +25,7 @@
 #   8. pia (6e, sans programme) traverse sa découverte : « Fait », « L'océan est à toi », et
 #      « Explorer l'océan » ouvre l'océan ;
 #   9. leo (4e) et noe (CE2) lancent « Ma séance » : un exercice de leur programme (le calcul de 4e,
-#      le calcul du primaire), le pavé qui va avec (des chiffres seuls pour noe), une réponse tapée, rangée
+#      la course aux maths), le pavé qui va avec (des chiffres seuls pour noe), une réponse tapée, rangée
 #      dans leur progression sous un exercice de leur programme.
 # LA SÉANCE COMMUNE (20/12/2026, journal/2026-12-20-seance-commune.md) a changé les parties 1, 7 et 8, et ajouté la 9 :
 # « Aujourd'hui » s'appelle « Ta séance », noe est en CE2 comme Lélio, pia s'ajoute. pia était en CM1 ;
@@ -347,7 +347,9 @@ try:
             if programme is None:
                 note("Pas encore d'exercices pour ta classe." in lu and "Lancer ma séance" not in lu, f"{qui} : pas encore d'exercices pour sa classe")
             else:
-                note("Lancer ma séance" in lu and programme in lu, f"{qui} : « Lancer ma séance », sur {programme}")
+                # Le nom du programme ouvre la phrase, avec sa majuscule (« Ma séance — La course aux maths ») :
+                # on le cherche sans tenir compte des majuscules.
+                note("Lancer ma séance" in lu and programme.lower() in lu.lower(), f"{qui} : « Lancer ma séance », sur {programme}")
             note("Choisir une série" not in lu, f"{qui} : plus de « Choisir une série »")
             pa.screenshot(path=str(CAPTURES / f"pre-version-8-{qui}.png"))
             if qui in ("leo", "noe"):
