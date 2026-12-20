@@ -23,6 +23,7 @@ import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, ligneDesCartes } from './journal-du-jeu.js';
 // Le tableau de bord (19/12/2026, V2-F) : la semaine de l'enfant, calculée sans DOM, testée en Node.
 import { tableauDeBord, duree } from './tableau-de-bord.js';
+import { confirmationValable, CE_QUI_REPART, CE_QUI_RESTE } from './repartir-de-zero.js';
 // Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
 // jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
@@ -109,6 +110,7 @@ async function recharger() {
   rendreEnTete();
   rendreEnPreparation();
   rendreDevoirs();
+  rendreRepartirDeZero();
 }
 
 // ── Le tableau de bord (19/12/2026, V2-F) ────────────────────────────────────
@@ -541,6 +543,40 @@ async function reinitialiser(corps, question) {
   await recharger();
 }
 
+// ── Repartir de zéro (20/12/2026, pré-version V2) ───────────────────────────
+// La vraie remise à neuf de l'enfant choisi (outils/compte.js, ecrireLaRemiseANeuf). Le bouton ne
+// s'allume que quand son nom est retapé ; le serveur le revérifie.
+
+/** Redit, pour l'enfant choisi, ce qui repart de zéro ; vide la saisie ; éteint le bouton. */
+function rendreRepartirDeZero() {
+  $('zero-explication').textContent = `Tout le parcours de ${etat.eleve} repart de zéro : ${CE_QUI_REPART}. Ne bougent pas : ${CE_QUI_RESTE}. L’ancienne progression est gardée sur le serveur (data/avant-remise-a-neuf/).`;
+  $('zero-nom').textContent = `« ${etat.eleve} »`;
+  $('zero-confirmation').value = '';
+  $('zero-repartir').disabled = true;
+}
+
+/** Les écouteurs, posés une fois. */
+function brancherRepartirDeZero() {
+  $('zero-confirmation').addEventListener('input', () => {
+    $('zero-repartir').disabled = !confirmationValable($('zero-confirmation').value, etat.eleve);
+  });
+  $('zero-repartir').addEventListener('click', async () => {
+    const eleve = etat.eleve;
+    const confirmation = $('zero-confirmation').value;
+    if (!confirmationValable(confirmation, eleve)) return;
+    $('zero-repartir').disabled = true;
+    $('zero-etat').textContent = 'Remise à zéro…';
+    try {
+      await api(`/api/parent/remettre-a-neuf/${eleve}`, { method: 'POST', body: JSON.stringify({ confirmation }) });
+      await recharger();
+      $('zero-etat').textContent = `${eleve} repart de zéro. Sur ses appareils, le jeu repartira de zéro à sa prochaine ouverture (avec le réseau).`;
+    } catch (erreur) {
+      $('zero-etat').textContent = `Rien n’a été effacé : ${erreur.message}`;
+      $('zero-repartir').disabled = !confirmationValable($('zero-confirmation').value, etat.eleve);
+    }
+  });
+}
+
 // ── Appareils de confiance ───────────────────────────────────────────────────
 
 /** « 13 oct. 14:05 » pour une liste serrée ; un tiret si la date est illisible. */
@@ -653,6 +689,7 @@ async function demarrer() {
   $('formulaire-en-preparation').addEventListener('submit', (evenement) => evenement.preventDefault());
   rendreFormulaire();
   rendreReinitialisation();
+  brancherRepartirDeZero();
   etat.eleves = await api('/api/parent/eleves');
   await rendreAppareils(); // avant tout : même sans enfant, le parent voit ses appareils
   if (etat.eleves.length === 0) { $('vide').hidden = false; return; }

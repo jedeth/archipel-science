@@ -53,7 +53,7 @@ L'ancienne appli Algèbre se dissout dans le jeu : ses exercices de calcul sont 
 
 ### 3.4 Hors ligne
 
-Fait les 15-16/12 par Claude Code (route A, `journal/2026-12-15-appli-hors-ligne.md`, PR #66 fusionnée) : **un site installable** plutôt qu'une APK, sur PC et téléphone ; H1 (la copie pour jouer sans réseau sur les appareils rattachés) et H3 (jouer sans réseau, et tout part au retour) sont fusionnées dans `main`, pas encore en ligne (relevé le 16/12 par Claude Code) ; H2 (l'icône B) reste à faire. La V2 étend la réconciliation du retour à l'album et aux révisions. Capacitor n'est plus le chemin.
+Fait les 15-16/12 par Claude Code (route A, `journal/2026-12-15-appli-hors-ligne.md`, PR #66 fusionnée) : **un site installable** plutôt qu'une APK, sur PC et téléphone ; H1 (la copie pour jouer sans réseau sur les appareils rattachés) et H3 (jouer sans réseau, et tout part au retour) sont fusionnées dans `main` et **en ligne depuis le 20/12** ; **H2 (l'icône B, le manifeste, le bouton « Installer ») est faite le 20/12**, avec la **pré-version V2** du test des garçons (branche `pre-version-v2`, `journal/2026-12-20-pre-version-v2.md`). Celle-ci apporte aussi la case « Repartir de zéro » de la page du parent, un essai de fumée de bout en bout (`essais/pre-version.py`) et la check-list `MISE-EN-SERVICE.md`. La V2 étend la réconciliation du retour à l'album et aux révisions. Capacitor n'est plus le chemin.
 
 ### 3.5 La page du parent : un tableau de bord, puis l'administration
 

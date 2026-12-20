@@ -5,7 +5,7 @@ import { describe, it, expect, afterEach } from "vitest";
 import {
   journeeDe, jourLocal, disciplineDuJour, competenceLaPlusFragile, parcoursDeLaClasse, prochaineEtape, seJoueIci, cycleDeLaClasse, REVISIONS_PAR_JOUR,
 } from "./aujourdhui.js";
-import { etapesDuParcours, PARCOURS_EN_PREPARATION } from "../parcours/parcours.js";
+import { etapesDuParcours, PARCOURS, PARCOURS_EN_PREPARATION } from "../parcours/parcours.js";
 import { masquerLesEtapesEnPreparation, ETAPES_EN_PREPARATION } from "../carte/chantiers.js";
 import { COMPETENCES_DE_LA_SEANCE } from "./seance.js";
 
@@ -80,6 +80,33 @@ describe("la découverte", () => {
     expect(journee.discipline).toBeNull();
     expect(journee.decouverte.ile).toBe("parts");
     expect(journee.decouverte.etape).not.toBe("parts1");
+  });
+
+  // LA PRÉ-VERSION V2 (20 décembre 2026, PROCHAINE-TRANCHE.md partie D) : les trois classes des garçons,
+  // telles que les dit leur compte sur le serveur (Côme « 2nde », Saul « 4e », Lélio « CM2 »). Quarante
+  // jours de découvertes, chacune traversée : jamais une étape cachée (le contenu de première). Une étape
+  // du primaire ou du collège que seul un parcours de première cite reste montrée (v1, air6… : voir
+  // ETAPES_EN_PREPARATION dans src/carte/chantiers.js) : la suite de la carte d'un CM2 peut y passer.
+  it("pré-version V2 : 2nde et 4e lisent un parcours montré ; CM2, la suite de la carte ; jamais la première", () => {
+    masquerLesEtapesEnPreparation(true);
+    const attendu = { "2nde": ["2de/maths", "2de/physique-chimie"], "4e": ["4e/maths", "4e/physique-chimie"], CM2: [] };
+    for (const [classe, parcours] of Object.entries(attendu)) {
+      const siens = parcoursDeLaClasse(classe);
+      expect(siens.map((p) => p.classe + "/" + p.champ)).toEqual(parcours);
+      for (const p of siens) {
+        expect(PARCOURS).toContain(p);
+        expect(PARCOURS_EN_PREPARATION).not.toContain(p);
+      }
+      let traverses = [];
+      for (let jour = 0; jour < 40; jour += 1) {
+        const journee = journeeDe({ classe }, { maintenant: new Date(2026, 11, 21 + jour, 10), traverses });
+        const etape = journee.decouverte?.etape;
+        expect(etape, classe + ", jour " + jour).toBeDefined();
+        expect(ETAPES_EN_PREPARATION).not.toContain(etape);
+        if (siens.length > 0) expect(siens.some((p) => etapesDuParcours(p).includes(etape)), classe + " : " + etape).toBe(true);
+        traverses = [...traverses, etape];
+      }
+    }
   });
 
   it("veut l'heure, et ne joue rien", () => {

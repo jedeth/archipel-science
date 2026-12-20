@@ -31,6 +31,8 @@ import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
 import { verifierLaCopie } from './outils/copie-du-jeu.js';
+import { ecrireLaRemiseANeuf } from './outils/compte.js';
+import { confirmationValable } from './client/js/repartir-de-zero.js';
 import {
   verifierTotp, hacherCode, codesEgaux, genererCodeAutorisation,
   genererIdAppareil, signerAppareil, lireCookieAppareil, nomAppareil,
@@ -397,6 +399,15 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // ── Public ────────────────────────────────────────────────────────────────
   app.get('/connexion', (req, res) => res.sendFile(path.join(CLIENT, 'connexion.html')));
   app.get('/style.css', (req, res) => res.sendFile(path.join(CLIENT, 'style.css')));
+  // L'installation du jeu (route A, tranche H2, 20/12/2026 ; conception, § 5.5) : le navigateur
+  // va chercher le manifeste SANS cookie, puis les icônes qu'il nomme. Derrière la garde, il
+  // tomberait sur la page de connexion, et l'installation échouerait. Ces seuls fichiers sont donc
+  // servis ici, avant la garde : un nom et des images, les mêmes pour tous, rien d'un enfant
+  // (conception, § 7). Le reste du jeu (sa page, ses modules, sw.js) reste derrière la garde.
+  if (dossierJeu) {
+    app.get('/jeu-physique/manifest.webmanifest', (req, res, next) => res.sendFile(path.join(dossierJeu, 'manifest.webmanifest'), (erreur) => { if (erreur && !res.headersSent) next(); }));
+    app.use('/jeu-physique/icones', express.static(path.join(dossierJeu, 'icones'), { index: false, redirect: false }));
+  }
 
   /**
    * Ouvre la session d'un compte : c'est la seule porte.
@@ -746,6 +757,30 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
    * rapporterait au serveur les réponses que le parent vient d'effacer. Le
    * serveur l'écrit ; il ne la lit que pour y ajouter la suivante.
    */
+  /**
+   * « Repartir de zéro » (20/12/2026, pré-version V2) : la VRAIE remise à neuf d'un enfant, par la
+   * même fonction que la commande « node outils/compte.js remettre-a-neuf » (ecrireLaRemiseANeuf) :
+   * un fait daté « parcours effacé » au bout de son journal du jeu (tous ses appareils repartent de
+   * zéro, cartes gagnées et révisions comprises), une progression neuve pour les exercices,
+   * l'ancienne gardée dans data/avant-remise-a-neuf/. Confirmation ferme : le nom de l'enfant,
+   * retapé ; la page le vérifie, le serveur le revérifie (client/js/repartir-de-zero.js).
+   * Ne bougent pas : le mot de passe, les appareils, les devoirs.
+   */
+  app.post('/api/parent/remettre-a-neuf/:eleve', (req, res) => {
+    const eleve = req.params.eleve;
+    if (!confirmationValable(req.body?.confirmation, eleve)) {
+      return res.status(400).json({ erreur: 'Pour confirmer, retape le nom de l’enfant, tel que l’écrit son onglet.' });
+    }
+    try {
+      const { date, sauvegarde } = ecrireLaRemiseANeuf({ comptes: lireComptes(cheminComptes), identifiant: eleve, env: { DATA: dossierData }, maintenant: horloge() });
+      console.log(`Remise à neuf de « ${eleve} » depuis la page du parent (${date}).`);
+      res.json({ ok: true, date, sauvegarde: sauvegarde !== null });
+    } catch (erreur) {
+      // Un journal plein : rien n'a été écrit, la page le dit.
+      res.status(409).json({ erreur: erreur.message });
+    }
+  });
+
   app.post('/api/parent/reinitialiser/:eleve', (req, res) => {
     const { competence, tout, confirme } = req.body ?? {};
     if (confirme !== true) return res.status(400).json({ erreur: 'Confirmation requise.' });

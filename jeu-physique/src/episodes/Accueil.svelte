@@ -32,6 +32,7 @@
   import { journal } from "../lib/journal.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
   import { horsLigne } from "../hors-ligne/hors-ligne.svelte.js";
+  import { BOUTON_INSTALLER } from "../hors-ligne/regles.js";
   import { leServeurRepond, PAS_DE_RESEAU } from "../../../commun/sortie.js";
 
   // Le bouton de retour vers l'appli qui a ouvert le jeu (19/11/2026) : seulement si
@@ -236,6 +237,14 @@
          qui n'est pas rattaché (voir hors-ligne/regles.js, phraseDeLaCopie). -->
     {#if horsLigne.phrase !== null}
       <p class="depot" role="status">{horsLigne.phrase}</p>
+    {/if}
+    <!-- L'installation (route A, H2) : le bouton ne vient qu'une fois la copie prête, quand le
+         navigateur sait installer (voir hors-ligne/regles.js, proposerDInstaller). -->
+    {#if horsLigne.peutInstaller}
+      <button class="bouton-secondaire" onclick={() => horsLigne.installer()}>{BOUTON_INSTALLER}</button>
+    {/if}
+    {#if horsLigne.installation !== null}
+      <p class="depot" role="status">{horsLigne.installation}</p>
     {/if}
     <!-- Une nouvelle version, installée sur l'appareil, s'ouvrira au prochain lancement (D4). -->
     {#if horsLigne.nouvelle !== null}

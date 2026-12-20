@@ -36,6 +36,7 @@ import { fileURLToPath } from 'node:url';
 import { lireComptes, ecrireAtomique, IDENTIFIANT_VALIDE, lireAppareils, ecrireAppareils } from '../serveur.js';
 import { genererSecret, genererCodesSecours, genererCodeAutorisation, hacherCode, lienOtpauth } from './securite.js';
 import { deposer } from './journal-du-jeu.js';
+import { CE_QUI_REPART, CE_QUI_RESTE } from '../client/js/repartir-de-zero.js';
 
 const ROLES = ['eleve', 'parent'];
 const COUT_BCRYPT = 10; // 2^10 tours : lent pour un attaquant, imperceptible pour nous
@@ -280,6 +281,37 @@ export function remettreANeuf({ comptes, identifiant, progression = null, journa
 }
 
 /**
+ * La remise à neuf ÉCRITE : relit les fichiers de l'élève, la prépare (remettreANeuf), puis
+ * écrit, dans cet ordre :
+ *   1. l'ancienne progression, gardée telle quelle dans data/avant-remise-a-neuf/ ;
+ *   2. le fait « parcours effacé », au bout du journal du jeu (on n'écrit qu'à la fin du
+ *      fichier, comme le serveur) ;
+ *   3. la progression neuve. (Si cette écriture échouait, le jeu serait effacé et pas l'appli :
+ *      il suffirait de recommencer.)
+ * Une seule façon de faire, pour la commande « remettre-a-neuf » et pour la case « Repartir de
+ * zéro » de la page du parent (20/12/2026, pré-version V2) : le serveur l'appelle avec son
+ * dossier de données. Tout est synchrone : dans le serveur, aucune requête ne s'intercale.
+ * Reçoit : { comptes, identifiant, env (DATA y donne le dossier des données), maintenant }.
+ * Renvoie : { date, sauvegarde (le chemin de l'ancienne progression gardée, ou null s'il n'y en
+ *           avait pas) }. Lève une erreur, sans rien écrire, comme remettreANeuf.
+ */
+export function ecrireLaRemiseANeuf({ comptes, identifiant, env = process.env, maintenant = Date.now() }) {
+  const fichiers = { progression: lireSiPresent(cheminProgression(identifiant, env), null), journal: lireSiPresent(cheminJournal(identifiant, env), '') };
+  const { date, progression, ajoutAuJournal } = remettreANeuf({ comptes, identifiant, ...fichiers, maintenant });
+  let sauvegarde = null;
+  if (fichiers.progression !== null) {
+    sauvegarde = cheminAvantRemise(identifiant, date, env);
+    fs.mkdirSync(path.dirname(sauvegarde), { recursive: true, mode: 0o700 });
+    fs.writeFileSync(sauvegarde, fichiers.progression, { mode: 0o600 });
+  }
+  fs.mkdirSync(path.dirname(cheminJournal(identifiant, env)), { recursive: true, mode: 0o700 });
+  fs.appendFileSync(cheminJournal(identifiant, env), ajoutAuJournal, { mode: 0o600 });
+  fs.mkdirSync(path.dirname(cheminProgression(identifiant, env)), { recursive: true, mode: 0o700 });
+  ecrireAtomique(cheminProgression(identifiant, env), JSON.stringify(progression, null, 2));
+  return { date, sauvegarde };
+}
+
+/**
  * Pose une question et rend la ligne tapée (elle s'affiche, contrairement à un mot
  * de passe). Par un tube (`printf "test\n" | …`), la première ligne répond. Si
  * l'entrée se ferme sans réponse, rend '' : pour une confirmation, cela vaut « non ».
@@ -335,27 +367,15 @@ async function principal() {
     const lire = () => ({ progression: lireSiPresent(cheminProgression(identifiant), null), journal: lireSiPresent(cheminJournal(identifiant), '') });
     remettreANeuf({ comptes, identifiant, ...lire() });
     console.log(`Remise à neuf du compte ${identifiant}.`);
-    console.log('  Repart de zéro : les exercices, les étapes dorées, le compagnon, les défis, le nom donné à l’appli, et le parcours du jeu de sciences.');
-    console.log('  Ne bouge pas   : le mot de passe, les appareils de confiance, les devoirs, et tous les autres comptes.');
+    console.log(`  Repart de zéro : ${CE_QUI_REPART}.`);
+    console.log(`  Ne bouge pas   : ${CE_QUI_RESTE}.`);
     const confirmation = await demander('Pour confirmer, retape l’identifiant du compte : ');
     if (confirmation.trim() !== identifiant) throw new Error('La confirmation ne redit pas l’identifiant. Rien n’a été touché.');
-    // Les fichiers sont relus après la question : le serveur tourne, il a pu écrire entre-temps.
-    const fichiers = lire();
-    const { date, progression, ajoutAuJournal } = remettreANeuf({ comptes, identifiant, ...fichiers });
-    // 1. L'ancienne progression est gardée à côté, telle quelle.
-    if (fichiers.progression !== null) {
-      fs.mkdirSync(path.dirname(cheminAvantRemise(identifiant, date)), { recursive: true, mode: 0o700 });
-      fs.writeFileSync(cheminAvantRemise(identifiant, date), fichiers.progression, { mode: 0o600 });
-    }
-    // 2. Le journal du jeu : on n'écrit qu'à la fin du fichier, comme le serveur.
-    fs.mkdirSync(path.dirname(cheminJournal(identifiant)), { recursive: true, mode: 0o700 });
-    fs.appendFileSync(cheminJournal(identifiant), ajoutAuJournal, { mode: 0o600 });
-    // 3. La progression neuve. (Si cette écriture échouait, le jeu serait effacé et
-    //    pas l'appli : il suffirait de relancer la commande.)
-    fs.mkdirSync(path.dirname(cheminProgression(identifiant)), { recursive: true, mode: 0o700 });
-    ecrireAtomique(cheminProgression(identifiant), JSON.stringify(progression, null, 2));
+    // Les fichiers sont relus après la question (ecrireLaRemiseANeuf les relit) : le serveur
+    // tourne, il a pu écrire entre-temps.
+    const { date, sauvegarde } = ecrireLaRemiseANeuf({ comptes, identifiant });
     console.log(`Le compte ${identifiant} est remis à neuf (${date}).`);
-    if (fichiers.progression !== null) console.log(`L’ancienne progression est gardée dans ${cheminAvantRemise(identifiant, date)}.`);
+    if (sauvegarde !== null) console.log(`L’ancienne progression est gardée dans ${sauvegarde}.`);
     console.log('Sur un appareil où le compte est déjà ouvert : recharger la page de l’appli, rouvrir le jeu.');
     console.log('Un appareil qui a répondu « Non » à « Cet appareil est-il à toi ? » ne reçoit pas l’effacement du jeu : y faire « Tout effacer » dans le jeu.');
     return;

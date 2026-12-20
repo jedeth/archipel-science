@@ -8,7 +8,8 @@
     · App.svelte lui dit, à l'ouverture et à chaque changement, à qui l'appareil est rattaché
       (accorder) ;
     · la liste (Accueil.svelte) lit la phrase de la copie, celle d'une nouvelle version qui attend
-      (tranche H3) et la ligne de la version.
+      (tranche H3), la ligne de la version, et le bouton « Installer le jeu sur cet appareil »
+      (tranche H2, 20/12/2026).
 
   Sur un appareil RATTACHÉ à un enfant, ouvert par l'appli, il inscrit le service worker de la
   copie (./sw.js, fabriqué au build par outils/hors-ligne/fabriquer.mjs), avec la portée « / » :
@@ -20,7 +21,7 @@
   testé. Cette partie-ci est vérifiée au banc, dans un vrai navigateur (essais/hors_ligne.py).
 */
 import { adresseDeRetour } from "../lib/retour.js";
-import { doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, suivreLesNouvellesVersions } from "./regles.js";
+import { PHRASE_INSTALLE, doitGarder, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, suivreLesNouvellesVersions } from "./regles.js";
 
 const PREFIXE = "archipel-copie-";
 const retour = adresseDeRetour(window.location.search);
@@ -37,6 +38,40 @@ let arret = $state(false); // est-ce le service worker d'arrêt (pas de copie) ?
 let avance = $state(null); // la dernière nouvelle de la préparation : { fait, total }, ou null
 let echec = $state(null); // la raison du dernier échec de la préparation, ou null
 let nouvelle = $state(false); // une version installée attend-elle la fermeture des pages ? (H3)
+
+// L'INSTALLATION (tranche H2, 20/12/2026). Le navigateur qui sait installer le site (Chrome, Edge,
+// sur Android et sur PC) l'offre par l'évènement « beforeinstallprompt ». On le garde, sans laisser
+// le navigateur afficher son propre bandeau : « Installer le jeu sur cet appareil » ne se propose
+// qu'une fois la copie prête, pour que le jeu installé s'ouvre aussi sans réseau (conception § 2,
+// point 2). Le menu du navigateur (« Installer l'application », « Ajouter à l'écran d'accueil »)
+// reste possible à tout moment.
+let invitation = $state.raw(null); // l'évènement gardé (un objet du navigateur : pas de proxy), ou null
+let installe = $state(false); // le jeu vient d'être installé (évènement « appinstalled »)
+// Le jeu tourne-t-il déjà installé, dans sa fenêtre à lui ?
+const autonome = typeof window !== "undefined" && typeof window.matchMedia === "function" && window.matchMedia("(display-mode: standalone)").matches;
+if (typeof window !== "undefined" && retour !== null && !developpement) {
+  window.addEventListener("beforeinstallprompt", (evenement) => {
+    evenement.preventDefault();
+    invitation = evenement;
+  });
+  window.addEventListener("appinstalled", () => {
+    invitation = null;
+    installe = true;
+    garderLaCopie();
+  });
+}
+
+// LE STOCKAGE PERSISTANT (H2) : demander au navigateur de ne pas effacer la copie quand l'appareil
+// manque de place. Chrome l'accorde de lui-même à un site installé, sans rien demander à
+// l'enfant ; ailleurs, la demande peut rester sans effet, et la copie se refait à la visite
+// suivante (D5). On ne le demande que pour un jeu installé, ou qu'on installe : un navigateur qui
+// poserait la question (Firefox) ne la pose pas à chaque visite.
+let persistanceDemandee = false;
+function garderLaCopie() {
+  if (persistanceDemandee || typeof navigator === "undefined" || typeof navigator.storage?.persist !== "function") return;
+  persistanceDemandee = true;
+  navigator.storage.persist().catch(() => {});
+}
 
 // SUIT LA NOUVELLE VERSION (tranche H3) : une version installée qui attend (« waiting »), pendant
 // que cette page est servie par la version en service. Elle s'ouvrira au prochain lancement (D4).
@@ -86,6 +121,7 @@ async function demanderLEtat() {
   });
   arret = reponse?.sorte === "arret";
   pret = reponse?.sorte === "prete";
+  if (pret && autonome) garderLaCopie(); // le jeu installé, sa copie prête : qu'elle reste (H2)
   // Une copie incomplète se refait : la préparation commence, même avant sa première nouvelle.
   if (reponse?.sorte === "incomplete" && avance === null) avance = { fait: 0, total: 0 };
 }
@@ -159,5 +195,34 @@ export const horsLigne = {
   // « Version du jeu : 15/12, 54552c7 ».
   get version() {
     return ligneDeLaVersion(version);
+  },
+
+  // Faut-il montrer « Installer le jeu sur cet appareil » ? (H2)
+  get peutInstaller() {
+    return proposerDInstaller({ etat: etatDeLaCopie({ garder, pret, arret, avance, echec }), invitation: invitation !== null, autonome });
+  },
+
+  // La phrase une fois le jeu installé, ou null (H2).
+  get installation() {
+    return installe ? PHRASE_INSTALLE : null;
+  },
+
+  /**
+    Installe le jeu : le navigateur montre sa fenêtre (« Installer Archipel science ? »). L'enfant
+    peut refuser ; le bouton reste alors, tant que le navigateur l'offre (il ne l'offre qu'une fois
+    par invitation : on attend la suivante).
+    Renvoie : une promesse, tenue quand l'enfant a répondu.
+  */
+  async installer() {
+    const offerte = invitation;
+    if (offerte === null) return;
+    invitation = null;
+    try {
+      await offerte.prompt();
+      const { outcome } = await offerte.userChoice;
+      if (outcome === "accepted") garderLaCopie();
+    } catch {
+      // Le navigateur a retiré son offre : rien à faire, son menu reste possible.
+    }
   },
 };
