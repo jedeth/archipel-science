@@ -101,3 +101,15 @@ test('depuisLeDernierEffacement : ce qui suit le dernier « Tout effacer »', ()
   assert.equal(faits.length, 6);
   assert.deepEqual(depuisLeDernierEffacement([]), []);
 });
+
+test('depuisLeDernierEffacement : une reprise (l\'ancienne mémoire d\'un appareil) ne passe jamais par-dessus un effacement', () => {
+  const efface = (id) => fait(id, { fait: PARCOURS_EFFACE, sur: null });
+  const reprise = (id) => fait(id, { reprise: true });
+  // Sans effacement, la reprise compte : c'est ce que l'enfant avait fait avant le journal.
+  assert.deepEqual(depuisLeDernierEffacement([reprise('a'), fait('b')]).map((f) => f.id), ['a', 'b']);
+  // Un vieux téléphone rouvert après une remise à neuf : sa reprise vient APRÈS l'effacement,
+  // mais elle raconte ce qui le précède. Elle ne compte pas ; ce qui est joué ensuite, si.
+  assert.deepEqual(depuisLeDernierEffacement([fait('a'), efface('b'), reprise('c'), reprise('d'), fait('e')]).map((f) => f.id), ['e']);
+  // Une reprise d'avant l'effacement est effacée, comme tout ce qui le précède.
+  assert.deepEqual(depuisLeDernierEffacement([reprise('a'), efface('b'), fait('c')]).map((f) => f.id), ['c']);
+});

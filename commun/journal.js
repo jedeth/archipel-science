@@ -128,12 +128,23 @@ export function duPlusAncienAuPlusRecent(a, b) {
  * Les faits qui comptent aujourd'hui : ceux qui suivent le dernier « Tout effacer ».
  * Ceux d'avant restent dans le journal, mais ni la carte du jeu ni la page du parent ne
  * les comptent plus.
+ *
+ * UNE REPRISE NE PASSE JAMAIS PAR-DESSUS UN EFFACEMENT (20 décembre 2026, pré-version V2).
+ * Un fait « reprise » recopie l'ancienne mémoire d'un appareil (l'ancien carnet, l'ancien
+ * Chimiodex), d'avant le journal : ce qu'il raconte a eu lieu avant le 3 décembre 2026, donc
+ * avant tout effacement, même s'il est daté du jour de sa recopie. Un vieux téléphone rouvert
+ * après une remise à neuf (son journal vide, son ancien carnet plein) recopiait ainsi tout
+ * l'ancien parcours APRÈS l'effacement, qui ne servait plus à rien (essayé par
+ * jeu-physique/src/lib/remise-a-zero.test.js). S'il y a un effacement, les faits « reprise »
+ * qui le suivent ne comptent donc pas. Sans effacement, ils comptent, comme avant.
+ *
  * Reçoit : une liste de faits, du plus ancien au plus récent. Renvoie : une nouvelle liste.
  */
 export function depuisLeDernierEffacement(faits) {
   // lastIndexOf : le rang du dernier « parcours-efface », ou -1 s'il n'y en a aucun.
   const rang = faits.map((fait) => fait.fait).lastIndexOf(PARCOURS_EFFACE);
-  return faits.slice(rang + 1);
+  if (rang === -1) return faits.slice();
+  return faits.slice(rang + 1).filter((fait) => fait.reprise !== true);
 }
 
 // ---- Le jour, à l'heure de l'appareil ----------------------------------------------------

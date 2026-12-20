@@ -69,7 +69,7 @@
 */
 
 import { estUnCheminDuSite } from "./retour.js";
-import { CARTE_GAGNEE, CLE_DU_JOUEUR, PARCOURS_EFFACE, estUnFait, lireLeJoueur } from "./journal.js";
+import { CARTE_GAGNEE, CLE_DU_JOUEUR, PARCOURS_EFFACE, depuisLeDernierEffacement, estUnFait, lireLeJoueur } from "./journal.js";
 
 // La clé du stockage où le jeu retient où en est son dépôt.
 export const CLE_DU_DEPOT = "jeu-physique:depot:v1";
@@ -296,7 +296,9 @@ export function leLaboRepart(faits, recus) {
   const rang = faits.map((fait) => fait.fait).lastIndexOf(PARCOURS_EFFACE);
   if (rang === -1) return false;
   if (!recus.some((fait) => fait.id === faits[rang].id)) return false;
-  return !faits.slice(rang + 1).some((fait) => fait.fait === CARTE_GAGNEE);
+  // Ce qui compte depuis l'effacement : une carte recopiée de l'ancienne mémoire (une reprise)
+  // n'y est pas (commun/journal.js, depuisLeDernierEffacement, 20/12/2026).
+  return !depuisLeDernierEffacement(faits).some((fait) => fait.fait === CARTE_GAGNEE);
 }
 
 /**
