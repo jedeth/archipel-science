@@ -18,17 +18,19 @@
 #   6. le parent : « Repartir de zéro » pour zoe (son nom retapé) ; l'ancienne progression est gardée ;
 #      sur l'appareil de zoe, « Aujourd'hui » repropose la même première découverte, « Mon album » est
 #      vide, rien à revoir, et le journal de l'appareil repart de zéro ;
-#   7. leo (4e), noe (CE2), pia (CM1) : le MÊME écran « Ta séance » (trois étapes numérotées, la
-#      découverte en avant) ; la première étape attendue, à leur hauteur (le CE2 et le CM1 lisent les
+#   7. leo (4e), noe (CE2), pia (6e) : le MÊME écran « Ta séance » (trois étapes numérotées, la
+#      découverte en avant) ; la première étape attendue, à leur hauteur (le CE2 et la 6e lisent les
 #      parcours de 6e) ; « S'entraîner » : « Ma séance » de leur programme, ou « pas encore
 #      d'exercices » ; aucune étape de première dans la liste ;
-#   8. pia (CM1, sans programme) traverse sa découverte : « Fait », « L'océan est à toi », et
+#   8. pia (6e, sans programme) traverse sa découverte : « Fait », « L'océan est à toi », et
 #      « Explorer l'océan » ouvre l'océan ;
 #   9. leo (4e) et noe (CE2) lancent « Ma séance » : un exercice de leur programme (le calcul de 4e,
-#      le calcul du CE2), le pavé qui va avec (des chiffres seuls pour noe), une réponse tapée, rangée
+#      le calcul du primaire), le pavé qui va avec (des chiffres seuls pour noe), une réponse tapée, rangée
 #      dans leur progression sous un exercice de leur programme.
 # LA SÉANCE COMMUNE (20/12/2026, journal/2026-12-20-seance-commune.md) a changé les parties 1, 7 et 8, et ajouté la 9 :
-# « Aujourd'hui » s'appelle « Ta séance », noe est en CE2 comme Lélio, pia (CM1) s'ajoute.
+# « Aujourd'hui » s'appelle « Ta séance », noe est en CE2 comme Lélio, pia s'ajoute. pia était en CM1 ;
+# le CM1 a reçu les exercices du primaire (20/12, PR suivante) : elle est passée en 6e, une classe
+# encore sans exercices, pour que la partie 8 garde le cas « rien de prévu ».
 # L'HORLOGE : le jour 1 est AVANT-HIER, le jour 2 HIER ; la remise à zéro, faite par le serveur, est
 # donc datée APRÈS tout ce que zoe a joué, comme dans la vraie vie (le journal range ses faits par date).
 # AVANT : « npm run build » dans jeu-physique/.
@@ -65,8 +67,8 @@ ATTENDU = json.loads(subprocess.run([NODE, "--input-type=module", "-e", """
   const etape = (classe) => journeeDe({ classe }, { maintenant }).decouverte.etape;
   const programme = (classe) => programmeDeLaClasse(classe)?.nom ?? null;
   console.log(JSON.stringify({
-    zoe: titre('2nde'), leo: titre('4e'), noe: titre('CE2'), pia: titre('CM1'), pia_etape: etape('CM1'),
-    programmes: { zoe: programme('2nde'), leo: programme('4e'), noe: programme('CE2'), pia: programme('CM1') },
+    zoe: titre('2nde'), leo: titre('4e'), noe: titre('CE2'), pia: titre('6e'), pia_etape: etape('6e'),
+    programmes: { zoe: programme('2nde'), leo: programme('4e'), noe: programme('CE2'), pia: programme('6e') },
     exercices: { leo: [...(programmeDeLaClasse('4e')?.competences ?? [])], noe: [...(programmeDeLaClasse('CE2')?.competences ?? [])] },
     zoe_le_lendemain: titre('2nde', { traverses: ['racine5'], hier: { jour: 'la veille', discipline: 'maths' } }),
     racine5: TITRES_DU_JEU.etapes.racine5,
@@ -329,8 +331,8 @@ try:
         note(trouvees == [], "aucune étape de première dans la liste de zoe : " + str(trouvees))
 
         # ------------------------------------------------------------------------------------------
-        print("7. LEO (4e), NOE (CE2) ET PIA (CM1), CHACUN SUR SON APPAREIL : LE MÊME ÉCRAN (9 : LES SÉANCES DE LEO ET NOE)")
-        for qui, mdp, classe in [("leo", "leo12345", "4e"), ("noe", "noe12345", "CE2"), ("pia", "pia12345", "CM1")]:
+        print("7. LEO (4e), NOE (CE2) ET PIA (6e), CHACUN SUR SON APPAREIL : LE MÊME ÉCRAN (9 : LES SÉANCES DE LEO ET NOE)")
+        for qui, mdp, classe in [("leo", "leo12345", "4e"), ("noe", "noe12345", "CE2"), ("pia", "pia12345", "6e")]:
             autre = nav.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, has_touch=True, locale="fr-FR")
             connecter(autre, qui, mdp)
             pa = autre.new_page()
@@ -370,7 +372,7 @@ try:
                 note(attendre(lambda: len(gabarits()) >= 1) and all(g in ATTENDU["exercices"][qui] for g in gabarits()),
                      f"{qui} : sa réponse arrive dans sa progression, sous un exercice de son programme ({gabarits()})")
             if qui == "pia":
-                print("8. PIA (CM1) : SA DÉCOUVERTE FAITE, L'OCÉAN EST À ELLE")
+                print("8. PIA (6e) : SA DÉCOUVERTE FAITE, L'OCÉAN EST À ELLE")
                 ouvrir(pa, LE_JEU + "#" + ATTENDU["pia_etape"] + "-carte", 3000)
                 titre, lu = aujourd_hui(pa, ATTENDU["pia"])
                 note(titre == ATTENDU["pia"], f"pia : l'étape du jour reste « {titre} », une fois traversée")

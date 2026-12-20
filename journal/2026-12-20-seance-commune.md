@@ -159,8 +159,10 @@ la demande de Jérôme ; Lélio passe en CE2 à la mise en ligne.
 
 ## Ce qui reste à décider (Jérôme)
 
-- Essayer la branche (par le tunnel), puis fusionner la PR #95 et mettre en ligne
-  (`MISE-EN-SERVICE.md`) ; à la mise en ligne, Lélio passe en CE2 (`compte.js classe lelio CE2`).
-- Le CE1, le CM1 et le CM2 n'ont pas encore d'exercices : leur séance se fait sans entraînement. Les
-  exercices du CE2 leur conviendraient-ils en attendant ? Et la 5e, la 6e ?
+- ~~Essayer la branche, fusionner la PR #95 et mettre en ligne~~ : **fait le 20/12**. Jérôme a
+  fusionné la PR ; Claude Code a mis en ligne à sa demande vers 15 h 15 (copie des données dans
+  `/root/algebre-data-avant-seance-commune-2026-12-20-1513`, image d'avant
+  `algebre-algebre:avant-seance-commune`) et passé Lélio en CE2.
+- Le CE1, le CM1 et le CM2 n'ont pas encore d'exercices. Le 20/12, Jérôme a donné ceux du CE2 au
+  CM1 et au CM2 (`2026-12-20-ce2-au-cm.md`) ; restent le CP, le CE1, la 6e et la 5e.
 - Les thèmes non choisis pour Saul (les relatifs, les fractions) : plus tard ?

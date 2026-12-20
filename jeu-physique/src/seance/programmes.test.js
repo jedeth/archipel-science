@@ -63,8 +63,11 @@ describe("le programme d'une classe", () => {
     expect(gabaritsDuProgramme(QUATRIEME).map((g) => g.id)).toEqual([...QUATRIEME.competences]);
   });
 
-  it("CE2 : le calcul du CE2, douze gabarits, le pavé de chiffres ; les autres, le pavé des nombres exacts", () => {
-    expect(programmeDeLaClasse("CE2")).toBe(CE2);
+  it("CE2, CM1, CM2 : le calcul du primaire (la clé reste « ce2 »), douze gabarits, le pavé de chiffres ; les autres, le pavé des nombres exacts", () => {
+    // Le CM1 et le CM2 l'ont reçu le 20/12/2026, à la demande de Jérôme ; le nom a suivi.
+    for (const classe of ["CE2", "CM1", "CM2"]) expect(programmeDeLaClasse(classe), classe).toBe(CE2);
+    expect(CE2.cle).toBe("ce2");
+    expect(CE2.nom).toBe("le calcul du primaire");
     expect(CE2.competences.length).toBe(12);
     expect(CE2.pave).toBe("chiffres");
     expect(VECTEURS.pave).toBe("nombres-exacts");
@@ -83,8 +86,8 @@ describe("le programme d'une classe", () => {
     for (const classe of [null, undefined, "BTS", ""]) expect(programmeDeLaClasse(classe), String(classe)).toBe(VECTEURS);
   });
 
-  it("une classe connue sans programme : rien (CP, CE1, CM1, CM2, 6e, 5e)", () => {
-    for (const classe of ["CP", "CE1", "CM1", "CM2", "6e", "5e"]) expect(programmeDeLaClasse(classe), classe).toBe(null);
+  it("une classe connue sans programme : rien (CP, CE1, 6e, 5e)", () => {
+    for (const classe of ["CP", "CE1", "6e", "5e"]) expect(programmeDeLaClasse(classe), classe).toBe(null);
   });
 
   it("jamais les vecteurs avant la 2nde", () => {

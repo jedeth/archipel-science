@@ -296,8 +296,8 @@ describe("à qui la séance s'ouvre (tranche E2, relecture)", () => {
   it("aux classes à partir de la 2nde, et quand la classe n'est pas connue ; pas avant", () => {
     for (const classe of [null, undefined, "2nde", "1re", "Tle", "BTS"]) expect(seanceConvient(classe), String(classe)).toBe(true);
     // Depuis la séance commune (20/12/2026), la 4e et la 3e ont leur programme : le calcul de 4e.
-    for (const classe of ["4e", "3e", "CE2"]) expect(seanceConvient(classe), classe).toBe(true);
-    for (const classe of ["CP", "CE1", "CM1", "CM2", "6e", "5e"]) expect(seanceConvient(classe), classe).toBe(false);
+    for (const classe of ["4e", "3e", "CE2", "CM1", "CM2"]) expect(seanceConvient(classe), classe).toBe(true);
+    for (const classe of ["CP", "CE1", "6e", "5e"]) expect(seanceConvient(classe), classe).toBe(false);
   });
 });
 
