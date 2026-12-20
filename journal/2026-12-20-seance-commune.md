@@ -159,8 +159,8 @@ la demande de Jérôme ; Lélio passe en CE2 à la mise en ligne.
 
 ## Ce qui reste à décider (Jérôme)
 
-- Essayer la branche (par le tunnel), puis la fusionner et la mettre en ligne ; à la mise en ligne,
-  Lélio passe en CE2 (`compte.js classe lelio CE2`).
+- Essayer la branche (par le tunnel), puis fusionner la PR #95 et mettre en ligne
+  (`MISE-EN-SERVICE.md`) ; à la mise en ligne, Lélio passe en CE2 (`compte.js classe lelio CE2`).
 - Le CE1, le CM1 et le CM2 n'ont pas encore d'exercices : leur séance se fait sans entraînement. Les
   exercices du CE2 leur conviendraient-ils en attendant ? Et la 5e, la 6e ?
 - Les thèmes non choisis pour Saul (les relatifs, les fractions) : plus tard ?
