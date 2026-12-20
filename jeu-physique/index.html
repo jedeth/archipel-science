@@ -15,7 +15,23 @@
        "user-scalable=no" empêche le zoom à deux doigts, qui gênerait les gestes du jeu. -->
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 
-  <title>Jeu de physique</title>
+  <!-- L'INSTALLATION (route A, tranche H2, 20/12/2026) : le nom « Archipel science » et l'icône B,
+       quand on installe le jeu sur un téléphone ou un ordinateur.
+       · manifest.webmanifest (dans public/) : le nom, l'adresse de départ (« / »), l'écran sans
+         barre du navigateur, les couleurs, les icônes. Le serveur de l'appli le sert SANS
+         connexion, avec les icônes (le navigateur va le chercher sans cookie) ; tout le reste du
+         jeu reste derrière la garde.
+       · les icônes (public/icones/) sont tirées des SVG de outils/icone/ par tirer_les_png.py.
+       · theme-color : la couleur de la barre du téléphone, celle du fond de l'écran (--fond).
+       Tout cela entre dans la copie hors ligne (dist/ entier) : l'icône marche sans réseau. -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icones/icone.svg" type="image/svg+xml">
+  <link rel="icon" href="./icones/icone-32.png" sizes="32x32" type="image/png">
+  <link rel="apple-touch-icon" href="./icones/apple-touch-icon.png">
+  <meta name="theme-color" content="#f7f5ef">
+
+  <!-- Le nom de l'onglet : celui de l'appli installée (conception de la route A, D6). -->
+  <title>Archipel science</title>
 </head>
 <body>
   <div id="app"></div>

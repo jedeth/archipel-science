@@ -1,0 +1,19 @@
+{
+  "id": "/",
+  "name": "Archipel science",
+  "short_name": "Archipel",
+  "description": "Le jeu de sciences et les exercices de la famille, même sans réseau.",
+  "lang": "fr",
+  "dir": "ltr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#f7f5ef",
+  "icons": [
+    { "src": "icones/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icones/icone-decoupable-192.png", "sizes": "192x192", "type": "image/png", "purpose": "maskable" },
+    { "src": "icones/icone-decoupable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}

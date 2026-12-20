@@ -397,6 +397,15 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // ── Public ────────────────────────────────────────────────────────────────
   app.get('/connexion', (req, res) => res.sendFile(path.join(CLIENT, 'connexion.html')));
   app.get('/style.css', (req, res) => res.sendFile(path.join(CLIENT, 'style.css')));
+  // L'installation du jeu (route A, tranche H2, 20/12/2026 ; conception, § 5.5) : le navigateur
+  // va chercher le manifeste SANS cookie, puis les icônes qu'il nomme. Derrière la garde, il
+  // tomberait sur la page de connexion, et l'installation échouerait. Ces seuls fichiers sont donc
+  // servis ici, avant la garde : un nom et des images, les mêmes pour tous, rien d'un enfant
+  // (conception, § 7). Le reste du jeu (sa page, ses modules, sw.js) reste derrière la garde.
+  if (dossierJeu) {
+    app.get('/jeu-physique/manifest.webmanifest', (req, res, next) => res.sendFile(path.join(dossierJeu, 'manifest.webmanifest'), (erreur) => { if (erreur && !res.headersSent) next(); }));
+    app.use('/jeu-physique/icones', express.static(path.join(dossierJeu, 'icones'), { index: false, redirect: false }));
+  }
 
   /**
    * Ouvre la session d'un compte : c'est la seule porte.

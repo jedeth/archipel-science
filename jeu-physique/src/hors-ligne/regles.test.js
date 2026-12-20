@@ -6,7 +6,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { ADRESSES_INTERDITES } from "./liste.js";
 import {
-  ACCUEIL_DU_JEU, INTERDITES, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, quoiFaire, raisonDeLEchec, suivreLesNouvellesVersions,
+  ACCUEIL_DU_JEU, BOUTON_INSTALLER, INTERDITES, PHRASE_INSTALLE, doitGarder, estUnePageDeJeu, etatDeLaCopie, ligneDeLaVersion, phraseDeLaCopie, phraseDeLaNouvelleVersion, proposerDInstaller, quoiFaire, raisonDeLEchec, suivreLesNouvellesVersions,
 } from "./regles.js";
 
 const LISTE = new Set(["/jeu-physique/index.html", "/jeu-physique/assets/jeu-A1.js", "/exercices", "/js/interface.js", "/style.css", "/commun/journal.js"]);
@@ -248,5 +248,29 @@ describe("suivreLesNouvellesVersions (route A, H3, relecture)", () => {
     const premiere = [];
     suivreLesNouvellesVersions(fausseInscription({ waiting: fauxServiceWorker() }), () => false, (oui) => premiere.push(oui));
     expect(premiere).toEqual([false]);
+  });
+});
+
+describe("proposerDInstaller (route A, tranche H2)", () => {
+  const prete = { sorte: "prete" };
+  it("propose d'installer quand la copie est prête et que le navigateur sait installer", () => {
+    expect(proposerDInstaller({ etat: prete, invitation: true, autonome: false })).toBe(true);
+  });
+
+  it("ne propose rien avant « Prêt » : installé, le jeu doit s'ouvrir sans réseau", () => {
+    for (const etat of [{ sorte: "aucune" }, { sorte: "preparation", pourcent: 40 }, { sorte: "echec", raison: "reseau" }, null]) {
+      expect(proposerDInstaller({ etat, invitation: true, autonome: false })).toBe(false);
+    }
+  });
+
+  it("ne propose rien si le navigateur n'offre pas d'installer, ou si le jeu tourne déjà installé", () => {
+    expect(proposerDInstaller({ etat: prete, invitation: false, autonome: false })).toBe(false);
+    expect(proposerDInstaller({ etat: prete, invitation: true, autonome: true })).toBe(false);
+  });
+
+  it("dit le nom court de l'appli, celui du manifeste", () => {
+    const manifeste = JSON.parse(readFileSync(new URL("../../public/manifest.webmanifest", import.meta.url), "utf8"));
+    expect(PHRASE_INSTALLE).toContain(`« ${manifeste.short_name} »`);
+    expect(BOUTON_INSTALLER).toBe("Installer le jeu sur cet appareil");
   });
 });

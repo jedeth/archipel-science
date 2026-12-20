@@ -178,3 +178,20 @@ export function suivreLesNouvellesVersions(inscription, aEnService, dire) {
 export function phraseDeLaNouvelleVersion({ garder, nouvelle }) {
   return garder && nouvelle ? "Une nouvelle version du jeu est prête : elle s'ouvrira au prochain lancement." : null;
 }
+
+/**
+  FAUT-IL PROPOSER « INSTALLER LE JEU SUR CET APPAREIL » ? (route A, tranche H2, 20/12/2026 ;
+  conception § 2, point 2)
+  Reçoit : { etat (etatDeLaCopie), invitation (le navigateur a-t-il offert d'installer le site :
+           l'évènement « beforeinstallprompt », gardé ; vrai ou faux), autonome (le jeu tourne-t-il
+           déjà installé, dans sa fenêtre à lui, sans barre du navigateur) }.
+  Renvoie : true seulement quand la copie est prête (installé, le jeu doit s'ouvrir sans réseau),
+            que le navigateur sait installer, et que ce n'est pas déjà fait.
+*/
+export function proposerDInstaller({ etat, invitation, autonome }) {
+  return etat?.sorte === "prete" && invitation === true && autonome !== true;
+}
+
+// Ce que dit le bouton, et la phrase une fois le jeu installé (H2).
+export const BOUTON_INSTALLER = "Installer le jeu sur cet appareil";
+export const PHRASE_INSTALLE = "Le jeu est installé : son icône « Archipel » est sur l'écran de cet appareil.";

@@ -88,6 +88,10 @@ before(async () => {
   fs.writeFileSync(path.join(dossierJeu, 'assets', 'jeu.js'), 'console.log("jeu");');
   // Le service worker de la copie hors ligne (route A, 15/12/2026), écrit par le build du jeu.
   fs.writeFileSync(path.join(dossierJeu, 'sw.js'), 'self.addEventListener("fetch", () => {});');
+  // L'installation (route A, H2, 20/12/2026) : le manifeste et une icône, comme dans dist/.
+  fs.writeFileSync(path.join(dossierJeu, 'manifest.webmanifest'), JSON.stringify({ name: 'Archipel science', icons: [{ src: 'icones/icone-192.png' }] }));
+  fs.mkdirSync(path.join(dossierJeu, 'icones'));
+  fs.writeFileSync(path.join(dossierJeu, 'icones', 'icone-192.png'), Buffer.from([0x89, 0x50, 0x4e, 0x47]));
   // La limite d'essais (08/12/2026) est HAUTE ici : ces essais enchaînent exprès des échecs
   // (codes faux, TOTP faux), tous depuis 127.0.0.1, sur un même serveur. Avec la vraie limite,
   // les premiers bloqueraient les suivants. Elle a ses propres essais, sur un serveur à elle
@@ -774,6 +778,42 @@ test('route A : le service worker du jeu peut couvrir tout le site, et lui seul 
     const r = await fetch(`${base}${adresse}`, { headers: { cookie: cookies } });
     assert.equal(r.status, 200, adresse);
     assert.equal(r.headers.get('service-worker-allowed'), adresse === '/jeu-physique/sw.js?x=1/../' ? '/' : null, adresse);
+  }
+});
+
+// ── L'installation (route A, tranche H2, 20/12/2026) ──
+// Le navigateur va chercher le manifeste sans cookie, puis ses icônes : ils sont servis avant la
+// garde, et AUCUN autre fichier du jeu. Conception : 2026-12-15-route-a-jeu-hors-ligne-design.md, § 5.5.
+
+test('route A, H2 : le manifeste et les icônes sont servis sans connexion, et aucun autre fichier du jeu', async () => {
+  const manifeste = await fetch(`${base}/jeu-physique/manifest.webmanifest`, { redirect: 'manual' });
+  assert.equal(manifeste.status, 200);
+  assert.match(manifeste.headers.get('content-type'), /application\/manifest\+json/);
+  assert.equal((await manifeste.json()).name, 'Archipel science');
+  const icone = await fetch(`${base}/jeu-physique/icones/icone-192.png`, { redirect: 'manual' });
+  assert.equal(icone.status, 200);
+  assert.match(icone.headers.get('content-type'), /image\/png/);
+  // Le reste du jeu, et toute adresse qui voudrait sortir du dossier des icônes : la garde.
+  for (const adresse of ['/jeu-physique/', '/jeu-physique/index.html', '/jeu-physique/sw.js', '/jeu-physique/assets/jeu.js', '/jeu-physique/icones/', '/jeu-physique/icones/absente.png', '/jeu-physique/icones/..%2Findex.html', '/jeu-physique/icones/%2E%2E/index.html', '/jeu-physique/manifest.webmanifest/x']) {
+    const r = await fetch(`${base}${adresse}`, { redirect: 'manual' });
+    assert.ok(r.status === 302 || r.status === 403 || r.status === 404, `${adresse} : ${r.status}`);
+    if (r.status === 302) assert.equal(r.headers.get('location'), '/connexion', adresse);
+    assert.doesNotMatch(await r.text(), /<script src=".\/assets\/jeu.js">|console.log/, adresse);
+  }
+});
+
+test('route A, H2 : sans jeu installé, le manifeste n\'est pas inventé (la garde, comme avant)', async () => {
+  const autre = fs.mkdtempSync(path.join(os.tmpdir(), 'algebre-'));
+  fs.writeFileSync(path.join(autre, 'comptes.json'), '[]');
+  const sansJeu = creerApplication({ dossierData: autre, secret: 'test', delaiEchecMs: 0 });
+  const s = await new Promise((ok) => { const x = sansJeu.listen(0, () => ok(x)); });
+  try {
+    const r = await fetch(`http://127.0.0.1:${s.address().port}/jeu-physique/manifest.webmanifest`, { redirect: 'manual' });
+    assert.equal(r.status, 302);
+    assert.equal(r.headers.get('location'), '/connexion');
+  } finally {
+    s.close();
+    fs.rmSync(autre, { recursive: true, force: true });
   }
 });
 
