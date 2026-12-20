@@ -27,7 +27,7 @@ test('la page du parent porte la section « Ma séance », sous le résumé et a
   for (const id of ['seance', 'seance-bilan', 'seance-competences']) assert.match(html, new RegExp(`id="${id}"`), id);
   assert.ok(html.indexOf('id="resume"') < html.indexOf('id="seance"'));
   assert.ok(html.indexOf('id="seance"') < html.indexOf('id="suivi"'));
-  assert.match(html, /Ma séance — les vecteurs/);
+  assert.match(html, /<h2>Ma séance<\/h2>/);
 });
 
 test('parent.js ne lit que ce qui est servi : ses voisins et commun/, jamais les fichiers du jeu', () => {
@@ -39,13 +39,19 @@ test('parent.js ne lit que ce qui est servi : ses voisins et commun/, jamais les
   for (const chemin of imports) assert.match(chemin, /^\.\/[a-z-]+\.js$|^\.\.\/\.\.\/\.\.\/commun\/[a-z-]+\.js$/, chemin);
 });
 
-test('les noms de la séance sont dans commun/titres-du-jeu.js : neuf compétences, chacune nommée', () => {
+test('les noms de la séance sont dans commun/titres-du-jeu.js : chaque compétence nommée, avec son programme', () => {
   const seance = TITRES_DU_JEU.seance;
-  assert.equal(Object.keys(seance).length, 9);
+  const ids = Object.keys(seance);
+  // Les neuf de vecteurs, puis, depuis la séance commune (20/12/2026), les quatorze du calcul de 4e
+  // et les douze du CE2.
+  assert.equal(ids.filter((id) => seance[id].programme?.cle === 'vecteurs').length, 9);
+  assert.equal(ids.filter((id) => seance[id].programme?.cle === 'quatrieme').length, 14);
+  assert.equal(ids.filter((id) => seance[id].programme?.cle === 'ce2').length, 12);
   for (const [id, c] of Object.entries(seance)) {
     assert.match(c.nom, /\S/, id);
     assert.ok(c.facons.includes('trous'), id);
     assert.ok(Object.keys(c.erreurs).length > 0, id);
+    assert.match(c.programme.nom, /\S/, id);
   }
 });
 
@@ -65,7 +71,7 @@ test('les deux notes disent les limites qui les concernent (relecture d’E4, M6
   const html = lire('../prive/parent.html');
   // Le texte de la note qui suit un titre donné.
   const noteApres = (titre) => html.slice(html.indexOf(titre)).match(/<p class="note">([^<]*)<\/p>/)[1];
-  const seance = noteApres('Ma séance — les vecteurs');
+  const seance = noteApres('<h2>Ma séance');
   const suivi = noteApres('<h2>Suivi');
   for (const note of [seance, suivi]) assert.match(note, /200 derniers exercices/);
   // Une compétence d'algèbre se réinitialise seule ; un vecteur, seulement avec « Tout réinitialiser ».

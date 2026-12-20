@@ -31,7 +31,7 @@
   Logique pure, sans écran : vérifiée par modes.test.js.
 */
 import { CONFIG, MODES, modeSouhaite, modeAdmis } from "../../../commun/adaptatif.js";
-import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
+import { GABARIT_DE_LA_SEANCE } from "./programmes.js";
 import { couple, texteDe } from "../olympiade/gabarits.js";
 import { latexDUneDemarche, valeurDUneDemarche } from "../olympiade/demarches.js";
 import { creerHasard } from "../olympiade/hasard.js";
@@ -56,10 +56,12 @@ export const MESSAGE_RECOPIE = "Un nombre a été mal recopié : compare chaque 
 /*
   Les façons de répondre qu'un gabarit admet.
   Reçoit : l'identifiant du gabarit (« vec-milieu »).
-  Renvoie : une liste de FACONS, dans l'ordre de l'échelle.
+  Renvoie : une liste de FACONS, dans l'ordre de l'échelle : celles de FACONS_RESTREINTES, sinon
+            celles que le gabarit déclare lui-même (son champ « facons », depuis la séance commune
+            du 20 décembre 2026 : une table de multiplication ne se chasse pas), sinon les trois.
 */
 export function faconsAdmises(gabarit) {
-  return FACONS_RESTREINTES[gabarit] ?? FACONS;
+  return FACONS_RESTREINTES[gabarit] ?? GABARIT_DE_LA_SEANCE[gabarit]?.facons ?? FACONS;
 }
 
 /*
@@ -163,6 +165,11 @@ function nombresDeLEnonce(coefficients) {
            décalage (+1 ou −1).
   Renvoie : une copie des coefficients où ce nombre est décalé ; l'original ne change pas.
 */
+// Le calcul d'une démarche se fait-il ? (Pas de division par zéro, pas de racine d'un négatif.)
+function calculPossible(expression) {
+  try { valeurDUneDemarche(expression); return true; } catch { return false; }
+}
+
 function avecUnNombreDecale(coefficients, chemin, pas) {
   const copie = structuredClone(coefficients);
   if (chemin.length === 1) copie[chemin[0]] += pas;
@@ -172,7 +179,7 @@ function avecUnNombreDecale(coefficients, chemin, pas) {
 
 /*
   Les quatre démarches de la chasse.
-  Reçoit : un exercice d'un des neuf gabarits de la séance.
+  Reçoit : un exercice d'un gabarit de la séance (programmes.js).
   Renvoie : { propositions, nbNommees }. Chaque proposition est
               { latex, valeur, juste, code, recopie, note } :
               latex   le calcul montré, sans son résultat ;
@@ -189,7 +196,7 @@ function avecUnNombreDecale(coefficients, chemin, pas) {
             « nbNommees » compte les démarches d'erreurs connues.
 */
 export function preparerChasse(item) {
-  const gabarit = GABARIT_VECTEUR[item.gabarit];
+  const gabarit = GABARIT_DE_LA_SEANCE[item.gabarit];
   if (typeof gabarit?.demarches !== "function") throw new TypeError(`chasse : « ${item.gabarit} » n'a pas de démarches`);
   const h = hasardDeLExercice(item);
   const demarches = gabarit.demarches(item.coefficients);
@@ -215,6 +222,9 @@ export function preparerChasse(item) {
     cherche: for (const chemin of chemins) {
       for (const p of pas) {
         const expression = gabarit.demarches(avecUnNombreDecale(item.coefficients, chemin, p)).juste.expression;
+        // Un nombre décalé peut rendre le calcul impossible (ax + b = cx + d, de 4e : a − c devient
+        // nul, une division par zéro ; la séance commune, 20/12/2026) : ce n'est pas une recopie.
+        if (!calculPossible(expression)) continue;
         if (ajouter(expression, { juste: false, code: null, recopie: true, note: NOTE_RECOPIE })) break cherche;
       }
     }
@@ -230,7 +240,7 @@ export function preparerChasse(item) {
             échangés quand x = y), et que les quatre démarches ont pu se faire.
 */
 export function chasseEligible(item) {
-  if (typeof GABARIT_VECTEUR[item.gabarit]?.demarches !== "function") return false;
+  if (typeof GABARIT_DE_LA_SEANCE[item.gabarit]?.demarches !== "function") return false;
   const { propositions, nbNommees } = preparerChasse(item);
   return nbNommees >= CONFIG.CHASSE_MIN_ERREURS_NOMMEES && propositions.length === 4;
 }

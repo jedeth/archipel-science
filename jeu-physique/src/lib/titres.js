@@ -82,17 +82,20 @@ export function titresDuJeu(episodes, cartes, seance = {}, cartesDeLOcean = [], 
 
 /**
  * Tire des gabarits de la séance ce que la page du parent en affiche (tranche E4).
- * Reçoit : ids           : les compétences de la séance, dans l'ordre du chapitre
- *                          (COMPETENCES_DE_LA_SEANCE, de src/seance/seance.js) ;
- *          gabarits      : le dictionnaire des gabarits (GABARIT_VECTEUR, de vecteurs.js) ;
+ * Reçoit : ids           : les compétences de la séance, programme après programme
+ *                          (TOUTES_LES_COMPETENCES, de src/seance/programmes.js) ;
+ *          gabarits      : le dictionnaire des gabarits (GABARIT_DE_LA_SEANCE, du même fichier) ;
  *          faconsAdmises : la fonction qui dit les façons de répondre qu'une compétence admet
- *                          (celle de src/seance/modes.js).
- * Renvoie : { "vec-coordonnees": { nom, facons, erreurs: { SIGNE: "A − B au lieu de B − A", … } },
- *           … }, dans l'ordre des ids. Rien d'autre ne sort du gabarit.
+ *                          (celle de src/seance/modes.js) ;
+ *          programmeDe   : la fonction qui dit le programme d'une compétence (programmeDuGabarit,
+ *                          la séance commune du 20/12/2026), ou rien.
+ * Renvoie : { "vec-coordonnees": { nom, facons, erreurs: { SIGNE: "A − B au lieu de B − A", … },
+ *           programme: { cle: "vecteurs", nom: "les vecteurs" } }, … }, dans l'ordre des ids. Rien
+ *           d'autre ne sort du gabarit. Sans programmeDe, pas de « programme ».
  * Lève une erreur pour une compétence sans gabarit, ou un gabarit sans libellés : l'outil
  * s'arrête plutôt que d'écrire un fichier où il manquerait des noms.
  */
-export function seanceDuJeu(ids, gabarits, faconsAdmises) {
+export function seanceDuJeu(ids, gabarits, faconsAdmises, programmeDe = () => null) {
   const seance = {};
   for (const id of ids) {
     const g = gabarits[id];
@@ -100,6 +103,9 @@ export function seanceDuJeu(ids, gabarits, faconsAdmises) {
     if (typeof g.libelles !== "object" || g.libelles === null) throw new Error(`seanceDuJeu : le gabarit « ${id} » n'a pas de libellés`);
     // { ...g.libelles } : une copie, pour que le fichier écrit ne partage rien avec le jeu.
     seance[id] = { nom: g.nom, facons: [...faconsAdmises(id)], erreurs: { ...g.libelles } };
+    // Le programme de la compétence (la séance commune) : la page du parent groupe par programme.
+    const programme = programmeDe(id);
+    if (programme) seance[id].programme = { cle: programme.cle, nom: programme.nom };
   }
   return seance;
 }

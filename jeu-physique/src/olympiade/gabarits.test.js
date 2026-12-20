@@ -1,7 +1,7 @@
 // Les essais de l'Olympiade (13 décembre 2026) : le moule des gabarits, et les douze gabarits de vecteurs.
 import { describe, it, expect } from "vitest";
 import { creerHasard } from "./hasard.js";
-import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, exacte, enFractions, chiffresApresLaVirgule, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, messageAReprendre, MESSAGE_PANNE, MESSAGE_APPROCHEE, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie } from "./gabarits.js";
+import { fraction, couple, nombre, ouinon, texteDe, latexDe, ecart, exacte, enFractions, chiffresApresLaVirgule, ecartNul, lireUnEcart, enEcritureGiac, fabriquerItem, fabriquerLesChoix, jugerLeChoix, jugerOuiNon, jugerUneSaisie, jugerDesChamps, messageDIllisible, messageAReprendre, MESSAGE_PANNE, MESSAGE_APPROCHEE, estUneEcritureDeNombre, messageDe, fabriquerUneSerie, bilanDUneSerie, resultat, estUnResultat, affine } from "./gabarits.js";
 import { GABARITS_VECTEURS, GABARIT_VECTEUR } from "./vecteurs.js";
 import { GABARITS_FONCTIONS, GABARIT_FONCTION, latexDuTrinome } from "./fonctions.js";
 import { NOTIONS } from "../notions/notions.js";
@@ -492,6 +492,28 @@ describe("la correction des champs du clavier mathématique", () => {
     expect(await jugerDesChamps(itemCouple, { x: "-\\frac72", y: "1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: "SIGNE" });
     expect(await jugerDesChamps(itemNombre, { n: "18" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: "RACINE" });
     expect(await jugerDesChamps(itemCouple, { x: "1", y: "1" }, fauxGiac().interroger)).toEqual({ verdict: "faux", erreur: null });
+  });
+
+  // La séance commune (20/12/2026) : Giac calcule ce qu'on tape ; un exercice qui demande un
+  // résultat (resultat(…)) refuse un calcul, sans le compter ni le juger.
+  it("un résultat demandé : « 42 », « -12 », « 0,001 », une fraction passent ; « 6 × 7 », « 2⁵ », une racine non", async () => {
+    for (const e of ["42", "-12", "0.001", "((14)/(3))", "-((14)/(3))", "((-14)/(3))", "(-3)"]) expect(estUnResultat(e), e).toBe(true);
+    for (const e of ["6*7", "2^(5)", "sqrt(13)", "3+4", "10-2", "", "-", "1.", "((1)/(2))*3"]) expect(estUnResultat(e), e).toBe(false);
+    const table = { attendu: resultat(nombre(42)), erreurs: [{ code: "ADDITION", valeur: nombre(13), message: "Tu as ajouté." }] };
+    expect(table.attendu).toEqual({ sorte: "nombre", valeur: "42", forme: "resultat" });
+    const giac = fauxGiac();
+    expect(await jugerDesChamps(table, { n: "6\\times7" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "calcul" });
+    expect(await jugerDesChamps(table, { n: "2^{5}" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "calcul" });
+    expect(giac.commandes).toEqual([]);
+    expect(messageAReprendre({ verdict: "illisible", erreur: null, raison: "calcul" })).toBe("Écris seulement le résultat : un nombre, sans opération.");
+    expect(await jugerDesChamps(table, { n: "42" }, giac.interroger)).toEqual({ verdict: "juste", erreur: null });
+    expect(await jugerDesChamps(table, { n: "13" }, giac.interroger)).toEqual({ verdict: "faux", erreur: "ADDITION" });
+    // Deux cases (« ☐ x + ☐ ») : chacune doit être un résultat.
+    const reduire = { attendu: resultat(affine(3, -12)), erreurs: [] };
+    expect(await jugerDesChamps(reduire, { x: "3", y: "-4\\times3" }, giac.interroger)).toEqual({ verdict: "illisible", erreur: null, raison: "calcul" });
+    expect(await jugerDesChamps(reduire, { x: "3", y: "-12" }, giac.interroger)).toEqual({ verdict: "juste", erreur: null });
+    // Sans « resultat », rien ne change : 3√2 vaut √18.
+    expect(await jugerDesChamps(itemNombre, { n: "3\\sqrt2" }, fauxGiac().interroger)).toEqual({ verdict: "juste", erreur: null });
   });
 
   it("une case vide : illisible, raison « case-vide », sans rien demander à Giac", async () => {

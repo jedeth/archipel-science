@@ -130,7 +130,7 @@ try:
         verifier("« Mon album » ouvre l'album unifié (plus l'océan)", page.locator("section.ile").count() == 2)
         page.click(".album .retour")
         page.wait_for_selector(".aujourdhui h1")
-        verifier("« ← Aujourd'hui » y ramène", page.locator(".aujourdhui h1").inner_text() == "Ta journée")
+        verifier("« ← Aujourd'hui » y ramène", page.locator(".aujourdhui h1").inner_text() == "Ta séance")
         verifier("« Revenir à l'ancien accueil » est toujours là (J11)", page.locator(".ancien button").count() == 1)
 
         # ------------------------------------------------------------ 5. l'album vide

@@ -8,7 +8,7 @@
     3. les flèches passent d'une case à l'autre quand le curseur est au bout (ouVaLaFleche).
 */
 import { describe, it, expect } from "vitest";
-import { PAVE_NOMBRES_EXACTS, ouVaLaFleche, effacementBloque } from "./touches.js";
+import { PAVE_NOMBRES_EXACTS, PAVE_CHIFFRES, ouVaLaFleche, effacementBloque } from "./touches.js";
 
 // Toutes les touches du pavé, rangée après rangée.
 const toutes = PAVE_NOMBRES_EXACTS.flat();
@@ -144,5 +144,19 @@ describe("⌫ qui ne peut plus rien effacer (effacementBloque)", () => {
     expect(effacementBloque(effacer, "", "")).toBe(false);
     expect(effacementBloque(touche("avancer").action, "\\frac{}{}", "\\frac{}{}")).toBe(false);
     expect(effacementBloque(touche("7").action, "\\frac{}{}", "\\frac{}{}")).toBe(false);
+  });
+});
+
+describe("le pavé « chiffres » du CE2 (la séance commune, 20 décembre 2026)", () => {
+  it("dix chiffres, effacer, deux flèches, Valider ; aucun signe d'opération ; cinq colonnes par rangée", () => {
+    expect(PAVE_CHIFFRES.map((rangee) => rangee.map((t) => t.etiquette))).toEqual([
+      ["7", "8", "9", "⌫"], ["4", "5", "6", "←", "→"], ["1", "2", "3", "0"], ["Valider"],
+    ]);
+    for (const rangee of PAVE_CHIFFRES) expect(rangee.reduce((somme, t) => somme + (t.largeur ?? 1), 0)).toBe(5);
+    const ids = PAVE_CHIFFRES.flat().map((t) => t.id);
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const t of PAVE_CHIFFRES.flat()) if (t.action.sorte === "taper") expect(t.action.texte).toMatch(/^[0-9]$/);
+    expect(PAVE_CHIFFRES.flat().some((t) => t.action.sorte === "poser")).toBe(false);
+    expect(Object.isFrozen(PAVE_CHIFFRES)).toBe(true);
   });
 });

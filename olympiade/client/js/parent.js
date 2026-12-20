@@ -306,31 +306,54 @@ function rendreResume() {
  * Reçoit : l'instant présent, en millisecondes (lu une fois par recharger).
  */
 function rendreSeance(maintenant) {
-  const codes = Object.keys(SEANCE);
-  const suivis = codes.map((code) => suiviDUneCompetence(etat.progression, code, competencesDeLaSeance, maintenant));
+  // Depuis la séance commune (20/12/2026), la séance a plusieurs programmes (les vecteurs, le calcul
+  // de 4e…) : on les montre un par un, et seulement ceux que l'enfant a commencés.
+  const programmes = groupesDeLaSeance(Object.keys(SEANCE));
   const conteneur = $('seance-competences');
   conteneur.innerHTML = '';
-  // La carte des compétences ne s'affiche que s'il y a quelque chose à y mettre.
-  conteneur.hidden = suivis.every((s) => s.etat === 'jamais-vue');
-  if (conteneur.hidden) {
-    $('seance-bilan').textContent = 'Pas encore de séance de vecteurs.';
-    return;
+  const commences = [];
+  for (const { nom, codes } of programmes) {
+    const suivis = codes.map((code) => suiviDUneCompetence(etat.progression, code, competencesDeLaSeance, maintenant));
+    if (suivis.every((s) => s.etat === 'jamais-vue')) continue;
+    commences.push(...suivis);
+    // Un titre par programme, avec une majuscule : « Les vecteurs », « Le calcul de 4e ».
+    const titre = document.createElement('h3');
+    titre.textContent = nom.charAt(0).toUpperCase() + nom.slice(1);
+    conteneur.append(titre);
+    codes.forEach((code, i) => {
+      // Le libellé d'une erreur : celui de la compétence (écrit dans le jeu), sinon celui de
+      // l'appli (« erreur de calcul (sans nom) » pour un nombre mal recopié), sinon le code.
+      const libelleDe = (e) => libelleDansLesTables(e, SEANCE[code].erreurs, LIBELLES_ERREURS);
+      // insertAdjacentHTML('beforeend', …) : ajoute le HTML à la fin du conteneur.
+      conteneur.insertAdjacentHTML('beforeend', htmlDUneCompetence({
+        nom: SEANCE[code].nom,
+        suivi: suivis[i],
+        bilan: bilanCompetence(etat.progression, code, competencesDeLaSeance),
+        libelleDe,
+        facon: faconVisee(etat.progression, code, SEANCE[code].facons),
+        courbe: dessinerCourbe(courbeMaitrise(etat.progression, code, undefined, competencesDeLaSeance)),
+      }));
+    });
   }
-  $('seance-bilan').textContent = bilanDesEtats(suivis);
-  codes.forEach((code, i) => {
-    // Le libellé d'une erreur : celui de la compétence (écrit dans le jeu), sinon celui de
-    // l'appli (« erreur de calcul (sans nom) » pour un nombre mal recopié), sinon le code.
-    const libelleDe = (e) => libelleDansLesTables(e, SEANCE[code].erreurs, LIBELLES_ERREURS);
-    // insertAdjacentHTML('beforeend', …) : ajoute le HTML à la fin du conteneur.
-    conteneur.insertAdjacentHTML('beforeend', htmlDUneCompetence({
-      nom: SEANCE[code].nom,
-      suivi: suivis[i],
-      bilan: bilanCompetence(etat.progression, code, competencesDeLaSeance),
-      libelleDe,
-      facon: faconVisee(etat.progression, code, SEANCE[code].facons),
-      courbe: dessinerCourbe(courbeMaitrise(etat.progression, code, undefined, competencesDeLaSeance)),
-    }));
-  });
+  // La carte des compétences ne s'affiche que s'il y a quelque chose à y mettre.
+  conteneur.hidden = commences.length === 0;
+  $('seance-bilan').textContent = conteneur.hidden ? 'Pas encore de séance.' : bilanDesEtats(commences);
+}
+
+/**
+ * Les compétences de la séance, groupées par programme, dans l'ordre où elles viennent.
+ * Reçoit : les codes des compétences (les clés de TITRES_DU_JEU.seance).
+ * Renvoie : [{ nom: "les vecteurs", codes: ["vec-coordonnees", …] }, …]. Une compétence sans
+ *           programme (des titres d'avant le 20/12/2026) va avec les vecteurs : c'était le seul.
+ */
+function groupesDeLaSeance(codes) {
+  const groupes = new Map();
+  for (const code of codes) {
+    const nom = SEANCE[code].programme?.nom ?? 'les vecteurs';
+    if (!groupes.has(nom)) groupes.set(nom, []);
+    groupes.get(nom).push(code);
+  }
+  return [...groupes].map(([nom, codesDuGroupe]) => ({ nom, codes: codesDuGroupe }));
 }
 
 /**

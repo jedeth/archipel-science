@@ -4,7 +4,9 @@
 import { describe, it, expect, afterEach } from "vitest";
 import {
   journeeDe, jourLocal, disciplineDuJour, competenceLaPlusFragile, parcoursDeLaClasse, prochaineEtape, seJoueIci, cycleDeLaClasse, REVISIONS_PAR_JOUR,
+  etapesDeLaSeance, aSaHauteur, cycleDeLEtape, SEANCE_FINIE,
 } from "./aujourdhui.js";
+import { VECTEURS } from "./programmes.js";
 import { etapesDuParcours, PARCOURS, PARCOURS_EN_PREPARATION } from "../parcours/parcours.js";
 import { masquerLesEtapesEnPreparation, ETAPES_EN_PREPARATION } from "../carte/chantiers.js";
 import { COMPETENCES_DE_LA_SEANCE } from "./seance.js";
@@ -75,21 +77,75 @@ describe("la découverte", () => {
     expect(ETAPES_EN_PREPARATION).not.toContain(journeeDe({ classe: "1re" }, { maintenant: JEUDI })?.decouverte?.etape);
   });
 
-  it("une classe sans parcours (le primaire) : la suite de la carte, à partir de la dernière île ouverte", () => {
-    const journee = journeeDe({ classe: "CM2" }, { maintenant: JEUDI, dernier: "parts1", traverses: ["parts1"] });
+  it("une classe sans parcours (la terminale) : la suite de la carte, à partir de la dernière île ouverte", () => {
+    const journee = journeeDe({ classe: "Tle" }, { maintenant: JEUDI, dernier: "parts1", traverses: ["parts1"] });
     expect(journee.discipline).toBeNull();
     expect(journee.decouverte.ile).toBe("parts");
     expect(journee.decouverte.etape).not.toBe("parts1");
+  });
+
+  // LA SÉANCE COMMUNE (20 décembre 2026) : un enfant du primaire suivait la suite de la carte, sans
+  // regarder son niveau (un CM2 recevait « Le lustre de Pise », de seconde). Il suit maintenant les deux
+  // parcours de 6e, sans les étapes dont une notion dépasse le cycle 3.
+  it("le primaire (CP à CM2) suit les parcours de 6e, sans jamais une étape au-dessus du cycle 3", () => {
+    expect(cycleDeLaClasse("CE2")).toBe("C2");
+    expect(cycleDeLaClasse("CP")).toBe("C2");
+    expect(cycleDeLaClasse("CM2")).toBe("C3");
+    for (const classe of ["CP", "CE1", "CE2", "CM1", "CM2"]) {
+      expect(parcoursDeLaClasse(classe).map((p) => p.classe + "/" + p.champ), classe).toEqual(["6e/maths", "6e/physique-chimie"]);
+      let traverses = [], hier = null;
+      const vues = new Set();
+      for (let jour = 0; jour < 60; jour += 1) {
+        const maintenant = new Date(2026, 11, 21 + jour, 10);
+        const journee = journeeDe({ classe }, { maintenant, traverses, hier });
+        if (journee.decouverte === null) break;
+        const etape = journee.decouverte.etape;
+        expect(aSaHauteur(etape, "C3"), classe + " : " + etape + " (" + cycleDeLEtape(etape) + ")").toBe(true);
+        expect(parcoursDeLaClasse(classe).some((p) => etapesDuParcours(p).includes(etape)), classe + " : " + etape).toBe(true);
+        vues.add(etape);
+        traverses = [...traverses, etape];
+        hier = { jour: jourLocal(maintenant), discipline: journee.discipline };
+      }
+      // Les deux disciplines y passent, et au moins trente étapes de 6e sont à sa hauteur.
+      expect(vues.size, classe).toBeGreaterThanOrEqual(30);
+    }
+    // Les étapes de 6e au-dessus du cycle 3 ne sont jamais proposées, même les autres traversées.
+    const [maths] = parcoursDeLaClasse("CE2");
+    const tropHautes = etapesDuParcours(maths).filter((e) => !aSaHauteur(e, "C3"));
+    expect(tropHautes.length).toBeGreaterThan(0);
+    const toutSaufElles = etapesDuParcours(maths).filter((e) => aSaHauteur(e, "C3"));
+    const journee = journeeDe({ classe: "CE2" }, { maintenant: JEUDI, traverses: toutSaufElles, hier: { jour: "2026-12-17", discipline: "physique-chimie" } });
+    expect(tropHautes).not.toContain(journee.decouverte?.etape);
+  });
+
+  it("l'étape du jour reste celle du jour, même traversée : elle est alors faite", () => {
+    const premiere = journeeDe({ classe: "2nde" }, { maintenant: JEUDI });
+    expect(premiere.decouverte.faite).toBe(false);
+    const hier = { jour: jourLocal(JEUDI), discipline: premiere.discipline, decouverte: premiere.decouverte.etape };
+    const apres = journeeDe({ classe: "2nde" }, { maintenant: new Date(2026, 11, 18, 16), hier, traverses: [premiere.decouverte.etape] });
+    expect(apres.decouverte.etape).toBe(premiere.decouverte.etape);
+    expect(apres.decouverte.faite).toBe(true);
+    // Le lendemain, une autre étape, à faire.
+    const lendemain = journeeDe({ classe: "2nde" }, { maintenant: VENDREDI, hier, traverses: [premiere.decouverte.etape] });
+    expect(lendemain.decouverte.etape).not.toBe(premiere.decouverte.etape);
+    expect(lendemain.decouverte.faite).toBe(false);
+    // Une étape retenue qui ne se joue plus (cachée depuis) n'est pas gardée.
+    masquerLesEtapesEnPreparation(true);
+    const cachee = ETAPES_EN_PREPARATION[0];
+    const recomposee = journeeDe({ classe: "2nde" }, { maintenant: JEUDI, hier: { ...hier, decouverte: cachee } });
+    expect(recomposee.decouverte.etape).not.toBe(cachee);
   });
 
   // LA PRÉ-VERSION V2 (20 décembre 2026, PROCHAINE-TRANCHE.md partie D) : les trois classes des garçons,
   // telles que les dit leur compte sur le serveur (Côme « 2nde », Saul « 4e », Lélio « CM2 »). Quarante
   // jours de découvertes, chacune traversée : jamais une étape cachée (le contenu de première). Une étape
   // du primaire ou du collège que seul un parcours de première cite reste montrée (v1, air6… : voir
-  // ETAPES_EN_PREPARATION dans src/carte/chantiers.js) : la suite de la carte d'un CM2 peut y passer.
-  it("pré-version V2 : 2nde et 4e lisent un parcours montré ; CM2, la suite de la carte ; jamais la première", () => {
+  // ETAPES_EN_PREPARATION dans src/carte/chantiers.js). Depuis la séance commune (20/12), le primaire
+  // (Lélio passe en CE2) lit les parcours de 6e.
+  it("pré-version V2 : 2nde et 4e lisent leur parcours, CM2 et CE2 ceux de 6e ; jamais la première", () => {
     masquerLesEtapesEnPreparation(true);
-    const attendu = { "2nde": ["2de/maths", "2de/physique-chimie"], "4e": ["4e/maths", "4e/physique-chimie"], CM2: [] };
+    const sixieme = ["6e/maths", "6e/physique-chimie"];
+    const attendu = { "2nde": ["2de/maths", "2de/physique-chimie"], "4e": ["4e/maths", "4e/physique-chimie"], CM2: sixieme, CE2: sixieme };
     for (const [classe, parcours] of Object.entries(attendu)) {
       const siens = parcoursDeLaClasse(classe);
       expect(siens.map((p) => p.classe + "/" + p.champ)).toEqual(parcours);
@@ -120,11 +176,34 @@ describe("l'entraînement", () => {
     const comptes = Object.fromEntries(COMPETENCES_DE_LA_SEANCE.map((id) => [id, { justes: 9, sur: 10 }]));
     comptes["vec-milieu"] = { justes: 3, sur: 10 };
     expect(competenceLaPlusFragile(comptes)).toEqual({ competence: "vec-milieu", nom: expect.any(String) });
-    expect(journeeDe({ classe: "2nde" }, { maintenant: JEUDI, comptes }).entrainement).toMatchObject({ sorte: "seance", competence: "vec-milieu" });
+    expect(journeeDe({ classe: "2nde" }, { maintenant: JEUDI, comptes }).entrainement).toMatchObject({ sorte: "seance", programme: "vecteurs", nomDuProgramme: "les vecteurs", competence: "vec-milieu", faite: false });
+    expect(competenceLaPlusFragile({}, VECTEURS).competence).toBe("vec-coordonnees");
   });
 
-  it("avant la 2nde, où la séance ne s'ouvre pas, l'entraînement est la porte « S'entraîner »", () => {
-    expect(journeeDe({ classe: "4e" }, { maintenant: JEUDI }).entrainement).toEqual({ sorte: "chapitres" });
+  it("en 4e (Saul) : le calcul de 4e, en commençant par la valeur d'une puissance ; fait par une séance de 4e", () => {
+    const journee = (faits) => journeeDe({ classe: "4e" }, { maintenant: JEUDI, faits });
+    expect(journee([]).entrainement).toMatchObject({ sorte: "seance", programme: "quatrieme", nomDuProgramme: "le calcul de 4e", competence: "pui-valeur", faite: false });
+    const seance = (sur) => ({ fait: SEANCE_FINIE, sur, quand: new Date(2026, 11, 18, 9).toISOString() });
+    expect(journee([seance("vecteurs:10/10")]).entrainement.faite).toBe(false);
+    expect(journee([seance("quatrieme:6/10")]).entrainement.faite).toBe(true);
+  });
+
+  it("en CE2 (Lélio) : le calcul du CE2, en commençant par les tables", () => {
+    expect(journeeDe({ classe: "CE2" }, { maintenant: JEUDI }).entrainement).toMatchObject({ sorte: "seance", programme: "ce2", nomDuProgramme: "le calcul du CE2", competence: "ce2-table", faite: false });
+  });
+
+  it("une classe sans programme n'a pas d'entraînement : la séance se fait sans lui", () => {
+    for (const classe of ["CP", "CM2", "6e", "5e"]) expect(journeeDe({ classe }, { maintenant: JEUDI }).entrainement, classe).toBeNull();
+  });
+
+  it("est fait quand une séance de son programme est allée jusqu'au bilan aujourd'hui", () => {
+    const seance = (quand, sur = "vecteurs:7/10") => ({ fait: SEANCE_FINIE, sur, quand: quand.toISOString() });
+    const faite = (faits) => journeeDe({ classe: "2nde" }, { maintenant: JEUDI, faits }).entrainement.faite;
+    expect(SEANCE_FINIE).toBe("seance-finie");
+    expect(faite([])).toBe(false);
+    expect(faite([seance(new Date(2026, 11, 18, 8))])).toBe(true);
+    expect(faite([seance(new Date(2026, 11, 17, 20))])).toBe(false);
+    expect(faite([seance(new Date(2026, 11, 18, 8), "quatrieme:10/10")])).toBe(false);
   });
 });
 
@@ -144,9 +223,83 @@ describe("les révisions et le devoir", () => {
     expect(sansRien.entrainement).not.toBeNull();
   });
 
+  it("la révision est faite quand une carte a été revue aujourd'hui et qu'il n'en reste plus de due", () => {
+    const revue = (carte, quand) => ({ fait: "carte-revisee", sur: carte, resultat: "su", quand: quand.toISOString() });
+    // boite1 gagnée il y a longtemps, revue ce matin : elle n'est plus due.
+    const faits = [traversee("boite1"), revue("boite1", new Date(2026, 11, 18, 8))];
+    const journee = journeeDe({ classe: "2nde" }, { maintenant: JEUDI, traverses: ["boite1"], faits });
+    expect(journee.revisions).toEqual([]);
+    expect(journee.revisionFaite).toBe(true);
+    // Rien de dû et rien de revu : pas « faite », il n'y avait rien.
+    expect(journeeDe({ classe: "2nde" }, { maintenant: JEUDI }).revisionFaite).toBe(false);
+  });
+
+  it("après une remise à zéro dans la journée, ni la révision ni la séance d'avant ne comptent pour « faites »", () => {
+    const ce_matin = (h) => new Date(2026, 11, 18, h).toISOString();
+    const avant = [
+      traversee("boite1"),
+      { fait: "carte-revisee", sur: "boite1", resultat: "su", quand: ce_matin(8) },
+      { fait: SEANCE_FINIE, sur: "vecteurs:9/10", quand: ce_matin(8) },
+    ];
+    const efface = { fait: "parcours-efface", sur: null, quand: ce_matin(9) };
+    const avantLEffacement = journeeDe({ classe: "2nde" }, { maintenant: JEUDI, traverses: ["boite1"], faits: avant });
+    expect(avantLEffacement.revisionFaite && avantLEffacement.entrainement.faite).toBe(true);
+    const apres = journeeDe({ classe: "2nde" }, { maintenant: JEUDI, traverses: [], faits: [...avant, efface] });
+    expect(apres.revisionFaite).toBe(false);
+    expect(apres.entrainement.faite).toBe(false);
+  });
+
   it("le devoir passe tel quel ; pour ce premier pas, il vaut null", () => {
     expect(journeeDe({ classe: "2nde" }, { maintenant: JEUDI }).devoir).toBeNull();
     const devoir = { titre: "Les vecteurs", series: 1 };
     expect(journeeDe({ classe: "2nde" }, { maintenant: JEUDI, devoir }).devoir).toBe(devoir);
+  });
+});
+
+// L'ÉCRAN « TA SÉANCE » (la séance commune, 20 décembre 2026) : trois étapes numérotées, la suivante en
+// avant ; « L'océan est à toi » quand il ne reste rien à faire.
+describe("les trois étapes de la séance", () => {
+  const journee = (champs) => ({ decouverte: null, entrainement: null, revisions: [], revisionFaite: false, ...champs });
+  const decouverte = (faite) => ({ etape: "racine5", faite });
+  const entrainement = (faite) => ({ sorte: "seance", programme: "vecteurs", faite });
+
+  it("dans l'ordre : découvrir, s'entraîner, revoir ; la première à faire est la prochaine", () => {
+    const s = etapesDeLaSeance(journee({ decouverte: decouverte(false), entrainement: entrainement(false), revisions: ["boite1"] }));
+    expect(s.etapes.map((e) => e.cle)).toEqual(["decouvrir", "entrainer", "revoir"]);
+    expect(s.etapes.map((e) => e.etat)).toEqual(["a-faire", "a-faire", "a-faire"]);
+    expect(s.prochaine).toBe("decouvrir");
+    expect(s.finie).toBe(false);
+  });
+
+  it("une étape faite passe la main à la suivante, même dans le désordre", () => {
+    const s = etapesDeLaSeance(journee({ decouverte: decouverte(false), entrainement: entrainement(true), revisions: ["boite1"] }));
+    expect(s.etapes.map((e) => e.etat)).toEqual(["a-faire", "faite", "a-faire"]);
+    expect(s.prochaine).toBe("decouvrir");
+    const t = etapesDeLaSeance(journee({ decouverte: decouverte(true), entrainement: entrainement(true), revisions: ["boite1"] }));
+    expect(t.prochaine).toBe("revoir");
+  });
+
+  it("une étape sans rien à proposer ne compte pas : « rien »", () => {
+    const s = etapesDeLaSeance(journee({ decouverte: decouverte(false) }));
+    expect(s.etapes.map((e) => e.etat)).toEqual(["a-faire", "rien", "rien"]);
+    const revue = etapesDeLaSeance(journee({ decouverte: decouverte(true), revisionFaite: true }));
+    expect(revue.etapes.map((e) => e.etat)).toEqual(["faite", "rien", "faite"]);
+  });
+
+  it("tout fait, ou rien de prévu : la séance est finie, l'océan est à lui", () => {
+    const toutFait = etapesDeLaSeance(journee({ decouverte: decouverte(true), entrainement: entrainement(true), revisionFaite: true }));
+    expect(toutFait).toMatchObject({ prochaine: null, finie: true });
+    const rienDePrevu = etapesDeLaSeance(journee({}));
+    expect(rienDePrevu).toMatchObject({ prochaine: null, finie: true });
+    expect(rienDePrevu.etapes.every((e) => e.etat === "rien")).toBe(true);
+  });
+
+  it("pareil pour les trois garçons : la même forme, quelle que soit la classe", () => {
+    for (const classe of ["2nde", "4e", "CE2"]) {
+      const s = etapesDeLaSeance(journeeDe({ classe }, { maintenant: JEUDI }));
+      expect(s.etapes.map((e) => e.cle), classe).toEqual(["decouvrir", "entrainer", "revoir"]);
+      expect(s.etapes[0].etat, classe).toBe("a-faire");
+      expect(s.prochaine, classe).toBe("decouvrir");
+    }
   });
 });

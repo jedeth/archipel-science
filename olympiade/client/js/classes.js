@@ -10,8 +10,12 @@
 //
 // Pur, sans dépendance : le serveur et l'outil des comptes l'importent aussi.
 
-/** Les classes, de la plus jeune à la plus avancée. */
-export const CLASSES = ['CM1', 'CM2', '6e', '5e', '4e', '3e', '2nde', '1re', 'Tle'];
+/**
+ * Les classes, de la plus jeune à la plus avancée. Le CP, le CE1 et le CE2 sont entrés le
+ * 20/12/2026 (la séance commune) : Lélio est en CE2, et l'appli commençait au CM1. On ajoute,
+ * on ne renomme jamais : une classe est écrite telle quelle dans comptes.json.
+ */
+export const CLASSES = ['CP', 'CE1', 'CE2', 'CM1', 'CM2', '6e', '5e', '4e', '3e', '2nde', '1re', 'Tle'];
 
 /**
  * Vrai si un modèle est accessible à une classe.

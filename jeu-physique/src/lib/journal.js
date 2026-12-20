@@ -78,6 +78,11 @@ import {
 // l'Olympiade finie. « sur » porte le domaine et le score : « vecteurs:7/10 ».
 export const SERIE_OLYMPIADE = "serie-olympiade";
 
+// Une autre, depuis la séance commune (20 décembre 2026) : « Ma séance » allée jusqu'au bilan. « sur »
+// porte le programme et le compte, comme une série : « vecteurs:7/10 ». L'écran « Ta séance » s'en sert
+// pour dire que l'entraînement du jour est fait (src/seance/aujourdhui.js).
+export const SEANCE_FINIE = "seance-finie";
+
 export {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
   CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION,
@@ -305,6 +310,15 @@ export function faitsDUneTraversee(faits, etape, contexte) {
  */
 export function faitsDUneSerie(faits, domaine, justes, total, contexte) {
   return [nouveauFait(SERIE_OLYMPIADE, `${domaine}:${justes}/${total}`, contexte)];
+}
+
+/**
+ * Le joueur a fini « Ma séance » : elle est allée jusqu'au bilan (la séance commune, 20 décembre 2026).
+ * Reçoit : le journal, la clé du programme (« vecteurs »), les justes, le total, le contexte.
+ * Renvoie : un fait, toujours : deux séances le même jour sont deux faits.
+ */
+export function faitsDUneSeance(faits, programme, justes, total, contexte) {
+  return [nouveauFait(SEANCE_FINIE, `${programme}:${justes}/${total}`, contexte)];
 }
 
 /**

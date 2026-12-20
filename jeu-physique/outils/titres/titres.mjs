@@ -25,8 +25,7 @@ import { parse } from "yaml";
 import { EPISODE, LIGNES } from "../../src/carte/episodes.js";
 import { titresDuJeu, texteDesTitres, seanceDuJeu } from "../../src/lib/titres.js";
 // La séance (tranche E4) : ses compétences, leurs gabarits, les façons de répondre admises.
-import { COMPETENCES_DE_LA_SEANCE } from "../../src/seance/seance.js";
-import { GABARIT_VECTEUR } from "../../src/olympiade/vecteurs.js";
+import { TOUTES_LES_COMPETENCES, GABARIT_DE_LA_SEANCE, programmeDuGabarit } from "../../src/seance/programmes.js";
 import { faconsAdmises } from "../../src/seance/modes.js";
 // La révision (tranche A3) : les cartes de l'océan, pour dire quelles étapes se révisent.
 import { CARTES as CARTES_DE_L_OCEAN } from "../../src/ocean/cartes.js";
@@ -43,7 +42,7 @@ function cartesDeLaPlanche(nom) {
 }
 
 const cartes = PLANCHES.flatMap(cartesDeLaPlanche);
-const seance = seanceDuJeu(COMPETENCES_DE_LA_SEANCE, GABARIT_VECTEUR, faconsAdmises);
+const seance = seanceDuJeu(TOUTES_LES_COMPETENCES, GABARIT_DE_LA_SEANCE, faconsAdmises, programmeDuGabarit);
 const titres = titresDuJeu(EPISODE, cartes, seance, CARTES_DE_L_OCEAN, ETAPES_DES_PARENTHESES, LIGNES);
 const FICHIER = fileURLToPath(new URL("../../../commun/titres-du-jeu.js", import.meta.url));
 

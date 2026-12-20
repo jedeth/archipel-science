@@ -19,6 +19,10 @@
     - Après la correction (lectureSeule), les cases restent affichées et le pavé s'en va : le
       verdict et le bouton « Suivant » de l'écran prennent sa place.
 
+  L'ÉCRITURE « ax + b » (la séance commune, 20 décembre 2026) : un couple dont l'attendu porte
+  ecriture = "affine" (réduire, développer, en 4e) se montre « ☐ x + ☐ » au lieu de « ( ☐ ; ☐ ) ».
+  Les deux cases restent x et y : la correction ne change pas.
+
   Ce qu'il ne fait pas : corriger. L'écran le fait, avec jugerDesChamps (../olympiade/gabarits.js),
   sur le LaTeX des cases qu'il reçoit par bind:x, bind:y, bind:n.
 -->
@@ -42,10 +46,11 @@
       avertissement un message à montrer juste sous les cases (« Une case est restée vide. »),
                    ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
                    pavé est souvent le bas de l'écran ;
-      touches      le jeu de touches (le seul, pour l'instant : « nombres exacts »).
+      touches      le jeu de touches : PAVE_NOMBRES_EXACTS, ou PAVE_CHIFFRES pour le CE2 (touches.js) ;
+      ecriture     « affine » pour montrer un couple « ☐ x + ☐ » ; rien sinon.
   */
   let {
-    sorte, x = $bindable(""), y = $bindable(""), n = $bindable(""),
+    sorte, ecriture = null, x = $bindable(""), y = $bindable(""), n = $bindable(""),
     lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null,
     touches = PAVE_NOMBRES_EXACTS,
   } = $props();
@@ -122,7 +127,19 @@
     <button type="button" class="bouton-secondaire" onclick={() => location.reload()}>Recharger la page</button>
   {:else}
     <div class="cases">
-      {#if sorte === "couple"}
+      {#if sorte === "couple" && ecriture === "affine"}
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="Le nombre devant x" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+        <span class="signe">x +</span>
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="Le nombre seul" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+      {:else if sorte === "couple"}
         <span class="signe">(</span>
         <span class="case">
           {#if etat === "pret"}
@@ -150,7 +167,7 @@
     {#if !lectureSeule}
       <!-- Seulement avec une souris : sur un téléphone, « ton clavier » ferait chercher celui du
            téléphone, qui reste fermé. Les touches suffisent. -->
-      <p class="aide-souris">Les touches, ou ton clavier : / fait une fraction, sqrt une racine, ^ une puissance.</p>
+      <p class="aide-souris">{touches === PAVE_NOMBRES_EXACTS ? "Les touches, ou ton clavier : / fait une fraction, sqrt une racine, ^ une puissance." : "Les touches, ou les chiffres de ton clavier."}</p>
       <Pave {touches} {peutValider} {occupe} onaction={agir} />
     {/if}
   {/if}
@@ -160,7 +177,7 @@
   .saisie { display: grid; gap: 10px; }
   .cases { display: flex; align-items: center; gap: 6px; font-size: 22px; }
   .case { flex: 1; min-width: 0; }
-  .signe { color: var(--encre); }
+  .signe { color: var(--encre); white-space: nowrap; }
   /* La case en attendant MathLive : la même taille que la vraie. */
   .attente { display: block; box-sizing: border-box; min-height: 48px; border: 2px solid var(--trait); border-radius: 10px; background: var(--carte); }
   .aide-souris { display: none; margin: 0; color: var(--encre-douce); font-size: 13px; }

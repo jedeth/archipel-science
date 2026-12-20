@@ -7,7 +7,8 @@
     2. les refus : une case vide, une lettre, et tout ce qui n'est pas sur nos touches ;
     3. toute écriture rendue passe la garde d'E2 (estUneEcritureDeNombre) : elle pourra être
        envoyée à Giac ;
-    4. les neuf exercices de « Ma séance », et les exercices tapés des fonctions de l'Olympiade,
+    4. les exercices de « Ma séance » (tous programmes, depuis la séance commune du 20/12), et les
+       exercices tapés des fonctions de l'Olympiade,
        cent tirages chacun : chaque réponse attendue, et chaque erreur nommée, écrite en LaTeX
        comme MathLive l'écrirait, se traduit en une écriture de même valeur. Sans cela, une
        bonne réponse pourrait être jugée fausse.
@@ -19,7 +20,7 @@
 import { describe, it, expect } from "vitest";
 import { latexVersGiac } from "./latex-vers-giac.js";
 import { estUneEcritureDeNombre, fabriquerItem } from "../olympiade/gabarits.js";
-import { GABARITS_DE_LA_SEANCE } from "../seance/seance.js";
+import { GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES } from "../seance/programmes.js";
 import { GABARITS_FONCTIONS } from "../olympiade/fonctions.js";
 
 /*
@@ -234,8 +235,10 @@ function centTirages(gabarit) {
   expect(essais).toBeGreaterThanOrEqual(200);
 }
 
-describe("les neuf exercices de « Ma séance », cent tirages chacun", () => {
-  for (const gabarit of GABARITS_DE_LA_SEANCE) {
+// Depuis la séance commune (20 décembre 2026) : les exercices de tous les programmes (les vecteurs, le
+// calcul de 4e…), pas seulement les neuf de vecteurs.
+describe("les exercices de « Ma séance », tous programmes, cent tirages chacun", () => {
+  for (const gabarit of TOUTES_LES_COMPETENCES.map((id) => GABARIT_DE_LA_SEANCE[id])) {
     it(`${gabarit.id} : chaque réponse attendue, et chaque erreur nommée, se traduit en une valeur égale`, () => centTirages(gabarit));
   }
 });
