@@ -105,7 +105,9 @@ manifeste ni au serveur. Ce que le banc a vu, dans un vrai Chrome, avec un vrai 
 - **`jouer_hors_ligne.py`, l'étape D2 réécrite** : « Ce n'est pas mon appareil » détache, mais la copie
   et le service worker restent ; un appareil non rattaché reçoit la copie. Jusque-là, elle vérifiait
   l'inverse.
-- **Les autres bancs** : `pre-version.py` 72/72, `installer.py` 22/22, et la suite (BANCS).
+- **Les autres bancs, sur le jeu compilé de la branche** : `pre-version.py` 72/72, `installer.py` 22/22,
+  `jouer_hors_ligne.py` 57/57 (avec D2 réécrite), `revision_hors_ligne.py` 23/23, `mon-album.py` tout
+  vrai, `serveur_intermittent.py` 15/15.
 - **`npm test` à la racine, vert** : 58, 840, 4 470 (159 fichiers). `doitGarder` a ses essais neufs :
   l'APK (« / »), `vite preview`, `/jeu-physique` sans barre.
 
