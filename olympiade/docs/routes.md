@@ -11,7 +11,8 @@
 ## Le principe
 
 Le point d'entrée est **https://algebre.etabl-ia.fr**. Seuls sont publics la page de connexion,
-sa feuille de style, les deux appels de connexion et celui de déconnexion. **Tout le reste est
+sa feuille de style, les deux appels de connexion et celui de déconnexion (et, depuis le 20/12/2026,
+le manifeste d'installation du jeu et ses icônes). **Tout le reste est
 derrière la garde** : sans session, une page renvoie vers `/connexion` et un appel d'API répond 401.
 La session dure une heure sans activité et glisse à chaque visite.
 
@@ -43,6 +44,8 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 |---|---|---|---|
 | `/connexion` | GET | public | la page de connexion |
 | `/style.css` | GET | public | la feuille de style (la page de connexion en a besoin) |
+| `/jeu-physique/manifest.webmanifest` | GET | public | le manifeste d'installation du jeu (20/12/2026, route A, H2) : le navigateur le demande sans cookie. Seulement si un jeu est installé (`dossierJeu`) ; sinon, la garde |
+| `/jeu-physique/icones/*` | GET | public | les icônes nommées par le manifeste (même tranche), sans page d'index ; tout autre fichier du jeu reste derrière la garde |
 | `/api/connexion` | POST | public | mot de passe ; répond le rôle, ou demande un code si l'appareil est inconnu. Limite d'essais (429) |
 | `/api/connexion/second-facteur` | POST | pré-session | le code d'appareil (élève) ou le code TOTP (parent). Limite d'essais (429) |
 | `/api/deconnexion` | POST | public | ferme la session, renvoie `/connexion` |
@@ -65,6 +68,7 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/api/parent/journal/:eleve` | GET | parent | le journal du jeu d'un enfant, résumé |
 | `/api/parent/devoirs/:eleve` | GET, POST | parent | les devoirs d'un enfant |
 | `/api/parent/devoirs/:eleve/:id` | PUT, DELETE | parent | un devoir |
+| `/api/parent/remettre-a-neuf/:eleve` | POST | parent | « Repartir de zéro » (20/12/2026) : la vraie remise à neuf d'un enfant, la même que la commande `remettre-a-neuf` (`ecrireLaRemiseANeuf`, `outils/compte.js`). Le corps porte `confirmation`, le nom de l'enfant retapé (400 sinon) ; 409 si son journal est plein, sans rien écrire |
 | `/api/parent/reinitialiser/:eleve` | POST | parent | remet une compétence à zéro |
 | `/api/parent/en-tete/:eleve` | POST | parent | règle l'en-tête des cartes du jeu (`enTeteDesCartes` dans la progression : classe, cycle, les-deux, rien ; 409 avant la première partie) |
 | `/api/parent/en-preparation/:eleve` | POST | parent | montre ou cache à un enfant les étapes du jeu en préparation (`montrerEnPreparation: true` dans la progression, retiré à false ; 409 avant la première partie) |

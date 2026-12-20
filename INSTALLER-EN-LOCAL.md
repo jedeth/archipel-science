@@ -169,20 +169,40 @@ puis le code. D'autres commandes : `node outils\compte.js lister`, `node outils\
 remettre-a-neuf test` (le compte repart de zéro), `node outils\compte.js creer parent-pc parent`
 (un parent, pour la page du parent).
 
-## 7. Le hors-ligne et la tranche H2
+## 7. Le hors-ligne et l'installation (H1, H2, H3)
 
-La route A est fusionnée dans `main` depuis le 16/12 (PR #66), mais elle n'est pas encore en
-ligne. Elle comprend H1, la copie pour jouer sans réseau, et H3 : jouer sans réseau, et tout part
-au retour. `npm run build` fabrique la copie hors ligne (`dist/sw.js`). Le 16/12, après la fusion
-de `premiere-et-metiers`, le build passait sur le serveur et la copie comptait 256 fichiers.
-
-**H2 se fera depuis le PC**, sur une branche, comme les autres tranches. H2, c'est le manifeste,
-les icônes et l'installation sur PC et sur téléphone Android. Les sources de l'icône B, choisie
-par Jérôme le 15/12, sont dans `jeu-physique/outils/icone/`. La conception est dans
+La route A est fusionnée dans `main` depuis le 16/12 (PR #66) et **en ligne depuis le 20/12**
+(`b8f6875`). Elle comprend H1, la copie pour jouer sans réseau, et H3 : jouer sans réseau, et tout
+part au retour. `npm run build` fabrique la copie hors ligne (`dist/sw.js`). La conception est dans
 `olympiade/docs/superpowers/specs/2026-12-15-route-a-jeu-hors-ligne-design.md`.
 
-Le banc qui joue sans réseau (`jeu-physique/essais/jouer_hors_ligne.py`, 57 étapes) n'a tourné
-que sous Linux, sur le serveur.
+**H2, l'installation, est faite le 20/12** (branche `pre-version-v2`, construite sur le serveur ;
+`journal/2026-12-20-pre-version-v2.md`) :
+- **l'icône B** : ses sources sont dans `jeu-physique/outils/icone/`. `tirer_les_png.py` y dessine
+  les PNG dans `jeu-physique/public/icones/` (192, 512, la découpable 192 et 512 pour Android,
+  l'apple-touch 180, et 32 pour l'onglet). On ne le relance que si l'icône change ;
+- **le manifeste** : `jeu-physique/public/manifest.webmanifest`. Il donne le nom « Archipel
+  science », le nom court « Archipel », `start_url` et `scope` à `/` (l'appli entière), `standalone`
+  et la couleur du fond. `src/hors-ligne/manifeste.test.js` le relit avec les icônes ;
+- **l'appli le sert sans connexion** (`/jeu-physique/manifest.webmanifest`,
+  `/jeu-physique/icones/…`). Le navigateur le demande sans cookie ; le reste du jeu reste gardé ;
+- **le bouton « Installer le jeu sur cet appareil »**, dans « Le monde », sur un appareil rattaché
+  dont la copie est prête. Android et PC seulement : Safari ne propose pas d'installer par un
+  bouton. Une fois installé, le jeu demande au navigateur de garder sa copie
+  (`navigator.storage.persist`) ;
+- le manifeste et les icônes entrent dans la copie hors ligne d'eux-mêmes : `fabriquer.mjs` y met
+  tout `dist/`. Il y avait 268 fichiers, il y en a 277.
+
+Les bancs (Linux, sur le serveur) :
+- `jeu-physique/essais/jouer_hors_ligne.py` joue sans réseau ;
+- `installer.py` (H2) essaie l'installation ;
+- `pre-version.py` joue le chemin d'un enfant, de bout en bout.
+
+Ils lancent le vrai serveur de l'appli sur des données jetables (`essais/serveur_hors_ligne.mjs`).
+L'installation se voit sur deux photos de `essais/captures/` : `installer-bouton.png` et
+`installer-ecran-d-accueil.png`.
+
+**Pour mettre la pré-version en service** : `MISE-EN-SERVICE.md`.
 
 ## 8. Les essais du navigateur (`jeu-physique/essais`)
 
@@ -251,7 +271,7 @@ Blender en WebP (`AGENT-BLENDER.md`) ; pour U0, il suffit qu'il réponde à `ffm
   `test:commun` et les fins de ligne de `commun/titres-du-jeu.js` sont prévus pour Windows, mais
   n'y ont jamais été essayés ;
 - l'appli lancée par `node serveur.js`, et `outils/compte.js` (le mot de passe sans écho) ;
-- le banc hors ligne, le banc du testeur et son lanceur (§ 7 et § 9) ;
+- les bancs hors ligne (`jouer_hors_ligne.py`, `installer.py`, `pre-version.py`), le banc du testeur et son lanceur (§ 7 et § 9) ;
 - les boucles animées du kit Blender. Jérôme a rendu les images fixes sur son PC, à la main ; Claude Code n'y a jamais lancé Blender.
 
 Si un essai échoue sur le PC et pas sur GitHub, c'est d'abord une question de Windows : on le
