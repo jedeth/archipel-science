@@ -1,0 +1,103 @@
+<!doctype html>
+<!--
+  L'ÎLE DU RESSORT : L'EXPLORATEUR (le cadeau de Noël, 21/12/2026, CADEAU-ILE-3D.md)
+  Une page autonome, hors du jeu : elle charge ile_ressort.glb (fabriqué par ../rendre.ps1) et
+  laisse marcher dedans, à la première personne. Elle s'ouvre par un petit serveur local
+  (../promenade.ps1) : une page ouverte en file:// ne peut pas charger le GLB.
+  Three.js 0.187 (la version du jeu) vient de jsdelivr : il faut le réseau la première fois.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>L'île du Ressort</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root {
+      --creme: #fdf8ee;
+      --encre: #3a3f47;
+      --violet: #8a5cd6;
+      --ciel: #dcefff;
+    }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--ciel); }
+    body { font-family: system-ui, "Segoe UI", Roboto, sans-serif; color: var(--encre); }
+    canvas { display: block; }
+
+    /* Le voile du début (et de la pause) : on clique pour entrer dans l'île. */
+    #voile {
+      position: fixed; inset: 0; display: grid; place-items: center;
+      background: rgba(30, 50, 70, 0.28); cursor: pointer; padding: 16px;
+    }
+    #voile.cache { display: none; }
+    .carte {
+      background: var(--creme); border: 3px solid var(--encre); border-radius: 18px;
+      padding: 24px 32px; max-width: 460px; text-align: center;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.18);
+    }
+    .carte h1 { margin: 0 0 6px; font-size: 28px; }
+    .carte .sous { margin: 0 0 18px; opacity: 0.75; }
+    .carte .entrer { margin: 0; font-weight: 600; color: var(--violet); font-size: 18px; }
+    .carte .touches { margin: 14px 0 0; font-size: 14px; line-height: 1.6; opacity: 0.8; }
+    kbd {
+      display: inline-block; min-width: 1.4em; padding: 0 5px; border: 1.5px solid var(--encre);
+      border-bottom-width: 3px; border-radius: 5px; font: 600 13px system-ui, sans-serif;
+      background: #fff;
+    }
+
+    /* Le bandeau d'aide, discret, qui s'efface après quelques secondes. */
+    #aide {
+      position: fixed; top: 16px; left: 50%; transform: translateX(-50%);
+      background: rgba(253, 248, 238, 0.9); border-radius: 999px; padding: 8px 18px;
+      font-size: 14px; white-space: nowrap; transition: opacity 1.2s; opacity: 0;
+      pointer-events: none; max-width: calc(100vw - 32px); overflow: hidden; text-overflow: ellipsis;
+    }
+    #aide.visible { opacity: 1; }
+
+    /* Le nom de la station la plus proche, en bas de l'écran. */
+    #station {
+      position: fixed; bottom: 22px; left: 50%; transform: translate(-50%, 12px);
+      background: var(--creme); border: 2.5px solid var(--encre); border-radius: 14px;
+      padding: 10px 20px; text-align: center; opacity: 0; transition: opacity 0.5s, transform 0.5s;
+      pointer-events: none; max-width: calc(100vw - 32px);
+    }
+    #station.visible { opacity: 1; transform: translate(-50%, 0); }
+    #station .titre { font-weight: 700; font-size: 18px; }
+    #station .numero { color: var(--violet); }
+    #station .evoque { font-size: 14px; margin-top: 2px; }
+    #station .niveau { font-size: 12px; margin-top: 4px; opacity: 0.65; text-transform: uppercase; letter-spacing: 0.06em; }
+
+    /* Le petit point au centre, quand on regarde à la souris. */
+    #mire {
+      position: fixed; left: 50%; top: 50%; width: 6px; height: 6px; margin: -3px 0 0 -3px;
+      border-radius: 50%; background: rgba(255, 255, 255, 0.85); box-shadow: 0 0 0 1.5px rgba(0, 0, 0, 0.35);
+      display: none; pointer-events: none;
+    }
+    #mire.visible { display: block; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="voile">
+    <div class="carte">
+      <h1>L'île du Ressort</h1>
+      <p class="sous">Dix stations, de la plage au sommet.</p>
+      <p class="entrer" id="message">L'île arrive…</p>
+      <p class="touches">
+        <kbd>Z</kbd><kbd>Q</kbd><kbd>S</kbd><kbd>D</kbd> ou les flèches pour marcher · la souris pour regarder<br>
+        <kbd>Maj</kbd> courir · <kbd>Espace</kbd> sauter · <kbd>R</kbd> revenir au ponton · <kbd>Échap</kbd> sortir
+      </p>
+    </div>
+  </div>
+  <div id="aide">ZQSD pour marcher · souris pour regarder · Maj pour courir · Échap pour sortir</div>
+  <div id="station"><div class="titre"></div><div class="evoque"></div><div class="niveau"></div></div>
+  <div id="mire"></div>
+  <script type="module" src="explorateur.js"></script>
+</body>
+</html>
