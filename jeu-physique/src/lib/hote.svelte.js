@@ -72,6 +72,13 @@ export const hote = {
     return lecture;
   },
 
+  // Vrai si le parent a allumé pour cet enfant la lecture des consignes à voix haute (V2-J,
+  // 21 décembre 2026) : le 🔊 de BoutonLire.svelte. Lu dans la lecture, donc gardé dans le carnet
+  // et valable sans réseau. Faux sans hôte (le jeu ouvert seul, l'APK) : le réglage est par enfant.
+  get lectureAVoixHaute() {
+    return lecture?.lectureAVoixHaute === true;
+  },
+
   // Demande à l'hôte où en est le joueur. Ne casse jamais : sans réseau, la lecture
   // gardée reste ; si personne n'est connecté, il n'y a plus de lecture.
   // À appeler chaque fois que la carte s'affiche, et quand le joueur revient sur la page.

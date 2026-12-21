@@ -35,6 +35,8 @@
   import { demanderAGiac } from "../lib/giac.js";
   import { adresseDeRetour } from "../lib/retour.js";
   import Formule from "../composants/Formule.svelte";
+  import BoutonLire from "../composants/BoutonLire.svelte";
+  import { texteALire } from "../lib/voix.js";
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
   import SaisieMath from "../clavier/SaisieMath.svelte";
@@ -135,6 +137,16 @@
   function morceaux(enonce) {
     return enonce.split("$").map((m, i) => ({ latex: i % 2 === 1, texte: m })).filter((m) => m.texte !== "");
   }
+
+  // La ligne qui dit quoi faire, pour les tuiles et la chasse (rien pour les cases).
+  function consigneDe(item) {
+    if (item.facon === "tuiles") return "Touche les nombres de la réponse, dans l'ordre.";
+    if (item.facon === "chasse") return "Un seul de ces calculs est juste. Lequel ?";
+    return null;
+  }
+
+  // Ce que lit le 🔊 (V2-J, 21/12/2026) : l'énoncé, les formules en mots, puis la ligne qui dit quoi faire.
+  let aLire = $derived(item ? [texteALire(item.enonce), consigneDe(item)].filter(Boolean).join(" ") : "");
 
   let peutValider = $derived.by(() => {
     if (!item || verdict !== null || occupe) return false;
@@ -253,13 +265,15 @@
   {:else}
     <section class="exercice" aria-live="polite">
       <p class="gabarit">{item.nom}</p>
-      <p class="enonce">
-        {#each morceaux(item.enonce) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}
-      </p>
-      {#if item.facon === "tuiles"}
-        <p class="consigne">Touche les nombres de la réponse, dans l'ordre.</p>
-      {:else if item.facon === "chasse"}
-        <p class="consigne">Un seul de ces calculs est juste. Lequel ?</p>
+      <!-- L'énoncé, et à sa droite le 🔊 quand le parent a allumé la lecture à voix haute (V2-J). -->
+      <div class="tete-enonce">
+        <p class="enonce">
+          {#each morceaux(item.enonce) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}
+        </p>
+        <BoutonLire texte={aLire} />
+      </div>
+      {#if consigneDe(item)}
+        <p class="consigne">{consigneDe(item)}</p>
       {/if}
       <div class="corps" class:sans-figure={!item.figure}>
         {#if item.figure}<div class="figure"><MiniRepere figure={item.figure} /></div>{/if}
@@ -311,7 +325,8 @@
   .attente { margin: 24px 16px; color: var(--encre-douce); }
   .exercice, .bilan { max-width: 900px; width: 100%; margin: 0 auto; padding: 14px 16px 28px; box-sizing: border-box; display: grid; gap: 10px; }
   .gabarit { margin: 0; font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--action); }
-  .enonce { margin: 0; font-size: 17px; line-height: 1.5; }
+  .tete-enonce { display: flex; align-items: flex-start; gap: 10px; }
+  .enonce { flex: 1; min-width: 0; margin: 0; font-size: 17px; line-height: 1.5; }
   .consigne { margin: 0; font-size: 15px; font-weight: 600; color: var(--encre-douce); }
   .corps { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
   /* Deux colonnes (la figure, la réponse) quand l'EXERCICE a la place, pas la fenêtre : sur un

@@ -818,6 +818,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       const remiseANeuf = neuveDepuis(p); // lue avant que p soit remplacé ; '' s'il n'y en a pas eu
       const enTete = p.enTeteDesCartes;   // lu avant que p soit remplacé
       const enPreparation = p.montrerEnPreparation;   // de même (17/12/2026)
+      const aVoixHaute = p.lectureAVoixHaute;         // de même (21/12/2026)
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
@@ -827,6 +828,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       if (typeof enTete === 'string') p.enTeteDesCartes = enTete;
       // De même, le réglage « montrer les étapes en préparation » (17/12/2026).
       if (enPreparation === true) p.montrerEnPreparation = true;
+      // De même, le réglage « lire les consignes à voix haute » (21/12/2026).
+      if (aVoixHaute === true) p.lectureAVoixHaute = true;
       // La date d'une remise à neuf (outils/compte.js) suit la progression : sans
       // elle, un appareil resté sur une copie d'avant ramènerait ses anciennes
       // étapes dorées. Un compte qui n'en a pas n'en reçoit pas.
@@ -901,6 +904,30 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     p.modifieLe = date;
     ecrireAtomique(chemin, JSON.stringify(p, null, 2));
     res.json({ ok: true, montrerEnPreparation: valeur, modifieLe: date });
+  });
+
+  /**
+   * La lecture à voix haute (21/12/2026, V2-J, PROCHAINE-TRANCHE.md) : le jeu montre un 🔊 sur
+   * les consignes à un enfant dont le parent l'a demandé (Lélio, qui lit encore lentement). Même
+   * chemin que les étapes en préparation : rangé dans la progression, clé `lectureAVoixHaute` (un
+   * booléen ; faux, la clé disparaît), daté pour que l'appareil de l'enfant reprenne la version du
+   * serveur, gardé par « tout réinitialiser ». 409 avant la première partie.
+   */
+  app.post('/api/parent/lecture-a-voix-haute/:eleve', (req, res) => {
+    const valeur = req.body?.lectureAVoixHaute;
+    if (typeof valeur !== 'boolean') return res.status(400).json({ erreur: 'Réglage inconnu.' });
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.status(409).json({ erreur: 'L’enfant doit d’abord avoir joué une fois.' });
+    let p;
+    try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return res.status(500).json({ erreur: 'Progression illisible.' });
+    const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : '';
+    let date = new Date().toISOString();
+    if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
+    if (valeur) p.lectureAVoixHaute = true; else delete p.lectureAVoixHaute;
+    p.modifieLe = date;
+    ecrireAtomique(chemin, JSON.stringify(p, null, 2));
+    res.json({ ok: true, lectureAVoixHaute: valeur, modifieLe: date });
   });
 
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).

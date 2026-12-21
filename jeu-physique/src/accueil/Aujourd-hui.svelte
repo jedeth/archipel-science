@@ -47,6 +47,8 @@
   import { carteDeLEtape } from "../ocean/ocean.js";
   import CarteDuJeu from "../composants/CarteDuJeu.svelte";
   import Revision from "../revision/Revision.svelte";
+  import BoutonLire from "../composants/BoutonLire.svelte";
+  import { texteALire } from "../lib/voix.js";
 
   let {
     classe = null,          // la classe de l'enfant (« 2nde », « 4e »…), ou null
@@ -151,7 +153,11 @@
           {@const d = journee.decouverte}
           <div class="etape" style:--ile={d.couleur ?? "var(--action)"} style:--nature={d.nature?.couleur ?? "var(--encre-douce)"}>
             <p class="ile">{d.nomDeLIle}</p>
-            <p class="titre">{d.titre}</p>
+            <!-- Le 🔊 de la découverte (V2-J, 21/12/2026) : l'île et le titre de l'étape, quand le parent l'a allumé. -->
+            <div class="titre-et-voix">
+              <p class="titre">{d.titre}</p>
+              <BoutonLire texte={texteALire(`Découvrir. ${d.nomDeLIle}. ${d.titre}.`)} />
+            </div>
             {#if d.nature}<p class="nature"><span aria-hidden="true">{d.nature.icone}</span> {d.nature.nom}</p>{/if}
             <button type="button" class={sorteDeBouton("decouvrir")} onclick={() => auOuvrir(d.etape)}>{d.faite ? "Y retourner" : "Commencer"}</button>
           </div>
@@ -256,6 +262,8 @@
   /* La carte de la découverte : la couleur de l'île en liseré, la nature dans sa couleur. */
   .etape { display: grid; gap: 6px; padding: 14px 14px 16px; border-left: 8px solid var(--ile); border-radius: 12px; background: color-mix(in srgb, var(--ile) 8%, var(--carte)); }
   .ile { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; font-size: 14px; color: color-mix(in srgb, var(--ile) 75%, var(--encre)); text-transform: uppercase; letter-spacing: 0.04em; }
+  .titre-et-voix { display: flex; align-items: flex-start; gap: 10px; }
+  .titre-et-voix .titre { flex: 1; min-width: 0; }
   .titre { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 26px; line-height: 1.1; }
   .nature { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 700; font-size: 13px; text-transform: uppercase; letter-spacing: 0.04em; color: color-mix(in srgb, var(--nature) 80%, var(--encre)); }
   .etape .principal { justify-self: start; margin-top: 6px; }

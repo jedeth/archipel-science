@@ -83,6 +83,10 @@ Deux pages au lieu d'une :
 
 Giac et le calcul exact ; l'origine des valeurs toujours dite ; la carte des notions comme colonne vertébrale (1 081 notions, les talons, les filières comme information) ; les parcours comme lecture des programmes ; les règles de fabrication (rien en ligne sans accord, clés jamais renommées, commentaires en français, dates par `git log`, jamais les comptes des enfants, pas de score, pas de verrou, pas de chrono visible).
 
+### 3.9 La lecture à voix haute
+
+*(Ajouté le 21/12/2026 avec le chantier V2-J : le brief de claude.ai y renvoyait.)* Pour un enfant qui lit encore lentement (Lélio, CM2), un 🔊 discret près d'une consigne la lui lit, avec la voix de l'appareil (`SpeechSynthesis`), donc hors ligne et sans rien envoyer au réseau. Le parent l'allume pour chaque enfant sur sa page ; ce n'est jamais imposé (un bouton, pas de lecture automatique). Il est posé d'abord sur l'énoncé de « Ma séance » et sur la découverte de « Ta séance » ; les cartes et les pastilles d'histoire viendront ensuite. **Fait le 21/12** (`journal/2026-12-21-lecture-a-voix-haute.md`).
+
 ## 4. Les chantiers de la V2, et leur ordre
 
 | Chantier | Contenu | Dépend de | Taille |
@@ -96,6 +100,7 @@ Giac et le calcul exact ; l'origine des valeurs toujours dite ; la carte des not
 | **V2-G Les images** | la chaîne de proposition-choix-registre-intégration ; une image par brique de lycée | l'usine (U0) | au fil de l'eau |
 | **V2-H Hors ligne** | la réconciliation du journal et des révisions au retour | A | 3 séances |
 | **V2-I La première** | P1 → P7 de `PREMIERE.md`, au nouveau moule | B | 20 séances, au fil de l'eau |
+| **V2-J La lecture à voix haute** | un 🔊 sur les consignes, réglé par enfant sur la page du parent, la voix de l'appareil hors ligne (§ 3.9) ; **fait le 21/12** | rien | 1 séance |
 
 Ordre : **A, puis B et D en parallèle, puis C, puis F, E, H**, et G, I en continu. Une séance = une tranche en branche, essais verts, testeur-élève passé, relecture de Jérôme sur les rejets seulement.
 
