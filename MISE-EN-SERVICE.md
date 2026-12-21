@@ -13,7 +13,8 @@ Les commandes se tapent **sur le serveur** (`ssh scw-zealous-molina`), telles qu
 > `course-aux-maths` (le nom), en ligne le 20/12 vers 15 h 40 ; `synchro-serveur-intermittent` (la
 > sonde du serveur), en ligne le 20/12 vers 17 h 15 ; `installable-partout` (la copie, et donc
 > l'installation, sur tout appareil), en ligne le 20/12 vers 18 h 15 ; `manifeste-page-parent`
-> (installer depuis la page du parent), pas en ligne. Pour une telle branche : les étapes 1, 2, 3
+> (installer depuis la page du parent), en ligne le 20/12 vers 19 h 37, essayée par Jérôme sur son
+> téléphone. Pour une telle branche : les étapes 1, 2, 3
 > et 5, telles quelles, en nommant l'image d'avant d'après la branche
 > (`avant-manifeste-page-parent`) ; pas l'étape 4 ; le retour (étape 7) se fait vers le `main`
 > d'avant (`e314020` pour `synchro-serveur-intermittent`, `e8df7d5` pour `installable-partout`,
