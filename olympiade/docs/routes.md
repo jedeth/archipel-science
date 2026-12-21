@@ -73,6 +73,7 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/api/parent/reinitialiser/:eleve` | POST | parent | remet une compétence à zéro |
 | `/api/parent/en-tete/:eleve` | POST | parent | règle l'en-tête des cartes du jeu (`enTeteDesCartes` dans la progression : classe, cycle, les-deux, rien ; 409 avant la première partie) |
 | `/api/parent/en-preparation/:eleve` | POST | parent | montre ou cache à un enfant les étapes du jeu en préparation (`montrerEnPreparation: true` dans la progression, retiré à false ; 409 avant la première partie) |
+| `/api/parent/lecture-a-voix-haute/:eleve` | POST | parent | allume ou éteint pour un enfant le 🔊 des consignes du jeu (`lectureAVoixHaute: true` dans la progression, retiré à false ; gardé par « tout réinitialiser » ; 409 avant la première partie ; 21/12/2026) |
 | `/api/devoirs` | GET | connecté | les devoirs du compte connecté |
 | `client/` (statique) | GET | connecté | `js/`, `donnees/`… tout le dossier client, sans page d'index (`/index.html` est redirigée plus haut). Un essai n'y admet que des pages, styles, modules, données et images |
 | `/commun/*.js` | GET | connecté | les modules partagés avec le jeu (jamais les essais ni le reste) |

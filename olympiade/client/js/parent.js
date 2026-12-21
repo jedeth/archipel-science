@@ -109,6 +109,7 @@ async function recharger() {
   rendreJeuDeSciences();
   rendreEnTete();
   rendreEnPreparation();
+  rendreVoixHaute();
   rendreDevoirs();
   rendreRepartirDeZero();
 }
@@ -219,6 +220,31 @@ async function changerLEnPreparation() {
     // Refusé (pas encore de partie, réseau) : la case revient au réglage connu, et la page dit pourquoi.
     $('choix-en-preparation').checked = etat.progression?.montrerEnPreparation === true;
     $('etat-en-preparation').textContent = `Non enregistré : ${erreur.message}`;
+  }
+}
+
+// ── La lecture à voix haute (21/12/2026, V2-J) ──────────────────────────────
+// Le même chemin que les étapes en préparation, juste au-dessus.
+
+/** Coche la case si le jeu lit les consignes à voix haute pour l'enfant choisi (décochée par défaut). */
+function rendreVoixHaute() {
+  $('choix-voix-haute').checked = etat.progression?.lectureAVoixHaute === true;
+  $('etat-voix-haute').textContent = '';
+}
+
+/** Le parent coche ou décoche : le serveur le range ; la page dit si c'est fait. */
+async function changerLaVoixHaute() {
+  const valeur = $('choix-voix-haute').checked;
+  const eleve = etat.eleve;
+  $('etat-voix-haute').textContent = 'Enregistrement…';
+  try {
+    await api(`/api/parent/lecture-a-voix-haute/${eleve}`, { method: 'POST', body: JSON.stringify({ lectureAVoixHaute: valeur }) });
+    if (etat.progression) { if (valeur) etat.progression.lectureAVoixHaute = true; else delete etat.progression.lectureAVoixHaute; }
+    $('etat-voix-haute').textContent = `Enregistré : ${eleve} le verra à sa prochaine ouverture du jeu.`;
+  } catch (erreur) {
+    // Refusé (pas encore de partie, réseau) : la case revient au réglage connu, et la page dit pourquoi.
+    $('choix-voix-haute').checked = etat.progression?.lectureAVoixHaute === true;
+    $('etat-voix-haute').textContent = `Non enregistré : ${erreur.message}`;
   }
 }
 
@@ -710,6 +736,8 @@ async function demarrer() {
   $('formulaire-en-tete').addEventListener('submit', (evenement) => evenement.preventDefault());
   $('choix-en-preparation').addEventListener('change', changerLEnPreparation);
   $('formulaire-en-preparation').addEventListener('submit', (evenement) => evenement.preventDefault());
+  $('choix-voix-haute').addEventListener('change', changerLaVoixHaute);
+  $('formulaire-voix-haute').addEventListener('submit', (evenement) => evenement.preventDefault());
   rendreFormulaire();
   rendreReinitialisation();
   brancherRepartirDeZero();

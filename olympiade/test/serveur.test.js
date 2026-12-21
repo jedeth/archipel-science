@@ -1173,3 +1173,31 @@ test('étapes en préparation : un booléen, rangé dans la progression et daté
   assert.equal((await poster({ montrerEnPreparation: false })).status, 200);
   assert.equal('montrerEnPreparation' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
 });
+
+// La lecture à voix haute (21/12/2026, V2-J) : le même chemin que les étapes en préparation.
+test('lecture à voix haute : un booléen, rangé dans la progression et daté ; refusé à un élève et avant la première partie ; gardé par « tout réinitialiser »', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  const poster = (corps, cookie = parent) => fetch(`${base}/api/parent/lecture-a-voix-haute/eleve2`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  fs.rmSync(chemin, { force: true });
+  assert.equal((await poster({ lectureAVoixHaute: true })).status, 409);
+  assert.equal(fs.existsSync(chemin), false);
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  for (const abime of [{}, { lectureAVoixHaute: 'oui' }, { lectureAVoixHaute: 1 }]) assert.equal((await poster(abime)).status, 400, JSON.stringify(abime));
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  assert.equal((await poster({ lectureAVoixHaute: true }, eleve)).status, 403, 'un élève ne règle pas');
+  assert.equal((await poster({ lectureAVoixHaute: true })).status, 200);
+  const { modifieLe, lectureAVoixHaute, ...apres } = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  const { modifieLe: ancien, ...avant } = progressionDemo();
+  assert.equal(lectureAVoixHaute, true);
+  assert.ok(modifieLe > ancien, 'daté après l’ancienne version : l’appareil de l’enfant reprendra celle-ci');
+  assert.deepEqual(apres, avant, 'rien d’autre n’est touché');
+  // La progression lue par le parent (et par le jeu, par api/progression) le porte.
+  assert.equal((await (await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: parent } })).json()).lectureAVoixHaute, true);
+  const remise = await fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify({ tout: true, confirme: true }) });
+  assert.equal(remise.status, 200);
+  assert.equal(JSON.parse(fs.readFileSync(chemin, 'utf8')).lectureAVoixHaute, true);
+  // Décocher retire la clé.
+  assert.equal((await poster({ lectureAVoixHaute: false })).status, 200);
+  assert.equal('lectureAVoixHaute' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
+});

@@ -202,7 +202,22 @@ export function lireLaReponse(corps) {
       comptes.push([nom, { justes, sur: dernieres.length }]);
     }
   }
-  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature), enTeteDesCartes: lireLEnTete(corps.enTeteDesCartes), ...(corps.montrerEnPreparation === true ? { montrerEnPreparation: true } : {}) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(corps.creature), enTeteDesCartes: lireLEnTete(corps.enTeteDesCartes), ...reglagesDuParent(corps) };
+}
+
+/**
+  Les réglages du parent qui voyagent avec la lecture : des drapeaux, présents seulement quand
+  ils valent true (une lecture sans eux est la même qu'avant).
+    montrerEnPreparation  les étapes en préparation ouvertes à l'enfant (17 décembre 2026) ;
+    lectureAVoixHaute     le 🔊 des consignes (21 décembre 2026, V2-J) : comme le reste de la
+                          lecture, il est gardé dans le carnet, et marche donc sans réseau.
+  Reçoit : la réponse de l'hôte, ou la note du carnet. Renvoie : un objet, vide ou avec ces drapeaux.
+*/
+function reglagesDuParent(source) {
+  return {
+    ...(source.montrerEnPreparation === true ? { montrerEnPreparation: true } : {}),
+    ...(source.lectureAVoixHaute === true ? { lectureAVoixHaute: true } : {}),
+  };
 }
 
 /**
@@ -252,7 +267,7 @@ export function derniereLecture(stockage) {
     Number.isInteger(compte.justes) && Number.isInteger(compte.sur) &&
     compte.sur >= 1 && compte.sur <= FENETRE && compte.justes >= 0 && compte.justes <= compte.sur,
   ).map(([nom, compte]) => [nom, { justes: compte.justes, sur: compte.sur }]);
-  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature), enTeteDesCartes: lireLEnTete(note.enTeteDesCartes), ...(note.montrerEnPreparation === true ? { montrerEnPreparation: true } : {}) };
+  return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature), enTeteDesCartes: lireLEnTete(note.enTeteDesCartes), ...reglagesDuParent(note) };
 }
 
 /**

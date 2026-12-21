@@ -520,3 +520,23 @@ describe("le réglage « montrer les étapes en préparation »", () => {
     expect(cacherLesEtapesEnPreparation(false, null)).toBe(false);
   });
 });
+
+// La lecture à voix haute (21 décembre 2026, V2-J) : le réglage du parent se lit, ne se lit que vrai,
+// et se garde dans le carnet pour les visites sans réseau.
+describe("le réglage « lire les consignes à voix haute »", () => {
+  it("se lit quand il vaut true, et seulement alors", () => {
+    expect(lire({ lectureAVoixHaute: true }).lectureAVoixHaute).toBe(true);
+    for (const v of [false, "true", 1, undefined, null]) expect(lire({ lectureAVoixHaute: v })).not.toHaveProperty("lectureAVoixHaute");
+  });
+  it("voyage à côté de « en préparation » sans le toucher", () => {
+    expect(lire({ lectureAVoixHaute: true })).not.toHaveProperty("montrerEnPreparation");
+    expect(lire({ montrerEnPreparation: true, lectureAVoixHaute: true })).toMatchObject({ montrerEnPreparation: true, lectureAVoixHaute: true });
+  });
+  it("se garde dans le carnet et se relit (hors ligne), et une note retouchée ne l'allume pas", () => {
+    const carnet = fauxCarnet({});
+    garderLaLecture(carnet, { ...lire({ lectureAVoixHaute: true }) });
+    expect(derniereLecture(carnet).lectureAVoixHaute).toBe(true);
+    const retouchee = fauxCarnet({ [CLE_DE_LA_LECTURE]: JSON.stringify({ version: 1, validees: [], comptes: {}, lectureAVoixHaute: "oui" }) });
+    expect(derniereLecture(retouchee)).not.toHaveProperty("lectureAVoixHaute");
+  });
+});
