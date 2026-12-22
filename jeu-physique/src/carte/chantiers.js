@@ -84,7 +84,7 @@ const NIVEAU_DE_LA_CARTE = new Map(CARTES.map((carte) => [carte.etape, carte.niv
 // « Cet océan se dessine, il ne s'ouvre aux enfants qu'île par île, au rythme de la relecture. » Ses étapes construites sont
 // donc, elles aussi, « en préparation » : cachées à un enfant tant que Jérôme n'a pas validé leur île, visibles du parent.
 // Le jour où Jérôme valide une île, sa clé entre dans ILES_APPLIQUEES_VALIDEES : ses étapes s'ouvrent à tous.
-export const ILES_APPLIQUEES_VALIDEES = [];
+export const ILES_APPLIQUEES_VALIDEES = ["alternatif"];   // « Le courant qui tourne », validée par Jérôme le 22/12/2026
 const ARCHIPELS_APPLIQUES = new Set(ARCHIPELS.filter((a) => MERS.find((m) => m.cle === a.mer)?.ocean === "applique").map((a) => a.cle));
 const ILES_APPLIQUEES = new Set(ILES_DU_CATALOGUE.filter((ile) => ARCHIPELS_APPLIQUES.has(ile.archipel)).map((ile) => ile.cle));
 /** Dit si une île (sa clé) est dans l'océan des notions appliquées. */

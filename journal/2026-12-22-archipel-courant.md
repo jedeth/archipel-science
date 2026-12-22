@@ -175,6 +175,17 @@ Avant les captures, les essais ont fait corriger :
    À renommer quand tu décideras du nommage des deux océans (décision 7 du document).
 3. **L'en-tête des cartes** dit « Lycée · terminale » (« première » pour la valeur efficace), d'après le cycle des notions. Faut-il plutôt nommer la filière (« STI2D, bac pro ») pour les cartes de cet océan ?
 
+## La validation (22/12, 20 h 50)
+
+Jérôme a joué l'île depuis la version locale et l'a validée : « l'île me va ». Branche `valider-alternatif`, partie de `main` (`b42fb2a`, PR #106 fusionnée) :
+
+- `ILES_APPLIQUEES_VALIDEES = ["alternatif"]` dans `carte/chantiers.js` : les cinq étapes ne sont plus « en préparation » ;
+- pour un enfant, la région « Le Courant » de la carte et la section « L'autre océan » apparaissent ; le fer, l'interrupteur et les plombs restent en préparation (rien à y jouer) ;
+- `chantiers.test.js` dit désormais qu'une île validée se joue pour l'enfant comme pour le parent ;
+- `npm test` vert (58, 842 et 7 sautés, 4 605).
+
+Les garçons la verront à la prochaine mise en ligne, que Jérôme demandera. Les questions 2 et 3 ci-dessous restent ouvertes. La suite possible : les gabarits d'entraînement des erreurs typées, qui n'attendaient que cette validation.
+
 ## Pour claude.ai
 
 - **Le brief citait des clés qui ne sont pas des talons** : `redresseur` (c'est `redressement-filtrage`) et `transformateur` (une notion déjà jouée sur `aimant9`). Voir A.
