@@ -51,9 +51,11 @@ import { ROUE } from "./roue.js";
 import { ARDOISE } from "./ardoise.js";
 // Et le champ (19 décembre 2026, P5 : l'île neuve « Les charges », charges1, le champ électrique).
 import { CHAMP } from "./champ.js";
+// Et la sinusoïde (22 décembre 2026, OCEAN-APPLIQUE-COURANT.md : l'île « Le courant qui tourne », alternatif1 à 5), dérivée de la roue.
+import { SINUSOIDE } from "./sinusoide.js";
 import { pointDuChemin, projeterSurLeChemin } from "./commun.js";
 
-export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE, ardoise: ARDOISE, pente: PENTE, roue: ROUE, champ: CHAMP };
+export const MONDES_A_CURSEUR = { circuit: CIRCUIT, aimant: AIMANT, optique: OPTIQUE, matiere: MATIERE, nombres: NOMBRES, puissances: PUISSANCES, balance: BALANCE, fonctions: FONCTIONS, reels: REELS, logique: LOGIQUE, repere: REPERE, hasard: HASARD, python: PYTHON, mouvement: MOUVEMENT, son: SON, atome: ATOME, mole: MOLE, ardoise: ARDOISE, pente: PENTE, roue: ROUE, champ: CHAMP, sinusoide: SINUSOIDE };
 
 // Le point de l'axe (ou du chemin) à la fraction s.
 export function pointDeLAxe(g, s) {

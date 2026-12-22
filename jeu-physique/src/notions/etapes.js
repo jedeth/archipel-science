@@ -396,6 +396,14 @@ export const ETAPES = {
   charges2: ["loi-de-coulomb"],
   charges3: ["charge-champ-uniforme"],
 
+  // ---- Le courant qui tourne (22/12/2026), la première île de l'océan des notions appliquées : cinq talons des métiers y
+  // reçoivent leur étape. alternatif1 touche aussi le signal périodique de seconde, qu'elle prolonge.
+  alternatif1: ["grandeur-sinusoidale", "signal-periodique"],
+  alternatif2: ["valeur-efficace"],
+  alternatif3: ["puissance-active-reactive"],
+  alternatif4: ["representation-de-fresnel"],
+  alternatif5: ["lineariser-combiner-sinusoides"],
+
   // ---- Le rayon
   rayon1: ["lumiere-droite"],
   rayon2: ["reflexion"],

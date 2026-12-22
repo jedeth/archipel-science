@@ -41,6 +41,7 @@
 */
 import { ETAPES } from "../notions/etapes.js";
 import { LISTE, NOTIONS } from "../notions/notions.js";
+import { MERS, ARCHIPELS, ILES as ILES_DU_CATALOGUE } from "../ocean/catalogue.js";
 import { SECONDE_MATHS } from "./seconde-maths.js";
 import { SECONDE_PHYSIQUE_CHIMIE } from "./seconde-physique-chimie.js";
 import { QUATRIEME_MATHS } from "./quatrieme-maths.js";
@@ -92,13 +93,25 @@ export function disciplinesDuParcours(parcours) {
   « notions », d'après les repères annuels du programme (14 décembre 2026).
   Reçoit : un parcours. Renvoie : les notions promises, talons compris, dans l'ordre de la carte.
 */
+// L'OCÉAN DES NOTIONS APPLIQUÉES (22 décembre 2026) : une notion que seules ses îles jouent est une notion des métiers (le pro,
+// la techno, le BTS). Un parcours de la voie générale ne la promet pas : valeur-efficace est « 1re », mais de la première STI2D
+// et du bac pro, pas de la première générale. Une notion qui n'a aucune étape (un talon) reste promise comme avant.
+const ARCHIPELS_APPLIQUES = new Set(ARCHIPELS.filter((a) => MERS.find((m) => m.cle === a.mer)?.ocean === "applique").map((a) => a.cle));
+const ILES_APPLIQUEES = new Set(ILES_DU_CATALOGUE.filter((ile) => ARCHIPELS_APPLIQUES.has(ile.archipel)).map((ile) => ile.cle));
+const ETAPES_DE = {};
+for (const [etape, notions] of Object.entries(ETAPES)) for (const cle of notions) (ETAPES_DE[cle] ??= []).push(etape);
+export function estDesMetiersSeulement(cle) {
+  const etapes = ETAPES_DE[cle] ?? [];
+  return etapes.length > 0 && etapes.every((etape) => ILES_APPLIQUEES.has(ileDeLEtape(etape)));
+}
+
 export function notionsPromises(parcours) {
   if (Array.isArray(parcours.notions)) {
     const promises = new Set(parcours.notions);
     return LISTE.filter((n) => promises.has(n.cle));
   }
   const disciplines = disciplinesDuParcours(parcours);
-  return LISTE.filter((n) => disciplines.includes(n.discipline) && n.cycle === parcours.classe);
+  return LISTE.filter((n) => disciplines.includes(n.discipline) && n.cycle === parcours.classe && !estDesMetiersSeulement(n.cle));
 }
 
 /*

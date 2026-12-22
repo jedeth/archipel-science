@@ -26,7 +26,7 @@
 import { MERS, ARCHIPELS, ILES } from "./catalogue.js";
 import { CARTES, FORMES } from "./cartes.js";
 import { LIGNES } from "../carte/episodes.js";
-import { estEnConstruction } from "../carte/chantiers.js";
+import { estEnConstruction, estCachee } from "../carte/chantiers.js";
 
 // Pour trouver une île ou un archipel par sa clé : ILE.parts, ARCHIPEL.nombres.
 export const ILE = Object.fromEntries(ILES.map((ile) => [ile.cle, ile]));
@@ -209,6 +209,18 @@ export function mersDeLOcean() {
     const brume = archipels.reduce((somme, a) => somme + a.brume, 0);
     return { ...mer, ouverte: iles.length > 0, archipels, iles, brume };
   });
+}
+
+/**
+ * DEUX OCÉANS (22 décembre 2026, MER-INTERIEURE-PRO-TECHNO.md, décision de Jérôme) : l'océan des notions fondamentales (les
+ * quatre mers du programme général) et l'océan des notions appliquées (le pro, la techno, le BTS), qui tient pour l'instant
+ * dans une seule « mer » (catalogue.js, ocean: "applique"). Celui-ci ne s'ouvre aux enfants qu'île par île : on ne le montre
+ * que si l'une de ses étapes du jeu n'est pas cachée (chantiers.js : le parent le voit toujours, un enfant après validation).
+ * Reçoit : une mer de mersDeLOcean(). Renvoie : true si on la montre.
+ */
+export function merMontree(mer) {
+  if (mer.ocean !== "applique") return true;
+  return mer.iles.some((cle) => estDansLeJeu(cle) && ILE[cle].etapes.some((_, i) => !estCachee(cle + (i + 1))));
 }
 
 /**

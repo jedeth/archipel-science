@@ -178,6 +178,13 @@ export const PHYSIQUE = [
   // 19/12/2026 : un talon (talons.js) qui reçoit son étape, charges2, sur l'île des charges (PROCHAINE-TRANCHE.md, P5).
   ["loi-de-coulomb", "La loi de Coulomb : la gravitation des charges électriques", "electricite", "1re", ["electricite-statique", "gravitation-universelle"]],
   ["charge-champ-uniforme", "Une charge dans un champ uniforme : la particule dans le couloir", "electricite", "Tle", ["champ-electrique", "trajectoire-parabolique"]],
+  // Trois talons des métiers, sortis le 22/12/2026 : leur étape est sur l'île « Le courant qui tourne » (alternatif2 à alternatif4).
+  ["valeur-efficace", "La valeur efficace : les 230 V de la prise ne sont pas la crête", "electricite", "1re", ["signal-periodique", "tension", "effet-joule"]],
+  //   loi · bac pro G2 1re, STI2D 1re, BTS élec · le multimètre mesure une efficace, l'oscilloscope montre la crête
+  ["puissance-active-reactive", "Puissances active, réactive, apparente, et le facteur de puissance", "electricite", "Tle", ["valeur-efficace", "cosinus-sinus-triangle", "puissance-energie-electrique"]],
+  //   loi · bac pro G1 G2 Tle, STI2D Tle, BTS élec et FED · pourquoi la facture compte les kVA
+  ["representation-de-fresnel", "Le vecteur de Fresnel : une sinusoïde devient une flèche qui tourne", "electricite", "Tle", ["puissance-active-reactive", "vecteur-deplacement", "cercle-trigonometrique"]],
+  //   opération · bac pro G2 maths Tle (groupement A), BTS élec · le pont vers les complexes de STI2D et de prépa
   ["potentiel-electrique", "La hauteur électrique : potentiel, énergie, condensateur", "electricite", "U1", ["champ-electrique", "gradient"]],
   ["theoreme-de-gauss", "La charge et son champ : le théorème de Gauss", "electricite", "U1", ["champ-electrique", "green-stokes"]],
 

@@ -73,6 +73,8 @@ import { ETAPES as carbone } from "../episodes/moule/contenus/carbone.js";
 import { ETAPES as pente } from "../episodes/moule/contenus/pente.js";
 // « Les charges » (19 décembre 2026, P5) : l'île neuve de l'électrostatique, son étape du champ électrique.
 import { ETAPES as charges } from "../episodes/moule/contenus/charges.js";
+// « Le courant qui tourne » (22 décembre 2026, OCEAN-APPLIQUE-COURANT.md) : la première île de l'océan des notions appliquées.
+import { ETAPES as alternatif } from "../episodes/moule/contenus/alternatif.js";
 
 // Les fiches de toutes les îles, réunies : nom de l'étape -> fiche.
 const FICHES = Object.assign({},
@@ -80,7 +82,7 @@ const FICHES = Object.assign({},
   plein, tresor, maquette, des, sondage, escaliers, boule, chute, pousser,
   ciel, air, chaud, circuit, aimant, charges, rayon, tri, coeur,
   chou, vite, paquet, cadenas, machine, python, mbot, boite,
-  roue, tableau, rouille, tambour, douzaine, carbone, pente,
+  roue, tableau, rouille, tambour, douzaine, carbone, pente, alternatif,
 );
 
 /*

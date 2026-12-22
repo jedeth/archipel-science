@@ -43,7 +43,7 @@
   import { journal } from "../lib/journal.svelte.js";
   import { traversesAvecLeLabo } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
-  import { ILE, ARCHIPEL, CHAMPS, NOMBRE_DE_CARTES, L_OCEAN, NOMS_DES_ETATS, mersDeLOcean, bilanDesIles, cartesGagnees, estDansLeJeu, onYJoue, etatDeLIle, filDuLieu, compter, melanger } from "./ocean.js";
+  import { ILE, ARCHIPEL, CHAMPS, NOMBRE_DE_CARTES, L_OCEAN, NOMS_DES_ETATS, mersDeLOcean, merMontree, bilanDesIles, cartesGagnees, estDansLeJeu, onYJoue, etatDeLIle, filDuLieu, compter, melanger } from "./ocean.js";
   import PastilleDIle from "./PastilleDIle.svelte";
   import FicheDeLIle from "./FicheDeLIle.svelte";
   import PlancheDesCartes from "./PlancheDesCartes.svelte";
@@ -81,7 +81,10 @@
   let blocDesDegrades = $derived(`<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>${degrades}</defs></svg>`);
 
   // ---- Ce qu'on montre ----
-  const mers = mersDeLOcean();
+  // L'océan des notions appliquées ne se montre à un enfant qu'une fois une de ses îles validée (merMontree, ocean.js).
+  const mers = mersDeLOcean().filter(merMontree);
+  const mersFondamentales = mers.filter((m) => m.ocean !== "applique");
+  const mersAppliquees = mers.filter((m) => m.ocean === "applique");
   // Le compte de toutes les îles prévues, préparées ou non.
   const toutesLesIles = mers.reduce((somme, mer) => somme + mer.iles.length + mer.brume, 0);
   const ilesPreparees = mers.reduce((somme, mer) => somme + mer.iles.length, 0);
@@ -192,34 +195,22 @@
             <p class="cartouche dore">Cartes gagnées : <b>{gagnees}</b> sur {NOMBRE_DE_CARTES}</p>
           </div>
           <ul class="mers">
-            {#each mers as uneMer (uneMer.cle)}
-              {@const bilan = bilanDesIles(uneMer.iles, traverses)}
-              <li>
-                <button type="button" class="mer {uneMer.cle}" class:fermee={!uneMer.ouverte} data-mer={uneMer.cle} onclick={() => aller({ niveau: "mer", cle: uneMer.cle })}>
-                  <span class="houle" aria-hidden="true"></span>
-                  <span class="nom bd">{uneMer.nom}</span>
-                  <span class="sous">{uneMer.sous}</span>
-                  <!-- Le semis : un point par île, groupés par archipel. Une image de ce qui attend. -->
-                  <span class="semis" aria-hidden="true">
-                    {#each uneMer.archipels as unArchipel (unArchipel.cle)}
-                      <span class="grappe">
-                        {#each unArchipel.iles as cle (cle)}<span class="point" style="--k: {ILE[cle].couleur};"></span>{/each}
-                        {#each { length: unArchipel.brume } as _, i (i)}<span class="point fantome"></span>{/each}
-                      </span>
-                    {/each}
-                  </span>
-                  <span class="comptes">
-                    {#if uneMer.ouverte}
-                      {[compter(uneMer.archipels.length, "archipel"), ...comptes(bilan, uneMer.brume)].join(" · ")}
-                    {:else}
-                      Dans la brume : {compter(uneMer.brume, "île")} à venir
-                    {/if}
-                  </span>
-                  {#if !uneMer.ouverte}<span class="brume" aria-hidden="true"></span>{/if}
-                </button>
-              </li>
+            {#each mersFondamentales as uneMer (uneMer.cle)}
+              <li>{@render boutonDeMer(uneMer)}</li>
             {/each}
           </ul>
+          {#if mersAppliquees.length > 0}
+            <!-- L'autre océan (22 décembre 2026) : les notions appliquées, le pro, la techno, le BTS. Noms provisoires. -->
+            <div class="tete">
+              <h2 class="bd">L'autre océan</h2>
+              <p class="cartouche">Les notions appliquées : la même physique, vue depuis les métiers.</p>
+            </div>
+            <ul class="mers">
+              {#each mersAppliquees as uneMer (uneMer.cle)}
+                <li>{@render boutonDeMer(uneMer)}</li>
+              {/each}
+            </ul>
+          {/if}
 
         {:else if mer !== null}
           <!-- ================= UNE MER : SES ARCHIPELS ================= -->
@@ -308,6 +299,33 @@
     {/key}
   </div>
 </div>
+
+<!-- Le bouton d'une mer sur l'écran de l'océan : sa houle, son nom, le semis de ses îles, ses comptes. Sert aux deux océans. -->
+{#snippet boutonDeMer(uneMer)}
+  {@const bilan = bilanDesIles(uneMer.iles, traverses)}
+  <button type="button" class="mer {uneMer.cle}" class:fermee={!uneMer.ouverte} data-mer={uneMer.cle} onclick={() => aller({ niveau: "mer", cle: uneMer.cle })}>
+    <span class="houle" aria-hidden="true"></span>
+    <span class="nom bd">{uneMer.nom}</span>
+    <span class="sous">{uneMer.sous}</span>
+    <!-- Le semis : un point par île, groupés par archipel. Une image de ce qui attend. -->
+    <span class="semis" aria-hidden="true">
+      {#each uneMer.archipels as unArchipel (unArchipel.cle)}
+        <span class="grappe">
+          {#each unArchipel.iles as cle (cle)}<span class="point" style="--k: {ILE[cle].couleur};"></span>{/each}
+          {#each { length: unArchipel.brume } as _, i (i)}<span class="point fantome"></span>{/each}
+        </span>
+      {/each}
+    </span>
+    <span class="comptes">
+      {#if uneMer.ouverte}
+        {[compter(uneMer.archipels.length, "archipel"), ...comptes(bilan, uneMer.brume)].join(" · ")}
+      {:else}
+        Dans la brume : {compter(uneMer.brume, "île")} à venir
+      {/if}
+    </span>
+    {#if !uneMer.ouverte}<span class="brume" aria-hidden="true"></span>{/if}
+  </button>
+{/snippet}
 
 <!-- Le dessin d'un archipel sur l'écran d'une mer : un haut-fond de sable, ses îles en
      pastilles, ses comptes. Sert deux fois : en bouton, ou en simple bloc s'il est dans la brume. -->
@@ -534,6 +552,7 @@
   .mer.barre { --eau: #17639f; }
   .mer.large { --eau: #124d80; }
   .mer.machines { --eau: #0f7a76; }
+  .mer.appliquee { --eau: #6b4a2b; }
   /* La houle : une ligne de vagues répétée sur toute la mer, qui glisse lentement. */
   .houle {
     position: absolute;

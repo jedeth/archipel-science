@@ -345,6 +345,22 @@ export const ILES_DE_L_OCEAN = [
     reperes: [],
   },
   {
+    // LE COURANT QUI TOURNE (22 décembre 2026, OCEAN-APPLIQUE-COURANT.md) : la première île de l'océan des notions appliquées,
+    // seule dans la région du Courant pour l'instant. Une île pavée, comme un atelier ; cinq étapes en zigzag, comme une vague.
+    cle: "alternatif",
+    region: "courant",
+    nom: "Le courant qui tourne",
+    couleur: "#b84a17",
+    couleurDuTexte: "#8f3a12",
+    chemin: "*ddd*ggg*ddd*ggd*",
+    sol: "pave",
+    graine: 171,
+    arbres: ["rocher"],
+    bosquet: 0.12,
+    collines: 0.08,
+    reperes: [],
+  },
+  {
     // LE RAYON : une île de sable clair. Un phare lance sa lumière au large, un observatoire
     // la recueille.
     cle: "rayon",

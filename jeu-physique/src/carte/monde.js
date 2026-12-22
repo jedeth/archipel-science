@@ -488,6 +488,9 @@ export const REGIONS = [
   // Une treizième région le 6 décembre 2026 : les quatre îles des Applications, sans étape du primaire.
   { cle: "applications", nom: "Les Applications", archipel: "applications" },
   { cle: "atelier", nom: "L'Atelier du code", archipel: "atelier" },
+  // Le 22 décembre 2026, la première région de l'océan des notions appliquées : le Courant (OCEAN-APPLIQUE-COURANT.md).
+  // Un enfant ne la voit pas tant qu'aucune de ses étapes ne lui est ouverte (regionsVisibles, chantiers.js).
+  { cle: "courant", nom: "Le Courant", archipel: "courant" },
 ];
 
 // Les îles, fabriquées une fois pour toutes au chargement du fichier. Une île qui ne dit

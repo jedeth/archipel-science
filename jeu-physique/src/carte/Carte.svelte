@@ -55,11 +55,11 @@
   import { adresseDeRetour } from "../lib/retour.js";
   import { progression } from "../lib/progression.svelte.js";
   import { EPISODE, accroche } from "./episodes.js";
-  import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion } from "./monde.js";
+  import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion, ilesDeLaRegion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
   import { traversesAvecLeLabo } from "./laboratoire.js";
   import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
-  import { estEnConstruction } from "./chantiers.js";
+  import { estEnConstruction, estCachee, estDeLOceanApplique } from "./chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
   import { collectionAvec } from "../lib/chimiodex-collection.js";
@@ -111,6 +111,11 @@
   $effect(() => { auRegarder?.(choix); });
   // La région montrée : celle de l'île qui porte l'étape choisie.
   let region = $derived(ILE_DE[choix].region);
+  // L'océan des notions appliquées (22 décembre 2026) : sa région ne se montre pas à un enfant tant que toutes ses étapes lui
+  // sont cachées (chantiers.js) ; on la garde si c'est celle qu'on regarde.
+  const regionMontree = (uneRegion) => uneRegion.cle === region || !ilesDeLaRegion(uneRegion.cle).some((ile) => estDeLOceanApplique(ile.cle))
+    || ilesDeLaRegion(uneRegion.cle).some((ile) => ile.episodes.some((episode) => !estCachee(episode.id)));
+  let regionsMontrees = $derived(REGIONS.filter(regionMontree));
 
   // ---- Le monde, l'état des épisodes, le dessin ----
   // $derived : ces valeurs se recalculent seules quand ce qu'elles lisent change.
@@ -353,7 +358,7 @@
   <!-- Les onglets des régions. aria-pressed dit laquelle est montrée. Sur un téléphone,
        la rangée reste collée en haut de l'écran pendant que la carte défile. -->
   <nav class="regions" bind:this={rangeeDesOnglets} aria-label="Les régions de la carte">
-    {#each REGIONS as uneRegion (uneRegion.cle)}
+    {#each regionsMontrees as uneRegion (uneRegion.cle)}
       <button class="region" aria-pressed={uneRegion.cle === region} onclick={() => changerDeRegion(uneRegion.cle)}>
         <span class="nom-de-region">{uneRegion.nom}</span>
       </button>

@@ -44,6 +44,10 @@ const ARCHIPELS = {
   courbes:   { nom: "Les Courbes", k: "#5b6ee1", boite: [30, 516, 580, 656], champ: "maths" },
   matiere:   { nom: "La Matière", k: "#0e9aa7", boite: [600, 516, 1090, 656], champ: "chimie" },
   reactions: { nom: "Les Réactions", k: "#8e3fb5", boite: [600, 674, 1250, 814], champ: "chimie" },
+  // L'OCÉAN DES NOTIONS APPLIQUÉES (22 décembre 2026, MER-INTERIEURE-PRO-TECHNO.md, décision de Jérôme : deux océans). Son
+  // premier archipel, l'électricité du métier (OCEAN-APPLIQUE-COURANT.md). La mer « appliquee » tient lieu d'océan en
+  // attendant le nommage : ses archipels deviendront sans doute ses mers. La boîte est au sud de tout le reste.
+  courant:   { nom: "Le Courant", k: "#c8551f", boite: [30, 2000, 520, 2140], champ: "physique", mer: "appliquee" },
 };
 
 const POS = {
@@ -56,6 +60,7 @@ const POS = {
   vague: [785, 426], rayon: [905, 426], grains: [1025, 426], tambour: [1145, 426],
   escaliers: [85, 584], pente: [195, 584], boule: [305, 584], roue: [415, 584], boite: [525, 584],
   eau: [665, 584], tri: [785, 584], tableau: [905, 584], coeur: [1025, 584],
+  alternatif: [95, 2068], fer: [215, 2068], interrupteur: [335, 2068], plombs: [455, 2068],
   labo: [660, 742], douzaine: [768, 742], chou: [876, 742], rouille: [984, 742], carbone: [1092, 742], vite: [1200, 742],
 };
 
