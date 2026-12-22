@@ -49,6 +49,23 @@
     - etapesDeLaSeance dit, pour l'écran, l'état des trois étapes (à faire, faite, rien), la prochaine,
       et si la séance est finie : alors l'océan est à lui.
 
+  L'ENTRAÎNEMENT DE PHYSIQUE (22 décembre 2026, V2-E·a ; journal/2026-12-22-entrainement-physique.md).
+  Une classe peut avoir plusieurs programmes (la 2nde : les vecteurs et la physique, programmes.js).
+    - LE PROGRAMME DU JOUR (programmeDuJour) : celui dont une compétence est FRAGILE (moins de 80 % de
+      réussite sur ses dix dernières réponses, une compétence jamais pratiquée comptant pour zéro) ; s'il
+      y en a plusieurs, celui qu'on a travaillé le moins récemment (sa dernière séance finie, d'après le
+      journal ; jamais, c'est le plus ancien) ; à égalité, le premier. Si aucun n'est fragile, le moins
+      récent aussi : le rappel. Les jours se suivent donc en mêlant maths et physique, et une notion de
+      physique fragile fait venir une séance de physique. Une séance finie aujourd'hui fixe le
+      programme du jour (il reste celui du jour, « fait ») : la journée ne change pas en route.
+    - LE PONT DÉCOUVERTE → ENTRAÎNEMENT (CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md § 6) : dans un programme
+      « selonLesDecouvertes » (la physique), un gabarit ne se propose que si sa notion est acquise, au
+      sens de la découverte (notionAcquise) : une étape traversée la touche, ou elle est d'un cycle
+      antérieur à la classe (le collège, pour un élève de 2nde), ou aucune étape jouable ne l'enseigne.
+      Franchir l'étape rend donc sa notion entraînable dès la séance suivante (gabaritsEntrainables).
+      La carte de l'étape, elle, entrait déjà dans la boîte à réviser (cartesGagnees). Les programmes
+      d'avant (vecteurs, 4e, CE2) ne sont pas filtrés : ce qu'ils proposent ne change pas.
+
   RIEN N'EST IMPOSÉ : ni score, ni verrou, ni chrono. Une journée sans révision due est une journée valide.
   « Faite » n'est pas une note : rien n'empêche de rouvrir une étape.
   Logique pure : l'heure est passée en argument. Vérifié par aujourdhui.test.js.
@@ -65,7 +82,7 @@ import { cartesGagnees, carteDeLEtape, ILE } from "../ocean/ocean.js";
 import { NATURES_DE_LA_BRIQUE } from "../ocean/brique.js";
 import { CARTE_REVISEE, SEANCE_FINIE, depuisLeDernierEffacement } from "../lib/journal.js";
 import { duPlusAncienAuPlusRecent } from "../../../commun/journal.js";
-import { VECTEURS, programmeDeLaClasse, gabaritsDuProgramme } from "./programmes.js";
+import { VECTEURS, programmesDeLaClasse, programmesDuFait, GABARIT_DE_LA_SEANCE } from "./programmes.js";
 
 export { SEANCE_FINIE };
 
@@ -115,7 +132,7 @@ export const cycleDeLaClasse = (classe) => CYCLE_DE_LA_CLASSE[classe] ?? "C3";
 
 // Une notion est acquise si une étape traversée la touche, si elle est d'un cycle antérieur à celui de
 // l'enfant, ou si aucune étape jouable ne la touche (le jeu ne l'enseigne pas).
-function notionAcquise(cle, traversees, cycle) {
+export function notionAcquise(cle, traversees, cycle) {
   if (CYCLES.indexOf(NOTIONS[cle]?.cycle) < CYCLES.indexOf(cycle)) return true;
   if (traversees.some((t) => (ETAPES[t] ?? []).includes(cle))) return true;
   return !Object.keys(ETAPES).some((e) => ETAPES[e].includes(cle) && seJoueIci(e));
@@ -182,17 +199,93 @@ export function disciplineDuJour(possibles, hier, aujourdHui) {
   return possibles[0];
 }
 
-// La compétence la plus fragile d'un programme (les vecteurs s'il n'est pas dit), d'après les comptes de
-// l'hôte ({ nom: { justes, sur } }).
-export function competenceLaPlusFragile(comptes = {}, programme = VECTEURS) {
-  const gabarits = gabaritsDuProgramme(programme);
-  let retenue = 0, tauxRetenu = Infinity;
-  programme.competences.forEach((id, rang) => {
-    const c = comptes[id];
-    const taux = c && c.sur > 0 ? c.justes / c.sur : 0;
-    if (taux < tauxRetenu) { retenue = rang; tauxRetenu = taux; }
-  });
-  return { competence: programme.competences[retenue], nom: gabarits[retenue].nom };
+// Le taux de réussite d'une compétence d'après les comptes de l'hôte ({ nom: { justes, sur } }) :
+// jamais pratiquée, zéro.
+const tauxDe = (comptes, id) => { const c = comptes[id]; return c && c.sur > 0 ? c.justes / c.sur : 0; };
+
+/*
+  La compétence la plus fragile d'un programme (les vecteurs s'il n'est pas dit), d'après les comptes de
+  l'hôte ({ nom: { justes, sur } }).
+  Reçoit : les comptes, le programme, et les compétences à regarder (celles qu'on peut proposer,
+           gabaritsEntrainables ; toutes s'il n'est pas dit, ou si la liste est vide).
+  Renvoie : { competence, nom } : le plus petit taux ; à égalité, la première dans l'ordre.
+*/
+export function competenceLaPlusFragile(comptes = {}, programme = VECTEURS, ids = programme.competences) {
+  const regardees = ids.length > 0 ? ids : programme.competences;
+  let retenue = regardees[0], tauxRetenu = Infinity;
+  for (const id of regardees) {
+    const taux = tauxDe(comptes, id);
+    if (taux < tauxRetenu) { retenue = id; tauxRetenu = taux; }
+  }
+  return { competence: retenue, nom: GABARIT_DE_LA_SEANCE[retenue].nom };
+}
+
+/*
+  Les compétences qu'un programme peut proposer à cet enfant (le pont découverte → entraînement, voir
+  l'en-tête).
+  Reçoit : le programme, les étapes traversées, la classe de l'enfant (« 2nde »).
+  Renvoie : ses compétences dont la notion est acquise, dans l'ordre du programme. Un programme qui
+            n'est pas « selonLesDecouvertes » : toutes. Si aucune ne l'est : toutes aussi (on ne
+            laisse jamais une séance vide).
+*/
+export function gabaritsEntrainables(programme, traverses = [], classe = null) {
+  if (!programme.selonLesDecouvertes) return [...programme.competences];
+  const cycle = cycleDeLaClasse(classe);
+  const acquises = programme.competences.filter((id) => notionAcquise(GABARIT_DE_LA_SEANCE[id].notion, traverses, cycle));
+  return acquises.length > 0 ? acquises : [...programme.competences];
+}
+
+/*
+  Les compétences que peuvent proposer plusieurs programmes, réunies (pour « Ma séance »).
+  Reçoit : les programmes (ceux d'un mélange, ou un seul), les étapes traversées, la classe.
+  Renvoie : un Set d'identifiants de gabarits.
+*/
+export function entrainablesDe(programmes, traverses = [], classe = null) {
+  return new Set(programmes.flatMap((p) => gabaritsEntrainables(p, traverses, classe)));
+}
+
+// Le seuil de fragilité : une compétence réussie à moins de 80 % (8 sur 10, la maîtrise de l'engin,
+// commun/adaptatif.js : SEUIL_MAITRISE sur TAILLE_FENETRE) a besoin d'être travaillée.
+export const SEUIL_FRAGILE = 0.8;
+
+/*
+  LE PROGRAMME DU JOUR, parmi ceux de la classe (voir l'en-tête).
+  Reçoit : programmes : ceux de la classe (programmesDeLaClasse), dans leur ordre ;
+           comptes    : les comptes de l'hôte ;
+           seances    : les faits « seance-finie » lisibles depuis le dernier effacement, du plus ancien
+                        au plus récent ;
+           jour       : le jour local d'aujourd'hui (« 2026-12-22 ») ;
+           traverses, classe : pour les compétences qu'un programme peut proposer.
+  Renvoie : { programme, competence, nom, faite } ; null s'il n'y a aucun programme.
+*/
+export function programmeDuJour(programmes, { comptes = {}, seances = [], jour, traverses = [], classe = null } = {}) {
+  if (programmes.length === 0) return null;
+  // La compétence la plus fragile d'un programme, parmi celles qu'il peut proposer, et son taux.
+  const fragilite = (p) => {
+    const f = competenceLaPlusFragile(comptes, p, gabaritsEntrainables(p, traverses, classe));
+    return { ...f, taux: tauxDe(comptes, f.competence) };
+  };
+  // Une séance finie aujourd'hui fixe le programme du jour : le premier de la classe qu'elle a travaillé,
+  // pour la dernière séance du jour.
+  const duJour = seances.filter((f) => jourLocal(f.quand) === jour);
+  for (let i = duJour.length - 1; i >= 0; i--) {
+    const cles = programmesDuFait(duJour[i].sur);
+    const travaille = programmes.find((p) => cles.includes(p.cle));
+    if (travaille) return { programme: travaille, ...fragilite(travaille), faite: true };
+  }
+  // Sinon : les fragiles d'abord, puis le moins récemment travaillé.
+  const derniereSeance = (p) => {
+    let derniere = "";
+    for (const f of seances) if (programmesDuFait(f.sur).includes(p.cle) && f.quand > derniere) derniere = f.quand;
+    return derniere;
+  };
+  const etats = programmes.map((p, rang) => ({ p, rang, ...fragilite(p), derniere: derniereSeance(p) }));
+  const fragiles = etats.filter((e) => e.taux < SEUIL_FRAGILE);
+  const parmi = fragiles.length > 0 ? fragiles : etats;
+  // Le plus ancien d'abord (« » : jamais, avant toute date) ; à égalité, le premier de la classe.
+  parmi.sort((a, b) => (a.derniere < b.derniere ? -1 : a.derniere > b.derniere ? 1 : a.rang - b.rang));
+  const { p, competence, nom, taux } = parmi[0];
+  return { programme: p, competence, nom, taux, faite: false };
 }
 
 // Des faits d'une sorte écrits aujourd'hui (à l'heure de l'appareil), qui vérifient une condition.
@@ -247,14 +340,16 @@ export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, ma
   }
   if (decouverte !== null) decouverte = { ...decouverte, faite: traverses.includes(decouverte.etape) };
 
-  // L'entraînement : « Ma séance » dans le programme de la classe, s'il y en a un.
-  const programme = programmeDeLaClasse(classe);
-  const entrainement = programme === null ? null : {
+  // L'entraînement : « Ma séance » dans le programme du jour, parmi ceux de la classe, s'il y en a.
+  const seances = faitsDuParcours.filter((f) => f.fait === SEANCE_FINIE && typeof f.sur === "string");
+  const choisi = programmeDuJour(programmesDeLaClasse(classe), { comptes, seances, jour, traverses, classe });
+  const entrainement = choisi === null ? null : {
     sorte: "seance",
-    programme: programme.cle,
-    nomDuProgramme: programme.nom,
-    ...competenceLaPlusFragile(comptes, programme),
-    faite: aujourdhui(faitsDuParcours, SEANCE_FINIE, jour, (f) => typeof f.sur === "string" && f.sur.startsWith(programme.cle + ":")),
+    programme: choisi.programme.cle,
+    nomDuProgramme: choisi.programme.nom,
+    competence: choisi.competence,
+    nom: choisi.nom,
+    faite: choisi.faite,
   };
 
   const revisions = cartesDuJour(faits, cartesGagnees(traverses), maintenant).slice(0, REVISIONS_PAR_JOUR);

@@ -4,9 +4,11 @@ import { describe, it, expect } from "vitest";
 import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { NOTIONS } from "../notions/notions.js";
 import {
-  PROGRAMMES, VECTEURS, QUATRIEME, CE2, GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES,
-  programmeDeLaClasse, gabaritsDuProgramme, programmeDuGabarit,
+  PROGRAMMES, VECTEURS, QUATRIEME, CE2, PHYSIQUE_SECONDE, GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES, GESTES_DE_L_APPLI,
+  programmeDeLaClasse, programmesDeLaClasse, programmeParCle, melangeDesProgrammes, programmesDuFait,
+  gabaritsDuProgramme, programmeDuGabarit,
 } from "./programmes.js";
+import { GABARIT_PHYSIQUE_SECONDE } from "../olympiade/physique-seconde.js";
 
 describe("les programmes", () => {
   it("ont chacun une clé, un nom, des classes et des compétences, figés", () => {
@@ -21,10 +23,16 @@ describe("les programmes", () => {
     expect(Object.isFrozen(PROGRAMMES)).toBe(true);
   });
 
-  it("ont des clés distinctes, et une classe n'est servie que par un programme", () => {
+  it("ont des clés distinctes, sans « + » ni « : » (le journal les joint par « + » et les sépare du score par « : »)", () => {
     expect(new Set(PROGRAMMES.map((p) => p.cle)).size).toBe(PROGRAMMES.length);
+    for (const p of PROGRAMMES) expect(p.cle).not.toMatch(/[+:]/);
+  });
+
+  it("une classe peut être servie par plusieurs programmes (V2-E·a, 22/12/2026) : seule la 2nde l'est, par les vecteurs puis la physique", () => {
     const classes = PROGRAMMES.flatMap((p) => p.classes);
-    expect(new Set(classes).size).toBe(classes.length);
+    const enDouble = [...new Set(classes.filter((c, i) => classes.indexOf(c) !== i))];
+    expect(enDouble).toEqual(["2nde"]);
+    expect(programmesDeLaClasse("2nde")).toEqual([VECTEURS, PHYSIQUE_SECONDE]);
   });
 
   it("n'ont jamais deux fois la même compétence, et chaque compétence a son gabarit, qui admet la saisie", () => {
@@ -79,8 +87,17 @@ describe("le programme d'une classe", () => {
     for (const id of TOUTES_LES_COMPETENCES) expect(NOTIONS[GABARIT_DE_LA_SEANCE[id].notion], `${id} : ${GABARIT_DE_LA_SEANCE[id].notion}`).toBeDefined();
   });
 
-  it("2nde, 1re, Tle : les vecteurs", () => {
+  it("2nde, 1re, Tle : les vecteurs (le premier programme ; la 2nde a aussi la physique)", () => {
     for (const classe of ["2nde", "1re", "Tle"]) expect(programmeDeLaClasse(classe), classe).toBe(VECTEURS);
+    expect(programmesDeLaClasse("1re")).toEqual([VECTEURS]);
+    expect(programmesDeLaClasse("Tle")).toEqual([VECTEURS]);
+  });
+
+  it("programmesDeLaClasse : [] avant la 2nde sans programme, [les vecteurs] pour une classe inconnue, un programme pour la 4e", () => {
+    for (const classe of ["CP", "CE1", "6e", "5e"]) expect(programmesDeLaClasse(classe), classe).toEqual([]);
+    for (const classe of [null, undefined, "BTS", ""]) expect(programmesDeLaClasse(classe), String(classe)).toEqual([VECTEURS]);
+    expect(programmesDeLaClasse("4e")).toEqual([QUATRIEME]);
+    expect(programmesDeLaClasse("CM2")).toEqual([CE2]);
   });
 
   it("une classe inconnue ou absente : les vecteurs, comme avant (on ne devine pas)", () => {
@@ -93,5 +110,54 @@ describe("le programme d'une classe", () => {
 
   it("jamais les vecteurs avant la 2nde", () => {
     for (const classe of ["CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e", "4e", "3e"]) expect(programmeDeLaClasse(classe), classe).not.toBe(VECTEURS);
+  });
+});
+
+describe("la physique de 2nde (V2-E·a, 22 décembre 2026)", () => {
+  it("onze gabarits de physique-seconde.js, pour la 2nde seulement, au pavé des nombres exacts, selon les découvertes", () => {
+    expect(PHYSIQUE_SECONDE.cle).toBe("physique-2nde");
+    expect(PHYSIQUE_SECONDE.nom).toBe("la physique de 2nde");
+    expect(PHYSIQUE_SECONDE.classes).toEqual(["2nde"]);
+    expect(PHYSIQUE_SECONDE.pave).toBe("nombres-exacts");
+    expect(PHYSIQUE_SECONDE.selonLesDecouvertes).toBe(true);
+    expect(PHYSIQUE_SECONDE.competences.length).toBe(11);
+    for (const id of PHYSIQUE_SECONDE.competences) {
+      expect(GABARIT_DE_LA_SEANCE[id]).toBe(GABARIT_PHYSIQUE_SECONDE[id]);
+      expect(programmeDuGabarit(id)).toBe(PHYSIQUE_SECONDE);
+    }
+    // Les programmes d'avant ne sont pas filtrés par les découvertes : ce qu'ils proposent ne change pas.
+    for (const p of [VECTEURS, QUATRIEME, CE2]) expect(p.selonLesDecouvertes, p.cle).toBe(false);
+  });
+
+  it("les gestes de l'appli rangés en plus : G_CARRE et G_UNITES", () => {
+    expect([...GESTES_DE_L_APPLI].sort()).toEqual(["G_CARRE", "G_UNITES"]);
+  });
+
+  it("programmeParCle : un programme par sa clé, ou null", () => {
+    expect(programmeParCle("physique-2nde")).toBe(PHYSIQUE_SECONDE);
+    expect(programmeParCle("vecteurs")).toBe(VECTEURS);
+    expect(programmeParCle("rien")).toBe(null);
+    expect(programmeParCle(null)).toBe(null);
+  });
+
+  it("melangeDesProgrammes : seul, le programme même ; à plusieurs, une séance qui les mêle", () => {
+    expect(melangeDesProgrammes([VECTEURS])).toBe(VECTEURS);
+    const m = melangeDesProgrammes([VECTEURS, PHYSIQUE_SECONDE]);
+    expect(m.cle).toBe("vecteurs+physique-2nde");
+    expect(m.nom).toBe("les vecteurs et la physique de 2nde");
+    expect(m.competences).toEqual([...VECTEURS.competences, ...PHYSIQUE_SECONDE.competences]);
+    expect(m.pave).toBe("nombres-exacts");
+    expect(m.programmes).toEqual([VECTEURS, PHYSIQUE_SECONDE]);
+    expect(gabaritsDuProgramme(m).length).toBe(20);
+    expect(Object.isFrozen(m)).toBe(true);
+    // Il n'entre pas dans la liste des programmes.
+    expect(PROGRAMMES).not.toContain(m);
+  });
+
+  it("programmesDuFait : les clés d'une séance finie, lues dans le journal", () => {
+    expect(programmesDuFait("vecteurs:7/10")).toEqual(["vecteurs"]);
+    expect(programmesDuFait("vecteurs+physique-2nde:9/10")).toEqual(["vecteurs", "physique-2nde"]);
+    expect(programmesDuFait("physique-2nde:10/10")).toEqual(["physique-2nde"]);
+    for (const illisible of [undefined, null, 3, "", "vecteurs"]) expect(programmesDuFait(illisible), String(illisible)).toEqual([]);
   });
 });

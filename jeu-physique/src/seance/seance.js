@@ -29,7 +29,7 @@
   Vérifié par seance.test.js.
 */
 import { CONFIG, poidsCompetence, tirerPondere, gabaritsEspaces, dejaTire, enregistrerTentative } from "../../../commun/adaptatif.js";
-import { VECTEURS, TOUTES_LES_COMPETENCES, gabaritsDuProgramme, programmeDeLaClasse } from "./programmes.js";
+import { VECTEURS, TOUTES_LES_COMPETENCES, GESTES_DE_L_APPLI, GABARIT_DE_LA_SEANCE, gabaritsDuProgramme, programmeDeLaClasse } from "./programmes.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { FACONS, choisirLaFacon, preparerTuiles, preparerChasse } from "./modes.js";
 
@@ -107,7 +107,8 @@ export function estLisible(p) {
   if (!estUnObjet(p.competences) || !Array.isArray(p.historique) || !p.historique.every(estUnObjet)) return false;
   if (p.serie !== undefined && !Number.isInteger(p.serie)) return false;
   if (p.modifieLe !== undefined && p.modifieLe !== null && typeof p.modifieLe !== "string") return false;
-  return TOUTES_LES_COMPETENCES.every((code) => {
+  // Les gestes de l'appli que la physique range aussi (V2-E·a, 22/12/2026) : bien formés eux aussi.
+  return [...TOUTES_LES_COMPETENCES, ...GESTES_DE_L_APPLI].every((code) => {
     // « hasOwn » : la compétence est-elle écrite dans CET objet ? (Pas « __proto__ » ni ses cousins.)
     if (!Object.hasOwn(p.competences, code)) return true;
     const competence = p.competences[code];
@@ -139,7 +140,11 @@ export function itemNeuf(gabarit, p, hasard) {
   Reçoit : p          : la progression (elle n'est pas modifiée) ;
            hasard     : le hasard à graine de la séance ;
            maintenant : l'instant présent, en millisecondes (Date.now(), dans l'écran) ;
-           programme  : le programme de la classe (programmes.js) ; les vecteurs s'il n'est pas dit.
+           programme  : le programme de la classe (programmes.js) ; les vecteurs s'il n'est pas dit ;
+           entrainables : les identifiants des gabarits qu'on peut proposer (un Set), ou null pour
+                        tous. Le pont découverte → entraînement (22 décembre 2026, V2-E·a) : une
+                        notion de physique de 2de ne s'entraîne qu'une fois découverte
+                        (gabaritsEntrainables, dans aujourdhui.js). S'il n'en reste aucun, tous.
   Renvoie : l'item, tiré parmi les gabarits du programme. Quatre temps :
     1. on écarte les gestes joués dans les cinq derniers exercices, s'il en reste (la séance
        MÉLANGE les gestes au lieu d'en répéter un) ;
@@ -149,8 +154,10 @@ export function itemNeuf(gabarit, p, hasard) {
     4. l'engin choisit la façon d'y répondre (item.facon), et on prépare ses tuiles
        (item.tuiles) ou ses quatre démarches (item.propositions) (tranche E3).
 */
-export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS) {
-  const candidats = gabaritsEspaces(gabaritsDuProgramme(programme), p.historique);
+export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS, entrainables = null) {
+  const tous = gabaritsDuProgramme(programme);
+  const permis = entrainables === null ? tous : tous.filter((g) => entrainables.has(g.id));
+  const candidats = gabaritsEspaces(permis.length > 0 ? permis : tous, p.historique);
   const gabarit = tirerPondere(hasard, candidats.map((g) => ({ valeur: g, poids: poidsCompetence(p, g.id, maintenant) })));
   const item = itemNeuf(gabarit, p, hasard);
   item.facon = choisirLaFacon(p, item, hasard);
@@ -172,6 +179,10 @@ export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS) {
   programme de la séance, ou pour une façon de répondre inconnue.
   La façon de répondre (item.facon) est écrite dans le champ « mode » de la réponse ; un
   exercice qui n'en dit rien (une réponse gardée par la tranche E2) compte comme « trous ».
+  LES GESTES DE L'APPLI (22 décembre 2026, V2-E·a) : un gabarit de physique qui continue un gabarit de
+  l'ancienne appli (la hauteur de chute, les km/h) dit son geste (« gestes » : G_CARRE, G_UNITES) ; la
+  réponse est rangée sous sa compétence ET sous ce geste, en forme « habillée » (des grandeurs
+  physiques), comme l'appli range les siennes : la progression se continue d'un côté à l'autre.
 */
 export function ranger(p, item, jugement, tempsMs, date) {
   if (jugement.verdict !== "juste" && jugement.verdict !== "faux") {
@@ -187,9 +198,11 @@ export function ranger(p, item, jugement, tempsMs, date) {
   // L'engin écrit « série + 1 » : sans série, cela ferait NaN.
   if (!Number.isInteger(p.serie)) p.serie = 0;
   const juste = jugement.verdict === "juste";
+  const gabarit = GABARIT_DE_LA_SEANCE[item.gabarit];
+  const gestes = gabarit.gestes ?? [];
   return enregistrerTentative(
     p,
-    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit], mode: facon },
+    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit, ...gestes], mode: facon, ...(gestes.length > 0 ? { habille: true } : {}) },
     { juste, code: juste ? null : jugement.erreur ?? CODE_INCONNU },
     // Un temps entier et jamais négatif, comme ceux de l'appli.
     Math.max(0, Math.round(tempsMs)),

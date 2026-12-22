@@ -32,6 +32,7 @@
   import Pave from "./Pave.svelte";
   import { PAVE_NOMBRES_EXACTS, ouVaLaFleche } from "./touches.js";
   import { chargerMathLive } from "./mathlive.js";
+  import Formule from "../composants/Formule.svelte";
 
   /*
     Ce que donne l'écran :
@@ -47,10 +48,14 @@
                    ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
                    pavé est souvent le bas de l'écran ;
       touches      le jeu de touches : PAVE_NOMBRES_EXACTS, ou PAVE_CHIFFRES pour le CE2 (touches.js) ;
-      ecriture     « affine » pour montrer un couple « ☐ x + ☐ » ; rien sinon.
+      ecriture     « affine » pour montrer un couple « ☐ x + ☐ » ; rien sinon ;
+      grandeur     pour un nombre : le nom de la grandeur, en LaTeX, écrit devant la case (« v »,
+                   « \sin i_2 ») ; null sinon (la physique de 2nde, 22 décembre 2026) ;
+      unite        pour un nombre : l'unité écrite après la case (« m/s ») ; null sinon. Elle n'est pas
+                   tapée : l'énoncé l'impose.
   */
   let {
-    sorte, ecriture = null, x = $bindable(""), y = $bindable(""), n = $bindable(""),
+    sorte, ecriture = null, grandeur = null, unite = null, x = $bindable(""), y = $bindable(""), n = $bindable(""),
     lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null,
     touches = PAVE_NOMBRES_EXACTS,
   } = $props();
@@ -154,11 +159,13 @@
         </span>
         <span class="signe">)</span>
       {:else}
+        {#if grandeur}<span class="signe grandeur"><Formule latex={grandeur + " ="} /></span>{/if}
         <span class="case">
           {#if etat === "pret"}
-            <ChampMath bind:this={champs[0]} bind:valeur={n} etiquette="La réponse" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+            <ChampMath bind:this={champs[0]} bind:valeur={n} etiquette={unite ? `La réponse, en ${unite}` : "La réponse"} {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
           {:else}<span class="attente"></span>{/if}
         </span>
+        {#if unite}<span class="signe unite">{unite}</span>{/if}
       {/if}
     </div>
 

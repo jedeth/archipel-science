@@ -16,8 +16,11 @@
          - « creature » : le dragon du joueur, son stade (de 0, l'œuf, à 5) et son nom.
            Il se dessine dans le nid de l'île (depuis le 29 novembre 2026). C'est l'hôte
            qui le fait grandir : le jeu ne connaît pas ses règles, il lit le résultat.
-       Tout le reste de la réponse est ignoré : les compétences de « Ma séance »
-       (« vec-milieu »…, en minuscules) ne passent pas NOM_DE_COMPETENCE, plus bas.
+       Tout le reste de la réponse est ignoré. Les compétences de « Ma séance » (« vec-milieu »…,
+       en minuscules) ne passent pas NOM_DE_COMPETENCE, plus bas ; depuis le 22 décembre 2026
+       (V2-E·a), leurs COMPTES sont lus quand même, par leur liste exacte (TOUTES_LES_COMPETENCES,
+       jamais un nom inventé) : « Ta séance » choisit sur eux le programme du jour et la compétence
+       sur laquelle insister. Avant, elle ne les voyait pas, et insistait toujours sur la première.
        Ce fichier n'écrit jamais chez l'hôte. Depuis le 10 décembre 2026 (tranche E2),
        « Ma séance » y écrit la progression, avec les précautions de l'appli : c'est
        src/seance/chez-l-hote.js, et lui seul.
@@ -56,6 +59,7 @@
 */
 
 import { estUnCheminDuSite } from "./retour.js";
+import { TOUTES_LES_COMPETENCES } from "../seance/programmes.js";
 
 // La clé du carnet du navigateur où l'on garde la dernière lecture.
 export const CLE_DE_LA_LECTURE = "jeu-physique:hote:v1";
@@ -72,6 +76,12 @@ const SITE_D_ESSAI = "https://site.invalid";
 // Le nom d'une compétence chez l'hôte : des capitales, des chiffres, des tirets bas
 // (« IR_CARRE_PLUS »). Tout autre nom est écarté, « __proto__ » et « constructor » compris.
 const NOM_DE_COMPETENCE = /^[A-Z][A-Z0-9_]{0,39}$/;
+
+// Les compétences de « Ma séance », dont on lit aussi les comptes (pas les « validees », que l'hôte
+// tient pour ses gestes à lui). Une liste fermée : un nom qui n'y est pas est écarté.
+const COMPETENCES_DE_LA_SEANCE = new Set(TOUTES_LES_COMPETENCES);
+// Un nom dont on peut lire le compte : un geste de l'hôte, ou une compétence de la séance.
+const nomDUnCompte = (nom) => NOM_DE_COMPETENCE.test(nom) || COMPETENCES_DE_LA_SEANCE.has(nom);
 
 // Le début d'une date comme l'hôte en écrit : « 2026-11-20 », suivi ou non de l'heure.
 const DEBUT_DE_DATE = /^\d{4}-\d{2}-\d{2}/;
@@ -195,7 +205,7 @@ export function lireLaReponse(corps) {
   if (estUnObjet(corps.competences)) {
     for (const [nom, suivi] of Object.entries(corps.competences)) {
       if (comptes.length >= NOMS_AU_PLUS) break;
-      if (!NOM_DE_COMPETENCE.test(nom) || !estUnObjet(suivi) || !Array.isArray(suivi.tentatives)) continue;
+      if (!nomDUnCompte(nom) || !estUnObjet(suivi) || !Array.isArray(suivi.tentatives)) continue;
       const dernieres = suivi.tentatives.slice(-FENETRE);
       if (dernieres.length === 0) continue;
       const justes = dernieres.filter((reponse) => estUnObjet(reponse) && reponse.juste === true).length;
@@ -263,7 +273,7 @@ export function derniereLecture(stockage) {
 
   const validees = note.validees.filter((nom) => typeof nom === "string" && NOM_DE_COMPETENCE.test(nom));
   const comptes = Object.entries(note.comptes).filter(([nom, compte]) =>
-    NOM_DE_COMPETENCE.test(nom) && estUnObjet(compte) &&
+    nomDUnCompte(nom) && estUnObjet(compte) &&
     Number.isInteger(compte.justes) && Number.isInteger(compte.sur) &&
     compte.sur >= 1 && compte.sur <= FENETRE && compte.justes >= 0 && compte.justes <= compte.sur,
   ).map(([nom, compte]) => [nom, { justes: compte.justes, sur: compte.sur }]);

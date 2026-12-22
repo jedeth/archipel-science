@@ -37,6 +37,31 @@ export const sur = (a, b) => ({ op: "sur", a, b });           // a divisé par b
 export const racine = (a) => ({ op: "racine", a });           // √a
 export const carre = (a) => ({ op: "carre", a });             // a²
 export const absolu = (a) => ({ op: "absolu", a });           // |a|, la valeur absolue
+// Un nombre décimal, n divisé par 10 puissance p, écrit à la française : dec(98, 1) se lit « 9,8 »,
+// dec(12, 2) « 0,12 ». Ajouté le 22 décembre 2026 pour la physique (V2-E·a) : g = 9,8 m/s², une durée
+// de 0,04 s. Sa valeur reste exacte (une fraction, 98/10 = 49/5) : les démarches ne calculent jamais
+// en nombres à virgule.
+export const dec = (n, p) => ({ op: "dec", n, p });
+
+/*
+  ecrireUnDecimal(num, den)
+  Reçoit : une fraction num/den dont l'écriture décimale s'arrête (den ne se divise que par 2 et 5).
+  Renvoie : son écriture à la française en LaTeX, « 9{,}8 », « 0{,}04 », « 12 ».
+  (La même règle que decimalLatex de quatrieme.js, sans les espaces des milliers : les nombres d'une
+  démarche restent courts. Écrite ici pour que ce fichier n'importe pas les gabarits de 4e.)
+*/
+function ecrireUnDecimal(num, den) {
+  const g = pgcd(num, den) || 1;
+  num /= g; den /= g;
+  // k : le plus petit nombre de chiffres après la virgule tel que den divise 10^k.
+  let k = 0;
+  while ((10 ** k) % den !== 0) k++;
+  const entier = (num * 10 ** k) / den;
+  const signe = entier < 0 ? "-" : "";
+  const chiffres = String(Math.abs(entier)).padStart(k + 1, "0");
+  const avant = chiffres.slice(0, chiffres.length - k), apres = chiffres.slice(chiffres.length - k);
+  return signe + avant + (k > 0 ? "{,}" + apres : "");
+}
 
 // estUneSomme(e)
 // Reçoit : une expression. Renvoie : vrai pour une somme ou une différence, celles qu'il faut
@@ -54,6 +79,12 @@ function ecrire(e, apresUnSigne) {
   switch (e.op) {
     case "nb":
       return e.n < 0 && apresUnSigne ? `(${e.n})` : `${e.n}`;
+    case "dec": {
+      // L'écriture à la française de n / 10^p : la fraction simplifiée, sans zéro inutile (0,5 et
+      // pas 0,50), la virgule « {,} » de KaTeX.
+      const texte = ecrireUnDecimal(e.n, 10 ** e.p);
+      return e.n < 0 && apresUnSigne ? `(${texte})` : texte;
+    }
     case "plus":
       // La partie gauche garde la place de la somme ; la droite suit le signe +.
       return `${ecrire(e.a, apresUnSigne)} + ${ecrire(e.b, true)}`;
@@ -134,6 +165,9 @@ function calculer(e) {
     case "nb":
       if (!Number.isInteger(e.n)) throw new TypeError(`démarche : ${e.n} n'est pas un entier`);
       return rationnel(e.n, 1);
+    case "dec":
+      if (!Number.isInteger(e.n) || !Number.isInteger(e.p) || e.p < 0) throw new TypeError(`démarche : ${e.n} × 10^-${e.p} n'est pas un décimal écrit avec des entiers`);
+      return rationnel(e.n, 10 ** e.p);
     case "plus": case "moins": case "fois": case "sur": {
       const a = exigerUnRationnel(calculer(e.a)), b = exigerUnRationnel(calculer(e.b));
       if (e.op === "plus") return rationnel(a.n * b.d + b.n * a.d, a.d * b.d);
