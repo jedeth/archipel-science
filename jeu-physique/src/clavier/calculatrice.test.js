@@ -14,12 +14,27 @@ describe("la calculatrice : le LaTeX traduit pour Giac", () => {
     expect(latexVersCalcul("\\sqrt{\\frac{1}{4}}").ecriture).toBe("sqrt(((1)/(4)))");
     expect(latexVersCalcul("")).toEqual({ manque: "case-vide" });
   });
+
+  // (22 décembre 2026) Ce que MathLive écrit vraiment quand on tape 1/3 au pavé : « \frac13 ».
+  it("les arguments sans accolades, comme MathLive les écrit : \\frac13, \\sqrt2, \\frac{\\pi}6, x^2", () => {
+    expect(latexVersCalcul("\\frac13+\\frac16").ecriture).toBe("((1)/(3))+((1)/(6))");
+    expect(latexVersCalcul("\\sqrt2\\times\\sqrt2").ecriture).toBe("sqrt(2)*sqrt(2)");
+    expect(latexVersCalcul("\\frac{\\pi}6").ecriture).toBe("((pi)/(6))");
+    expect(latexVersCalcul("\\frac\\pi6").ecriture).toBe("((pi)/(6))");
+    expect(latexVersCalcul("\\cos\\left(\\frac{\\pi}6\\right)").ecriture).toBe("cos(((pi)/(6)))");
+    expect(latexVersCalcul("\\frac{12}5").ecriture).toBe("((12)/(5))");
+    expect(latexVersCalcul("\\sqrt{\\frac14}").ecriture).toBe("sqrt(((1)/(4)))");
+    expect(latexVersCalcul("2^3+1{,}5^{2}").ecriture).toBe("2^(3)+1.5^(2)");
+    expect(latexVersCalcul("\\frac{1}{3}").ecriture).toBe("((1)/(3))");
+  });
 });
 
 describe("la calculatrice : Giac calcule, exact puis décimal", () => {
   it("1/3 + 1/6 → 1/2 ; √2 × √2 → 2 ; cos(π/6) → √3/2", async () => {
     const demander = await giacPourLesEssais();
     expect(await calculer("1/3+1/6", demander)).toEqual({ exacte: "1/2", decimale: "0.5" });
+    // Tapé au pavé, tel que MathLive l'écrit (22 décembre 2026).
+    expect(await calculer(latexVersCalcul("\\frac13+\\frac16").ecriture, demander)).toEqual({ exacte: "1/2", decimale: "0.5" });
     expect((await calculer("sqrt(2)*sqrt(2)", demander)).exacte).toBe("2");
     const cos = await calculer(latexVersCalcul("\\cos\\left(\\frac{\\pi}{6}\\right)").ecriture, demander);
     expect(cos.exacte).toBe("sqrt(3)/2");

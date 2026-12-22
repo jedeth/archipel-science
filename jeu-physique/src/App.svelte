@@ -25,9 +25,14 @@
   masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(hote.present, hote.lecture));
   $effect(() => { masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(hote.present, hote.lecture)); });
   import Accueil from "./episodes/Accueil.svelte";
-  import Carte from "./carte/Carte.svelte";
-  import Ocean from "./ocean/Ocean.svelte";
+  // « LE MONDE » (22 décembre 2026, V2-D, premier pas) : la carte et l'océan en un seul lieu, à deux
+  // niveaux de zoom (monde/LeMonde.svelte, monde/zoom.js). La place (le zoom, le lieu de l'océan, ce
+  // que la carte montrait) est gardée ici : en revenant dans le monde, on la retrouve.
+  import LeMonde from "./monde/LeMonde.svelte";
+  import { zoomDeDepart } from "./monde/zoom.js";
   import { lieuDeDepart } from "./ocean/ocean.js";
+  // LA CALCULATRICE PARTOUT (22 décembre 2026) : un seul outil, monté ici, sur tous les écrans de jeu.
+  import OutilCalculatrice from "./clavier/OutilCalculatrice.svelte";
   import { progression } from "./lib/progression.svelte.js";
   import Episode1 from "./episodes/ep1/Episode1.svelte";
   import Episode2 from "./episodes/ep2/Episode2.svelte";
@@ -175,7 +180,11 @@
   // temps de la bascule, un lien de chaque côté passe de l'un à l'autre, et le choix est retenu
   // (« jeu-physique:accueil » dans le carnet du navigateur).
   // « #mon-album » ouvre « Mon album » (19 décembre 2026), le troisième lieu du bas d'« Aujourd'hui ».
-  let vue = $state(demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "mon" ? "album" : demande[0] === "portes" ? "portes" : ["liste", "ocean", "carte", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto");
+  //
+  // UN SEUL MONDE (22 décembre 2026, V2-D) : la carte et l'océan ne sont plus deux vues mais une seule,
+  // « monde », à deux niveaux de zoom (« pres » : la carte ; « loin » : l'océan). « #carte » et
+  // « #chercher » ouvrent le monde de près, « #ocean… » de loin.
+  let vue = $state(demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "mon" ? "album" : demande[0] === "portes" ? "portes" : zoomDeDepart(demande[0]) !== null ? "monde" : ["liste", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto");
   const CLE_DE_L_ACCUEIL = "jeu-physique:accueil";
   function lireLAccueilChoisi() { try { return window.localStorage.getItem(CLE_DE_L_ACCUEIL); } catch { return null; } }
   function retenirLAccueil(choix) { try { window.localStorage.setItem(CLE_DE_L_ACCUEIL, choix); } catch { /* sans carnet, le choix vaut pour cette visite */ } }
@@ -193,12 +202,13 @@
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
   // revenant de la carte, le joueur retrouve l'endroit qu'il regardait.
   let lieuDeLOcean = $state(lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
-  // L'île que la carte doit montrer en s'ouvrant, quand on arrive de l'océan par le bouton
-  // « Voir l'île sur la carte ». null : la carte s'ouvre sur le dernier épisode du joueur.
-  let ileAMontrer = $state(null);
-  // L'étape que la carte doit montrer en s'ouvrant, quand on arrive d'une recherche faite dans
-  // l'océan. null : rien de particulier.
-  let etapeAMontrer = $state(null);
+  // LE MONDE (22 décembre 2026) : son niveau de zoom, ce que la carte montrait ({ etape, dernier },
+  // voir monde/zoom.js), une entrée demandée d'ailleurs ({ ile, etape } : une étape d'un chapitre),
+  // et la vue d'où l'on y est entré (son bouton « Accueil » y ramène).
+  let zoomDuMonde = $state(zoomDeDepart(demande[0]) ?? "pres");
+  let souvenirDeLaCarte = $state(null);
+  let entreeDansLeMonde = $state(null);
+  let vueAvantLeMonde = $state("auto");
   // « in » : ce nom est-il celui d'un épisode de la liste ?
   if (demande[0] in EPISODES || estDuMoule(demande[0])) {
     ecran = demande[0];
@@ -210,10 +220,22 @@
     etapeDeDepart = String(defiDeLEtape(demande[0]));
   }
 
-  // Le joueur passe de la carte à l'océan, ou de l'océan à la carte. La page remonte en
-  // haut : les deux écrans défilent, et l'un ne doit pas hériter de la position de l'autre.
+  // Entrer dans le monde, au zoom et à l'endroit où on l'avait laissé. La page remonte en haut :
+  // les écrans défilent, et l'un ne doit pas hériter de la position de l'autre. (Le passage de la
+  // carte à l'océan et retour, le zoom, se fait dans le monde lui-même : monde/LeMonde.svelte.)
+  function voirLeMonde() {
+    if (vue !== "monde" && vue !== "liste") vueAvantLeMonde = vue;
+    vue = "monde";
+    window.scrollTo(0, 0);
+  }
+  // Entrer dans le monde de loin : l'océan, là où on l'avait laissé.
   function voirLOcean() {
-    vue = "ocean";
+    zoomDuMonde = "loin";
+    voirLeMonde();
+  }
+  // Quitter le monde : revenir d'où l'on était venu (Aujourd'hui, ou les portes).
+  function quitterLeMonde() {
+    vue = vueAvantLeMonde;
     window.scrollTo(0, 0);
   }
   // « Mon album » : on retient d'où l'on vient (« auto », le plus souvent) ; son retour y ramène. Ouvert
@@ -226,12 +248,6 @@
   }
   function revenirDeLAlbum() {
     vue = vueAvantLAlbum;
-    window.scrollTo(0, 0);
-  }
-  // « ile » : la clé de l'île à montrer ("parts"), quand on vient de sa fiche de l'océan.
-  // Sans elle, la carte s'ouvre où le joueur l'avait laissée.
-  function voirLesPortes() {
-    vue = "portes";
     window.scrollTo(0, 0);
   }
   // Le temps de la bascule : passer d'un accueil à l'autre, et retenir le choix.
@@ -252,11 +268,11 @@
     vue = "chapitres";
     window.scrollTo(0, 0);
   }
+  // Entrer dans le monde de près : la carte, où on l'avait laissée, ou sur une île, une étape.
   function voirLaCarte(ile = null, etape = null) {
-    ileAMontrer = ile;
-    etapeAMontrer = etape;
-    vue = "carte";
-    window.scrollTo(0, 0);
+    entreeDansLeMonde = ile !== null || etape !== null ? { ile, etape } : null;
+    zoomDuMonde = "pres";
+    voirLeMonde();
   }
 
   // Le joueur choisit un épisode sur l'écran d'accueil.
@@ -307,7 +323,7 @@
   // $effect : ce bloc se relance chaque fois que « ecran » ou « vue » change.
   $effect(() => {
     // L'océan aussi est dessiné pour toute la largeur.
-    const surLaCarte = ecran === "accueil" && !accueilDuJour && (vue === "carte" || vue === "ocean" || vue === "portes" || vue === "auto" || vue === "chapitres");
+    const surLaCarte = ecran === "accueil" && !accueilDuJour && (vue === "monde" || vue === "portes" || vue === "auto" || vue === "chapitres");
     document.getElementById("app").classList.toggle("large", surLaCarte);
   });
 
@@ -440,7 +456,7 @@
   {/key}
 {:else if accueilDuJour}
   <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={() => ouvrir("seance")} auOcean={voirLOcean} auCarte={() => voirLaCarte()}
-              auMonde={voirLesPortes} auAlbum={voirLAlbum} auAncienAccueil={() => choisirLAccueil("portes")} />
+              auMonde={voirLeMonde} auAlbum={voirLAlbum} auAncienAccueil={() => choisirLAccueil("portes")} />
 {:else if vue === "album"}
   <MonAlbum auRevenir={revenirDeLAlbum} />
 {:else if vue === "portes" || vue === "auto"}
@@ -451,10 +467,16 @@
   <DemoDeLaBrique etape={demande[1] ?? "boite1"} />
 {:else if vue === "liste"}
   <Accueil auChoisir={ouvrir} auVoirLaCarte={() => voirLaCarte()} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
-{:else if vue === "ocean"}
-  <Ocean bind:lieu={lieuDeLOcean} auVoirLaCarte={voirLaCarte} />
 {:else}
-  <Carte auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auVoirLOcean={voirLOcean} auVoirLesPortes={voirLesPortes} auOuvrirLeChimiodex={ouvrirLeChimiodex} ileDeDepart={ileAMontrer} {etapeAMontrer} {rechercheAuDepart} />
+  <!-- « Le monde » : la carte (de près) et l'océan (de loin), un seul lieu (monde/LeMonde.svelte). -->
+  <LeMonde bind:zoom={zoomDuMonde} bind:lieu={lieuDeLOcean} bind:souvenir={souvenirDeLaCarte} bind:entree={entreeDansLeMonde} {rechercheAuDepart}
+           auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auQuitter={quitterLeMonde} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
+{/if}
+
+<!-- LA CALCULATRICE PARTOUT (22 décembre 2026) : sur tous les écrans de jeu (un épisode, une étape du
+     moule, la séance, l'Olympiade, le laboratoire, le repère). Pas sur les écrans de passage. -->
+{#if Episode !== null}
+  <OutilCalculatrice />
 {/if}
 
 

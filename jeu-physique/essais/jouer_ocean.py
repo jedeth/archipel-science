@@ -73,7 +73,8 @@ try:
         page.goto(ADRESSE + "?retour=/")
         page.wait_for_timeout(900)
         barre = page.locator("header.barre")
-        print("  la barre porte le bouton « Océan » :", barre.locator("button", has_text="Océan").count() == 1)
+        # Depuis le 22/12/2026 (un seul monde), le bouton « Océan » est la vue d'ensemble : le zoom arrière.
+        print("  la barre porte le bouton « Vue d'ensemble » :", barre.locator("[data-zoom-arriere]").count() == 1)
         droite = page.evaluate("Math.max(...[...document.querySelectorAll('header.barre > *')].map((e) => e.getBoundingClientRect().right))")
         print("  avec le lien « Exercices », la barre tient dans l'écran :", droite <= 384 and tient_en_largeur(), droite)
         # Aucun bouton sur deux lignes (44 points de haut, pas plus) et le titre entier.
@@ -82,7 +83,7 @@ try:
         print("  les boutons tiennent sur une ligne, le titre est entier :", max(hauts) <= 45 and entier, hauts)
         page.evaluate("window.scrollTo(0, 0)")
         photo("0-barre-de-la-carte")
-        barre.locator("button", has_text="Océan").click()
+        barre.locator("[data-zoom-arriere]").click()
         page.wait_for_timeout(600)
         print("  l'océan s'ouvre sur les quatre mers :", "Les quatre mers" in texte() and page.locator("button.mer").count() == 4)
         print("  le compte des îles :", "85 îles sont prévues. 54 ont déjà leur nom, leurs étapes et leurs cartes. 54 sont dessinées sur la carte du jeu, et on joue déjà sur 47." in texte())
@@ -115,12 +116,13 @@ try:
         print("  la page tient en largeur :", tient_en_largeur())
         photo("3-l-archipel-des-nombres", entiere=True)
 
-        page.locator("button.ile[data-ile=parts]").click()
+        # Une île jouable : la toucher y entre (la carte) ; sa fiche est derrière « Sa fiche » (22/12/2026).
+        page.locator("[data-fiche=parts]").click()
         page.wait_for_timeout(900)
         print("  la fiche de l'île :", "l'idée" in minuscules() and "ce qu'on y fera" in minuscules() and "C'est un petit jeu nouveau." in texte())
         print("  huit étapes, cinq cartes :", page.locator("ol.etapes li").count() == 8 and page.locator("button.case").count() == 5)
         print("  cinq étapes s'y jouent, trois sont en construction :", "Sur la carte du jeu : 5 étapes sur 8 se jouent." in texte() and page.locator("ol.etapes li").filter(has_text="se joue sur la carte").count() == 5 and page.locator("ol.etapes li").filter(has_text="en construction").count() == 3)
-        print("  un bouton mène à l'île sur la carte :", page.locator("button", has_text="Voir l'île sur la carte").count() == 1)
+        print("  un bouton mène à l'île sur la carte :", page.locator("button", has_text="Entrer sur l'île").count() == 1)
         print("  l'étoile est sur la fiche :", page.locator("article.fiche .etoile").count() == 1)
         print("  les cinq cartes sont de dos :", page.locator("button.case .dos").count() == 5 and page.locator("button.case .recto").count() == 0)
         print("  le fil d'Ariane, complet :", page.locator("nav.fil li").all_inner_texts() == ["L'océan", "La mer d'école", "Les Nombres", "Les parts du gâteau"])
@@ -142,12 +144,13 @@ try:
         page.locator("nav.fil button", has_text="La mer d'école").click()
         page.wait_for_timeout(500)
         print("  le fil d'Ariane remonte à la mer :", page.locator(".archipel").count() == 11)
-        page.locator("header.barre button", has_text="Carte").click()
+        page.locator("[data-zoom-avant]").click()
         page.wait_for_timeout(700)
-        print("  « ← Carte » ramène à la carte du jeu :", page.locator("div.ecran-carte").count() == 1)
-        page.locator("header.barre button", has_text="Océan").click()
+        print("  « De près » ramène à la carte du jeu :", page.locator("div.ecran-carte").count() == 1)
+        page.locator("[data-zoom-arriere]").click()
         page.wait_for_timeout(500)
-        print("  et l'océan se rouvre là où on l'avait laissé :", page.locator(".archipel").count() == 11)
+        # Depuis le 22/12/2026, reculer de la carte pose l'océan sur l'archipel de l'étape regardée.
+        print("  et l'océan se rouvre sur l'archipel de l'étape regardée :", page.locator("button.ile").count() > 0 and len(page.locator("nav.fil li").all_inner_texts()) == 3)
 
         # ------------------------------------------------------- 3. une carte gagnée
         print("3. UNE CARTE GAGNÉE")
@@ -157,7 +160,7 @@ try:
         print("  douze étapes, la première traversée :", page.locator("ol.etapes li").count() == 12 and page.locator("ol.etapes li.traversee").count() == 1)
         print("  une carte de face, quatre de dos :", page.locator("button.case .recto").count() == 1 and page.locator("button.case .dos").count() == 4)
         print("  « Tu en as 1 sur 5 » :", "Tu en as 1 sur 5." in texte())
-        print("  le bouton vers la carte du jeu :", page.locator("button", has_text="Voir l'île sur la carte").count() == 1)
+        print("  le bouton vers la carte du jeu :", page.locator("button", has_text="Entrer sur l'île").count() == 1)
         photo("6-la-fiche-de-l-air", entiere=True)
         page.locator("button.case[data-etape=air1]").click()
         page.wait_for_timeout(700)
@@ -192,7 +195,7 @@ try:
         print("  une île des débuts a sa fiche, sans carte de l'océan :", "les 11 étapes du sentier" in minuscules() and page.locator("button.case").count() == 0)
         # Une île qui n'existe encore que dans l'océan : rien ne mène à la carte du jeu.
         aller("#ocean-ile-balance")
-        print("  une île en préparation : pas de bouton vers la carte :", "En préparation : rien ne s'y joue encore." in texte() and page.locator("button", has_text="Voir l'île sur la carte").count() == 0)
+        print("  une île en préparation : pas de bouton vers la carte :", "En préparation : rien ne s'y joue encore." in texte() and page.locator("button", has_text="Entrer sur l'île").count() == 0)
         print("  ni étoile :", page.locator("article.fiche .etoile").count() == 0)
         aller("#ocean-archipel-inconnue")
         print("  son archipel la dit « en préparation » :", "En préparation" in texte())
