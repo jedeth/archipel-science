@@ -37,6 +37,11 @@
 
   LE BOUTON « OCÉAN » (1er décembre 2026), dans la barre, mène à un autre écran : il montre
   tout ce qui est prévu, bien au-delà des îles de cette carte (voir src/ocean/Ocean.svelte).
+  UN SEUL MONDE (22 décembre 2026, V2-D, premier pas) : l'océan n'est plus un autre écran mais le
+  zoom arrière de cette carte (monde/LeMonde.svelte). Le bouton s'appelle « Vue d'ensemble » : il
+  recule vers l'océan, posé sur l'archipel de l'étape choisie. Le titre de la barre est « Le monde »,
+  comme celui de l'océan. La carte dit aussi au monde quelle étape elle montre (auRegarder) : en y
+  revenant, on la retrouve.
 
   LES RÉGIONS (2 décembre 2026). Avec les archipels « Les Nombres » et « Les Formes », la
   carte porte dix-huit îles : trop pour une seule image. Elle se range donc par régions (REGIONS, dans monde.js),
@@ -67,7 +72,10 @@
 
   // auChoisir           : la fonction à appeler avec le nom de l'épisode à lancer ("ep4") ;
   // auVoirLaListe       : la fonction à appeler pour passer à la liste en colonne ;
-  // auVoirLOcean        : la fonction à appeler pour passer à l'océan (tout ce qui est prévu) ;
+  // auDezoomer          : la fonction à appeler, avec l'étape choisie, pour reculer vers l'océan
+  //                       (tout ce qui est prévu ; « Vue d'ensemble », 22 décembre 2026) ;
+  // auRegarder          : la fonction à appeler avec l'étape choisie, chaque fois qu'elle change :
+  //                       le monde retient ainsi ce que la carte montrait ;
   // auOuvrirLeChimiodex : la fonction à appeler pour ouvrir l'album des cartes ;
   // ileDeDepart         : la clé d'une île ("parts") quand on arrive de sa fiche de l'océan :
   //                       la carte s'ouvre sur elle. Sinon null.
@@ -75,7 +83,7 @@
   //                       dans l'océan : la carte s'ouvre dessus. Sinon null.
   // rechercheAuDepart   : true pour ouvrir le panneau de recherche tout de suite (« #chercher »).
   // auVoirLesPortes     : la fonction à appeler pour revenir aux trois portes (l'accueil, 14 décembre 2026).
-  let { auChoisir, auVoirLaListe, auVoirLOcean, auVoirLesPortes = null, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
+  let { auChoisir, auVoirLaListe, auDezoomer, auRegarder = null, auVoirLesPortes = null, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -99,6 +107,8 @@
     return ile.episodes[0];
   }
   let choix = $state(etapeDeDepart());
+  // Le monde retient l'étape choisie (monde/LeMonde.svelte) : il la rendra en revenant de loin.
+  $effect(() => { auRegarder?.(choix); });
   // La région montrée : celle de l'île qui porte l'étape choisie.
   let region = $derived(ILE_DE[choix].region);
 
@@ -323,10 +333,14 @@
       <a class="petit-bouton" href={retour}>← Exercices</a>
     {/if}
     {#if auVoirLesPortes !== null}<button class="petit-bouton" onclick={auVoirLesPortes} aria-label="Revenir à l'accueil">Accueil</button>{/if}
-    <h1>La carte</h1>
-    <!-- L'océan : les mers, les archipels et les îles à venir (src/ocean/Ocean.svelte). -->
+    <h1>Le monde</h1>
     <button class="petit-bouton" onclick={() => (recherche = true)} aria-label="Chercher dans le jeu">Chercher</button>
-    <button class="petit-bouton" onclick={auVoirLOcean}>Océan</button>
+    <!-- La vue d'ensemble : recule vers l'océan (les mers, les archipels, les îles à venir), posé sur
+         l'archipel de l'étape choisie (src/ocean/Ocean.svelte, monde/LeMonde.svelte). -->
+    <button class="petit-bouton zoom" onclick={() => auDezoomer(choix)} aria-label="Vue d'ensemble : reculer vers l'océan" data-zoom-arriere>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M15 15l5.5 5.5M7 10h6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      <span class="mot">Vue d'ensemble</span>
+    </button>
     <button class="petit-bouton" onclick={auVoirLaListe}>Liste</button>
   </header>
   {#if recherche}
@@ -551,6 +565,12 @@
     .barre { gap: 6px; padding-left: 12px; padding-right: 12px; }
     .barre h1 { font-size: 18px; }
     .petit-bouton { padding: 0 10px; font-size: 14px; }
+  }
+  /* Le bouton de la vue d'ensemble : la loupe « − », puis son nom. Sur un petit téléphone, la loupe
+     seule (le nom reste dit aux lecteurs d'écran) : le titre de la barre garde sa place. */
+  .zoom { gap: 6px; }
+  @media (max-width: 400px) {
+    .zoom .mot { display: none; }
   }
 
   /* ---- Les onglets des régions ---- */

@@ -112,19 +112,19 @@ try:
         page = ouvrir(384, 750, "#ocean-ile-parts")
         print("  celle des parts du gâteau aussi :", "Sur la carte du jeu : 5 étapes sur 8 se jouent." in " ".join(page.locator("body").inner_text().split()))
         page = ouvrir(384, 750, "#ocean-ile-briques")
-        page.locator("button", has_text="Voir l'île sur la carte").click(); page.wait_for_timeout(900)
+        page.locator("button", has_text="Entrer sur l'île").click(); page.wait_for_timeout(900)
         print("  le bouton mène à la région des Nombres :", onglets() == [("Les premières îles", "false"), ("Les Nombres", "true"), ("Les Formes", "false")])
         print("  sur la première étape de l'île :", "Les tablettes de chocolat" in fiche())
         y = page.locator("button.etape[aria-pressed=true]").bounding_box()["y"]
         print("  la carte a défilé jusqu'à elle :", 60 < y < 500, round(y))
         vue("4-depuis-l-ocean")
-        # Le bouton « ← Carte » de l'océan, lui, ramène où le joueur en était.
+        # Le bouton « De près » de l'océan (le zoom avant, 22/12/2026), lui, ramène où le joueur en était.
         page = ouvrir(384, 750, "#ocean")
-        page.locator("button", has_text="Carte").first.click(); page.wait_for_timeout(900)
-        print("  « ← Carte » ramène à la première région :", onglets()[0][1] == "true", "| étapes :", etapes())
+        page.locator("[data-zoom-avant]").click(); page.wait_for_timeout(900)
+        print("  « De près » ramène à la première région :", onglets()[0][1] == "true", "| étapes :", etapes())
         # Une île de la première région : son bouton y mène aussi.
         page = ouvrir(384, 750, "#ocean-ile-air")
-        page.locator("button", has_text="Voir l'île sur la carte").click(); page.wait_for_timeout(900)
+        page.locator("button", has_text="Entrer sur l'île").click(); page.wait_for_timeout(900)
         print("  l'île de l'air s'ouvre dans la première région :", onglets()[0][1] == "true" and "Le verre retourné" in fiche())
 
         # ================= 3. La liste =================

@@ -94,7 +94,7 @@ Giac et le calcul exact ; l'origine des valeurs toujours dite ; la carte des not
 | **V2-A La révision** | la boîte à cartes : question de verso, intervalles, proposition depuis l'album et dans « Aujourd'hui », la lanterne qui s'allume | rien (tout est conçu) | 4 séances |
 | **V2-B Le moule de la brique** | M0 → M5 de `MOULE-DE-LA-BRIQUE.md` ; l'album par rangées ; le geste « emboîter » | A pour la question de verso | 8 séances |
 | **V2-C Aujourd'hui** | la séance composée (1 découverte, 1 entraînement, 3 révisions) ; les parcours deviennent le compositeur ; les trois portes disparaissent | A, B (le moule) | 5 séances |
-| **V2-D Un seul monde** | l'océan devient le zoom arrière de la carte ; la recherche et le prof de colle (catalogue d'abord, sans IA) dans le monde | rien | 4 séances |
+| **V2-D Un seul monde** | l'océan devient le zoom arrière de la carte ; la recherche et le prof de colle (catalogue d'abord, sans IA) dans le monde ; **premier pas fait le 22/12** (`monde/LeMonde.svelte` : la carte et l'océan à un zoom partagé, « Vue d'ensemble » et « entrer », la place gardée ; restent le canevas unique à zoom continu et le prof de colle, `journal/2026-12-22-calculatrice-partout.md`) | rien | 4 séances |
 | **V2-E Une seule application** | l'ancienne appli dissoute : gestes et problèmes en séries, dragon au nid, salle d'arcade ; `/exercices` retiré | C | 5 séances |
 | **V2-F Le parent** | le tableau de bord, puis l'administration avec le rapport des testeurs | A, et le testeur en local | 4 séances |
 | **V2-G Les images** | la chaîne de proposition-choix-registre-intégration ; une image par brique de lycée | l'usine (U0) | au fil de l'eau |

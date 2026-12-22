@@ -7,9 +7,10 @@
 
       <Calculatrice />
 
-  Elle ne juge rien : c'est un outil, pas une réponse. Le défi garde sa propre case. Elle s'ouvre
-  dans un tiroir, depuis le bouton « Calculatrice » du défi (DefiDuMoule.svelte), quand le défi la
-  propose (calculatriceProposee, calculatrice.js).
+  Elle ne juge rien : c'est un outil, pas une réponse. Le défi garde sa propre case.
+  Depuis le 22 décembre 2026 (la calculatrice partout), elle n'est montée qu'à un endroit : le tiroir
+  de l'outil commun (OutilCalculatrice.svelte), posé par App.svelte sur tous les écrans de jeu. Le
+  bouton « Calculatrice » d'un défi qui la propose (calculatriceProposee) ouvre ce même tiroir.
 -->
 <script>
   import SaisieMath from "./SaisieMath.svelte";

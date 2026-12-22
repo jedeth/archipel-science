@@ -25,6 +25,14 @@
     - dans la brume : on sait seulement qu'elle viendra. Une pastille grise, marquée « ? ».
 
   CET ÉCRAN NE CHANGE RIEN à la progression : il la lit, c'est tout.
+
+  UN SEUL MONDE (22 décembre 2026, V2-D, premier pas) : l'océan n'est plus un écran à côté de la
+  carte, c'est son zoom arrière (monde/LeMonde.svelte). La barre s'appelle « Le monde », comme celle
+  de la carte ; son bouton « De près » (la loupe « + ») avance vers la carte, à l'étape qu'on y
+  regardait. Dans un archipel, toucher une île où l'on joue Y ENTRE : la carte s'ouvre sur elle
+  (peutEntrer, monde/zoom.js) ; sa fiche reste à un toucher, par « Sa fiche ». Une île en
+  construction, en préparation ou dans la brume ouvre sa fiche, sans bouton pour entrer.
+  « Accueil » quitte le monde (auQuitter), comme sur la carte.
 -->
 <script>
   import { onMount, tick } from "svelte";
@@ -40,10 +48,12 @@
   import FicheDeLIle from "./FicheDeLIle.svelte";
   import PlancheDesCartes from "./PlancheDesCartes.svelte";
   import Recherche from "../recherche/Recherche.svelte";
+  import { peutEntrer } from "../monde/zoom.js";
 
   let {
     lieu = $bindable(L_OCEAN),   // où l'on est dans l'océan (voir ocean.js)
-    auVoirLaCarte                // la fonction à appeler pour revenir à la carte du jeu
+    auVoirLaCarte,               // avancer vers la carte (le zoom avant) : (île, étape), l'une ou l'autre ou rien
+    auQuitter = null             // quitter le monde (vers Aujourd'hui ou les portes), ou null
   } = $props();
 
   // ---- Ce que le joueur a traversé ----
@@ -134,9 +144,14 @@
 
 <div class="ocean">
   <header class="barre">
-    <button type="button" class="petit-bouton" onclick={() => auVoirLaCarte()}>← Carte</button>
-    <h1>L'océan</h1>
+    {#if auQuitter !== null}<button type="button" class="petit-bouton" onclick={auQuitter} aria-label="Revenir à l'accueil">Accueil</button>{/if}
+    <h1>Le monde</h1>
     <button type="button" class="petit-bouton" onclick={() => (recherche = true)} aria-label="Chercher dans le jeu">Chercher</button>
+    <!-- Le zoom avant : revenir de près, sur la carte, à l'étape qu'on y regardait. -->
+    <button type="button" class="petit-bouton zoom" onclick={() => auVoirLaCarte()} aria-label="De près : revenir sur la carte" data-zoom-avant>
+      <svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="10" cy="10" r="6.5" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M15 15l5.5 5.5M7 10h6M10 7v6" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg>
+      <span class="mot">De près</span>
+    </button>
   </header>
   {#if recherche}
     <Recherche auFermer={() => (recherche = false)} auOuvrir={ouvrirLeResultat} />
@@ -244,20 +259,25 @@
             {#each archipel.iles as cle (cle)}
               {@const ile = ILE[cle]}
               {@const bilan = bilanDesIles([cle], traverses)}
-              <li>
-                <button type="button" class="ile" data-ile={cle} onclick={() => aller({ niveau: "ile", cle })}>
+              {@const entrer = peutEntrer(cle)}
+              <li class:jouable={entrer}>
+                <!-- Une île où l'on joue : y entrer (le zoom avant vers la carte). Les autres : leur fiche. -->
+                <button type="button" class="ile" data-ile={cle} data-entrer={entrer ? "" : undefined} onclick={() => (entrer ? auVoirLaCarte(cle) : aller({ niveau: "ile", cle }))}>
                   <PastilleDIle {ile} taille={56} etoile={onYJoue(cle)} />
                   <span class="texte">
                     <span class="nom bd">{ile.nom}</span>
                     <span class="sous">{ile.sous}</span>
                     <span class="etat" class:dans-le-jeu={etatDeLIle(cle) === "jouable"} class:dessinee={etatDeLIle(cle) === "dessinee"}>
-                      {NOMS_DES_ETATS[etatDeLIle(cle)]}
+                      {entrer ? "Entrer sur l'île" : NOMS_DES_ETATS[etatDeLIle(cle)]}
                     </span>
                     <span class="comptes">
                       {[compter(bilan.etapes, "étape"), ...comptes({ ...bilan, iles: 0 }, 0)].join(" · ")}
                     </span>
                   </span>
                 </button>
+                {#if entrer}
+                  <button type="button" class="vers-la-fiche" data-fiche={cle} onclick={() => aller({ niveau: "ile", cle })} aria-label={"La fiche de l'île « " + ile.nom + " » : son idée, ses étapes, ses cartes"}>Sa fiche</button>
+                {/if}
               </li>
             {/each}
             {#if archipel.brume > 0}
@@ -349,6 +369,17 @@
     font-size: 15px;
     font-weight: 600;
     cursor: pointer;
+  }
+  /* Le bouton du zoom avant : la loupe « + », puis son nom ; la loupe seule sur un petit téléphone. */
+  .barre h1 { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .zoom { gap: 6px; white-space: nowrap; }
+  @media (max-width: 430px) {
+    .barre { gap: 6px; padding-left: 12px; padding-right: 12px; }
+    .barre h1 { font-size: 18px; }
+    .petit-bouton { padding: 0 10px; font-size: 14px; }
+  }
+  @media (max-width: 400px) {
+    .zoom .mot { display: none; }
   }
 
   /* ---- Le fil d'Ariane ---- */
@@ -628,6 +659,20 @@
     gap: 14px;
   }
   .iles li { display: flex; }
+  /* Une île où l'on joue : le bouton pour y entrer, et dessous, à droite, celui de sa fiche. */
+  .iles li.jouable { flex-direction: column; align-items: stretch; gap: 6px; }
+  .vers-la-fiche {
+    align-self: flex-end;
+    min-height: 36px;
+    padding: 0 14px;
+    border: 2px solid #141210;
+    border-radius: 18px;
+    background: #fff8e6;
+    color: #141210;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+  }
   .ile {
     display: flex;
     align-items: center;

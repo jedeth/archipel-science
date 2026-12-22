@@ -122,7 +122,7 @@ try:
         page = ouvrir(384, 750, "#ocean-ile-tresor")
         print("  la fiche de l'île dit où elle en est :", "Sur la carte du jeu : ses étapes sont en construction." in texte())
         print("  dix étapes sur la fiche :", page.locator("ol.etapes li").count() == 10)
-        page.locator("button", has_text="Voir l'île sur la carte").click(); page.wait_for_timeout(900)
+        page.locator("button", has_text="Entrer sur l'île").click(); page.wait_for_timeout(900)
         print("  le bouton mène à la région des Formes :", onglets() == les_onglets("Les Formes"))
         print("  l'onglet des Formes se voit en entier :", l_onglet_choisi_se_voit())
         print("  sur la première étape de l'île :", "Touché, coulé" in fiche())
@@ -131,7 +131,7 @@ try:
         vue("5-depuis-l-ocean")
         # « La mesure » est de l'archipel des Formes, mais elle est restée dans la première région.
         page = ouvrir(384, 750, "#ocean-ile-mesure")
-        page.locator("button", has_text="Voir l'île sur la carte").click(); page.wait_for_timeout(900)
+        page.locator("button", has_text="Entrer sur l'île").click(); page.wait_for_timeout(900)
         print("  l'île de la mesure s'ouvre dans la première région :", onglets() == les_onglets("Les premières îles") and "Le carré de la diagonale" in fiche())
 
         # ================= 3. La liste =================

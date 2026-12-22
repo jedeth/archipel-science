@@ -5,7 +5,8 @@ ESSAI DE LA CALCULATRICE (17 décembre 2026, PROCHAINE-TRANCHE.md de 16 h 30, co
 Ouvre l'étape « Le nombre de la pente » (pente3), passe le pari et les gestes, réussit le défi
 d'atelier (par l'événement d'essai de l'atelier), puis, au défi « nombre », ouvre la calculatrice,
 tape cos(π/6) sur son pavé et calcule : Giac doit rendre √3/2, puis 0,866… au bouton décimal.
-Et le défi « choix » d'après n'a pas de calculatrice.
+Et le défi « choix » d'après n'a pas de raccourci (la pastille commune, elle, reste : voir
+calculatrice_partout.py, la calculatrice partout, 22/12/2026).
 
 MODE D'EMPLOI, depuis le dossier essais (le jeu assemblé : « npm run build » d'abord) :
     py -3.12 calculatrice.py
@@ -42,8 +43,8 @@ try:
         page.get_by_role("button", name="Défi suivant").click()
         page.wait_for_timeout(500)
         # Le défi « nombre » : la calculatrice est proposée.
-        verifier("le défi « nombre » propose la calculatrice", page.get_by_role("button", name="Calculatrice").count() == 1)
-        page.get_by_role("button", name="Calculatrice").click()
+        verifier("le défi « nombre » propose la calculatrice", page.locator("[data-raccourci-calculatrice]").count() == 1)
+        page.locator("[data-raccourci-calculatrice]").click()
         page.wait_for_selector("[data-calculatrice] math-field", timeout=20000)
         page.wait_for_timeout(800)
         for nom in ["cosinus", "pi", "fraction", "6"]:
@@ -54,17 +55,19 @@ try:
         print("  résultat :", page.locator(".resultat").inner_text(), "| case :", page.locator("[data-calculatrice] math-field").evaluate("(c) => c.value"))
         exacte = page.locator("[data-valeur]").inner_text()
         verifier("cos(π/6) : la valeur exacte de Giac, √3/2", "√3/2" in exacte, exacte)
-        page.locator(".tiroir").screenshot(path=VUES + "/calculatrice-exacte.png")
+        page.locator("[data-tiroir-calculatrice]").screenshot(path=VUES + "/calculatrice-exacte.png")
         page.get_by_role("button", name="Valeur décimale").click()
         decimale = page.locator("[data-valeur]").inner_text()
         verifier("puis la valeur décimale, 0,866…", "0,866" in decimale, decimale)
-        page.locator(".tiroir").screenshot(path=VUES + "/calculatrice-decimale.png")
+        page.locator("[data-tiroir-calculatrice]").screenshot(path=VUES + "/calculatrice-decimale.png")
+        # Le tiroir (commun depuis le 22/12/2026) couvre le bas de l'écran : on le ferme, comme l'enfant.
+        page.locator("[data-tiroir-calculatrice]").get_by_role("button", name="Fermer", exact=True).click()
         page.locator(".saisie input").fill("2,1")
         page.get_by_role("button", name="Valider").first.click()
         page.wait_for_timeout(400)
         page.get_by_role("button", name="Défi suivant").click()
         page.wait_for_timeout(400)
-        verifier("le défi « choix » d'après n'a pas de calculatrice", page.get_by_role("button", name="Calculatrice").count() == 0)
+        verifier("le défi « choix » d'après n'a pas de raccourci", page.locator("[data-raccourci-calculatrice]").count() == 0)
         verifier("aucune erreur dans la page", erreurs == [], erreurs[:2])
         nav.close()
 finally:

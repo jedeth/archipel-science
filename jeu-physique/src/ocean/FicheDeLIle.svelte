@@ -26,12 +26,13 @@
   // L'album par rangées (MOULE-DE-LA-BRIQUE.md, tranche M3) : les cartes au moule de la brique.
   import { rangeesDeLIle, ileToutEnBriques, briqueDeLaNotion, notionPrincipale, estUneBrique } from "./brique.js";
   import { progression } from "../lib/progression.svelte.js";
+  import { peutEntrer } from "../monde/zoom.js";
 
   let {
     cle,             // la clé de l'île ("parts")
     traverses,       // la liste des étapes traversées
     figures,         // les dessins des cartes (FIGURES de figures.js), ou null s'ils chargent encore
-    auVoirLaCarte    // la fonction à appeler pour aller à la carte du jeu : on lui donne la clé de l'île
+    auVoirLaCarte    // la fonction à appeler pour entrer dans l'île (le zoom avant vers la carte) : on lui donne sa clé
   } = $props();
 
   let ile = $derived(ILE[cle]);
@@ -200,9 +201,11 @@
     </section>
   {/if}
 
-  {#if dansLeJeu}
+  <!-- Entrer dans l'île : le zoom avant vers la carte (un seul monde, 22 décembre 2026). Seulement pour
+       une île où l'on joue : une île dessinée mais en construction garde l'océan, sans bouton. -->
+  {#if peutEntrer(cle)}
     <div class="actions">
-      <button type="button" class="bouton-principal" onclick={() => auVoirLaCarte(cle)}>Voir l'île sur la carte</button>
+      <button type="button" class="bouton-principal" onclick={() => auVoirLaCarte(cle)}>Entrer sur l'île</button>
     </div>
   {/if}
 </article>

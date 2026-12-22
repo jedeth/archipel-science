@@ -24,8 +24,8 @@
   import Choix from "../../composants/Choix.svelte";
   import Figure from "./Figure.svelte";
   import { jugerLeDefi } from "./moule.js";
-  import Calculatrice from "../../clavier/Calculatrice.svelte";
   import { calculatriceProposee } from "../../clavier/calculatrice.js";
+  import { outilCalculatrice, basculerLaCalculatrice } from "../../clavier/outil-calculatrice.svelte.js";
 
   let {
     defi,            // le défi de la fiche
@@ -41,8 +41,10 @@
 
   let reussi = $derived(verdict?.juste === true);
   // La calculatrice (17 décembre 2026, correctif B) : un tiroir qu'on ouvre à la demande, si le défi la propose.
+  // Depuis le 22/12 (la calculatrice partout), le tiroir est celui de l'outil commun, monté une fois par
+  // App.svelte (clavier/OutilCalculatrice.svelte) : ce bouton n'en est plus qu'un raccourci, posé près de
+  // la case du défi. Sans lui, la pastille de l'outil reste joignable, en bas de l'écran.
   const avecCalculatrice = calculatriceProposee(defi);
-  let calculatriceOuverte = $state(false);
 
   // ---- « choix » ------------------------------------------------------------------------
   function choisir(reponse) {
@@ -118,10 +120,9 @@
   {/if}
 
   {#if avecCalculatrice}
-    <button type="button" class="bouton-secondaire calculatrice" aria-expanded={calculatriceOuverte} onclick={() => (calculatriceOuverte = !calculatriceOuverte)}>
-      {calculatriceOuverte ? "Fermer la calculatrice" : "Calculatrice"}
+    <button type="button" class="bouton-secondaire calculatrice" data-raccourci-calculatrice aria-expanded={outilCalculatrice.ouvert} onclick={basculerLaCalculatrice}>
+      {outilCalculatrice.ouvert ? "Fermer la calculatrice" : "Calculatrice"}
     </button>
-    {#if calculatriceOuverte}<div class="tiroir"><Calculatrice /></div>{/if}
   {/if}
 
   {#if defi.type === "ranger"}
