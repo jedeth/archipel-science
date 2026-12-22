@@ -57,6 +57,9 @@ import * as aimantSuite from "./iles/aimant.suite.js";
 // L'île des charges (19 décembre 2026), la troisième de L'Étincelle.
 import * as charges from "./iles/charges.js";
 import * as chargesSuite from "./iles/charges.suite.js";
+// L'île « Le courant qui tourne » (22 décembre 2026), la première de l'océan des notions appliquées.
+import * as alternatif from "./iles/alternatif.js";
+import * as alternatifSuite from "./iles/alternatif.suite.js";
 import * as rayon from "./iles/rayon.js";
 import * as rayonSuite from "./iles/rayon.suite.js";
 import * as tambour from "./iles/tambour.js";
@@ -142,6 +145,7 @@ const FICHIERS = {
   chemin: [chemin, cheminSuite],
   mbot: [mbot, mbotSuite],
   ia: [ia, iaSuite],
+  alternatif: [alternatif, alternatifSuite],
 };
 
 // Le pictogramme des étapes en construction : une barrière de chantier.

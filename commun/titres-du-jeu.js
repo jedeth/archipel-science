@@ -600,7 +600,12 @@ export const TITRES_DU_JEU = {
     "ia8": "Les couches",
     "ia9": "Les mots en flèches",
     "ia10": "Deviner le mot suivant",
-    "ia11": "Ce que ça coûte"
+    "ia11": "Ce que ça coûte",
+    "alternatif1": "La prise qui respire",
+    "alternatif2": "230, ce n'est pas la crête",
+    "alternatif3": "Ce que paie l'usine",
+    "alternatif4": "La flèche qui tourne",
+    "alternatif5": "Deux vagues font une vague"
   },
   "cartes": {
     "hydrogene-0": "HYDROPIOU",
@@ -1644,6 +1649,11 @@ export const TITRES_DU_JEU = {
     "tambour6",
     "tambour7",
     "tambour8",
+    "alternatif1",
+    "alternatif2",
+    "alternatif3",
+    "alternatif4",
+    "alternatif5",
     "tri1",
     "tri2",
     "tri3",
@@ -2627,6 +2637,16 @@ export const TITRES_DU_JEU = {
         "ia9",
         "ia10",
         "ia11"
+      ]
+    },
+    "alternatif": {
+      "nom": "Le courant qui tourne",
+      "etapes": [
+        "alternatif1",
+        "alternatif2",
+        "alternatif3",
+        "alternatif4",
+        "alternatif5"
       ]
     }
   }

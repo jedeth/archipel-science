@@ -28,6 +28,7 @@
 import { LIGNES } from "./episodes.js";
 import { LIGNES_DE_L_OCEAN } from "./lignes-de-l-ocean.js";
 import { CARTES } from "../ocean/cartes.js";
+import { MERS, ARCHIPELS, ILES as ILES_DU_CATALOGUE } from "../ocean/catalogue.js";
 import { SUR_MESURE, ETAPES_DU_MOULE } from "../episodes/moule/moule.js";
 import { PARCOURS, PARCOURS_EN_PREPARATION, etapesDuParcours } from "../parcours/parcours.js";
 
@@ -79,8 +80,20 @@ export function estEnConstruction(id) {
 // seuls les parcours de première citent. Celles-là restent.
 const MONTREES = new Set(PARCOURS.flatMap(etapesDuParcours));
 const NIVEAU_DE_LA_CARTE = new Map(CARTES.map((carte) => [carte.etape, carte.niveau]));
-export const ETAPES_EN_PREPARATION = [...new Set(PARCOURS_EN_PREPARATION.flatMap(etapesDuParcours))]
-  .filter((id) => !MONTREES.has(id) && NIVEAU_DE_LA_CARTE.get(id) === "L" && !EN_CONSTRUCTION.includes(id));
+// ---- L'océan des notions appliquées (22 décembre 2026, MER-INTERIEURE-PRO-TECHNO.md, OCEAN-APPLIQUE-COURANT.md) ----
+// « Cet océan se dessine, il ne s'ouvre aux enfants qu'île par île, au rythme de la relecture. » Ses étapes construites sont
+// donc, elles aussi, « en préparation » : cachées à un enfant tant que Jérôme n'a pas validé leur île, visibles du parent.
+// Le jour où Jérôme valide une île, sa clé entre dans ILES_APPLIQUEES_VALIDEES : ses étapes s'ouvrent à tous.
+export const ILES_APPLIQUEES_VALIDEES = [];
+const ARCHIPELS_APPLIQUES = new Set(ARCHIPELS.filter((a) => MERS.find((m) => m.cle === a.mer)?.ocean === "applique").map((a) => a.cle));
+const ILES_APPLIQUEES = new Set(ILES_DU_CATALOGUE.filter((ile) => ARCHIPELS_APPLIQUES.has(ile.archipel)).map((ile) => ile.cle));
+/** Dit si une île (sa clé) est dans l'océan des notions appliquées. */
+export const estDeLOceanApplique = (ile) => ILES_APPLIQUEES.has(ile);
+const DE_L_OCEAN_APPLIQUE = CARTES.filter((carte) => ILES_APPLIQUEES.has(carte.ile) && !ILES_APPLIQUEES_VALIDEES.includes(carte.ile)).map((carte) => carte.etape);
+
+export const ETAPES_EN_PREPARATION = [...new Set([...PARCOURS_EN_PREPARATION.flatMap(etapesDuParcours)
+  .filter((id) => !MONTREES.has(id) && NIVEAU_DE_LA_CARTE.get(id) === "L"), ...DE_L_OCEAN_APPLIQUE])]
+  .filter((id) => !EN_CONSTRUCTION.includes(id));
 // Les étapes cachées en ce moment : aucune, tant que masquerLesEtapesEnPreparation ne le demande pas.
 let CACHEES = new Set();
 /**
@@ -90,6 +103,14 @@ let CACHEES = new Set();
  */
 export function masquerLesEtapesEnPreparation(oui) {
   CACHEES = oui ? new Set(ETAPES_EN_PREPARATION) : new Set();
+}
+
+/**
+ * Dit si une étape est cachée en ce moment (une étape en préparation, pour un enfant à qui on ne l'a pas ouverte).
+ * Reçoit : id, le nom d'une étape. Renvoie : true ou false.
+ */
+export function estCachee(id) {
+  return CACHEES.has(id);
 }
 
 /**

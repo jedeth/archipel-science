@@ -14,6 +14,9 @@
   physique-chimie de seconde ont reçu les leurs (chute12, circuit14, tri13, carbone12) : il en reste 146.
   Et le dernier talon du cycle 4, corps-pur-melange, a reçu la sienne (tri14) : il en reste 145.
   Le 19/12/2026, loi-de-coulomb a reçu la sienne, charges2, sur l'île neuve des charges, et a rejoint physique.js.
+  Le 22/12/2026, l'île « Le courant qui tourne » (alternatif1 à 5, la première de l'océan des notions appliquées) donne la leur
+  à cinq talons des métiers : grandeur-sinusoidale et lineariser-combiner-sinusoides rejoignent maths.js ; valeur-efficace,
+  puissance-active-reactive et representation-de-fresnel rejoignent physique.js. Il en reste 272.
 
   Le format est celui de maths.js, physique.js et chimie.js : [clé, nom, domaine, cycle, avant].
   Chaque ligne porte en commentaire sa sorte de brique et la ligne du programme qui la justifie.
@@ -165,10 +168,6 @@ export const TALONS_MATHS = [
   //   opération · bac pro maths Tle (tous groupements) · la courbe de charge d'une batterie redevient une droite
   ["section-d-un-solide", "Couper un solide par un plan : la section, et ce qu'on voit", "geometrie", "1re", ["volume-cone-pyramide", "projete-orthogonal"]],
   //   opération · bac pro maths 1re (tous groupements) · le plan de coupe, langue du bâtiment
-  ["grandeur-sinusoidale", "a·sin(ωt + φ) : amplitude, pulsation, phase, et la courbe qu'on lit à l'oscilloscope", "trigonometrie", "Tle", ["amplitude-periode-phase", "radian"]],
-  //   objet · bac pro maths Tle groupement A, STI2D 1re · la même brique en maths et en électricité
-  ["lineariser-combiner-sinusoides", "a cos ωt + b sin ωt = A cos(ωt + φ) : deux sinusoïdes font une sinusoïde", "trigonometrie", "Tle", ["grandeur-sinusoidale", "representation-de-fresnel"]],
-  //   loi · STI2D Tle · ce que Fresnel dessine, le calcul le démontre
   ["interets-composes", "Les intérêts composés : le capital qui grandit comme une suite géométrique", "suites", "Tle", ["suite-geometrique", "pourcentage"]],
   //   loi · bac pro maths (spécialités sans physique-chimie) · la même suite que la décroissance radioactive, dans l'autre sens
 
@@ -325,12 +324,6 @@ export const TALONS_PHYSIQUE = [
   //   loi · PC « coefficients de réflexion et de transmission, adaptation d'impédance »
   // ======== LES MÉTIERS — audit des filières techniques (audits/AUDIT-FILIERES-TECHNIQUES.md), 15/12/2026 : bac pro, STI2D, BTS électrotechnique, FED, bâtiment ========
   // ---- l'électricité du métier : le régime sinusoïdal et le réseau
-  ["valeur-efficace", "La valeur efficace : les 230 V de la prise ne sont pas la crête", "electricite", "1re", ["signal-periodique", "tension", "effet-joule"]],
-  //   loi · bac pro G2 1re, STI2D 1re, BTS élec · le multimètre mesure une efficace, l'oscilloscope montre la crête
-  ["puissance-active-reactive", "Puissances active, réactive, apparente, et le facteur de puissance", "electricite", "Tle", ["valeur-efficace", "cosinus-sinus-triangle", "puissance-energie-electrique"]],
-  //   loi · bac pro G1 G2 Tle, STI2D Tle, BTS élec et FED · pourquoi la facture compte les kVA
-  ["representation-de-fresnel", "Le vecteur de Fresnel : une sinusoïde devient une flèche qui tourne", "electricite", "Tle", ["puissance-active-reactive", "vecteur-deplacement", "cercle-trigonometrique"]],
-  //   opération · bac pro G2 maths Tle (groupement A), BTS élec · le pont vers les complexes de STI2D et de prépa
   ["reseau-triphase", "Le triphasé : trois tensions décalées d'un tiers de tour, 230 V et 400 V", "electricite", "Tle", ["valeur-efficace", "representation-de-fresnel"]],
   //   objet · bac pro G2 Tle, BTS élec, FED, bâtiment · couplages étoile et triangle en BTS
   ["harmoniques-reseau", "Les harmoniques du réseau : le courant déformé, le taux de distorsion", "electricite", "U1", ["harmoniques", "reseau-triphase"]],

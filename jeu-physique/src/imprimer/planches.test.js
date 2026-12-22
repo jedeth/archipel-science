@@ -23,9 +23,9 @@ describe("les jeux à imprimer", () => {
   const iles = jeux.flatMap((archipel) => archipel.iles);
 
   it("un jeu par île qui a des cartes : 48 îles, et toutes les cartes de l'océan", () => {
-    expect(iles).toHaveLength(49);   // 49 avec « Les charges » (19 décembre 2026) ; 47, puis « La maquette », le 14 décembre 2026
+    expect(iles).toHaveLength(50);   // 50 avec « Le courant qui tourne », la première île de l'océan des notions appliquées (22 décembre 2026) ; 49 avec « Les charges » (19 décembre 2026) ; 47, puis « La maquette », le 14 décembre 2026
     expect(iles.reduce((somme, ile) => somme + ile.cartes, 0)).toBe(NOMBRE_DE_CARTES);
-    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(49);   // 49 avec « Les charges » (19 décembre 2026)
+    expect(new Set(iles.map((ile) => ile.cle)).size).toBe(50);   // 50 avec « Le courant qui tourne », la première île de l'océan des notions appliquées (22 décembre 2026) ; 49 avec « Les charges » (19 décembre 2026)
   });
 
   it("aucun archipel vide, aucune île sans carte", () => {

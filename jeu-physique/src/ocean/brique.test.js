@@ -40,6 +40,9 @@ const P4A = ["tableau11", "carbone2", "carbone3", "carbone4", "carbone5"];
 const P4B = ["douzaine7", "douzaine8", "douzaine10", "rouille6", "rouille7", "chou8", "vite7"];
 const P3 = ["escaliers9", "boule5", "balance9", "tresor8", "tresor9", "des7", "des10"];
 const P5 = ["chaud9", "circuit11", "charges1"];
+// Les cinq de l'océan des notions appliquées, l'île « Le courant qui tourne » (22/12, OCEAN-APPLIQUE-COURANT.md). Sans parcours :
+// l'en-tête dit la classe du cycle de leur notion, « Lycée · première » pour la valeur efficace, « Lycée · terminale » pour les autres.
+const COURANT = ["alternatif1", "alternatif2", "alternatif3", "alternatif4", "alternatif5"];
 const briques = CARTES.filter(estUneBrique);
 
 describe("la brique : les petits outils", () => {
@@ -496,7 +499,7 @@ describe("les cartes « moule: brique » de la fabrique", () => {
   const clesDuRegistre = [...registre.matchAll(/^\| `([^`]+)` \|/gm)].map(([, cle]) => cle);
 
   it("M4a à M4e, P1 à P5 : les soixante cartes de seconde et les trente-trois de première sont des briques ; les autres gardent l'ancien moule", () => {
-    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2, ...P3, ...P4A, ...P4B, ...P5].sort());
+    expect(briques.map((carte) => carte.etape).sort()).toEqual([...M4A, ...M4B, ...M4C, ...M4D, ...M4E, ...P1, ...P2, ...P3, ...P4A, ...P4B, ...P5, ...COURANT].sort());
     expect(CARTES.filter((carte) => carte.moule !== undefined && carte.moule !== "brique")).toEqual([]);
   });
 
@@ -509,7 +512,8 @@ describe("les cartes « moule: brique » de la fabrique", () => {
 
   it("M4a : l'en-tête dit la classe de la CARTE, « Lycée · seconde », jamais celle de sa notion", () => {
     // Depuis P1 (17/12), les cartes de première disent « Lycée · première ».
-    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe([...P1, ...P2, ...P3, ...P4A, ...P4B, ...P5].includes(carte.etape) ? "Lycée · première" : "Lycée · seconde");
+    const attendu = (etape) => (etape === "alternatif2" ? "Lycée · première" : COURANT.includes(etape) ? "Lycée · terminale" : [...P1, ...P2, ...P3, ...P4A, ...P4B, ...P5].includes(etape) ? "Lycée · première" : "Lycée · seconde");
+    for (const carte of briques) expect(briqueDeLaCarte(carte).niveau, carte.etape).toBe(attendu(carte.etape));
     // « Le portrait de la machine » : sa notion est du cycle 4, la carte est de seconde.
     expect(notionPrincipale("boite2").cycle).toBe("C4");
     expect(classeDeLaCarte(CARTES.find((carte) => carte.etape === "boite2"))).toBe("seconde");
@@ -540,7 +544,12 @@ describe("les cartes « moule: brique » de la fabrique", () => {
       tresor8: "\\vec u \\cdot \\vec v = xx' + yy'", tresor9: "(x-a)^2 + (y-b)^2 = r^2", des7: "P_A(B) = \\dfrac{P(A \\cap B)}{P(A)}",
       des10: "E(X) = \\sum x_i\\,p_i",
       // P5 (19/12) : les formules du brief.
-      chaud9: "\\Delta U = W + Q", circuit11: "U_2 = U\\,\\dfrac{R_2}{R_1 + R_2}", charges1: "\\vec{E} = \\dfrac{\\vec{F}}{q}" });
+      chaud9: "\\Delta U = W + Q", circuit11: "U_2 = U\\,\\dfrac{R_2}{R_1 + R_2}", charges1: "\\vec{E} = \\dfrac{\\vec{F}}{q}",
+      // Le courant qui tourne (22/12, OCEAN-APPLIQUE-COURANT.md) : les formules de Claude Code.
+      alternatif1: "u(t) = \\hat{U}\\,\\sin(\\omega t + \\varphi), \\quad f = \\dfrac{1}{T}", alternatif2: "U = \\dfrac{\\hat{U}}{\\sqrt{2}}",
+      alternatif3: "P = UI\\cos\\varphi",
+      alternatif4: "\\underline{U} = \\hat{U}\\,e^{\\,j\\varphi}",
+      alternatif5: "a\\cos\\omega t + b\\sin\\omega t = A\\cos(\\omega t - \\theta)" });
     // Dans une formule de chimie, aucun symbole d'élément ne reste en italique : KaTeX écrit en italique
     // (classe « mathnormal ») toute lettre hors de \mathrm. Seule la variable n de CₙH₂ₙ₊₂ y a droit. Le δ des
     // charges partielles n'est pas un élément : il garde l'écriture des lettres grecques.

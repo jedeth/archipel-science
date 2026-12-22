@@ -70,4 +70,7 @@ export const NOMS_COURTS = {
   "milieu-distance-repere": "Milieu et distance",
   // P5 (19/12/2026) : réclamé par charges1, le champ électrique.
   "force-vecteur": "La force, une flèche",
+  // Le courant qui tourne (22/12/2026), la première île de l'océan des notions appliquées : alternatif3 et alternatif5.
+  "puissance-active-reactive": "Puissances P, Q et S",
+  "lineariser-combiner-sinusoides": "Deux sinusoïdes en une",
 };

@@ -97,7 +97,7 @@ export const vague = (a, b, c, x) => a * Math.sin(b * x + PHASES[c]);
 function reglages(params, choisis = {}) { return { ...DEFAUTS[params.mode], ...params, ...choisis }; }
 
 // La roue : son centre, son rayon à l'écran (la grande roue de vague est plus grande).
-const CX = 84, CY = 150;
+export const CX = 84, CY = 150;
 const rayonALEcran = (r, mode) => (mode === "vague" && r.taille === 2 ? 64 : mode === "vague" ? 40 : 58);
 /** Le chemin du curseur : le cercle, depuis la droite, dans le sens direct (vers le haut). */
 function geometrie(r, mode) {
@@ -136,22 +136,24 @@ function mesures(r, mode, s) {
 }
 
 // ---- Le dessin ------------------------------------------------------------------------------
-function trait(ctx, points, teinte, epaisseur = 2, pointille = false) {
+// Le centre de la roue, le repère de droite et les outils de trait sont exportés (22 décembre 2026) : le monde de la
+// sinusoïde (sinusoide.js), qui dérive de la roue, dessine avec eux.
+export function trait(ctx, points, teinte, epaisseur = 2, pointille = false) {
   ctx.save(); ctx.strokeStyle = teinte; ctx.lineWidth = epaisseur; ctx.lineJoin = "round"; if (pointille) ctx.setLineDash([4, 4]);
   ctx.beginPath(); points.forEach(([x, y], i) => (i ? ctx.lineTo(x, y) : ctx.moveTo(x, y))); ctx.stroke(); ctx.restore();
 }
-function rond(ctx, x, y, r, teinte, plein = true) {
+export function rond(ctx, x, y, r, teinte, plein = true) {
   ctx.save(); ctx.fillStyle = plein ? teinte : "#ffffff"; ctx.strokeStyle = ENCRE; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.arc(x, y, r, 0, 2 * Math.PI); ctx.fill(); ctx.stroke(); ctx.restore();
 }
 // Le repère de droite, pour x de 0 à 2π : x0..x1 en abscisse, autour de y0, « unite » pixels par 1.
-const GX0 = 166, GX1 = 306, GY = 150;
-const gx = (x) => GX0 + (x / (2 * Math.PI)) * (GX1 - GX0);
+export const GX0 = 166, GX1 = 306, GY = 150;
+export const gx = (x) => GX0 + (x / (2 * Math.PI)) * (GX1 - GX0);
 function axesDeDroite(ctx) {
   trait(ctx, [[GX0, GY], [GX1 + 4, GY]], ENCRE_DOUCE, 1.2); trait(ctx, [[GX0, GY - 76], [GX0, GY + 76]], ENCRE_DOUCE, 1.2);
   for (const [x, t] of [[Math.PI, "π"], [2 * Math.PI, "2π"]]) { trait(ctx, [[gx(x), GY - 3], [gx(x), GY + 3]], ENCRE_DOUCE, 1.2); texteAuHalo(ctx, t, gx(x), GY + 16, { taille: 10, teinte: ENCRE_DOUCE }); }
 }
-function courbe(ctx, f, x0, x1, unite, teinte, epaisseur = 2.5, pointille = false) {
+export function courbe(ctx, f, x0, x1, unite, teinte, epaisseur = 2.5, pointille = false) {
   const pts = [];
   for (let i = 0; i <= 120; i++) { const x = x0 + ((x1 - x0) * i) / 120; pts.push([gx(x), GY - unite * f(x)]); }
   if (pts.length > 1) trait(ctx, pts, teinte, epaisseur, pointille);

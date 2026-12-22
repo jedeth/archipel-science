@@ -268,6 +268,11 @@ export const MATHS = [
   ["amplitude-periode-phase", "Amplitude, période, phase", "trigonometrie", "1re", ["fonction-periodique"]],
   ["derivee-sin-cos", "Dériver sinus et cosinus : la pente de la vague", "trigonometrie", "Tle", ["fonction-derivee", "fonction-periodique"]],
   ["corde-vibrante-fonction", "La corde vibrante, d'où est née l'idée de fonction", "trigonometrie", "Tle", ["fonction-periodique", "notion-fonction"]],
+  // Deux talons des métiers, sortis le 22/12/2026 : leur étape est sur l'île « Le courant qui tourne » (alternatif1, alternatif5).
+  ["grandeur-sinusoidale", "a·sin(ωt + φ) : amplitude, pulsation, phase, et la courbe qu'on lit à l'oscilloscope", "trigonometrie", "Tle", ["amplitude-periode-phase", "radian"]],
+  //   objet · bac pro maths Tle groupement A, STI2D 1re · la même brique en maths et en électricité
+  ["lineariser-combiner-sinusoides", "a cos ωt + b sin ωt = A cos(ωt + φ) : deux sinusoïdes font une sinusoïde", "trigonometrie", "Tle", ["grandeur-sinusoidale", "representation-de-fresnel"]],
+  //   loi · STI2D Tle · ce que Fresnel dessine, le calcul le démontre
 
   // ---- Les probabilités
   ["vocabulaire-hasard", "Possible, probable, certain", "probabilites", "C3"],

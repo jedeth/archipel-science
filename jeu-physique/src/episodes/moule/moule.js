@@ -165,7 +165,10 @@ export const FICHES_DU_LYCEE = ["boite1", "boite2", "boite3", "boite4", "boite5"
   // 19 décembre 2026, la première, P3 : l'algèbre et les probabilités, sept modes branchés sur cinq mondes (algebre-et-hasard.js).
   "escaliers9", "boule5", "balance9", "tresor8", "tresor9", "des7", "des10",
   // 19 décembre 2026, la première, P5 : chaud9 et circuit11 (travail-et-capteur.js), et charges1, sur l'île neuve des charges (monde du champ).
-  "chaud9", "circuit11", "charges1"];
+  "chaud9", "circuit11", "charges1",
+  // 22 décembre 2026, OCEAN-APPLIQUE-COURANT.md : l'île « Le courant qui tourne », la première de l'océan des notions
+  // appliquées, dans un monde neuf dérivé de la roue, le monde de la sinusoïde. Gelées pour les enfants (chantiers.js).
+  "alternatif1", "alternatif2", "alternatif3", "alternatif4", "alternatif5"];
 
 // Les étapes jouées par le moule : une par carte du primaire (sauf celles qui ont leur
 // épisode à elles), et les étapes du collège et du lycée qui ont leur fiche.

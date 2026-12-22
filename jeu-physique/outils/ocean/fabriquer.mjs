@@ -69,6 +69,7 @@ const FICHIERS = [
   "lycee-11.js",  // lot 11 (17 décembre 2026) : la première, P2, la trigonométrie : roue2 à roue7, au moule de la brique
   "lycee-10.js",  // lot 10 (17 décembre 2026) : la première, P1, la dérivation : pente3 à pente6 et chute6, au moule de la brique
   "lycee-9.js",   // lot 9 (15 décembre 2026) : la carte de robot10, la dernière étape de l'océan jusqu'à la seconde sans carte
+  "lycee-16.js",  // lot 16 (22 décembre 2026) : l'océan des notions appliquées, l'île « Le courant qui tourne » : alternatif1 à alternatif5
 ];
 
 // Les quatre mers, du nord au sud de la carte. Elles étaient écrites dans le moteur de
@@ -78,6 +79,10 @@ const MERS = [
   { cle: "barre", nom: "La barre du bac", sous: "terminale, maths expertes" },
   { cle: "large", nom: "Le grand large", sous: "bac + 1 à bac + 3" },
   { cle: "machines", nom: "La mer des machines", sous: "l'informatique, à tout âge" },
+  // L'OCÉAN DES NOTIONS APPLIQUÉES (22 décembre 2026, MER-INTERIEURE-PRO-TECHNO.md : « deux océans, pas une mer », décision de
+  // Jérôme ; noms provisoires). En attendant le nommage, il tient dans une seule « mer » ; ses archipels (le courant, le signal,
+  // la commande…) deviendront sans doute ses mers. « ocean » dit à quel océan une mer appartient ; sans lui, le fondamental.
+  { cle: "appliquee", nom: "L'océan des notions appliquées", sous: "le métier : le pro, la techno, le BTS", ocean: "applique" },
 ];
 
 /*

@@ -126,4 +126,9 @@ export const ETAPES_EN_BRUME = {
   empreinte1: ["beer-lambert"], empreinte2: ["spectroscopie-infrarouge"], empreinte3: ["rmn"], empreinte4: ["rmn"], empreinte5: ["rmn"],
   empreinte6: ["spectrometrie-de-masse"], empreinte7: ["chromatographie"], empreinte8: ["enquete-structurale"], empreinte9: ["diffraction-rayons-x"],
   empreinte10: ["irm"],
+  // ---- L'archipel du courant (22/12/2026), les trois îles en préparation : leurs notions restent des talons. fer2 touche le
+  // transformateur, notion déjà jouée sur l'aimant (aimant9), et le transport en haute tension, un talon.
+  fer1: ["loi-de-lenz"], fer2: ["transformateur", "transport-haute-tension"], fer3: ["reseau-triphase"], fer4: ["moteur-asynchrone"],
+  interrupteur1: ["redressement-filtrage"], interrupteur2: ["onduleur-hacheur"],
+  plombs1: ["protection-electrique"],
 };

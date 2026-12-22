@@ -1,6 +1,7 @@
 // Version 2 : la barre du bac, le grand large (bac + 1 à bac + 3) et la mer des machines.
 // Chaque archipel dit dans quelle mer il se trouve. Ceux de monde.js sont dans la mer d'école.
-for (const a of Object.values(ARCHIPELS)) a.mer = "ecole";
+// Un archipel qui dit déjà sa mer la garde (22 décembre 2026 : le Courant, dans l'océan des notions appliquées).
+for (const a of Object.values(ARCHIPELS)) a.mer ??= "ecole";
 Object.assign(ARCHIPELS, {
   experts:       { nom: "Les Experts", k: "#c44536", boite: [30, 870, 374, 1010], champ: "maths", mer: "barre" },
   structures:    { nom: "Les Structures", k: "#7d5ba6", boite: [30, 1040, 484, 1180], champ: "maths", mer: "large" },
