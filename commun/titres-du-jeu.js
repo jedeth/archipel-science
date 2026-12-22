@@ -1189,6 +1189,184 @@ export const TITRES_DU_JEU = {
         "cle": "ce2",
         "nom": "la course aux maths"
       }
+    },
+    "phy-fusion": {
+      "nom": "L'énergie pour fondre la glace",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "GRAMMES": "la masse laissée en grammes",
+        "QUOTIENT_AU_LIEU_PRODUIT": "L divisé par m au lieu de multiplier",
+        "DIVISE_PAR_L": "m divisé par L au lieu de multiplier"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-vitesse-moyenne": {
+      "nom": "La vitesse entre deux images",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "CENTIMETRES": "la distance laissée en centimètres",
+        "PRODUIT_AU_LIEU_QUOTIENT": "d × Δt au lieu de d ÷ Δt",
+        "QUOTIENT_INVERSE": "Δt ÷ d au lieu de d ÷ Δt"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-kmh-ms": {
+      "nom": "Les km/h et les m/s",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "KMH_MS_INVERSE": "× 3,6 et ÷ 3,6 inversés",
+        "PUISSANCE_DIX": "36 au lieu de 3,6"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-poids": {
+      "nom": "Le poids et la masse",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "GRAMMES": "la masse laissée en grammes",
+        "MASSE_POUR_POIDS": "la masse prise pour le poids",
+        "QUOTIENT_AU_LIEU_PRODUIT": "m ÷ g au lieu de m × g",
+        "G_DE_LA_TERRE": "le g de la Terre ailleurs"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-chute-hauteur": {
+      "nom": "La hauteur de chute",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "DEMI_OUBLIE": "le ½ oublié",
+        "CARRE_OUBLIE": "t au lieu de t²",
+        "CARRE_SUR_PRODUIT": "(g·t)² au lieu de g·t²",
+        "CARRE_DU_DEMI": "(½·g)² au lieu de ½·g"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-frequence": {
+      "nom": "Période et fréquence",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "MS_S": "les millisecondes prises pour des secondes",
+        "CONVERSION_INVERSE": "la conversion des ms faite à l'envers",
+        "INVERSE_OUBLIE": "l'inverse oublié"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-echo": {
+      "nom": "L'écho et la vitesse du son",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "ALLER_RETOUR": "l'aller-retour oublié",
+        "QUOTIENT_AU_LIEU_PRODUIT": "v ÷ t au lieu de v × t",
+        "DOUBLE": "multiplié par 2 au lieu de divisé"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-snell": {
+      "nom": "La loi de Snell-Descartes",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "QUOTIENT_INVERSE": "multiplié par n₂ au lieu de divisé",
+        "SANS_INDICE": "l'indice du verre oublié"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-noeuds": {
+      "nom": "La loi des nœuds",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOMME": "I + I₁ au lieu de I − I₁",
+        "EGALES": "le courant pris égal dans les deux branches",
+        "MOITIE": "le courant partagé en deux moitiés"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-mailles": {
+      "nom": "La loi des mailles",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "SOMME": "U_G + U₁ au lieu de U_G − U₁",
+        "EGALES": "la tension prise égale à celle du générateur",
+        "MOITIE": "la tension partagée en deux moitiés"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
+    },
+    "phy-ohm": {
+      "nom": "La loi d'Ohm",
+      "facons": [
+        "trous",
+        "chasse"
+      ],
+      "erreurs": {
+        "MILLIAMPERES": "les milliampères pris pour des ampères",
+        "AMPERES": "l'intensité laissée en ampères",
+        "QUOTIENT_AU_LIEU_PRODUIT": "R ÷ I au lieu de R × I",
+        "PRODUIT_AU_LIEU_QUOTIENT": "U × R au lieu de U ÷ R",
+        "QUOTIENT_INVERSE": "la division à l'envers"
+      },
+      "programme": {
+        "cle": "physique-2nde",
+        "nom": "la physique de 2nde"
+      }
     }
   },
   "revisables": [

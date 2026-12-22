@@ -163,6 +163,16 @@ describe("la lecture prudente de la réponse", () => {
     expect(lecture.validees[0]).toBe("G0");
   });
 
+  it("les comptes des compétences de « Ma séance » sont lus, par leur liste exacte ; pas leurs « validees » (V2-E·a, 22/12/2026)", () => {
+    const dix = (justes) => ({ tentatives: Array.from({ length: 10 }, (_, i) => ({ juste: i < justes })) });
+    const lecture = lireLaReponse({
+      validees: { "vec-somme": "2026-11-20" },
+      competences: { "vec-somme": dix(3), "phy-poids": dix(4), "phy-inconnu": dix(1), "vec-": dix(1), DIST: dix(9) },
+    });
+    expect(lecture.comptes).toEqual({ "vec-somme": { justes: 3, sur: 10 }, "phy-poids": { justes: 4, sur: 10 }, DIST: { justes: 9, sur: 10 } });
+    expect(lecture.validees).toEqual([]);
+  });
+
   it("un nom de compétence étrange est écarté", () => {
     const corps = JSON.parse('{"validees":{"__proto__":"2026-11-20","constructor":"2026-11-20","DIST":"2026-11-20","un geste":"2026-11-20","<b>":"2026-11-20"},"competences":{"__proto__":{"tentatives":[{"juste":true}]}}}');
     const lecture = lireLaReponse(corps);

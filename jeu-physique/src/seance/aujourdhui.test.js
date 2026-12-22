@@ -5,8 +5,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import {
   journeeDe, jourLocal, disciplineDuJour, competenceLaPlusFragile, parcoursDeLaClasse, prochaineEtape, seJoueIci, cycleDeLaClasse, REVISIONS_PAR_JOUR,
   etapesDeLaSeance, aSaHauteur, cycleDeLEtape, SEANCE_FINIE,
+  programmeDuJour, gabaritsEntrainables, entrainablesDe, notionAcquise, SEUIL_FRAGILE,
 } from "./aujourdhui.js";
-import { VECTEURS } from "./programmes.js";
+import { VECTEURS, QUATRIEME, PHYSIQUE_SECONDE, GABARIT_DE_LA_SEANCE } from "./programmes.js";
 import { etapesDuParcours, PARCOURS, PARCOURS_EN_PREPARATION } from "../parcours/parcours.js";
 import { masquerLesEtapesEnPreparation, ETAPES_EN_PREPARATION } from "../carte/chantiers.js";
 import { COMPETENCES_DE_LA_SEANCE } from "./seance.js";
@@ -305,3 +306,111 @@ describe("les trois étapes de la séance", () => {
     }
   });
 });
+
+describe("plusieurs programmes par classe : la physique de 2nde (V2-E·a, 22 décembre 2026)", () => {
+  // Les comptes de l'hôte : chaque compétence d'un programme réussie « justes » fois sur dix.
+  const reussies = (programme, justes) => Object.fromEntries(programme.competences.map((id) => [id, { justes, sur: 10 }]));
+  const seance = (quand, sur) => ({ fait: SEANCE_FINIE, sur, quand: quand.toISOString() });
+  // Côme a traversé les étapes qui enseignent les notions de 2de des onze gabarits.
+  const TOUT_DECOUVERT = ["chaud13", "tambour2", "tambour6", "rayon9", "circuit12"];
+  const journee = (champs) => journeeDe({ classe: "2nde" }, { maintenant: JEUDI, traverses: TOUT_DECOUVERT, ...champs });
+
+  it("une notion de physique fragile, des vecteurs sûrs : la séance du jour est de physique", () => {
+    const comptes = { ...reussies(VECTEURS, 10), ...reussies(PHYSIQUE_SECONDE, 9), "phy-poids": { justes: 4, sur: 10 } };
+    expect(journee({ comptes }).entrainement).toMatchObject({ programme: "physique-2nde", nomDuProgramme: "la physique de 2nde", competence: "phy-poids", faite: false });
+  });
+
+  it("l'inverse : des vecteurs fragiles, la physique sûre, la séance est de vecteurs", () => {
+    const comptes = { ...reussies(VECTEURS, 9), "vec-somme": { justes: 2, sur: 10 }, ...reussies(PHYSIQUE_SECONDE, 10) };
+    expect(journee({ comptes }).entrainement).toMatchObject({ programme: "vecteurs", competence: "vec-somme" });
+  });
+
+  it("tout est fragile : le programme le moins récemment travaillé ; jamais travaillé passe avant ; à égalité, le premier", () => {
+    expect(journee({}).entrainement.programme).toBe("vecteurs");
+    // Hier, les vecteurs : aujourd'hui, la physique. Hier la physique : aujourd'hui les vecteurs.
+    expect(journee({ faits: [seance(new Date(2026, 11, 17, 18), "vecteurs:6/10")] }).entrainement.programme).toBe("physique-2nde");
+    expect(journee({ faits: [seance(new Date(2026, 11, 16, 18), "vecteurs:6/10"), seance(new Date(2026, 11, 17, 18), "physique-2nde:5/10")] }).entrainement.programme).toBe("vecteurs");
+  });
+
+  it("l'adaptatif mêle maths et physique sur plusieurs jours : chaque séance finie passe la main à l'autre programme", () => {
+    const faits = [];
+    const suite = [];
+    for (let jour = 18; jour <= 23; jour++) {
+      const maintenant = new Date(2026, 11, jour, 10);
+      const { programme } = journeeDe({ classe: "2nde" }, { maintenant, faits, traverses: TOUT_DECOUVERT }).entrainement;
+      suite.push(programme);
+      faits.push(seance(new Date(2026, 11, jour, 17), `${programme}:6/10`));
+    }
+    expect(suite).toEqual(["vecteurs", "physique-2nde", "vecteurs", "physique-2nde", "vecteurs", "physique-2nde"]);
+  });
+
+  it("rien n'est fragile : le rappel, le moins récemment travaillé", () => {
+    const comptes = { ...reussies(VECTEURS, 9), ...reussies(PHYSIQUE_SECONDE, 9) };
+    expect(SEUIL_FRAGILE).toBe(0.8);
+    expect(journee({ comptes, faits: [seance(new Date(2026, 11, 17, 18), "physique-2nde:9/10")] }).entrainement.programme).toBe("vecteurs");
+  });
+
+  it("une séance finie aujourd'hui fixe le programme du jour, « fait » ; une séance mêlée compte pour ses deux programmes", () => {
+    const comptes = { ...reussies(VECTEURS, 10), "phy-poids": { justes: 0, sur: 10 } };
+    // La physique est fragile, mais Côme a fini une séance de vecteurs ce matin : c'est celle du jour.
+    expect(journee({ comptes, faits: [seance(new Date(2026, 11, 18, 8), "vecteurs:10/10")] }).entrainement).toMatchObject({ programme: "vecteurs", faite: true });
+    expect(journee({ comptes, faits: [seance(new Date(2026, 11, 18, 8), "vecteurs+physique-2nde:8/10")] }).entrainement).toMatchObject({ programme: "vecteurs", faite: true });
+    // Une séance d'un programme qui n'est pas de sa classe ne compte pas.
+    expect(journee({ comptes, faits: [seance(new Date(2026, 11, 18, 8), "quatrieme:10/10")] }).entrainement).toMatchObject({ programme: "physique-2nde", faite: false });
+  });
+
+  it("programmeDuJour : null sans programme ; un seul programme, toujours lui", () => {
+    expect(programmeDuJour([], { jour: "2026-12-18" })).toBeNull();
+    expect(programmeDuJour([QUATRIEME], { jour: "2026-12-18" })).toMatchObject({ programme: QUATRIEME, competence: "pui-valeur", faite: false });
+  });
+
+  it("les autres classes n'ont toujours qu'un programme : la 4e, le CE2, la 1re", () => {
+    expect(journeeDe({ classe: "4e" }, { maintenant: JEUDI }).entrainement.programme).toBe("quatrieme");
+    expect(journeeDe({ classe: "CE2" }, { maintenant: JEUDI }).entrainement.programme).toBe("ce2");
+    expect(journeeDe({ classe: "1re" }, { maintenant: JEUDI, faits: [seance(new Date(2026, 11, 17, 18), "vecteurs:6/10")] }).entrainement.programme).toBe("vecteurs");
+  });
+});
+
+describe("le pont découverte → entraînement (CHANTIERS-DECOUVERTE-ET-ENTRAINEMENT.md § 6)", () => {
+  it("une notion du collège est connue d'un élève de 2nde ; une notion de 2de, seulement une fois découverte", () => {
+    expect(notionAcquise("poids-masse", [], "2de")).toBe(true);
+    expect(notionAcquise("signal-periodique", [], "2de")).toBe(false);
+    expect(notionAcquise("signal-periodique", ["tambour2"], "2de")).toBe(true);
+  });
+
+  it("sans rien traversé, la physique de 2nde propose les gabarits du collège seulement", () => {
+    const ids = gabaritsEntrainables(PHYSIQUE_SECONDE, [], "2nde");
+    // L'écho (echo-sonar) est une notion du collège, comme la vitesse, le poids, la chute et la loi d'Ohm.
+    expect(ids).toEqual(["phy-vitesse-moyenne", "phy-kmh-ms", "phy-poids", "phy-chute-hauteur", "phy-echo", "phy-ohm"]);
+    for (const id of ids) expect(["C4", "C3"]).toContain(notionDe(id));
+  });
+
+  it("franchir une étape de découverte rend sa notion entraînable : tambour2 (le signal périodique) ouvre « Période et fréquence »", () => {
+    expect(gabaritsEntrainables(PHYSIQUE_SECONDE, [], "2nde")).not.toContain("phy-frequence");
+    expect(gabaritsEntrainables(PHYSIQUE_SECONDE, ["tambour2"], "2nde")).toContain("phy-frequence");
+    expect(gabaritsEntrainables(PHYSIQUE_SECONDE, ["chaud13"], "2nde")).toContain("phy-fusion");
+    expect(gabaritsEntrainables(PHYSIQUE_SECONDE, ["circuit12"], "2nde")).toEqual(expect.arrayContaining(["phy-noeuds", "phy-mailles"]));
+    // Tout découvert : les onze.
+    expect(gabaritsEntrainables(PHYSIQUE_SECONDE, ["chaud13", "tambour2", "tambour6", "rayon9", "circuit12"], "2nde")).toEqual([...PHYSIQUE_SECONDE.competences]);
+  });
+
+  it("les programmes d'avant ne sont pas filtrés (les vecteurs, la 4e) ; entrainablesDe réunit plusieurs programmes", () => {
+    expect(gabaritsEntrainables(VECTEURS, [], "2nde")).toEqual([...VECTEURS.competences]);
+    expect(gabaritsEntrainables(QUATRIEME, [], "4e")).toEqual([...QUATRIEME.competences]);
+    const ensemble = entrainablesDe([VECTEURS, PHYSIQUE_SECONDE], [], "2nde");
+    expect(ensemble.has("vec-somme")).toBe(true);
+    expect(ensemble.has("phy-poids")).toBe(true);
+    expect(ensemble.has("phy-frequence")).toBe(false);
+  });
+
+  it("la compétence désignée par « Aujourd'hui » est une compétence qu'il peut travailler", () => {
+    const comptes = { "phy-poids": { justes: 9, sur: 10 }, "phy-vitesse-moyenne": { justes: 9, sur: 10 }, "phy-kmh-ms": { justes: 9, sur: 10 }, "phy-chute-hauteur": { justes: 5, sur: 10 }, "phy-echo": { justes: 9, sur: 10 }, "phy-ohm": { justes: 9, sur: 10 } };
+    // Sans rien traversé : phy-fusion (jamais pratiquée) n'est pas proposée ; la plus fragile des autres l'est.
+    const e = journeeDe({ classe: "2nde" }, { maintenant: JEUDI, comptes: { ...comptes, ...Object.fromEntries(VECTEURS.competences.map((id) => [id, { justes: 10, sur: 10 }])) } }).entrainement;
+    expect(e).toMatchObject({ programme: "physique-2nde", competence: "phy-chute-hauteur" });
+  });
+});
+
+// Le cycle de la notion d'un gabarit de la séance.
+import { NOTIONS } from "../notions/notions.js";
+function notionDe(id) { return NOTIONS[GABARIT_DE_LA_SEANCE[id].notion].cycle; }

@@ -55,7 +55,7 @@
     comptes = {},           // les comptes de l'hôte, compétence par compétence (hote.lecture.comptes)
     devoir = null,          // le devoir posé par le parent : null pour ce premier pas
     auOuvrir,               // (etape) => … : ouvre une étape, comme depuis la carte
-    auSeance,               // ouvre « Ma séance »
+    auSeance,               // (programme) => … : ouvre « Ma séance » dans ce programme (« physique-2nde »)
     auOcean,                // ouvre l'océan : tout ce qui est prévu, en mers et en îles
     auCarte,                // ouvre la carte des îles, où l'on joue
     auMonde,                // ouvre « Le monde » : l'ancien accueil, ses portes, la carte, l'océan
@@ -174,7 +174,7 @@
           <!-- Le nom du programme en tête, avec sa majuscule : « Ma séance — La course aux maths ». (La
                phrase d'avant, « dix exercices sur la course aux maths », se lisait mal ; 20/12/2026.) -->
           <p class="texte">Ma séance — {e.nomDuProgramme.charAt(0).toUpperCase() + e.nomDuProgramme.slice(1)} : dix exercices choisis pour toi. Aujourd'hui, elle insiste sur <strong>{e.nom.charAt(0).toLowerCase() + e.nom.slice(1)}</strong>.</p>
-          <button type="button" class={sorteDeBouton("entrainer")} onclick={auSeance}>{e.faite ? "Encore une séance" : "Lancer ma séance"}</button>
+          <button type="button" class={sorteDeBouton("entrainer")} onclick={() => auSeance(e.programme)}>{e.faite ? "Encore une séance" : "Lancer ma séance"}</button>
         {:else}
           <p class="vide">Pas encore d'exercices pour ta classe.</p>
         {/if}

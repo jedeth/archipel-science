@@ -61,6 +61,18 @@ export const affine = (a, b) => ({ ...couple(a, b), ecriture: "affine" });
 */
 export const resultat = (reponse) => ({ ...reponse, forme: "resultat" });
 export const ouinon = (valeur) => ({ sorte: "ouinon", valeur: Boolean(valeur) });
+/*
+  Une GRANDEUR PHYSIQUE à calculer (22 décembre 2026, V2-E·a : l'entraînement de physique) : un nombre,
+  écrit comme un résultat (resultat(…)), dans une unité que l'énoncé impose.
+  Reçoit : la réponse (nombre(…)), le nom de la grandeur tel qu'on l'écrit devant la case (« z »,
+           « \sin i_2 »), et l'unité (« m/s », « Hz » ; null pour un nombre sans unité, un sinus).
+  Renvoie : la même réponse, marquée resultat, avec « grandeur » et « unite » : la séance écrit
+           « z = ☐ m » autour de la case, et la correction « 19,6 m ».
+  L'unité n'est pas tapée : elle est donnée, et la valeur est vérifiée exactement dans cette unité.
+  Une erreur d'unité (des grammes gardés, des millisecondes) donne un autre nombre : c'est une
+  erreur connue, nommée comme les autres.
+*/
+export const mesure = (reponse, grandeur, unite = null) => ({ ...resultat(reponse), grandeur, unite });
 
 // Le texte d'une réponse, pour l'écran et pour comparer deux choix d'un QCM.
 export function texteDe(reponse) {
@@ -74,7 +86,8 @@ export function latexDe(reponse) {
   const l = (v) => String(v).replace(/^(-?)(\d+)\/(\d+)$/, "$1\\frac{$2}{$3}").replace(/sqrt\(([^)]+)\)/g, "\\sqrt{$1}").replace(/\*/g, "\\cdot ");
   if (reponse.sorte === "couple" && reponse.ecriture === "affine") return latexAffine(reponse.x, reponse.y, l);
   if (reponse.sorte === "couple") return `\\left(${l(reponse.x)}\\ ;\\ ${l(reponse.y)}\\right)`;
-  if (reponse.sorte === "nombre") return reponse.latex ?? l(reponse.valeur);
+  // Une grandeur physique s'écrit avec son unité (« 19{,}6\ \mathrm{m} »).
+  if (reponse.sorte === "nombre") return (reponse.latex ?? l(reponse.valeur)) + (reponse.unite ? `\\ \\mathrm{${reponse.unite}}` : "");
   if (reponse.sorte === "ouinon") return reponse.valeur ? "\\text{oui}" : "\\text{non}";
   return reponse.latex ?? reponse.texte;
 }

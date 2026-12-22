@@ -29,6 +29,13 @@
   réseau). Une classe sans programme a une phrase et le retour au jeu. Un exercice sans figure (tout
   ce qui n'est pas un vecteur) prend toute la largeur. Au bilan, le journal note « seance-finie » :
   l'écran « Ta séance » sait alors que l'entraînement du jour est fait.
+
+  PLUSIEURS PROGRAMMES (22 décembre 2026, V2-E·a : la physique de 2nde). « Ta séance » désigne le programme
+  du jour (aujourdhui.js) et l'ouvre par son nom : <Seance etapeDeDepart="physique-2nde" />, ou l'adresse
+  « #seance-physique-2nde ». Ouverte sans programme désigné (depuis les portes), la séance mêle ceux de la
+  classe (melangeDesProgrammes). Dans la physique, seuls les gabarits dont la notion est découverte sont
+  tirés (entrainablesDe, le pont découverte → entraînement). Une réponse de physique a sa grandeur et son
+  unité autour de la case : « v = ☐ m/s ».
 -->
 <script>
   import { onMount } from "svelte";
@@ -47,11 +54,14 @@
   import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
-  import { programmeDeLaClasse } from "./programmes.js";
+  import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes } from "./programmes.js";
+  import { entrainablesDe } from "./aujourdhui.js";
+  import { progression } from "../lib/progression.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
   import { journal } from "../lib/journal.svelte.js";
 
-  let { auQuitter } = $props();
+  // etapeDeDepart : la clé du programme désigné par « Ta séance » (« physique-2nde »), ou null.
+  let { auQuitter, etapeDeDepart = null } = $props();
 
   // L'adresse de l'appli qui a ouvert le jeu (« / »), ou null : le jeu tourne seul.
   const retour = adresseDeRetour(window.location.search);
@@ -89,6 +99,8 @@
   // ---- L'état de la séance ----
   // Le programme de la classe de l'élève, lu au début de chaque séance (undefined : pas encore lu).
   let programme = $state(undefined);
+  // Les gabarits qu'on peut proposer (le pont découverte → entraînement), lus avec le programme.
+  let entrainables = null;
   let hasard = null;
   let rang = $state(0);               // l'exercice en cours, de 0 à 9
   let item = $state(null);
@@ -107,8 +119,12 @@
 
   // Commence une séance : le programme de la classe, un nouveau hasard, et le premier exercice.
   function commencer() {
-    programme = programmeDeLaClasse(chezLHote.classe ?? depot.vue.classe);
+    const classe = chezLHote.classe ?? depot.vue.classe;
+    const designe = programmeParCle(etapeDeDepart);
+    const programmes = designe !== null ? [designe] : programmesDeLaClasse(classe);
+    programme = programmes.length === 0 ? null : melangeDesProgrammes(programmes);
     if (programme === null) return;
+    entrainables = entrainablesDe(programmes, progression.traverses, classe);
     hasard = creerHasard(Math.floor(Math.random() * 4294967295));
     rang = 0;
     resultats = [];
@@ -119,7 +135,7 @@
 
   // Tire l'exercice suivant d'après la progression à jour (les réponses de la séance comprises).
   function tirer() {
-    item = tirerUnItem(chezLHote.vue(), hasard, Date.now(), programme);
+    item = tirerUnItem(chezLHote.vue(), hasard, Date.now(), programme, entrainables);
     verdict = null;
     avertissement = null;
     saisieX = ""; saisieY = ""; saisieN = "";
@@ -288,7 +304,7 @@
               <Chasse propositions={item.propositions} bind:choisie apres={verdict !== null} {peutValider} onvalider={valider} />
             {:else}
               <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
-              <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
+              <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} grandeur={item.attendu.grandeur ?? null} unite={item.attendu.unite ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
                 touches={programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
                 lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
             {/if}
@@ -300,7 +316,9 @@
                 <p class="titre">Juste.</p>
               {:else}
                 <p class="titre">Non. La réponse : <Formule latex={latexDe(item.attendu)} /></p>
-                {#if verdict.message}<p class="pourquoi">{verdict.message}</p>{/if}
+                <!-- Le message dessine ses formules comme l'énoncé (« $P = m \times g$ ») : jusqu'au 22/12/2026,
+                     il les montrait brutes, « $ » compris (les messages de 4e, puis ceux de la physique). -->
+                {#if verdict.message}<p class="pourquoi">{#each morceaux(verdict.message) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}</p>{/if}
               {/if}
               {#if item.explication}
                 <p class="pourquoi">{#each morceaux(item.explication) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}</p>

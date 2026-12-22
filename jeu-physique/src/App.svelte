@@ -212,8 +212,9 @@
   // « in » : ce nom est-il celui d'un épisode de la liste ?
   if (demande[0] in EPISODES || estDuMoule(demande[0])) {
     ecran = demande[0];
-    // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null.
-    etapeDeDepart = demande[1] ?? null;
+    // "??" : s'il n'y a pas de nom d'étape après le tiret, on garde null. Pour la séance, ce qui suit
+    // est la clé d'un programme, qui a elle-même un tiret (« #seance-physique-2nde », 22/12/2026).
+    etapeDeDepart = demande[0] === "seance" ? demande.slice(1).join("-") || null : demande[1] ?? null;
   } else if (defiDeLEtape(demande[0]) !== null) {
     // « #x6 » : une étape du laboratoire. Elle ouvre l'atelier, à son défi.
     ecran = "labo";
@@ -306,6 +307,13 @@
     // outil (le repère, l'Olympiade) : le pion reste où il était (14 décembre 2026).
     if (!OUTILS.has(episode)) progression.noterLeDernier(episode);
     window.scrollTo(0, 0);
+  }
+
+  // « Ma séance » dans un programme désigné par « Ta séance » (« physique-2nde », 22 décembre 2026) :
+  // l'écran le reçoit comme son point de départ. Sans programme, la séance mêle ceux de la classe.
+  function ouvrirLaSeance(programme = null) {
+    ouvrir("seance");
+    etapeDeDepart = typeof programme === "string" ? programme : null;
   }
 
   // Le joueur touche le bouton « Chimiodex » : l'atelier s'ouvre sur l'album des cartes.
@@ -455,7 +463,7 @@
     <Episode nom={ecran} {etapeDeDepart} auQuitter={revenirALAccueil} auOuvrir={ouvrir} />
   {/key}
 {:else if accueilDuJour}
-  <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={() => ouvrir("seance")} auOcean={voirLOcean} auCarte={() => voirLaCarte()}
+  <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={ouvrirLaSeance} auOcean={voirLOcean} auCarte={() => voirLaCarte()}
               auMonde={voirLeMonde} auAlbum={voirLAlbum} auAncienAccueil={() => choisirLAccueil("portes")} />
 {:else if vue === "album"}
   <MonAlbum auRevenir={revenirDeLAlbum} />

@@ -9,7 +9,7 @@ import {
   COMPETENCES_DE_LA_SEANCE, GABARITS_DE_LA_SEANCE, progressionNeuve, estLisible,
   tirerUnItem, itemNeuf, ranger, gesteARetravailler, seanceConvient,
 } from "./seance.js";
-import { QUATRIEME } from "./programmes.js";
+import { QUATRIEME, VECTEURS, PHYSIQUE_SECONDE, GABARIT_DE_LA_SEANCE, melangeDesProgrammes } from "./programmes.js";
 import { FACONS, preparerTuiles, preparerChasse, tuilesEligibles, chasseEligible } from "./modes.js";
 
 // Un instant fixe, pour que les essais ne dépendent pas de l'horloge.
@@ -322,5 +322,58 @@ describe("le tirage dans un programme (la séance commune, 20 décembre 2026)", 
       if (item.gabarit === "lit-reduire" || item.gabarit === "lit-developper") expect(item.attendu.ecriture).toBe("affine");
     }
     expect(vus.size).toBe(QUATRIEME.competences.length);
+  });
+});
+
+describe("la physique de 2nde dans la séance (V2-E·a, 22 décembre 2026)", () => {
+  it("tire seulement les gabarits entraînables qu'on lui donne ; tous s'il n'en reste aucun", () => {
+    const h = creerHasard(5);
+    const permis = new Set(["phy-poids", "phy-ohm"]);
+    const tires = new Set();
+    for (let i = 0; i < 40; i++) {
+      const item = tirerUnItem(progressionNeuve(), h, MAINTENANT, PHYSIQUE_SECONDE, permis);
+      tires.add(item.gabarit);
+      expect(item.mode).toBe("saisie");
+      expect(item.attendu.unite).toMatch(/\S/);
+    }
+    expect([...tires].sort()).toEqual(["phy-ohm", "phy-poids"]);
+    // Un ensemble qui ne touche aucun gabarit du programme : le programme entier.
+    const item = tirerUnItem(progressionNeuve(), creerHasard(6), MAINTENANT, PHYSIQUE_SECONDE, new Set(["vec-somme"]));
+    expect(PHYSIQUE_SECONDE.competences).toContain(item.gabarit);
+  });
+
+  it("une séance mêlée tire dans les deux programmes", () => {
+    const h = creerHasard(11);
+    const m = melangeDesProgrammes([VECTEURS, PHYSIQUE_SECONDE]);
+    const p = progressionNeuve();
+    const programmes = new Set();
+    for (let i = 0; i < 30; i++) {
+      const item = tirerUnItem(p, h, MAINTENANT, m);
+      programmes.add(item.gabarit.startsWith("vec-") ? "vecteurs" : "physique");
+      ranger(p, item, { verdict: "juste", erreur: null }, 5000, DATE);
+    }
+    expect([...programmes].sort()).toEqual(["physique", "vecteurs"]);
+  });
+
+  it("la hauteur de chute est rangée aussi sous le geste G_CARRE de l'appli, en forme habillée ; les autres non", () => {
+    const p = progressionNeuve();
+    const chute = fabriquerItem(GABARIT_DE_LA_SEANCE["phy-chute-hauteur"], 7, "saisie");
+    ranger(p, chute, { verdict: "faux", erreur: "DEMI_OUBLIE" }, 8000, DATE);
+    expect(p.competences["phy-chute-hauteur"].tentatives).toHaveLength(1);
+    expect(p.competences.G_CARRE.tentatives).toEqual([expect.objectContaining({ juste: false, code: "DEMI_OUBLIE", forme: "habillee" })]);
+    const kmh = fabriquerItem(GABARIT_DE_LA_SEANCE["phy-kmh-ms"], 7, "saisie");
+    ranger(p, kmh, { verdict: "juste", erreur: null }, 8000, DATE);
+    expect(p.competences.G_UNITES.tentatives).toHaveLength(1);
+    const poids = fabriquerItem(GABARIT_DE_LA_SEANCE["phy-poids"], 7, "saisie");
+    ranger(p, poids, { verdict: "juste", erreur: null }, 8000, DATE);
+    expect(Object.keys(p.competences).sort()).toEqual(["G_CARRE", "G_UNITES", "phy-chute-hauteur", "phy-kmh-ms", "phy-poids"]);
+    expect(p.historique.at(-1)).toMatchObject({ gabarit: "phy-poids", forme: "nue" });
+    expect(estLisible(p)).toBe(true);
+  });
+
+  it("refuse une progression où le geste G_CARRE de l'appli serait mal formé (on n'y rangerait rien sans l'abîmer)", () => {
+    const p = progressionNeuve();
+    p.competences.G_CARRE = { tentatives: "abîmé" };
+    expect(estLisible(p)).toBe(false);
   });
 });
