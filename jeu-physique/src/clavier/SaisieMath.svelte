@@ -160,6 +160,20 @@
             <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="L'exposant de 10" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
           {:else}<span class="attente"></span>{/if}
         </span>
+      {:else if sorte === "couple" && ecriture === "solutions"}
+        <!-- Les deux solutions d'une équation (le produit nul, 23/12/2026), dans n'importe quel ordre. -->
+        <span class="signe">x =</span>
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="Une solution" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+        <span class="signe">ou x =</span>
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="L'autre solution" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
       {:else if sorte === "couple" && ecriture === "membres"}
         <!-- Deux nombres nommés (Pythagore réciproque, 23/12/2026), l'un sous l'autre. Les noms ne disent
              pas quel côté est le plus grand : c'est à l'élève de le trouver. -->

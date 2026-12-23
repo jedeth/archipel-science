@@ -1,103 +1,99 @@
-# PROCHAINE TRANCHE — L'entraînement de 4e, lot 1 : les puissances, et le chapitre du moment
+# PROCHAINE TRANCHE — Le calcul littéral de seconde entre dans le jeu (V2-E·c, premier temps)
 
-*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 23/12/2026, depuis `main` à `2968a60`. « Lis PROCHAINE-TRANCHE.md et fais-le ». Le plan d'ensemble est dans `ENTRAINEMENT-4E-MATHS.md`, à verser au dépôt avec cette branche. Rien en ligne sans l'accord de Jérôme.*
+*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 23/12/2026, depuis `main` à `dce0890`. « Lis PROCHAINE-TRANCHE.md et fais-le ». Rien en ligne sans l'accord de Jérôme. **Rien n'est retiré dans cette tranche.***
 
-*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `4e-puissances`, avec ses deux choix (« à l'envers » depuis une puissance de 10 seulement ; « deux rangs » entre voisins de mille seulement). Le bilan, les écarts et les questions : `journal/2026-12-23-4e-puissances.md`. Écarts : le bloc du parent est sous le tableau de bord ; boite6 a quatre gestes (le moule en permettait trois) et le geste n'offre que quatre fonctions, sans 2x + 1 (un réglage a quatre valeurs au plus). La version précédente de ce fichier : `git show 2968a60:PROCHAINE-TRANCHE.md`.)*
+*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `litteral-de-seconde`. Le bilan, les choix de Jérôme, les écarts et les questions : `journal/2026-12-23-litteral-de-seconde.md`. Écarts : codes neufs IR_CONFONDUES, FACT_SIGNE, COMPOSE_PRODUIT ; la chasse pour les développements seulement ; geants6 à quatre défis (le moule en exigeait trois : décidé par Jérôme) ; le jeu note `validees` lui-même. La version précédente de ce fichier : `git show dce0890:PROCHAINE-TRANCHE.md`.)*
 
 ## Où on en est
 
-La PR #109 (le tableau de valeurs, les finitions de l'arcade) est fusionnée et relue : 875 essais relancés par claude.ai sur les dossiers touchés, tous verts. Les réponses à ses questions :
+La PR #110 (les puissances, le chapitre du moment) est fusionnée et relue : 4 714 essais du jeu relancés dans un clone propre, tous verts, et un échantillon de chaque gabarit neuf relu. Réponses à ses questions :
 
-1. **Changer de fonction** : claude.ai avait écrit que ce réglage était « déjà là » ; il ne l'était dans aucune étape. C'est la partie D.
-2. **Le tableau dans les défis** : on le laisse. Une ligne n'apparaît que si l'élève a essayé ce x.
-3. **À côté du repère sur ordinateur** : pas maintenant ; à voir avec la mise en page des étapes.
-4. **Quatre décimales** avant de passer en fraction : on garde, on regardera avec Côme.
-5. **Milieu et centre de gravité dans l'arcade** : non. L'arcade reste aux entiers.
-6. L'arcade reste hors de la page du parent, et le record de l'ancienne appli n'est pas repris.
+1. **Le bloc sous le tableau de bord** : on le garde là. Jérôme peut changer d'avis.
+2. **geants6 et la puissance d'une puissance** : oui, voir la partie C.
+3. **Quatre gestes dans boite6** : on garde l'exception. Une étape « fonctions de référence » viendra avec le contenu de seconde, et 2x + 1 y aura sa place.
+4. **Une flèche sur la virgule** : on attend de voir Saul s'en servir.
+5. **9/2 accepté pour 4,5** : on laisse passer. Un verdict « juste, mais écris-le en décimal » viendra avec la règle R1 du plan de 4e.
+6. **Le chapitre suivant de Saul** : inconnu pour l'instant.
 
-Les réponses 2, 3, 4 et 6 sont des choix par défaut de claude.ai : Jérôme peut les changer.
+## Ce que l'inventaire de l'ancienne appli a montré
 
-## Pourquoi maintenant
+Avant de retirer `/exercices`, claude.ai a suivi les imports. Trois faits :
 
-Saul a commencé **les puissances** en classe et vient de finir **Pythagore**. Son entraînement doit suivre sa classe : les puissances au centre, Pythagore en rappel. Le brief suit le cours de son professeur, que claude.ai a lu. **Le dépôt est public : ni le PDF du cours, ni le nom du professeur n'y entrent.**
+- **Huit fichiers seulement** de `olympiade/client/js/` ne servent qu'à la page des exercices : `asteroides`, `ecran-physique`, `fiche`, `hasard`, `interface`, `porte`, `routage`, `stockage`. Tous les autres sont lus par `serveur.js`, la page du parent ou les outils : `gabarits`, `graphe`, `migration`, `adaptatif`, `physique`… Supprimer `olympiade/client/` casserait le serveur.
+- **L'île « Les parenthèses »** (p1 à p11) dore ses étapes d'après les exercices de l'ancienne appli.
+- **Un vrai contenu manque au jeu** : les niveaux 2 à 6, c'est-à-dire la double distributivité, le facteur commun, les identités remarquables et le produit nul. C'est du programme de **seconde**. Dans « Ma séance », Côme n'a que les vecteurs et la physique.
 
-**Décidé par Jérôme (23/12)** : le chapitre du moment se choisit sur la page du parent. Les réponses arrondies seront permises pour le cosinus seulement (pas dans ce lot).
+Donc : ce contenu d'abord (cette tranche), le retrait ensuite, quand Jérôme l'aura décidé.
 
-## PARTIE A — Le chapitre du moment
+## PARTIE A — Répondre par une expression
 
-**1. Cinq chapitres, bâtis d'abord avec les gabarits existants** (`seance/programmes.js`), pour la 4e seule :
+Les gabarits du jeu demandent un nombre ou deux cases. Ici, Côme écrit **l'expression entière** : `9x² + 24x + 16`, ou `(5x − 4)(5x + 4)`.
+
+Une sorte d'attendu neuve, `expression`, avec une **forme** exigée :
+
+| Forme | Juste quand |
+|---|---|
+| `developpee` | égale à l'attendu (Giac), et écrite comme une somme réduite, sans parenthèse |
+| `factorisee` | égale à l'attendu (Giac), et écrite comme un produit de facteurs du premier degré au plus, sans facteur commun oublié |
+
+- **L'ordre ne compte pas** : `(5x + 4)(5x − 4)` et `(5x − 4)(5x + 4)`, `16 + 24x + 9x²`, `(2x + 3)²` et `(2x + 3)(2x + 3)` sont tous justes.
+- **Juste mais pas fini** n'est pas une faute : `3(2x² − 3x)`, ou l'énoncé recopié, reçoivent « C'est bien égal, mais ce n'est pas fini : … » et l'élève continue sur le même exercice, sans que la compétence en souffre. La règle R1 du plan de 4e (fraction irréductible) se servira du même verdict : à écrire pour les deux.
+- **Une expression fausse** est comparée aux erreurs connues du gabarit, par Giac, comme les nombres.
+- **Le pavé** : `x`, le carré, les parenthèses, `+`, `−`, les chiffres. Les autres gabarits continuent de refuser les lettres.
+- **Hors ligne**, tout marche : Giac est embarqué.
+
+L'ancien moteur (`olympiade/client/js/moteur.js`) sait déjà dire si une écriture est développée ou factorisée : s'en inspirer, ou le mettre dans `commun/` si c'est plus sûr. À Claude Code de choisir, et de le dire au journal.
+
+## PARTIE B — Le programme « le calcul littéral de seconde »
+
+**Huit gabarits**, au moule du jeu, dans `olympiade/litteral-seconde.js`. Les tables d'erreurs et les messages viennent de `client/js/gabarits.js` et `erreurs.js`, revus pour les écrans du jeu.
+
+| Gabarit | Exemple → réponse | Erreurs nommées | Compétences de l'ancienne appli |
+|---|---|---|---|
+| `lit2-double` | (2x + 3)(x − 5) → **2x² − 7x − 15** | seuls les deux bouts : 2x² − 15 ; un signe perdu | `DOUBLE`, `SIGNE` |
+| `lit2-carre-plus` | (3x + 4)² → **9x² + 24x + 16** | double produit oublié : 9x² + 16 ; pas doublé : 9x² + 12x + 16 | `IR_CARRE_PLUS` |
+| `lit2-carre-moins` | (2x − 5)² → **4x² − 20x + 25** | 4x² − 25 ; double produit oublié : 4x² + 25 | `IR_CARRE_MOINS` |
+| `lit2-difference` | (3x − 7)(3x + 7) → **9x² − 49** | 9x² + 49 | `IR_DIFF` |
+| `lit2-facteur` | 6x² − 9x → **3x(2x − 3)** | un seul terme divisé : 3x(2x − 9) | `FACT_COMMUN` |
+| `lit2-facteur-groupe` | (x + 2)(3x − 1) + (x + 2)(x + 5) → **4(x + 2)(x + 1)** | les parenthèses multipliées au lieu d'être ajoutées | `COMPOSE` |
+| `lit2-factoriser-identite` | 25x² − 16 → **(5x − 4)(5x + 4)** ; 4x² + 12x + 9 → **(2x + 3)²** | (5x − 4)² ; (4x + 3)² | celle de l'identité tirée |
+| `lit2-produit-nul` | (2x − 6)(x + 5) = 0 → **3 et −5** | les signes : −3 et 5 ; un facteur non résolu : 6 | `PRODUIT_NUL` |
+
+- **`lit2-facteur-groupe`** : `(x + 2)(4x + 4)` est « juste, mais pas fini ».
+- **`lit2-produit-nul`** : deux cases, dans n'importe quel ordre.
+- **La progression continue** : chaque réponse range aussi la compétence de l'ancienne appli, par le champ `gestes` que la physique utilise déjà. Vérifier que le serveur accepte ces codes, et que la marque `habille: true`, posée aujourd'hui avec `gestes` pour la physique, n'a pas d'effet de bord ici. Ainsi l'île « Les parenthèses » continue de se dorer quand Côme travaille dans le jeu.
+- **Ce qu'on ne reprend pas** : la reconnaissance pure (`RECO`), qui est un QCM, et la forme canonique (`CANONIQUE`), qui est de première.
+- **Les modes** : l'expression écrite, et la chasse à l'erreur. Pas d'arcade dans cette tranche.
+
+**Le chapitre du moment pour la 2nde.** Mêler ces huit compétences aux vecteurs et à la physique noierait Côme : 28 compétences, un seul essai par séance pour une sur trois. La mécanique de la PR #110 sert donc aussi la 2nde, avec trois chapitres :
 
 | Clé | Nom | Compétences |
 |---|---|---|
-| `4e-puissances` | les puissances | les dix de la partie B, dans son ordre |
-| `4e-litteral` | le calcul littéral | `lit-valeur`, `lit-reduire`, `lit-developper` |
-| `4e-equations` | les équations | `eq-premier-degre`, `eq-deux-membres` |
-| `4e-proportions` | la proportionnalité | `prop-quatrieme`, `prop-pourcentage` |
-| `4e-triangles` | Pythagore | `pyth-hypotenuse`, `pyth-cote`, `pyth-reciproque` |
+| `2nde-litteral` | le calcul littéral | les huit ci-dessus |
+| `2nde-vecteurs` | les vecteurs | celles du programme `vecteurs` |
+| `2nde-physique` | la physique | celles de `physique-2nde` |
 
-`quatrieme` garde sa clé et ses 14 compétences ; la 3e s'en sert comme avant. Une compétence est donc maintenant dans deux programmes : retirer les doublons de `TOUTES_LES_COMPETENCES`, et vérifier tout ce qui appelle `programmeDuGabarit`, qui ne rend que le premier.
+Sans réglage, la 2nde garde exactement sa séance d'aujourd'hui, et le calcul littéral n'y entre pas. `quatrieme`, la 3e et le primaire ne changent pas. Un lien, si c'est simple : le chapitre 2nde peut prendre ses rappels dans n'importe lequel des deux autres.
 
-**2. Le réglage du parent.** Pour un élève de 4e, chaque chapitre a trois états : **pas encore**, **en ce moment** (un seul), **vu en classe**. Le réglage suit le chemin de `lectureAVoixHaute` : `parent.html`, `parent.js`, une route dans `serveur.js`, la lecture de l'hôte (`lib/hote.js`), gardée pour le hors-ligne. Une valeur inconnue est ignorée.
+## PARTIE C — geants6
 
-**3. La séance : 7 exercices du chapitre, 3 rappels.** Les rappels viennent des chapitres « vus en classe ». L'engin choisit dans chaque groupe avec ses règles d'aujourd'hui (poids, espacement, nombres neufs). Les rappels sont répartis dans la séance, pas tous à la fin. Sans chapitre « vu », les dix viennent du chapitre du moment.
-
-**4. Sans réglage, rien ne change** : la 4e garde le programme `quatrieme`.
-
-**5. Pas de porte à franchir.** Le chapitre choisi est ouvert en entier, même si Saul n'a pas traversé les étapes de l'océan : sa classe l'a enseigné. « Aujourd'hui » peut lui proposer comme découverte la prochaine étape de l'île « Géants et minuscules », sans l'imposer.
-
-## PARTIE B — Les puissances
-
-Dix compétences, dans l'ordre du cours. Cinq existent ; cinq sont à écrire, au moule de `quatrieme.js` (tirage, erreurs nommées, messages, messages de chasse, libellés, démarches quand la réponse est un nombre).
-
-| | Compétence | Exemple → réponse | Erreurs nommées |
-|---|---|---|---|
-| | `pui-valeur` | existe | |
-| **neuf** | `pui-base-negative` | (−2)⁵ → **−32** ; (−3)⁴ → **81** ; −3⁴ → **−81** | le signe ; la base multipliée par l'exposant (−10) ; −3⁴ lu (−3)⁴ |
-| **neuf** | `pui-petits-exposants` | 7⁰ → **1** ; 5¹ → **5** ; 2⁻³ → **1/8** | 7⁰ pris pour 0, ou pour 7 ; 5¹ pris pour 1 ; 2⁻³ pris pour −8, ou pour −6 |
-| | `pui-dix-negatif` | existe | |
-| | `pui-produit`, `pui-quotient` | existent | |
-| **neuf** | `pui-puissance` | (10²)³ = 10^☐ → **6** | exposants ajoutés : 5 ; 2 élevé à la puissance 3 : 8 |
-| **neuf** | `pui-prefixe` | 1 µg = 10^☐ g → **−6** ; 2 Go = ☐ Mo → **2 000** | le signe : 6 ; le préfixe voisin : −3 ; deux rangs de préfixe au lieu d'un : 2 000 000 |
-| | `pui-scientifique` | existe (l'exposant seul) | |
-| **neuf** | `pui-sci-ecrire` | 45 000 = ☐ × 10^☐ → **4,5 et 4** ; 0,45 × 10³ → **4,5 et 2** | égal, mais pas scientifique : 45 et 3, 0,45 et 5 ; la virgule compensée à l'envers : 4,5 et 4 |
-
-Précisions :
-
-- **`pui-puissance`** : ne pas tirer n = p = 2, où ajouter et multiplier donnent 4 tous les deux. Plus largement, aucune erreur ne doit valoir la bonne réponse.
-- **`pui-prefixe`** : de giga à nano seulement, ceux que le cours demande de connaître : giga, méga, kilo, hecto, déca, déci, centi, milli, micro, nano.
-- **`pui-sci-ecrire`** : deux cases, « ☐ × 10^☐ », donc une écriture de plus dans `SaisieMath` et `latexDe`, à côté de « affine ». La mantisse s'affiche en décimal (4,5), jamais en fraction (9/2). « 45 × 10³ » a la bonne valeur : le message le dit (« C'est bien égal, mais le premier nombre doit être entre 1 et 10, 10 exclu »).
-- **Les mots des messages** : `pui-valeur` dit « 2 multiplié par lui-même 5 fois ». Au sens strict, cela ferait six facteurs. Écrire « un produit de 5 facteurs égaux à 2 », le mot du cours. Seul le texte change.
-
-**La virgule qui glisse**, la figure interactive de `pui-sci-ecrire`. Le nombre est écrit en grands chiffres ; on tire la virgule du doigt ou aux flèches, et de petits arcs marquent chaque rang franchi. **Elle n'écrit pas l'exposant** : l'élève compte les arcs et choisit le signe. Elle reprend l'idée du mode `valise` (`ateliers/mondes/puissances.js`), dans un composant léger et réutilisable.
-
-**L'étape `geants6`, « Empiler les exposants »**, enseigne les règles de calcul que ce cours contient, mais le parcours de 4e ne la propose pas. L'ajouter au chapitre « Les puissances » de `quatrieme-maths.js`, avec la notion `regles-puissances`. Elle ne montre aujourd'hui que le produit : dire au journal s'il faut y ajouter le quotient et la puissance d'une puissance.
-
-## PARTIE C — Pythagore en rappel
-
-Un gabarit neuf, **`pyth-reciproque`** : un triangle de côtés 6, 8 et 11 ; écrire le carré du plus grand côté, puis la somme des carrés des deux autres → **121 et 100**. La correction conclut : « différents, donc le triangle n'est pas rectangle ». Tirer à peu près autant de triangles rectangles (7, 24, 25) que non rectangles. Erreurs : les longueurs ajoutées au lieu des carrés (11 et 14) ; le plus grand côté mis dans la somme.
-
-## PARTIE D — Changer de fonction dans le tableau de valeurs (Côme)
-
-Ajouter à **boite6** un quatrième geste, « **Une fonction, deux visages** » : le mode `portrait` avec la courbe, et le réglage `machine` offert à l'élève avec des noms : « 2x + 1 » (1), « x² » (2), « 1/x » (4), « x³ » (5), « √x » (6). Pas la machine 3, qui n'a pas de recette. Départ sur x². Le tableau se recalcule à chaque changement, par `garder`, qui existe déjà.
-
-Le texte du geste invite à comparer : lâcher −2, 0 et 2 sur x², puis passer à x³ et à 1/x, et lire dans le tableau ce qui change (le signe) et ce qui disparaît (l'image de 0). Le reste de boite6 ne bouge pas. Si les fenêtres des machines font perdre trop de points au passage, le dire au journal.
+Un défi de plus : « (10²)³ = 10 puissance combien ? » → 6, avec un indice pour 5 (exposants ajoutés) et un pour 8 (2 élevé à la puissance 3).
 
 ## Ce qu'on ne fait pas
 
-Les autres gabarits du plan ; les figures de triangles ; l'arrondi du cosinus ; aucune modification d'un identifiant ou d'une réponse attendue existante.
+Aucun retrait dans `olympiade/client/`, aucun déplacement des fichiers que le serveur lit. Pas de nouveau compagnon. Pas de changement aux compétences, clés ou codes existants.
 
 ## La vérification
 
-- Chaque gabarit neuf sur 600 tirages : attendu recalculé par un autre chemin, aucune erreur égale à la bonne réponse, messages présents. Puis Giac sur des tirages.
-- Le vrai serveur, données jetables : un élève de 4e **sans réglage** retrouve la séance d'aujourd'hui ; avec « les puissances en ce moment, Pythagore vu », une séance compte 7 et 3 ; le réglage tient hors ligne ; un élève de 3e et un de 2nde ne voient aucun changement.
-- Partie D, sur la vraie étape boite6, à 390 px : poser trois points sur x², changer de fonction, voir le tableau et la courbe suivre ; « — » pour 1/x en 0.
-- La progression déjà gagnée sur les cinq `pui-*` existants est gardée.
-- La virgule qui glisse au doigt et au clavier, à 390 px, avec captures. `npm test` vert.
+- **La forme, le point délicat** : un tableau d'écritures jugées par le vrai Giac, au moins trente, avec le verdict attendu pour chacune : justes dans tous les ordres, justes mais pas finies, fausses connues, fausses inconnues, illisibles.
+- Chaque gabarit sur 600 tirages : attendu recalculé par un autre chemin, aucune erreur égale à la bonne réponse, jamais d'expression dégénérée (coefficient nul, « 1x »).
+- Le vrai serveur, données jetables : un élève de 2nde **sans réglage** ne voit aucun changement ; avec « le calcul littéral en ce moment, les vecteurs vus », 7 et 3 ; une réponse juste à `lit2-carre-plus` fait avancer `IR_CARRE_PLUS` ; la 4e et la 3e inchangées.
+- Taper `(5x − 4)(5x + 4)` au pavé, à 390 px, avec captures. Hors ligne aussi. `npm test` vert.
 
 ## Les règles (rappel)
 
-Clés, compétences et codes d'erreur : on ajoute, on ne renomme jamais. Giac vérifie. Pas de score, de verrou, de chrono. Hors ligne. Commentaires en français. Dater par `git log`. Jamais les comptes des enfants. Une branche, un journal, une PR.
+Clés, compétences et codes d'erreur : on ajoute, on ne renomme jamais. Giac vérifie. Pas de score, de verrou, de chrono. Commentaires en français. Dater par `git log`. Jamais les comptes des enfants. Une branche, un journal, une PR.
 
 ## Le journal
 
-`journal/2026-12-??-4e-puissances.md` : où vit le réglage, comment se compose le 7 + 3, ce qui a changé autour de `programmeDuGabarit`, ce que devient le tableau quand on change de fonction, les écarts au brief, et tes questions.
+`journal/2026-12-??-litteral-de-seconde.md` : comment la forme est jugée, d'où vient le moteur choisi, le verdict « pas fini », les compétences rangées en double, ce qui resterait d'unique dans `/exercices` après cette tranche, et tes questions.

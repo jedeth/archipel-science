@@ -31,7 +31,8 @@ describe("le défi des étapes du moule", () => {
       expect(texte, nom).not.toContain("<path");
       expect(texte, nom).not.toContain('"classe"');
       expect(Object.keys(defi), nom).toEqual(["accroche", "figure", "pari", "defis"]);
-      expect(defi.defis, nom).toHaveLength(3);
+      // Trois défis ; quatre au plus, par exception (geants6, décidé par Jérôme le 23/12/2026).
+      expect([3, 4], nom).toContain(defi.defis.length);
     }
   });
 

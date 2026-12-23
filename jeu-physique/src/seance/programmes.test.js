@@ -130,8 +130,8 @@ describe("la physique de 2nde (V2-E·a, 22 décembre 2026)", () => {
     for (const p of [VECTEURS, QUATRIEME, CE2]) expect(p.selonLesDecouvertes, p.cle).toBe(false);
   });
 
-  it("les gestes de l'appli rangés en plus : G_CARRE et G_UNITES", () => {
-    expect([...GESTES_DE_L_APPLI].sort()).toEqual(["G_CARRE", "G_UNITES"]);
+  it("les gestes de l'appli rangés en plus : G_CARRE et G_UNITES, puis (23/12/2026) les compétences du calcul littéral", () => {
+    expect([...GESTES_DE_L_APPLI].sort()).toEqual(["COMPOSE", "DOUBLE", "FACT_COMMUN", "G_CARRE", "G_UNITES", "IR_CARRE_MOINS", "IR_CARRE_PLUS", "IR_DIFF", "PRODUIT_NUL", "SIGNE"]);
   });
 
   it("programmeParCle : un programme par sa clé, ou null", () => {

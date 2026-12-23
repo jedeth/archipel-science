@@ -27,20 +27,24 @@
 
 /*
   Traduit le LaTeX d'un champ en une écriture pour Giac.
-  Reçoit : latex : le texte du champ, tel que MathLive le donne (« \frac72 », « 3\sqrt{2} »).
+  Reçoit : latex : le texte du champ, tel que MathLive le donne (« \frac72 », « 3\sqrt{2} ») ;
+           lettres : les lettres permises (23/12/2026, le calcul littéral de seconde : ["x"] pour une
+           réponse qui est une expression, « 3x(2x − 3) ») ; aucune par défaut, comme avant.
   Renvoie : { ecriture } quand la traduction a réussi (« ((7)/(2)) », « 3*sqrt(2) ») ;
             { manque } sinon, où manque vaut « case-vide », « lettre » ou « illisible ».
   L'ordre des refus compte : une case vide d'abord (c'est le message le plus utile : « il te
   reste une case à remplir »), puis une lettre, puis le reste.
 */
-export function latexVersGiac(latex) {
+export function latexVersGiac(latex, { lettres = [] } = {}) {
   const texte = String(latex ?? "");
   if (texte.trim() === "" || aUneCaseVide(texte)) return { manque: "case-vide" };
   // Les noms de commande (« \frac », « \sqrt ») sont faits de lettres : on les retire avant de
-  // chercher une lettre. \p{L} reconnaît toutes les lettres, accentuées comprises (« é »).
-  if (/\p{L}/u.test(texte.replace(/\\[a-zA-Z]+/g, ""))) return { manque: "lettre" };
+  // chercher une lettre. \p{L} reconnaît toutes les lettres, accentuées comprises (« é »). Les lettres
+  // permises (« lettres ») ne comptent pas.
+  const sansCommandes = texte.replace(/\\[a-zA-Z]+/g, "");
+  if ([...sansCommandes].some((c) => /\p{L}/u.test(c) && !lettres.includes(c))) return { manque: "lettre" };
   try {
-    return { ecriture: lireLeLatex(texte) };
+    return { ecriture: lireLeLatex(texte, lettres) };
   } catch {
     // La lecture s'est arrêtée sur un morceau qu'elle ne connaît pas, ou mal placé.
     return { manque: "illisible" };
@@ -71,7 +75,7 @@ function aUneCaseVide(texte) {
   opération), écrit sa traduction, et recommence. Une fraction contient deux morceaux de LaTeX,
   une parenthèse aussi : le lecteur s'appelle alors lui-même sur ce qu'il y a dedans.
 */
-function lireLeLatex(texte) {
+function lireLeLatex(texte, lettres = []) {
   let i = 0; // la position de lecture dans le texte
 
   // Le nom de la commande LaTeX qui commence ici (« frac » pour « \frac72 »), ou null. Un nom de
@@ -192,6 +196,10 @@ function lireLeLatex(texte) {
         sortie += signe;
         apresUneValeur = false;
         apresUnNombre = false;
+      } else if (lettres.includes(signe)) {
+        // Une lettre permise (« x ») : une valeur, comme un nombre ; « 3x » se lit 3 × x.
+        i += 1;
+        valeur(signe);
       } else if (commande === "times" || commande === "cdot") {
         i += commande.length + 1;
         operationEntreDeux("*");

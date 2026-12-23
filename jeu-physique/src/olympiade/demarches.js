@@ -25,7 +25,7 @@
 
   Logique pure, sans écran : vérifiée par demarches.test.js.
 */
-import { fraction, couple, nombre } from "./gabarits.js";
+import { fraction, couple, nombre, expression } from "./gabarits.js";
 
 // ---- Les briques d'une expression ----
 // Chacune est un petit objet : son opération (« op ») et ce sur quoi elle porte.
@@ -42,6 +42,15 @@ export const absolu = (a) => ({ op: "absolu", a });           // |a|, la valeur 
 // de 0,04 s. Sa valeur reste exacte (une fraction, 98/10 = 49/5) : les démarches ne calculent jamais
 // en nombres à virgule.
 export const dec = (n, p) => ({ op: "dec", n, p });
+/*
+  UNE DÉMARCHE DÉJÀ ÉCRITE (23 décembre 2026, le calcul littéral de seconde) : un calcul en x, comme
+  « 2x × x + 2x × (−5) + 3 × x + 3 × (−5) », dont la valeur est un polynôme. Les arbres ci-dessus ne
+  calculent que des nombres ; ici, le gabarit écrit lui-même le LaTeX montré et l'écriture pour Giac, et
+  la valeur est celle du polynôme (./expressions.js). Un essai vérifie, avec le vrai Giac, que le LaTeX
+  et l'écriture disent le même calcul, et que chaque démarche vaut l'erreur qu'elle illustre.
+  Reçoit : le LaTeX montré, l'écriture pour Giac. Renvoie : la démarche { sorte: "expression", latex, ecriture }.
+*/
+export const enExpression = (latex, ecriture) => ({ sorte: "expression", latex, ecriture });
 
 /*
   ecrireUnDecimal(num, den)
@@ -213,6 +222,7 @@ export function valeurDUneExpression(e) {
   Reçoit : une démarche. Renvoie : « \left(2 - 5\ ;\ -3 - 1\right) », ou le LaTeX du nombre.
 */
 export function latexDUneDemarche(d) {
+  if (d.sorte === "expression") return d.latex;
   if (d.sorte === "couple") return `\\left(${latexDUneExpression(d.x)}\\ ;\\ ${latexDUneExpression(d.y)}\\right)`;
   return latexDUneExpression(d.valeur);
 }
@@ -224,6 +234,7 @@ export function latexDUneDemarche(d) {
             compare à l'attendu ou à une erreur par texteDe (gabarits.js).
 */
 export function valeurDUneDemarche(d) {
+  if (d.sorte === "expression") return expression(d.ecriture, null, d.latex);
   if (d.sorte === "couple") return couple(valeurDUneExpression(d.x), valeurDUneExpression(d.y));
   return nombre(valeurDUneExpression(d.valeur));
 }

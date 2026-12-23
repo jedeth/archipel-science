@@ -26,10 +26,10 @@ import { QUATRIEME_MATHS } from "../parcours/quatrieme-maths.js";
 const PUISSANCES_ET_PYTHAGORE = { "4e-puissances": "en-ce-moment", "4e-triangles": "vu" };
 
 describe("les chapitres de 4e", () => {
-  it("cinq chapitres, aux clés de commun/chapitres-du-moment.js, pour la 4e seule", () => {
+  it("cinq chapitres de 4e (puis trois de 2nde, le 23/12), aux clés de commun/chapitres-du-moment.js", () => {
     expect(CHAPITRES.map((c) => c.cle)).toEqual(CHAPITRES_DU_MOMENT.map((c) => c.cle));
-    for (const c of CHAPITRES) {
-      expect(c.chapitreDe).toBe("4e");
+    expect(CHAPITRES.filter((c) => c.chapitreDe === "4e")).toHaveLength(5);
+    for (const c of CHAPITRES.filter((c) => c.chapitreDe === "4e")) {
       for (const id of c.competences) expect(GABARIT_DE_LA_SEANCE[id], `${c.cle} : ${id}`).toBeDefined();
       expect(QUATRIEME_MATHS.chapitres.map((ch) => ch.titre), c.cle).toContain(c.titreDuParcours);
     }
@@ -146,5 +146,81 @@ describe("« Aujourd'hui » suit le chapitre du moment", () => {
       const sans = journeeDe({ classe }, { maintenant, hier });
       expect(avec).toEqual(sans);
     }
+  });
+});
+
+// La seconde (23 décembre 2026, le calcul littéral de seconde) : la même mécanique, trois chapitres.
+describe("le chapitre du moment de la 2nde", () => {
+  const LITTERAL_ET_VECTEURS = { "2nde-litteral": "en-ce-moment", "2nde-vecteurs": "vu" };
+
+  it("sans réglage, la 2nde garde exactement sa séance : les vecteurs et la physique, sans le calcul littéral", () => {
+    expect(programmesDeLaClasse("2nde")).toEqual([VECTEURS, PHYSIQUE_SECONDE]);
+    expect(seanceDuChapitre("2nde", null)).toBeNull();
+    expect(seanceDuChapitre("2nde", { "2nde-vecteurs": "vu" })).toBeNull();
+    const maintenant = new Date("2026-12-23T10:00:00");
+    expect(["vecteurs", "physique-2nde"]).toContain(journeeDe({ classe: "2nde" }, { maintenant }).entrainement.programme);
+  });
+
+  it("le calcul littéral en ce moment, les vecteurs vus : 7 et 3 sur 100 séances jouées par l'engin", () => {
+    for (let graine = 1; graine <= 100; graine++) {
+      const hasard = creerHasard(graine);
+      const s = seanceDuChapitre("2nde", LITTERAL_ET_VECTEURS, hasard);
+      const p = progressionNeuve();
+      const joues = [];
+      for (let rang = 0; rang < 10; rang++) {
+        const item = tirerUnItem(p, hasard, Date.parse("2026-12-23T10:00:00Z"), s, null, rang);
+        joues.push(item.gabarit);
+        ranger(p, item, { verdict: "juste", erreur: null }, 8000, new Date(Date.parse("2026-12-23T10:00:00Z") + rang * 60000).toISOString());
+      }
+      expect(joues.filter((g) => g.startsWith("lit2-"))).toHaveLength(7);
+      expect(joues.filter((g) => g.startsWith("vec-"))).toHaveLength(3);
+    }
+  });
+
+  it("la physique peut servir de rappel, et le chapitre « la physique » est ouvert en entier (sans pont découverte)", () => {
+    const s = seanceDuChapitre("2nde", { "2nde-physique": "en-ce-moment", "2nde-litteral": "vu" });
+    expect(s.chapitre.selonLesDecouvertes).toBe(false);
+    expect(s.groupes.chapitre).toEqual(PHYSIQUE_SECONDE.competences);
+    expect(s.groupes.rappel.every((id) => id.startsWith("lit2-"))).toBe(true);
+  });
+
+  it("« Aujourd'hui » propose la séance du chapitre", () => {
+    expect(journeeDe({ classe: "2nde", chapitres: LITTERAL_ET_VECTEURS }, { maintenant: new Date("2026-12-23T10:00:00") }).entrainement).toMatchObject({ programme: "2nde-litteral", nomDuProgramme: "le calcul littéral" });
+  });
+});
+
+describe("les compétences de l'ancienne appli, rangées en double (le calcul littéral de seconde)", () => {
+  const item = (id, coefficients) => ({ gabarit: id, coefficients, facon: "trous" });
+  const quand = (i) => new Date(Date.parse("2026-12-23T10:00:00Z") + i * 60000).toISOString();
+
+  it("une réponse à lit2-carre-plus est rangée sous IR_CARRE_PLUS, en forme nue (jamais « habillée »)", () => {
+    const p = progressionNeuve();
+    ranger(p, item("lit2-carre-plus", { a: 3, b: 4 }), { verdict: "faux", erreur: "DP_OUBLIE" }, 9000, quand(0));
+    expect(Object.keys(p.competences).sort()).toEqual(["IR_CARRE_PLUS", "lit2-carre-plus"]);
+    expect(p.competences.IR_CARRE_PLUS.tentatives[0]).toMatchObject({ juste: false, code: "DP_OUBLIE", forme: "nue" });
+    expect(p.historique.at(-1).forme).toBe("nue");
+  });
+
+  it("l'identité factorisée range sous la compétence de l'identité tirée ; la double distributivité sous DOUBLE et SIGNE", () => {
+    const p = progressionNeuve();
+    ranger(p, item("lit2-factoriser-identite", { sorte: "moins", a: 2, b: 3 }), { verdict: "juste", erreur: null }, 9000, quand(0));
+    ranger(p, item("lit2-double", { a: 2, b: 3, c: 1, d: -5 }), { verdict: "juste", erreur: null }, 9000, quand(1));
+    expect(Object.keys(p.competences).sort()).toEqual(["DOUBLE", "IR_CARRE_MOINS", "SIGNE", "lit2-double", "lit2-factoriser-identite"]);
+  });
+
+  it("quand IR_CARRE_PLUS devient maîtrisée, le jeu note « validees » (l'île « Les parenthèses » se dore), une seule fois", () => {
+    const p = progressionNeuve();
+    for (let i = 0; i < 9; i++) ranger(p, item("lit2-carre-plus", { a: 3, b: i + 1 }), { verdict: "juste", erreur: null }, 9000, quand(i));
+    expect(p.validees ?? {}).not.toHaveProperty("IR_CARRE_PLUS");
+    ranger(p, item("lit2-carre-plus", { a: 2, b: 5 }), { verdict: "juste", erreur: null }, 9000, quand(9));
+    expect(p.validees.IR_CARRE_PLUS).toBe(quand(9));
+    ranger(p, item("lit2-carre-plus", { a: 2, b: 7 }), { verdict: "juste", erreur: null }, 9000, quand(10));
+    expect(p.validees.IR_CARRE_PLUS).toBe(quand(9));   // la première date reste
+  });
+
+  it("une progression dont « validees » est abîmé n'est pas touchée", () => {
+    const p = { ...progressionNeuve(), validees: "abîmé" };
+    for (let i = 0; i < 10; i++) ranger(p, item("lit2-carre-plus", { a: 3, b: i + 1 }), { verdict: "juste", erreur: null }, 9000, quand(i));
+    expect(p.validees).toBe("abîmé");
   });
 });

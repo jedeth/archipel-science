@@ -1470,6 +1470,131 @@ export const TITRES_DU_JEU = {
         "cle": "4e-triangles",
         "nom": "Pythagore"
       }
+    },
+    "lit2-double": {
+      "nom": "La double distributivité",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DOUBLE_PARTIELLE": "seuls les deux bouts multipliés",
+        "CROISE_SIGNE": "un signe perdu sur un terme croisé"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-carre-plus": {
+      "nom": "L'identité (a + b)²",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DP_OUBLIE": "le double produit oublié",
+        "DP_MOITIE": "le produit pas doublé",
+        "CARRE_COEF": "le coefficient de x pas mis au carré"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-carre-moins": {
+      "nom": "L'identité (a − b)²",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DP_OUBLIE": "le double produit oublié",
+        "IR_CONFONDUES": "(a − b)² pris pour a² − b²",
+        "SIGNE_CARRE": "le carré de −b pris négatif",
+        "DP_MOITIE": "le produit pas doublé"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-difference": {
+      "nom": "L'identité (a + b)(a − b)",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "DIFF_SIGNE": "b² ajouté au lieu d'être soustrait",
+        "CARRE_COEF": "le coefficient de x pas mis au carré",
+        "DOUBLE_PARTIELLE": "des termes croisés en trop"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-facteur": {
+      "nom": "Le facteur commun",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "FACT_RESTE_FAUX": "un seul terme divisé par le facteur commun",
+        "FACT_SIGNE": "le signe dans la parenthèse"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-facteur-groupe": {
+      "nom": "Un facteur commun entre parenthèses",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "COMPOSE_PRODUIT": "les parenthèses multipliées au lieu d'être ajoutées",
+        "COMPOSE_SIGNE": "le signe de la seconde parenthèse oublié"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-factoriser-identite": {
+      "nom": "Factoriser avec une identité",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "IR_CONFONDUES": "a² − b² pris pour (a − b)²",
+        "CARRE_COEF": "le coefficient de x² pris pour celui de x",
+        "SIGNE_CARRE": "le signe du double produit"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
+    },
+    "lit2-produit-nul": {
+      "nom": "L'équation produit nul",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PRODUIT_NUL_SIGNE": "le signe d'une solution",
+        "PRODUIT_NUL_COEF": "le coefficient de x pas divisé"
+      },
+      "programme": {
+        "cle": "2nde-litteral",
+        "nom": "le calcul littéral"
+      }
     }
   },
   "revisables": [

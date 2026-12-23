@@ -19,7 +19,8 @@
 */
 import { describe, it, expect } from "vitest";
 import { latexVersGiac } from "./latex-vers-giac.js";
-import { estUneEcritureDeNombre, fabriquerItem } from "../olympiade/gabarits.js";
+import { estUneEcritureDeNombre, fabriquerItem, latexDe, texteDe } from "../olympiade/gabarits.js";
+import { valeurDUneEcriture } from "../olympiade/expressions.js";
 import { GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES } from "../seance/programmes.js";
 import { GABARITS_FONCTIONS } from "../olympiade/fonctions.js";
 
@@ -220,6 +221,16 @@ function centTirages(gabarit) {
   let essais = 0;
   for (let graine = 1; graine <= 100; graine++) {
     const item = fabriquerItem(gabarit, graine, "saisie");
+    // Une expression en x (le calcul littéral de seconde, 23/12/2026) : son LaTeX, relu avec la lettre x
+    // permise, redonne le même polynôme.
+    if (item.attendu.sorte === "expression") {
+      for (const r of [item.attendu, ...item.erreurs.map((e) => e.valeur)]) {
+        const t = latexVersGiac(latexDe(r), { lettres: ["x"] });
+        expect(t.ecriture && valeurDUneEcriture(t.ecriture), `${gabarit.id}, graine ${graine} : ${latexDe(r)}`).toBe(texteDe(r));
+        essais += 2;
+      }
+      continue;
+    }
     const valeurs = [item.attendu, ...(item.erreurs ?? []).map((e) => e.valeur)]
       .filter((reponse) => reponse.sorte === "couple" || reponse.sorte === "nombre")
       .flatMap(valeursDe);

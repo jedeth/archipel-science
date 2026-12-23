@@ -35,6 +35,7 @@ import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { GABARIT_QUATRIEME } from "../olympiade/quatrieme.js";
 import { GABARIT_CE2 } from "../olympiade/ce2.js";
 import { GABARIT_PHYSIQUE_SECONDE } from "../olympiade/physique-seconde.js";
+import { GABARIT_LITTERAL_SECONDE } from "../olympiade/litteral-seconde.js";
 import { CHAPITRES_DU_MOMENT, chapitreEnCeMoment, chapitresVus } from "../../../commun/chapitres-du-moment.js";
 
 // Un programme figé : ni lui, ni ses listes ne peuvent changer, même par erreur.
@@ -101,12 +102,24 @@ const COMPETENCES_DES_CHAPITRES = {
   "4e-equations": ["eq-premier-degre", "eq-deux-membres"],
   "4e-proportions": ["prop-quatrieme", "prop-pourcentage"],
   "4e-triangles": ["pyth-hypotenuse", "pyth-cote", "pyth-reciproque"],
+  // La seconde (23/12/2026) : le calcul littéral (../olympiade/litteral-seconde.js), puis les vecteurs et la
+  // physique, avec les compétences de leurs programmes.
+  "2nde-litteral": ["lit2-double", "lit2-carre-plus", "lit2-carre-moins", "lit2-difference", "lit2-facteur", "lit2-facteur-groupe", "lit2-factoriser-identite", "lit2-produit-nul"],
+  "2nde-vecteurs": [
+    "vec-coordonnees", "vec-somme", "vec-difference", "vec-produit", "vec-milieu",
+    "vec-distance", "vec-gravite", "vec-point", "vec-parallelogramme",
+  ],
+  "2nde-physique": [
+    "phy-fusion", "phy-vitesse-moyenne", "phy-kmh-ms", "phy-poids", "phy-chute-hauteur",
+    "phy-frequence", "phy-echo", "phy-snell", "phy-noeuds", "phy-mailles", "phy-ohm",
+  ],
 };
 // Le titre du chapitre du parcours de 4e (../parcours/quatrieme-maths.js) que chacun suit : « Aujourd'hui »
 // y prend la découverte du jour, quand c'est le jour des maths.
 const TITRES_DU_PARCOURS = {
   "4e-puissances": "Les puissances", "4e-litteral": "Le calcul littéral", "4e-equations": "Les équations",
   "4e-proportions": "La proportionnalité", "4e-triangles": "Pythagore, Thalès et le cosinus",
+  "2nde-litteral": "Le calcul littéral",
 };
 export const CHAPITRES = Object.freeze(CHAPITRES_DU_MOMENT.map((c) => programme(c.cle, c.nom, [c.classe], COMPETENCES_DES_CHAPITRES[c.cle], "nombres-exacts", { chapitreDe: c.classe, titreDuParcours: TITRES_DU_PARCOURS[c.cle] ?? null })));
 
@@ -115,7 +128,7 @@ export const CHAPITRES = Object.freeze(CHAPITRES_DU_MOMENT.map((c) => programme(
 export const PROGRAMMES = Object.freeze([VECTEURS, QUATRIEME, CE2, PHYSIQUE_SECONDE, ...CHAPITRES]);
 
 // Les gabarits de tous les programmes, par identifiant.
-const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR, ...GABARIT_QUATRIEME, ...GABARIT_CE2, ...GABARIT_PHYSIQUE_SECONDE };
+const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR, ...GABARIT_QUATRIEME, ...GABARIT_CE2, ...GABARIT_PHYSIQUE_SECONDE, ...GABARIT_LITTERAL_SECONDE };
 export const GABARIT_DE_LA_SEANCE = Object.freeze(Object.fromEntries(
   PROGRAMMES.flatMap((p) => p.competences.map((id) => [id, TOUS_LES_GABARITS[id]])),
 ));
@@ -126,7 +139,8 @@ export const TOUTES_LES_COMPETENCES = Object.freeze([...new Set(PROGRAMMES.flatM
 
 // Les gestes de l'appli de la famille que des gabarits de la séance travaillent aussi (« gestes », dans
 // ../olympiade/physique-seconde.js : G_CARRE, G_UNITES) : une réponse y est rangée en plus.
-export const GESTES_DE_L_APPLI = Object.freeze([...new Set(TOUTES_LES_COMPETENCES.flatMap((id) => GABARIT_DE_LA_SEANCE[id].gestes ?? []))]);
+// Depuis le 23/12/2026, aussi les « gestesNus » de l'algèbre de seconde (rangés en forme nue).
+export const GESTES_DE_L_APPLI = Object.freeze([...new Set(TOUTES_LES_COMPETENCES.flatMap((id) => [...(GABARIT_DE_LA_SEANCE[id].gestes ?? []), ...(GABARIT_DE_LA_SEANCE[id].gestesNus ?? [])]))]);
 
 // Les classes que l'école connaît avant la 2nde : sans programme, elles n'ont pas d'entraînement
 // (et jamais les vecteurs). Les mêmes que l'appli (olympiade/client/js/classes.js).

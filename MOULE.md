@@ -63,7 +63,7 @@ zero1: {
   },
   gestes: [{ bouton: "Descendre d'un étage", figure: { … } ou null, texte: "…" }],  // 1 à 3 (4 au plus, par exception), au moins un avec figure
   aRefaire: "…",                                               // facultatif
-  defis: [ {…}, {…}, {…} ],                                    // exactement 3, le troisième est le piège
+  defis: [ {…}, {…}, {…} ],                                    // 3, le dernier est le piège (4 au plus, par exception : geants6, 23/12/2026)
   mots: [{ mot: "Nombre négatif", texte: "…" }],               // 2 ou 3
 }
 ```
