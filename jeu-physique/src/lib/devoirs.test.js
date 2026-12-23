@@ -4,7 +4,7 @@
   programme de séance.
 */
 import { describe, it, expect } from "vitest";
-import { adresseDesDevoirs, lireLesDevoirs, demanderLesDevoirs, devoirsGardes, garderLesDevoirs, CLE_DES_DEVOIRS, reponseEnAttenteDansLeDevoir, devoirAMontrer, devoirDeLaCle } from "./devoirs.js";
+import { adresseDesDevoirs, lireLesDevoirs, demanderLesDevoirs, devoirsGardes, garderLesDevoirs, CLE_DES_DEVOIRS, CLE_DES_COMPTES, reponseDansLeDevoir, compterUneReponse, comptesGardes, ajouterLesComptes, devoirAMontrer, devoirDeLaCle } from "./devoirs.js";
 import { programmeDuDevoir, GABARIT_DE_LA_SEANCE } from "../seance/programmes.js";
 import { tirerUnItem, progressionNeuve } from "../seance/seance.js";
 import { creerHasard } from "../olympiade/hasard.js";
@@ -56,24 +56,52 @@ describe("lire et garder les devoirs", () => {
 describe("compter hors ligne, et choisir le devoir à montrer", () => {
   const devoir = lireLesDevoirs([recu()])[0];
 
-  it("une réponse qui attend compte si elle est d'après le compte de l'hôte, pendant le devoir, dans son périmètre", () => {
-    expect(reponseEnAttenteDansLeDevoir(devoir, enAttente("lit2-carre-plus", { a: 1, b: 2 }, "2026-12-23T09:00:00.000Z"))).toBe(true);
-    expect(reponseEnAttenteDansLeDevoir(devoir, enAttente("lit2-carre-plus", { a: 1, b: 2 }, "2026-12-23T07:00:00.000Z")), "avant luLe : l'hôte l'a déjà comptée").toBe(false);
-    expect(reponseEnAttenteDansLeDevoir(devoir, enAttente("lit2-double", { a: 1, b: 2, c: 1, d: 3 }, "2026-12-23T09:00:00.000Z")), "DOUBLE : hors du niveau 4").toBe(false);
-    expect(reponseEnAttenteDansLeDevoir(devoir, enAttente("lit2-factoriser-identite", { sorte: "diff", a: 1, b: 2 }, "2026-12-23T09:00:00.000Z"))).toBe(true);
-    expect(reponseEnAttenteDansLeDevoir(devoir, enAttente("inconnu", {}, "2026-12-23T09:00:00.000Z"))).toBe(false);
-    expect(reponseEnAttenteDansLeDevoir(devoir, { abime: true })).toBe(false);
+  it("une réponse du jeu est dans le périmètre si elle est faite depuis la création du devoir, et travaille une compétence admise", () => {
+    expect(reponseDansLeDevoir(devoir, { gabarit: "lit2-carre-plus", coefficients: { a: 1, b: 2 } }, "2026-12-23T09:00:00.000Z")).toBe(true);
+    expect(reponseDansLeDevoir(devoir, { gabarit: "lit2-carre-plus", coefficients: { a: 1, b: 2 } }, "2026-12-19T09:00:00.000Z"), "avant le devoir").toBe(false);
+    expect(reponseDansLeDevoir(devoir, { gabarit: "lit2-double", coefficients: { a: 1, b: 2, c: 1, d: 3 } }, "2026-12-23T09:00:00.000Z"), "DOUBLE : hors du niveau 4").toBe(false);
+    expect(reponseDansLeDevoir(devoir, { gabarit: "lit2-factoriser-identite", coefficients: { sorte: "diff", a: 1, b: 2 } }, "2026-12-23T09:00:00.000Z")).toBe(true);
+    expect(reponseDansLeDevoir(devoir, { gabarit: "inconnu", coefficients: {} }, "2026-12-23T09:00:00.000Z")).toBe(false);
+    expect(reponseDansLeDevoir(devoir, null, "2026-12-23T09:00:00.000Z")).toBe(false);
   });
 
-  it("devoirAMontrer : le compte de l'hôte plus les réponses qui attendent ; ni clos ni fait ; l'échéance la plus proche d'abord ; en retard, il se fait encore", () => {
-    const attente = [enAttente("lit2-carre-plus", { a: 1, b: 2 }, "2026-12-23T09:00:00.000Z")];
-    expect(devoirAMontrer([devoir], attente, Date.parse("2026-12-23T10:00:00"))).toEqual({ id: "d1", titre: devoir.libelle, fait: 3, nombre: 5, reste: 2, echeance: "2026-12-27", enRetard: false });
-    expect(devoirAMontrer([devoir], attente, Date.parse("2026-12-30T10:00:00")).enRetard).toBe(true);
-    expect(devoirAMontrer([{ ...devoir, clos: true }], [], 0)).toBeNull();
-    expect(devoirAMontrer([{ ...devoir, avancement: { fait: 5, etat: "fait" } }], [], 0)).toBeNull();
-    expect(devoirAMontrer([], [], 0)).toBeNull();
+  it("le compte du jeu : chaque réponse du périmètre avance le devoir, à partir du plus grand de son compte et de celui de l'hôte", () => {
+    const c = carnet();
+    const item = { gabarit: "lit2-carre-plus", coefficients: { a: 1, b: 2 } };
+    expect(compterUneReponse(c, [devoir], item, "2026-12-23T09:00:00.000Z")).toEqual({ d1: 3 }); // l'hôte en a 2
+    expect(compterUneReponse(c, [devoir], item, "2026-12-23T09:01:00.000Z")).toEqual({ d1: 4 });
+    expect(compterUneReponse(c, [devoir], { gabarit: "vec-somme", coefficients: {} }, "2026-12-23T09:02:00.000Z")).toEqual({ d1: 4 }); // hors périmètre
+    expect(comptesGardes(c)).toEqual({ d1: 4 });
+    // L'hôte relu en a compté plus (une autre page) : on repart du sien.
+    expect(compterUneReponse(c, [{ ...devoir, avancement: { fait: 7, etat: "en cours" } }], item, "2026-12-23T09:03:00.000Z")).toEqual({ d1: 8 });
+    expect(CLE_DES_COMPTES.startsWith("jeu-physique:hote:")).toBe(true);
+    c.setItem(CLE_DES_COMPTES, "abîmé");
+    expect(comptesGardes(c)).toEqual({});
+  });
+
+  it("250 réponses hors ligne : le compte les a toutes, même si l'historique et la file n'en gardent que 200 ; il part avec la progression", () => {
+    const c = carnet();
+    const grand = { ...devoir, nombre: 300, avancement: { fait: 0, etat: "en cours" } };
+    for (let i = 0; i < 250; i++) compterUneReponse(c, [grand], { gabarit: "lit2-difference", coefficients: { a: 1, b: 2 } }, new Date(Date.parse("2026-12-23T09:00:00Z") + i * 1000).toISOString());
+    expect(comptesGardes(c)).toEqual({ d1: 250 });
+    const p = ajouterLesComptes({ historique: [], comptesDesDevoirs: { d1: 12, autre: 3 } }, comptesGardes(c));
+    expect(p.comptesDesDevoirs).toEqual({ d1: 250, autre: 3 });
+    expect(ajouterLesComptes({ historique: [] }, {})).toEqual({ historique: [] });
+  });
+
+  it("devoirAMontrer : le plus grand des deux comptes ; ni clos ni fini (faitLe gardé par le serveur) ; l'échéance la plus proche d'abord ; en retard, il se fait encore", () => {
+    expect(devoirAMontrer([devoir], { d1: 3 }, Date.parse("2026-12-23T10:00:00"))).toEqual({ id: "d1", titre: devoir.libelle, fait: 3, nombre: 5, reste: 2, echeance: "2026-12-27", enRetard: false });
+    expect(devoirAMontrer([devoir], {}, Date.parse("2026-12-23T10:00:00")).fait).toBe(2);
+    expect(devoirAMontrer([devoir], { d1: 3 }, Date.parse("2026-12-30T10:00:00")).enRetard).toBe(true);
+    expect(devoirAMontrer([{ ...devoir, clos: true }], {}, 0)).toBeNull();
+    expect(devoirAMontrer([{ ...devoir, avancement: { fait: 5, etat: "fait" } }], {}, 0)).toBeNull();
+    expect(devoirAMontrer([devoir], { d1: 5 }, 0), "fini dans le jeu, hors ligne").toBeNull();
+    // Un devoir fini le reste : le serveur garde sa date de fin, même si son compte d'historique est retombé.
+    expect(devoirAMontrer([{ ...devoir, avancement: { fait: 1, etat: "en cours" }, faitLe: "2026-12-22T10:00:00.000Z" }], {}, 0)).toBeNull();
+    expect(lireLesDevoirs([recu({ faitLe: "2026-12-22T10:00:00.000Z" })])[0].faitLe).toBe("2026-12-22T10:00:00.000Z");
+    expect(devoirAMontrer([], {}, 0)).toBeNull();
     const plusTot = { ...devoir, id: "d0", echeance: "2026-12-24" };
-    expect(devoirAMontrer([devoir, plusTot], [], 0).id).toBe("d0");
+    expect(devoirAMontrer([devoir, plusTot], {}, 0).id).toBe("d0");
   });
 
   it("devoirDeLaCle : « devoir-<id> » parmi les devoirs gardés", () => {

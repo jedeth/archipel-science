@@ -719,7 +719,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // les étapes traversées, les cartes gagnées et la date du dernier dépôt.
   app.get('/api/parent/journal/:eleve', (req, res) => res.json(pourLeParent(lireJournal(req.params.eleve))));
 
-  app.get('/api/parent/devoirs/:eleve', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.params.eleve))));
+  // Recomptés avant d'être lus (23/12/2026) : le parent voit le meilleur compte et la date de fin.
+  app.get('/api/parent/devoirs/:eleve', (req, res) => res.json(tenirLesDevoirs(req.params.eleve).devoirs));
 
   app.post('/api/parent/devoirs/:eleve', (req, res) => {
     const erreur = erreurDevoir(req.body);
@@ -971,6 +972,38 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.json({ ok: true, chapitresDuMoment: chapitres, modifieLe: date });
   });
 
+  /*
+    UN DEVOIR FINI LE RESTE (23/12/2026, PROCHAINE-TRANCHE.md § 1 ; commun/devoirs.js). Recompte les devoirs
+    d'un élève sur sa progression, et garde dans leur fichier le plus haut compte atteint (« meilleur ») et,
+    au quota, la date de fin (« faitLe »). Appelé à chaque lecture des devoirs et à chaque dépôt de la
+    progression : le compte est pris avant que l'historique (200 réponses) ne coupe les plus anciennes.
+    Un devoir clos ne bouge plus. « Tout réinitialiser » ne touche pas aux devoirs : un devoir fini le reste.
+    Reçoit : l'élève, et sa progression si on l'a déjà (sinon, elle est lue sur le disque).
+    Renvoie : { devoirs, progression } : la liste à jour, et la progression lue.
+  */
+  function tenirLesDevoirs(eleve, progressionDonnee = null) {
+    let progression = progressionDonnee;
+    if (progression === null) {
+      progression = { historique: [] };
+      try {
+        const chemin = cheminProgression(eleve);
+        if (fs.existsSync(chemin)) progression = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+      } catch { /* une progression abîmée : on compte sur une progression vide */ }
+    }
+    const chemin = cheminDevoirs(eleve);
+    const devoirs = lireDevoirs(chemin);
+    const maintenant = Date.now();
+    let change = false;
+    for (const d of devoirs) {
+      if (d.clos) continue;
+      const a = avancement(d, progression, maintenant);
+      if (a.fait > (Number.isInteger(d.meilleur) ? d.meilleur : 0)) { d.meilleur = a.fait; change = true; }
+      if (a.fait >= d.nombre && typeof d.faitLe !== 'string') { d.faitLe = a.faitLe ?? new Date(maintenant).toISOString(); change = true; }
+    }
+    if (change) ecrireAtomique(chemin, JSON.stringify(devoirs, null, 2));
+    return { devoirs, progression };
+  }
+
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).
   // Depuis le 23/12/2026 (les devoirs dans le jeu), chaque devoir arrive avec ce que le jeu ne sait pas
   // calculer seul, faute de connaître les gabarits de l'appli : « libelle » (« Niveau 4 · 20 exercices
@@ -978,15 +1011,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // « avancement » (compté maintenant, sur la progression du serveur), avec « luLe », l'instant du compte.
   // Rien de cela n'est écrit dans le fichier des devoirs ; l'appli, elle, ignore ces champs.
   app.get('/api/devoirs', (req, res) => {
-    const identifiant = req.session.identifiant;
-    const chemin = cheminProgression(identifiant);
-    let progression = { historique: [] };
-    try {
-      if (fs.existsSync(chemin)) progression = JSON.parse(fs.readFileSync(chemin, 'utf8'));
-    } catch { /* une progression abîmée : on compte sur une progression vide */ }
+    const { devoirs, progression } = tenirLesDevoirs(req.session.identifiant);
     const maintenant = Date.now();
     const luLe = new Date(maintenant).toISOString();
-    res.json(lireDevoirs(cheminDevoirs(identifiant)).map((d) => ({
+    res.json(devoirs.map((d) => ({
       ...d, libelle: libelleDevoir(d), admises: competencesAdmises(d), avancement: avancement(d, progression, maintenant), luLe,
     })));
   });
@@ -1090,6 +1118,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       if (actuelle !== base) return res.status(409).type('json').send(fs.readFileSync(chemin, 'utf8'));
     }
     ecrireAtomique(chemin, JSON.stringify(corps, null, 2));
+    // Les devoirs sont recomptés à chaque dépôt (23/12/2026, « un devoir fini le reste ») : leur meilleur
+    // compte est pris avant que les dépôts suivants ne coupent l'historique. Le serveur lit pour cela
+    // l'historique et « comptesDesDevoirs » ; il n'y écrit rien. Une panne ici ne fait pas échouer le dépôt.
+    try { tenirLesDevoirs(req.session.identifiant, corps); } catch { /* recompté à la prochaine lecture */ }
     res.json({ ok: true });
   });
 

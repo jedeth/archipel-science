@@ -65,6 +65,7 @@ import { demander, lireLeCompte, adresseDuCompte } from "../lib/depot.js";
 import { lireLeJoueur } from "../lib/journal.js";
 import { adresseDeLaProgression } from "../lib/hote.js";
 import { estLisible, progressionNeuve, ranger as rangerDans } from "./seance.js";
+import { ajouterLesComptes, comptesGardes } from "../lib/devoirs.js";
 
 // Les états de la séance, vus de l'hôte. C'est ce que l'écran regarde pour savoir quoi dire.
 export const ETATS = Object.freeze({
@@ -378,6 +379,8 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
   function vue() {
     const p = copie(base ?? baseLocale ?? progressionNeuve());
     appliquer(p, enAttente);
+    // Le compte des devoirs tenu par le jeu (23/12/2026, ../lib/devoirs.js) part avec la progression.
+    ajouterLesComptes(p, comptesGardes(carnet));
     return p;
   }
 

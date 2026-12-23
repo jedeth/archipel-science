@@ -407,6 +407,9 @@ const EQ_DEUX_MEMBRES = {
 
 const PYTH_HYPOTENUSE = {
   id: "pyth-hypotenuse", nom: "Pythagore : l'hypoténuse", notion: "theoreme-pythagore", modes: ["saisie"],
+  // La progression continue (23/12/2026, PROCHAINE-TRANCHE.md § 3) : la réponse avance aussi le geste de
+  // géométrie de l'ancienne appli, en forme nue (des longueurs, pas des grandeurs physiques).
+  gestesNus: ["G_PYTHA_HYPOTENUSE"],
   libelles: { SOMME: "les longueurs ajoutées, pas leurs carrés", RACINE: "la racine carrée oubliée", DIFFERENCE: "une différence de carrés au lieu d'une somme" },
   demarches({ a, b }) {
     const d = {
@@ -435,6 +438,9 @@ const PYTH_HYPOTENUSE = {
 
 const PYTH_COTE = {
   id: "pyth-cote", nom: "Pythagore : un côté de l'angle droit", notion: "theoreme-pythagore", modes: ["saisie"],
+  // La progression continue (23/12/2026, PROCHAINE-TRANCHE.md § 3) : la réponse avance aussi le geste de
+  // géométrie de l'ancienne appli, en forme nue (des longueurs, pas des grandeurs physiques).
+  gestesNus: ["G_PYTHA_COTE"],
   libelles: { SOMME: "une somme de carrés au lieu d'une différence", RACINE: "la racine carrée oubliée", DIFFERENCE: "les longueurs soustraites, pas leurs carrés" },
   demarches({ a, c }) {
     return {
@@ -759,6 +765,9 @@ const RECTANGLES = Object.freeze([[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 16, 2
 
 const PYTH_RECIPROQUE = {
   id: "pyth-reciproque", nom: "Pythagore : le triangle est-il rectangle ?", notion: "theoreme-pythagore", modes: ["saisie"], facons: ["trous"],
+  // La progression continue (23/12/2026, PROCHAINE-TRANCHE.md § 3) : la réponse avance aussi le geste de
+  // géométrie de l'ancienne appli, en forme nue (des longueurs, pas des grandeurs physiques).
+  gestesNus: ["G_PYTHA_RECIPROQUE"],
   libelles: { SOMME: "les longueurs ajoutées, pas leurs carrés", "GRAND-DANS-LA-SOMME": "le plus grand côté mis dans la somme" },
   /*
     Un triangle sur deux à peu près est rectangle (un triplet de RECTANGLES), l'autre non (trois côtés

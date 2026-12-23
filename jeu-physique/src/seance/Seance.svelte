@@ -63,7 +63,7 @@
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
   import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes, seanceDuChapitre, programmeDuDevoir } from "./programmes.js";
-  import { devoirDeLaCle } from "../lib/devoirs.js";
+  import { devoirDeLaCle, compterUneReponse } from "../lib/devoirs.js";
   import { hote } from "../lib/hote.svelte.js";
   import VirguleQuiGlisse from "../composants/VirguleQuiGlisse.svelte";
   import { classeRetenue } from "../../../commun/appareil.js";
@@ -248,7 +248,14 @@
     // L'envoi part sans qu'on l'attende : l'élève passe à la suite, l'état dira s'il a échoué. La réponse
     // est rangée tout de suite dans la vue (vue()) : on y lit la série avant et après, pour l'invitation.
     const serieAvant = chezLHote.vue().serie;
-    chezLHote.ranger({ item, jugement, tempsMs: Date.now() - debut, date: new Date().toISOString() }).catch(() => {});
+    const date = new Date().toISOString();
+    chezLHote.ranger({ item, jugement, tempsMs: Date.now() - debut, date }).catch(() => {});
+    // Les devoirs avancent tout de suite, même hors ligne (23/12/2026, « un devoir fini le reste ») : le jeu
+    // tient leur compte, réponse par réponse, et le dépose avec la progression.
+    compterUneReponse(carnetDuNavigateur(), hote.devoirs, item, date);
+    // L'étape se dore tout de suite (23/12/2026) : les compétences que la séance vient de valider vont
+    // dans la lecture montrée, même hors ligne ; l'hôte confirmera au retour du réseau.
+    hote.noterDesValidees(Object.keys(chezLHote.vue().validees ?? {}));
     const serieApres = chezLHote.vue().serie;
     if (juste && bonusPropose(serieAvant, serieApres) && gabaritsDeLArcade(chezLHote.classe ?? depot.vue.classe).length > 0) invitation = serieApres;
   }

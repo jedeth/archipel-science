@@ -42,7 +42,7 @@ test('avancementDuDevoir : les lignes du périmètre entre la création et la fi
     ligne('lit2-carre-plus', ['lit2-carre-plus', 'IR_CARRE_PLUS'], '2026-12-22T10:00:00.000Z', false),
     ligne('vec-somme', ['vec-somme']),
   ];
-  assert.deepEqual(avancementDuDevoir(devoir, historique, Date.parse('2026-12-23T10:00:00'), dans), { fait: 2, justes: 1, erreurs: { DP_OUBLIE: 1 }, etat: 'en cours' });
+  assert.deepEqual(avancementDuDevoir(devoir, historique, Date.parse('2026-12-23T10:00:00'), dans), { fait: 2, justes: 1, erreurs: { DP_OUBLIE: 1 }, etat: 'en cours', faitLe: null });
   assert.equal(avancementDuDevoir(devoir, historique, Date.parse('2026-12-28T10:00:00'), dans).etat, 'en retard');
   assert.equal(avancementDuDevoir({ ...devoir, nombre: 2 }, historique, 0, dans).etat, 'fait');
   assert.equal(avancementDuDevoir({ ...devoir, clos: true }, historique, 0, dans).etat, 'clos');

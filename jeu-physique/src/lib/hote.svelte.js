@@ -19,7 +19,7 @@
   c'est essais/jouer_parentheses.py qui le vérifie, dans un vrai navigateur (parties 3 et 7).
 */
 import { adresseDeRetour } from "./retour.js";
-import { adresseDUneEtape, derniereLecture, interrogerLHote, surveillerLHote } from "./hote.js";
+import { adresseDUneEtape, derniereLecture, interrogerLHote, surveillerLHote, valideesLocales, garderDesValidees, avecLesValideesLocales } from "./hote.js";
 import { demanderLesDevoirs, devoirsGardes } from "./devoirs.js";
 
 // Le carnet du navigateur. Y accéder peut déjà échouer (certains réglages l'interdisent) :
@@ -40,6 +40,8 @@ const retour = adresseDeRetour(window.location.search);
 // La lecture montrée. Au démarrage : la dernière qu'on a gardée, pour que l'île ne
 // clignote pas en attendant le réseau. Sans hôte : aucune.
 let lecture = $state(retour === null ? null : derniereLecture(carnet()));
+// Les compétences validées par la séance, pas encore chez l'hôte (23/12/2026, l'étape se dore tout de suite).
+let locales = $state(retour === null ? [] : valideesLocales(carnet()));
 // Les devoirs posés par le parent (23/12/2026, ./devoirs.js) : au démarrage, ceux qu'on a gardés.
 let devoirs = $state(retour === null ? [] : devoirsGardes(carnet()));
 
@@ -62,6 +64,7 @@ function relireLaNote() {
   if (notes === null) return;
   question += 1;
   lecture = derniereLecture(notes);
+  locales = valideesLocales(notes);
 }
 
 export const hote = {
@@ -70,9 +73,17 @@ export const hote = {
     return retour !== null;
   },
 
-  // La dernière lecture de l'hôte, { validees, comptes, creature }, ou null (voir hote.js).
+  // La dernière lecture de l'hôte, { validees, comptes, creature }, ou null (voir hote.js). Ses étapes dorées
+  // sont augmentées de celles que la séance vient de valider (23/12/2026), même hors ligne.
   get lecture() {
-    return lecture;
+    return avecLesValideesLocales(lecture, locales);
+  },
+
+  // La séance a validé des compétences (« validees » de sa progression, 23/12/2026) : l'étape se dore tout de
+  // suite. Reçoit : les noms des compétences validées.
+  noterDesValidees(noms) {
+    if (retour === null) return;
+    locales = garderDesValidees(carnet(), noms, lecture);
   },
 
   // Vrai si le parent a allumé pour cet enfant la lecture des consignes à voix haute (V2-J,
@@ -107,6 +118,9 @@ export const hote = {
       () => rang === question,
     );
     if (resultat.etat !== "depassee") lecture = resultat.lecture;
+    // L'hôte a lu : celles qu'il a maintenant sortent du carnet ; personne de connecté : on les oublie.
+    if (resultat.etat === "lue") locales = garderDesValidees(carnet(), [], lecture);
+    if (resultat.etat === "refusee") locales = garderDesValidees(carnet(), [], { validees: locales });
     // Les devoirs, dans la foulée (23/12/2026). Une réponse dépassée n'est pas montrée.
     const lus = await demanderLesDevoirs(retour, carnet(), (adresse, options) => window.fetch(adresse, options));
     if (rang === question) devoirs = lus.devoirs;
