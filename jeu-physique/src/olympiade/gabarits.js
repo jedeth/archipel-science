@@ -14,6 +14,12 @@
     construire(c) fabrique l'item à partir des coefficients : l'énoncé, la figure, la réponse
                 attendue, les erreurs connues (chacune avec la réponse fausse qu'elle produit
                 et le message qui la nomme).
+    morceaux(c, reponse)  FACULTATIF (23 décembre 2026, V2-E·b·1 : la salle d'arcade, ../arcade/arcade.js).
+                Un gabarit qui sait nourrir l'arcade découpe une de ses réponses en MORCEAUX, les
+                termes qu'on écrit l'un après l'autre : [{ coef: 6, lettre: "x" }, { coef: -15, lettre: "" }]
+                pour 6x − 15. Sans « reponse », celle de l'attendu ; avec, la valeur d'une erreur connue
+                (c'est d'elle que l'arcade tire ses pièges). La salle ne propose que les gabarits qui
+                ont ce crochet ; il n'est jamais obligatoire, et il ne change ni l'attendu ni les erreurs.
 
   UN ITEM est ce que le joueur voit : { gabarit, graine, enonce, figure, attendu, erreurs, mode,
   choix }. L'attendu a une sorte : « couple » (un vecteur ou un point, deux coordonnées exactes

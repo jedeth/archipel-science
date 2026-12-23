@@ -36,6 +36,14 @@
   classe (melangeDesProgrammes). Dans la physique, seuls les gabarits dont la notion est découverte sont
   tirés (entrainablesDe, le pont découverte → entraînement). Une réponse de physique a sa grandeur et son
   unité autour de la case : « v = ☐ m/s ».
+
+  L'INVITATION À LA SALLE D'ARCADE (23 décembre 2026, V2-E·b·1). Quand une réponse juste porte la série
+  de bonnes réponses d'affilée à 15, puis 30, 45… (bonusPropose, ../arcade/arcade.js ; la série est celle
+  de la progression, réponses en attente comprises), la séance PROPOSE une partie bonus des astéroïdes,
+  sous la correction : « Jouer » ou « Plus tard ». Jamais imposée. « Jouer » ouvre la salle par-dessus la
+  séance, qui reste où elle était (cachée, pas défaite) ; « Revenir à ma séance » la retrouve. La partie
+  ne touche à rien de la séance ni de la progression. Pas d'invitation pour une classe dont la salle n'a
+  pas de partie (le CE2).
 -->
 <script>
   import { onMount } from "svelte";
@@ -59,6 +67,8 @@
   import { progression } from "../lib/progression.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
   import { journal } from "../lib/journal.svelte.js";
+  import SalleDArcade from "../arcade/SalleDArcade.svelte";
+  import { bonusPropose, gabaritsDeLArcade } from "../arcade/arcade.js";
 
   // etapeDeDepart : la clé du programme désigné par « Ta séance » (« physique-2nde »), ou null.
   let { auQuitter, etapeDeDepart = null } = $props();
@@ -114,6 +124,8 @@
   let saisieX = $state(""), saisieY = $state(""), saisieN = $state("");
   let poses = $state([null, null]);   // les tuiles posées dans les cases (leurs rangs), tranche E3
   let choisie = $state(null);         // le calcul choisi dans la chasse (son rang), tranche E3
+  let invitation = $state(null);      // la série qui vaut une partie bonus (15, 30…), ou null (23/12/2026)
+  let enArcade = $state(false);       // la salle d'arcade est ouverte par-dessus la séance
 
   let bilan = $derived(bilanDUneSerie(resultats));
 
@@ -138,6 +150,7 @@
     item = tirerUnItem(chezLHote.vue(), hasard, Date.now(), programme, entrainables);
     verdict = null;
     avertissement = null;
+    invitation = null;
     saisieX = ""; saisieY = ""; saisieN = "";
     poses = [null, null];
     choisie = null;
@@ -210,8 +223,12 @@
     verdict = { juste, erreur: jugement.erreur, message: jugement.message ?? (jugement.erreur ? messageDe(item, jugement.erreur) : null) };
     verdictLe = performance.now();
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste, erreur: jugement.erreur }];
-    // L'envoi part sans qu'on l'attende : l'élève passe à la suite, l'état dira s'il a échoué.
+    // L'envoi part sans qu'on l'attende : l'élève passe à la suite, l'état dira s'il a échoué. La réponse
+    // est rangée tout de suite dans la vue (vue()) : on y lit la série avant et après, pour l'invitation.
+    const serieAvant = chezLHote.vue().serie;
     chezLHote.ranger({ item, jugement, tempsMs: Date.now() - debut, date: new Date().toISOString() }).catch(() => {});
+    const serieApres = chezLHote.vue().serie;
+    if (juste && bonusPropose(serieAvant, serieApres) && gabaritsDeLArcade(chezLHote.classe ?? depot.vue.classe).length > 0) invitation = serieApres;
   }
 
   function suivant() {
@@ -240,7 +257,10 @@
   }
 </script>
 
-<div class="seance">
+{#if enArcade}
+  <SalleDArcade enSeance auQuitter={() => { enArcade = false; invitation = null; window.scrollTo(0, 0); }} />
+{/if}
+<div class="seance" hidden={enArcade}>
   <header class="barre">
     <button type="button" class="petit-bouton" onclick={auQuitter}>← Quitter</button>
     <!-- Court : à 390 px, le bouton et le compte laissent peu de place (la porte dit « vecteurs »). -->
@@ -324,6 +344,17 @@
                 <p class="pourquoi">{#each morceaux(item.explication) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}</p>
               {/if}
             </div>
+            {#if invitation !== null}
+              <!-- L'invitation (23/12/2026) : proposée, jamais imposée ; « Plus tard » la ferme. -->
+              <div class="invitation" role="status" data-invitation-arcade>
+                <p class="titre">{invitation} bonnes réponses d'affilée !</p>
+                <p class="mot">Une partie bonus d'astéroïdes, dans la salle d'arcade ? Ta séance t'attendra ici.</p>
+                <div class="choix-invitation">
+                  <button type="button" class="bouton-principal" onclick={() => { enArcade = true; window.scrollTo(0, 0); }}>Jouer</button>
+                  <button type="button" class="secondaire" onclick={() => (invitation = null)}>Plus tard</button>
+                </div>
+              </div>
+            {/if}
             <button type="button" class="bouton-principal" onclick={suivant}>{rang + 1 >= EXERCICES_PAR_SEANCE ? "Voir le bilan" : "Suivant"}</button>
           {/if}
         </div>
@@ -334,6 +365,8 @@
 
 <style>
   .seance { display: flex; flex-direction: column; min-height: 100vh; background: var(--fond); }
+  /* Cachée (pas défaite) pendant une partie de la salle d'arcade : « display: flex » l'emporterait sinon. */
+  .seance[hidden] { display: none; }
   .barre { display: flex; align-items: center; gap: 10px; padding: calc(10px + env(safe-area-inset-top)) 16px 10px 16px; background: var(--carte); border-bottom: 1px solid var(--trait); }
   .barre h1 { flex: 1; margin: 0; font-size: 18px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .petit-bouton { display: inline-flex; align-items: center; min-height: 44px; padding: 0 14px; border: 2px solid var(--action); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-size: 15px; font-weight: 600; white-space: nowrap; }
@@ -368,5 +401,11 @@
   .par-gabarit li.rate { border-left: 4px solid #c62828; }
   /* Le compte (« 1 / 1 ») ne se casse jamais sur deux lignes, même à côté d'un nom long. */
   .par-gabarit li span:last-child { white-space: nowrap; }
+  .invitation { display: grid; gap: 6px; padding: 12px; border-radius: 12px; background: #101a33; color: #fff; }
+  .invitation .titre { margin: 0; font-weight: 800; color: #ffe27a; }
+  .invitation .mot { color: #dfe7f5; }
+  .choix-invitation { display: flex; flex-wrap: wrap; gap: 8px; }
+  .choix-invitation > * { flex: 1 1 140px; }
+  .invitation .secondaire { border-color: #dfe7f5; color: #dfe7f5; }
   .secondaire { min-height: 44px; border: 2px solid var(--action); border-radius: 22px; background: transparent; color: var(--action); font: inherit; font-weight: 600; }
 </style>

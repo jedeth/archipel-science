@@ -76,6 +76,8 @@
   import Repere from "./repere/Repere.svelte";
   import Olympiade from "./olympiade/Olympiade.svelte";
   import Seance from "./seance/Seance.svelte";
+  import SalleDArcade from "./arcade/SalleDArcade.svelte";
+  import { gabaritsDeLArcade } from "./arcade/arcade.js";
   // À qui « Ma séance » s'ouvre : pas aux classes d'avant la 2nde (la classe vient de l'appli).
   import { seanceConvient } from "./seance/seance.js";
   import Portes from "./portes/Portes.svelte";
@@ -128,8 +130,10 @@
   // « olympiade » : une série de dix exercices (src/olympiade/, 13 décembre 2026) : les vecteurs pour commencer.
   // « seance » : « Ma séance » (src/seance/, 10 décembre 2026, tranche E2), dix exercices choisis
   // par l'engin, rangés dans la progression de l'appli. « #seance » l'ouvre directement.
-  const OUTILS = new Set(["repere", "olympiade", "olympiade-fonctions", "seance"]);
-  const EPISODES = { repere: Repere, olympiade: Olympiade, "olympiade-fonctions": Olympiade, seance: Seance, a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1, parts1: EpisodeParts1, parts2: EpisodeParts2, parts3: EpisodeParts3, parts4: EpisodeParts4, parts5: EpisodeParts5 };
+  // « arcade » : la salle d'arcade (src/arcade/, 23 décembre 2026, V2-E·b·1), la partie bonus des astéroïdes.
+  // « #arcade » l'ouvre directement (« #arcade-<graine> » rejoue un tirage, pour les bancs).
+  const OUTILS = new Set(["repere", "olympiade", "olympiade-fonctions", "seance", "arcade"]);
+  const EPISODES = { repere: Repere, olympiade: Olympiade, "olympiade-fonctions": Olympiade, seance: Seance, arcade: SalleDArcade, a1: EpisodeA1, a2: EpisodeA2, b3: EpisodeB3, labo: EpisodeLabo, ep1: Episode1, ep2: Episode2, ep3a: Episode3a, ep3b: Episode3b, ep4: Episode4, ep5a: Episode5a, ep5b: Episode5b, ep6a: Episode6a, ep6b: Episode6b, ep7a: Episode7a, ep7b: Episode7b, c1: EpisodeC1, c2: EpisodeC2, c3: EpisodeC3, c4: EpisodeC4, m1: EpisodeM1, m2: EpisodeM2, m3: EpisodeM3, m4: EpisodeM4, m5: EpisodeM5, m6: EpisodeM6, v1: EpisodeV1, v2: EpisodeV2, v3: EpisodeV3, v4: EpisodeV4, v5: EpisodeV5, v6: EpisodeV6, air1: EpisodeAir1, parts1: EpisodeParts1, parts2: EpisodeParts2, parts3: EpisodeParts3, parts4: EpisodeParts4, parts5: EpisodeParts5 };
 
   // ---- L'écran affiché --------------------------------------------------------
   // "accueil", ou le nom d'un épisode de la liste ci-dessus.
@@ -464,7 +468,7 @@
   {/key}
 {:else if accueilDuJour}
   <AujourdHui classe={depot.vue.classe ?? classeDeDeveloppement} comptes={hote.lecture?.comptes ?? {}} auOuvrir={ouvrir} auSeance={ouvrirLaSeance} auOcean={voirLOcean} auCarte={() => voirLaCarte()}
-              auMonde={voirLeMonde} auAlbum={voirLAlbum} auAncienAccueil={() => choisirLAccueil("portes")} />
+              auMonde={voirLeMonde} auAlbum={voirLAlbum} auArcade={gabaritsDeLArcade(depot.vue.classe ?? classeDeDeveloppement).length > 0 ? () => ouvrir("arcade") : null} auAncienAccueil={() => choisirLAccueil("portes")} />
 {:else if vue === "album"}
   <MonAlbum auRevenir={revenirDeLAlbum} />
 {:else if vue === "portes" || vue === "auto"}
@@ -478,12 +482,13 @@
 {:else}
   <!-- « Le monde » : la carte (de près) et l'océan (de loin), un seul lieu (monde/LeMonde.svelte). -->
   <LeMonde bind:zoom={zoomDuMonde} bind:lieu={lieuDeLOcean} bind:souvenir={souvenirDeLaCarte} bind:entree={entreeDansLeMonde} {rechercheAuDepart}
-           auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auQuitter={quitterLeMonde} auOuvrirLeChimiodex={ouvrirLeChimiodex} />
+           auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auQuitter={quitterLeMonde} auOuvrirLeChimiodex={ouvrirLeChimiodex} auArcade={() => ouvrir("arcade")} />
 {/if}
 
 <!-- LA CALCULATRICE PARTOUT (22 décembre 2026) : sur tous les écrans de jeu (un épisode, une étape du
      moule, la séance, l'Olympiade, le laboratoire, le repère). Pas sur les écrans de passage. -->
-{#if Episode !== null}
+<!-- Pas dans la salle d'arcade (23/12/2026) : on y attrape des morceaux, rien à calculer à la machine. -->
+{#if Episode !== null && ecran !== "arcade"}
   <OutilCalculatrice />
 {/if}
 
