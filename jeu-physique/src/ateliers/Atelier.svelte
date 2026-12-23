@@ -41,6 +41,13 @@
   une case de même taille que le canevas. Elle suit le curseur : la boucle
   des images redemande au monde sa molécule, et la vue change quand elle change.
 
+  LE TABLEAU DE VALEURS (23 décembre 2026, PROCHAINE-TRANCHE.md partie A). Un monde qui tient un tableau
+  de valeurs (avecTableau et tableau : le portrait du monde des fonctions) le voit écrit à côté du
+  canevas, dessous sur un téléphone : une ligne par x lâché, x et f(x). Le double sens : la ligne du x du
+  curseur s'allume ; toucher une ligne y ramène le curseur, et son point s'allume dans le repère avec ses
+  pointillés. La boucle des images redemande le tableau au monde (les valeurs exactes de Giac arrivent
+  après coup). Changer de machine le recalcule (garder) au lieu de l'effacer.
+
   Utilisation :
     <Atelier figure={…} accent="#1f9d6b" auObjectif={() => …} />
 -->
@@ -54,6 +61,7 @@
   import Molecule3D from "../composants/Molecule3D.svelte";
   import { preparerLeModele, HAUTEUR as HAUTEUR_DU_VOLUME } from "../lib/molecule-3d.js";
   import { geometrieDuVolume } from "../lib/geometrie-alcanes.js";
+  import Formule from "../composants/Formule.svelte";
 
   let {
     figure,                      // la donnée de l'atelier (atelier.js)
@@ -145,6 +153,35 @@
     enVolume = !enVolume;
     if (enVolume) suivreLeVolume();
   }
+  // Le tableau de valeurs (23/12/2026) : ce que le monde en dit, gardé en texte pour ne le refaire que
+  // s'il a changé (la boucle des images le redemande à chaque image).
+  // svelte-ignore state_referenced_locally
+  const AVEC_TABLEAU = MONDE?.avecTableau?.(MODE_DU_MONDE) === true && typeof MONDE?.tableau === "function";
+  let tableau = $state(null);
+  let texteDuTableau = "";
+  let boiteDuTableau = $state();   // la boîte qui défile, pour garder la ligne allumée en vue
+  function suivreLeTableau() {
+    const t = MONDE.tableau(regleDuMonde(), MODE_DU_MONDE, curseur, etatDuMonde);
+    const texte = JSON.stringify(t);
+    if (texte === texteDuTableau) return;
+    texteDuTableau = texte;
+    tableau = t;
+  }
+  // Toucher une ligne : le curseur revient sur son x, et le point s'allume dans le repère.
+  function toucherUneLigne(ligne) {
+    curseur = ajusterLeCurseur(ligne.s);
+    suivreLeTableau();
+  }
+  // La ligne allumée reste en vue dans sa boîte (sans faire défiler la page).
+  $effect(() => {
+    const cle = tableau?.lignes.find((l) => l.allumee)?.cle;
+    if (cle === undefined || !boiteDuTableau) return;
+    const ligne = boiteDuTableau.querySelector(`tr[data-x="${CSS.escape(cle)}"]`);
+    if (!ligne) return;
+    const haut = ligne.offsetTop - (boiteDuTableau.querySelector("thead")?.offsetHeight ?? 0), bas = ligne.offsetTop + ligne.offsetHeight;
+    if (haut < boiteDuTableau.scrollTop) boiteDuTableau.scrollTop = haut;
+    else if (bas > boiteDuTableau.scrollTop + boiteDuTableau.clientHeight) boiteDuTableau.scrollTop = bas - boiteDuTableau.clientHeight;
+  });
   let atteint = $state(false);   // l'objectif est-il atteint ?
   // svelte-ignore state_referenced_locally
   let poussePrete = $state((figure.poussees ?? []).length > 0);   // le bouton « Pousser » est-il à prendre ?
@@ -258,7 +295,13 @@
   function regler(rang, valeur) {
     choix[rang] = valeur;
     if (MONDE !== null) curseur = ajusterLeCurseur(curseur);
-    if (MONDE?.refaire?.includes(figure.reglages[rang].cle)) { construireLeMonde(); return; }
+    if (MONDE?.refaire?.includes(figure.reglages[rang].cle)) {
+      // Un monde qui sait garder ses essais (le tableau de valeurs du portrait) les recalcule ; les autres repartent de zéro.
+      const garde = MONDE.garder?.(etatDuMonde, regleDuMonde(), MODE_DU_MONDE) ?? null;
+      construireLeMonde();
+      if (garde !== null) etatDuMonde = garde;
+      return;
+    }
     if (["angle", "vitesse", "distance"].includes(figure.reglages[rang].cle)) construireLeMonde();
   }
 
@@ -1243,6 +1286,7 @@
       }
       dessiner();
       if (enVolume) suivreLeVolume();
+      if (AVEC_TABLEAU) suivreLeTableau();
       requestAnimationFrame(image);
     };
     requestAnimationFrame(image);
@@ -1255,7 +1299,7 @@
 <div class="atelier" bind:this={racine} data-atelier role="group" aria-label={figure.alt}>
   <!-- Le dessin, et la molécule en volume quand elle est ouverte : deux cases de même taille (« 50-50 »,
        demandé par Jérôme le 18/12), côte à côte sur un écran large, l'une sous l'autre sur un téléphone. -->
-  <div class="vues" class:avec-volume={enVolume && modeleEnVolume !== null} style:--plus-large={Math.round(LARGEUR * 2) + "px"}>
+  <div class="vues" class:avec-volume={enVolume && modeleEnVolume !== null} class:avec-tableau={AVEC_TABLEAU} style:--plus-large={Math.round(LARGEUR * 2) + "px"}>
     <!-- Le canevas se manipule au doigt ; sa description est portée par le groupe. -->
     <canvas bind:this={canevas} aria-hidden="true" style:aspect-ratio={LARGEUR + " / " + HAUTEUR}
             onpointerdown={attraper} onpointermove={trainer} onpointerup={lacher} onpointercancel={lacher}></canvas>
@@ -1263,6 +1307,30 @@
       <!-- La case de la molécule a la proportion du canevas ; le cadre de Molecule3D la suit. -->
       <div class="volume" data-volume style:aspect-ratio={LARGEUR + " / " + HAUTEUR}>
         <Molecule3D modele={modeleEnVolume} largeur={HAUTEUR_DU_VOLUME * LARGEUR / HAUTEUR} invite={0.6} />
+      </div>
+    {/if}
+    {#if AVEC_TABLEAU && tableau !== null}
+      <!-- Le tableau de valeurs : à côté du repère sur un écran large, dessous sur un téléphone. Chaque
+           ligne est un bouton : un lecteur d'écran la lit « x = 3, f(x) = 9 », et la toucher ramène le curseur. -->
+      <div class="tableau-de-valeurs" bind:this={boiteDuTableau} data-tableau-de-valeurs data-allume={tableau.lignes.find((l) => l.allumee)?.cle ?? ""}>
+        <table>
+          <caption>Le tableau de valeurs{tableau.recette ? ` de f(x) = ${tableau.recette}` : ""}</caption>
+          <thead><tr><th scope="col">x</th><th scope="col">f(x)</th></tr></thead>
+          <tbody>
+            {#each tableau.lignes as ligne (ligne.cle)}
+              <tr class:allumee={ligne.allumee} data-x={ligne.cle} data-fx={ligne.fx} data-allumee={ligne.allumee}>
+                <td colspan="2">
+                  <button type="button" aria-label={ligne.lecture} aria-current={ligne.allumee ? "true" : undefined} onclick={() => toucherUneLigne(ligne)}>
+                    <span class="x">{ligne.x}</span>
+                    <span class="fx" class:pas-exacte={!ligne.exacte}>{#if ligne.latex}<Formule latex={ligne.latex} />{:else}{ligne.fx}{/if}</span>
+                  </button>
+                </td>
+              </tr>
+            {:else}
+              <tr class="vide"><td colspan="2">Lâche le curseur : chaque x s'inscrit ici, avec son image.</td></tr>
+            {/each}
+          </tbody>
+        </table>
       </div>
     {/if}
   </div>
@@ -1304,6 +1372,27 @@
      deux colonnes égales dès qu'elles ont chacune 260 px, sinon l'une sous l'autre, chacune de pleine largeur. */
   .vues { width: 100%; max-width: var(--plus-large); display: grid; grid-template-columns: 1fr; gap: 8px; }
   .vues.avec-volume { max-width: calc(2 * var(--plus-large) + 8px); grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); }
+  /* Le tableau de valeurs : dessous le repère (sa boîte défile au-delà de huit lignes environ) ; à côté,
+     en une colonne étroite de la hauteur du canevas, dès que l'ATELIER (pas l'écran) a 600 px : la colonne
+     d'une étape, sur un ordinateur, n'en a que 430 environ, et le repère y serait écrasé. */
+  .atelier:has(.vues.avec-tableau) { container: atelier / inline-size; }
+  .vues.avec-tableau { max-width: calc(var(--plus-large) + 208px); }
+  @container atelier (min-width: 600px) {
+    .vues.avec-tableau { grid-template-columns: minmax(0, 1fr) 200px; align-items: stretch; }
+    /* contain: size : le tableau ne pèse pas sur la hauteur de la ligne, il s'étire à celle du canevas et défile. */
+    .vues.avec-tableau .tableau-de-valeurs { max-height: none; contain: size; }
+  }
+  .tableau-de-valeurs { width: 100%; max-height: 250px; overflow-y: auto; background: var(--carte); border: 1px solid var(--trait); border-radius: 10px; box-sizing: border-box; }
+  .tableau-de-valeurs table { width: 100%; border-collapse: collapse; table-layout: fixed; font-variant-numeric: tabular-nums; }
+  .tableau-de-valeurs caption { padding: 6px 8px 2px; font-size: 12px; color: var(--encre-douce); text-align: left; }
+  .tableau-de-valeurs thead th { position: sticky; top: 0; background: var(--carte); padding: 4px 8px; font-size: 14px; border-bottom: 2px solid var(--trait); text-align: center; }
+  .tableau-de-valeurs td { padding: 0; border-bottom: 1px solid var(--trait); }
+  .tableau-de-valeurs tr:last-child td { border-bottom: none; }
+  .tableau-de-valeurs button { display: grid; grid-template-columns: 1fr 1fr; align-items: center; width: 100%; min-height: 36px; padding: 2px 0; border: none; background: transparent; color: var(--encre); font: inherit; font-size: 15px; cursor: pointer; text-align: center; }
+  .tableau-de-valeurs button .x { border-right: 1px solid var(--trait); }
+  .tableau-de-valeurs .pas-exacte { color: var(--encre-douce); }
+  .tableau-de-valeurs tr.allumee button { background: color-mix(in srgb, var(--action) 16%, #ffffff); font-weight: 700; box-shadow: inset 4px 0 0 var(--action); }
+  .tableau-de-valeurs tr.vide td { padding: 10px; font-size: 13px; color: var(--encre-douce); text-align: center; }
   .volume {
     width: 100%;
     background: #f6f3ec; border: 1px solid var(--trait); border-radius: 10px; overflow: hidden;

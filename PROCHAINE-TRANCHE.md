@@ -1,57 +1,66 @@
-# PROCHAINE TRANCHE — V2-E·b·1 : la salle d'arcade
+# PROCHAINE TRANCHE — Le tableau de valeurs interactif (monde des fonctions) + les finitions de l'arcade
 
 *La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 23/12/2026. À lire à la racine du clone, puis « lis PROCHAINE-TRANCHE.md et fais-le ». Rien en ligne sans l'accord de Jérôme.*
 
-*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `salle-d-arcade`. Le bilan, les écarts et les questions : `journal/2026-12-23-salle-d-arcade.md`. Écarts : le crochet s'écrit `morceaux(c, reponse)` (le second argument, facultatif, découpe les erreurs connues) ; le vaisseau de l'appli est porté aussi ; le record est un fait du journal du jeu, pas `progression.bonus`. La version précédente de ce fichier : `git show b42fb2a:PROCHAINE-TRANCHE.md`.)*
+*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `tableau-de-valeurs`. Le bilan, les écarts et les questions : `journal/2026-12-23-tableau-de-valeurs-et-arcade.md`. Écarts : le tableau est sous le repère partout aujourd'hui (il passe à côté quand l'atelier a 600 px, ce qu'aucune page ne donne) ; le réglage de la machine n'est offert par aucune étape portrait, le recalcul est donc vérifié en Node seulement, et l'étape qui manque est une question ; un morceau de l'arcade peut porter `coordonnee: "x" | "y"` (ajout au format `{ coef, lettre }`). La version précédente de ce fichier : `git show 62a163a:PROCHAINE-TRANCHE.md`.)*
 
 ## Où on en est
 
-`main` à `b42fb2a` (PR #106 : l'archipel du courant fusionné ; PR #105 : l'entraînement de physique de seconde, fait). Il reste à finir **V2-E, « une seule application »** — dissoudre l'ancienne appli `olympiade/client/`. La réflexion complète est dans `V2E-OLYMPIADE-REFLEXION.md` (§ 3).
+`main` à `62a163a` (PR #107 : l'île du courant validée par Jérôme ; PR #108 : la salle d'arcade V2-E·b·1, faites). Cette tranche est de l'**enrichissement et du peaufinage pour la 2nde de Côme**, en deux parties indépendantes. Le gros jalon structurel qui reste (E·c, dissoudre l'ancienne appli) attend le feu vert de Jérôme et viendra après.
 
-**Décidé avec Jérôme (22/12)** : l'entraînement de physique (E·a) est fait. On garde **l'arcade**, qui revient en **salle d'arcade** (cette tranche). **Le dragon ne revient pas** : il sera remplacé par un repère plus neutre, esprit du challenge **sans sanction** — à concevoir **à la tranche suivante (E·b·2), pas ici**. Cette tranche ne fait **que la salle d'arcade**.
+Jérôme a tout validé (23/12) : A le tableau de valeurs interactif ; B les finitions de l'arcade (vecteurs, le message « 1x », la calculatrice).
 
-## Le constat
+---
 
-L'ancienne appli garde une pièce de **motivation** que le jeu n'a pas : **la partie bonus des astéroïdes** (`olympiade/client/js/asteroides.js`, 473 lignes). Son principe, décidé par Jérôme le 16/11 : après une série de bonnes réponses, on **propose** (jamais on n'impose) une partie ; la réponse d'un développement est à trous (« 3(2x − 5) = □ □ ») ; des astéroïdes descendent, chacun porte un **morceau** de réponse (un terme : « 6x », « −15 ») ; on touche le bon pour chaque trou, dans l'ordre ; les autres sont des **pièges tirés des erreurs connues du gabarit** (le signe mangé, la distributivité partielle…) ; toucher un piège coûte une vie et **nomme l'erreur** ; trois pièges finissent la partie ; ça accélère à chaque question réussie. **Règle d'or : c'est un bonus — rien ne se perd, seul un record monte, et la partie ne touche pas aux fenêtres de maîtrise des compétences** (la vitesse n'y entre jamais).
+## PARTIE A — Le tableau de valeurs interactif, dans le monde des fonctions
 
-Le « Jeu de sciences » du menu de l'ancienne appli n'était que le **lanceur** du jeu : il n'y a rien à rapatrier de ce côté. Le seul vrai morceau d'arcade, ce sont les astéroïdes.
+### Le constat
 
-## Ce qu'on vise
+Le **monde des fonctions** existe déjà (`jeu-physique/src/ateliers/mondes/fonctions.js`). Son mode **`portrait`** est le repère : le curseur choisit x, le point (x ; f(x)) s'allume avec ses deux lectures en pointillés, chaque x lâché laisse son point, « courbe » relie tout. Les **fonctions de référence** y sont déjà (les six machines : 2x + 1, x², une machine connue seulement par sa table, 1/x, x³, √x). Ce qui manque, c'est un **tableau de valeurs visible, lié au graphe dans les deux sens**.
 
-**Une salle d'arcade dans le jeu**, où Côme (et ses frères) peut jouer la partie bonus des astéroïdes, **nourrie par les gabarits du jeu** (maths et physique) et par leurs **tables d'erreurs** déjà écrites. Après cette tranche, la motivation de l'ancienne appli vit dans le jeu, et il ne lui reste plus rien d'unique (ce qui ouvrira E·c, le retrait de la coquille).
+### Ce qu'on vise
 
-## Le travail
+Un **tableau de valeurs** à côté du repère, et une **interactivité à double sens** entre la courbe et le tableau, pour que Côme voie « la même fonction » des deux côtés. C'est l'esprit de l'atelier : un monde à curseur, sans moteur, où l'on manipule et où le dessin montre.
 
-**1. Porter le moteur des astéroïdes dans le jeu.**
-Recrée la partie bonus dans `jeu-physique/src/` (au propre, en Svelte + un module de logique pure), en reprenant la mécanique d'`asteroides.js` : les morceaux qui descendent, les trous à remplir dans l'ordre, les pièges qui coûtent une vie et nomment l'erreur, l'accélération, les trois vies. **La logique (tirer les morceaux, les pièges, l'état de la partie, le record) se teste en Node** ; une seule couche touche le canvas / le DOM. Garde les décisions du 16/11 : **des morceaux, pas des réponses entières** (on construit, on ne reconnaît pas — le QCM reste interdit hors chasse à l'erreur).
+### Le travail
 
-**2. La nourrir avec les gabarits, pas avec l'ancienne appli.**
-L'arcade ne doit **pas** dépendre d'`olympiade/client/`. Elle lit un **gabarit du jeu** (au moule de `gabarits.js`) : les **pièges viennent du champ `erreurs`** du gabarit (déjà là, maths comme physique) ; les **bons morceaux** viennent d'une décomposition de l'attendu. Comme tous les attendus ne se découpent pas en morceaux (une réponse de physique est souvent **un seul nombre avec son unité**), ajoute un **crochet optionnel** au moule : un gabarit qui sait nourrir l'arcade expose `morceaux(c) → [bonnes pièces]`. **La salle ne propose que les gabarits qui définissent ce crochet.** Commence par les gabarits de **développement / calcul littéral** (ceux pour qui l'arcade a été pensée) ; n'en force aucun autre. C'est additif : aucun gabarit existant n'est renommé ni cassé.
+1. **Le tableau à côté du repère.** Dans le mode `portrait`, afficher une table à deux colonnes — **x** et **f(x)** — alignée avec le repère. Les lignes sont les x déjà lâchés (les mêmes points que la courbe affiche), dans l'ordre. Sur un petit écran (390 px), la table se met sous le repère, pas à côté.
+2. **Du graphe vers le tableau.** Quand on lâche le curseur sur un x (ou qu'on pose un point), **sa ligne (x ; f(x)) s'allume** dans le tableau, en même temps que le point et ses pointillés. Le dernier posé est mis en avant des deux côtés.
+3. **Du tableau vers le graphe.** Quand on **touche une ligne du tableau**, le **point correspondant s'allume sur la courbe** (avec ses pointillés), et réciproquement. C'est le même geste des deux côtés : toucher ici éclaire là. (Un lecteur d'écran lit la ligne « x = 3, f(x) = 9 ».)
+4. **Giac donne les valeurs exactes.** La valeur écrite dans la colonne f(x) est **exacte** : pour √x en 2, « √2 » (pas 1,41…) ; pour 1/x en 3, « 1/3 ». Giac calcule la valeur exacte à afficher ; la **courbe**, elle, peut rester tracée numériquement comme aujourd'hui. C'est la règle du projet : la vérité passe par le CAS.
+5. **Les fonctions de référence.** Le réglage qui choisit la machine est déjà là (x², 1/x, √x, x³, l'affine) : le tableau se **recalcule** quand on change de fonction. Les cas sans image (1/x en 0, √x en négatif) laissent une case vide (« — »), pas un faux nombre.
 
-**3. La salle, un lieu du jeu — et l'invitation après une série.**
-Deux chemins vers l'arcade, aucun imposé :
-- **un lieu** : une « salle d'arcade » accessible depuis le monde (ou depuis « Aujourd'hui »), où l'on choisit de jouer ;
-- **l'invitation** : après une série de bonnes réponses dans « Ma séance » (le seuil d'`asteroides.js`, `CONFIG.BONUS_SERIE` = 15, puis 30, 45…), le jeu **propose** une partie, avec un **« Plus tard »** toujours disponible. Jamais de partie imposée, jamais au milieu d'une découverte.
+### Ce qu'on NE fait PAS
 
-**4. Sans sanction, et sans dragon.**
-Rien ne se perd en jouant : pas de score qui verrouille, pas de chrono qui pénalise une compétence, **aucune touche aux fenêtres de maîtrise**. Le seul enjeu est un **record personnel** (le meilleur score de la salle). **Le dragon (`creature.js`) ne revient pas** et aucun compagnon n'est ajouté ici : le repère neutre qui remplacera le dragon est la tranche d'après.
+On **ne touche pas** au moteur des autres modes (machine, croisement, variations, course, miroir, signes, modele) ni aux autres mondes. On **n'ajoute pas** de fonction de référence nouvelle (on se sert des six machines en place). Pas de score, pas de verrou.
 
-## Ce qu'on NE fait PAS dans cette tranche
+### Questions probables (à mettre au journal)
 
-- On **ne retire pas** l'ancienne appli (`olympiade/client/` reste entière) : son retrait, c'est **E·c**, une fois l'arcade casée.
-- On **ne ramène pas le dragon**, et on **ne conçoit pas** encore son remplaçant (le sablier / repère neutre) : c'est **E·b·2**, après la décision de Jérôme sur sa forme.
-- On **ne touche pas** à l'archipel du courant ni à l'océan appliqué (déjà sur `main`), ni à la première, ni aux autres classes.
+- Le tableau vit-il dans **`portrait`** (un affichage de plus, réglable), ou mérite-t-il un **sous-mode** à lui ? À toi de voir le plus simple.
+- Faut-il une **étape** dédiée aux fonctions de référence pour la 2nde (où ce tableau est la vedette), ou l'interactivité suffit-elle dans les étapes `portrait` existantes de « La boîte noire » ? Si une étape manque, dis-le, ne l'invente pas en dur.
+
+---
+
+## PARTIE B — Les finitions de l'arcade
+
+Trois retouches à la salle d'arcade (V2-E·b·1), toutes petites.
+
+1. **Les vecteurs nourrissent l'arcade (pour Côme).** Ajoute le crochet `morceaux(c, reponse)` au gabarit des **vecteurs** (`jeu-physique/src/olympiade/vecteurs.js`), comme pour `lit-developper` / `lit-reduire`. Une réponse-vecteur donne **deux morceaux, ses deux coordonnées** (x puis y) ; les trous se lisent comme les deux coordonnées (l'énoncé les encadre, « u(□ ; □) »), pas comme deux nombres anonymes. Les **pièges** viennent des **erreurs connues** du gabarit des vecteurs (coordonnées échangées, signe inversé…), avec leur message. Résultat : Côme (2nde) a enfin de quoi jouer dans la salle. Si le format `{coef, lettre}` des morceaux rend mal la lecture « x / y », signale-le au journal et dis comment tu l'as traité (additif, on ne casse rien).
+2. **Le message « 1x » de `lit-reduire`.** Le gabarit écrit « 2x − 1x = 1x » quand le terme est −x : un coefficient de 1 (ou −1) doit s'écrire **« x »** (et « −x »), pas « 1x ». Corrige la **mise en forme d'un terme** de ce message dans le gabarit (`jeu-physique/src/olympiade/quatrieme.js`). Même phrase dans « Ma séance » : elle doit se corriger au même endroit. On ne touche à **aucun identifiant ni aucune valeur d'erreur**, seulement au texte affiché.
+3. **La calculatrice dans la salle ouverte depuis l'invitation.** Quand la salle s'ouvre par-dessus « Ma séance » (l'écran reste celui de la séance), la pastille de la calculatrice reste en bas à gauche. **Cache-la** tant que la salle d'arcade est ouverte, comme c'est déjà le cas quand on y entre depuis le monde (`App.svelte`).
 
 ## La vérification
 
-Un banc (logique en Node + une partie regardée en capture) : un gabarit de développement **nourrit l'arcade** ; les morceaux descendent ; toucher le bon **remplit un trou dans l'ordre** ; toucher un **piège** (une erreur connue du gabarit) **coûte une vie et nomme l'erreur** ; trois pièges **finissent la partie** ; la partie **ne change aucune fenêtre de maîtrise** (un essai le vérifie noir sur blanc) ; la **salle d'arcade est accessible** depuis le monde ; l'**invitation après une série** apparaît et le **« Plus tard »** marche. `npm test` à la racine au vert (les essais de la logique d'arcade compris).
+- **Partie A**, sur le vrai banc (le jeu compilé, Chrome 390 × 844, captures) : lâcher un x allume sa ligne dans le tableau **et** son point ; toucher une ligne du tableau allume le point sur la courbe **et** inversement ; changer de fonction de référence recalcule le tableau ; une valeur irrationnelle s'affiche **exacte** (√2, 1/3) via Giac ; 1/x en 0 et √x en négatif laissent une case vide.
+- **Partie B** : une partie d'arcade de **vecteurs** se joue pour Côme (deux coordonnées à attraper, un piège « coordonnées échangées » ou « signe » qui coûte une vie et nomme l'erreur), et **rien ne touche les fenêtres de maîtrise** (l'essai de progression gelée tient) ; le message de `lit-reduire` écrit « x » et « −x », dans l'arcade **et** dans « Ma séance » ; la calculatrice est cachée dans la salle ouverte depuis l'invitation.
+- `npm test` à la racine au vert (les essais de l'atelier des fonctions, de l'arcade et des gabarits compris).
 
 ## Les règles (rappel)
 
 - **Rien en ligne sans l'accord de Jérôme.**
-- **Clés et compétences : on ajoute, on ne renomme jamais.** Le crochet `morceaux(c)` est un ajout optionnel au moule ; aucun gabarit existant n'est modifié dans son attendu ni ses erreurs.
-- Pas de score qui sanctionne, pas de verrou, pas de chrono pénalisant. Giac reste le juge du fond ailleurs ; l'arcade, elle, ne juge rien de la progression. Le jeu marche hors ligne. Commentaires en français. Dater avec `git log`. Jamais les comptes des enfants. Testeur-élève au besoin. Une branche, un journal dans `journal/`, une PR.
+- **Clés, identifiants d'erreur, compétences : on ajoute, on ne renomme jamais.** Le crochet `morceaux` et le tableau de valeurs sont des ajouts ; aucun attendu ni aucune erreur existante n'est modifié (la Partie B.2 ne change qu'un **texte**).
+- Les fichiers fabriqués ne se modifient jamais à la main. Giac vérifie / calcule le fond. Le jeu marche hors ligne. Pas de score, de verrou, de chrono. Commentaires en français. Dater avec `git log`. Jamais les comptes des enfants. Testeur-élève au besoin. Une branche, un journal dans `journal/`, une PR.
 
 ## Le journal
 
-Dans `journal/2026-12-??-salle-d-arcade.md` : le moteur porté et ce qui est resté pur / ce qui touche le canvas ; comment l'arcade lit un gabarit (le crochet `morceaux(c)`, les pièges tirés d'`erreurs`) ; **quels gabarits la nourrissent** aujourd'hui ; où la salle s'accroche dans le monde et comment marche l'invitation après une série ; la preuve que **rien ne touche les fenêtres de maîtrise** ; et **tes questions** — en particulier : un attendu de **physique** (un seul nombre + unité) pourrait-il un jour nourrir l'arcade (par ex. en morceaux « valeur » + « unité », ou en chiffres à poser), ou vaut-il mieux la laisser aux réponses **à plusieurs termes** (l'algèbre) pour l'instant ?
+Dans `journal/2026-12-??-tableau-de-valeurs-et-arcade.md` : pour A, où le tableau s'accroche (mode `portrait` ou sous-mode), comment marche le double sens graphe ↔ tableau, comment Giac donne les valeurs exactes, et si une étape « fonctions de référence » manque pour la 2nde ; pour B, le crochet `morceaux` des vecteurs et comment les deux coordonnées se lisent, la correction du texte « 1x », la calculatrice cachée ; et **tes questions**.

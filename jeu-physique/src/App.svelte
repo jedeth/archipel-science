@@ -78,6 +78,7 @@
   import Seance from "./seance/Seance.svelte";
   import SalleDArcade from "./arcade/SalleDArcade.svelte";
   import { gabaritsDeLArcade } from "./arcade/arcade.js";
+  import { salleDArcade } from "./arcade/salle-ouverte.svelte.js";
   // À qui « Ma séance » s'ouvre : pas aux classes d'avant la 2nde (la classe vient de l'appli).
   import { seanceConvient } from "./seance/seance.js";
   import Portes from "./portes/Portes.svelte";
@@ -487,8 +488,10 @@
 
 <!-- LA CALCULATRICE PARTOUT (22 décembre 2026) : sur tous les écrans de jeu (un épisode, une étape du
      moule, la séance, l'Olympiade, le laboratoire, le repère). Pas sur les écrans de passage. -->
-<!-- Pas dans la salle d'arcade (23/12/2026) : on y attrape des morceaux, rien à calculer à la machine. -->
-{#if Episode !== null && ecran !== "arcade"}
+<!-- Pas dans la salle d'arcade (23/12/2026) : on y attrape des morceaux, rien à calculer à la machine.
+     Ni quand elle s'ouvre par-dessus « Ma séance » (l'écran reste « seance ») : la salle le dit elle-même
+     (arcade/salle-ouverte.svelte.js). -->
+{#if Episode !== null && ecran !== "arcade" && salleDArcade.ouvertes === 0}
   <OutilCalculatrice />
 {/if}
 

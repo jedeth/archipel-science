@@ -339,4 +339,35 @@ export const GABARITS_VECTEURS = [
   },
 ];
 
+/*
+  LES VECTEURS DANS LA SALLE D'ARCADE (23 décembre 2026, PROCHAINE-TRANCHE.md partie B.1 ; voir
+  ../arcade/arcade.js et le crochet « morceaux » décrit dans gabarits.js). Côme (2nde) n'avait que le
+  calcul littéral de 4e à y jouer. Une réponse-vecteur (ou un point) se découpe en ses DEUX
+  COORDONNÉES, x puis y : les trous se lisent « (□ ; □) », et le trou de x n'attrape que des abscisses.
+  Les pièges sont les erreurs connues ci-dessus (A − B, x et y échangés, la somme des points…),
+  découpées de même, avec leur message.
+  Seuls les gabarits dont la réponse est un couple d'ENTIERS ont le crochet : le milieu et le centre
+  de gravité répondent par des demis et des tiers, la distance par une racine, et un astéroïde n'écrit
+  que des entiers. Aucun attendu ni aucune erreur n'est changé : le crochet s'ajoute.
+*/
+/*
+  Les coordonnées d'une réponse-couple, en morceaux.
+  Reçoit : un couple (couple(x, y) : l'attendu, ou la valeur d'une erreur connue).
+  Renvoie : [{ coef: x, lettre: "", coordonnee: "x" }, { coef: y, lettre: "", coordonnee: "y" }] ; une
+            coordonnée nulle reste un morceau (« (0 ; 4) » a bien deux trous). Une liste vide si ce
+            n'est pas un couple d'entiers : l'arcade ne s'en sert pas.
+*/
+export function coordonneesDUnCouple(reponse) {
+  if (reponse?.sorte !== "couple") return [];
+  const x = Number(reponse.x), y = Number(reponse.y);
+  if (!Number.isInteger(x) || !Number.isInteger(y)) return [];
+  // « + 0 » : jamais de « −0 », qui s'écrirait comme 0 mais ne serait pas le même nombre pour Object.is.
+  return [{ coef: x + 0, lettre: "", coordonnee: "x" }, { coef: y + 0, lettre: "", coordonnee: "y" }];
+}
+
+export const VECTEURS_DE_L_ARCADE = Object.freeze(["vec-coordonnees", "vec-somme", "vec-difference", "vec-produit", "vec-point", "vec-parallelogramme"]);
+for (const g of GABARITS_VECTEURS) {
+  if (VECTEURS_DE_L_ARCADE.includes(g.id)) g.morceaux = (c, reponse = g.construire(c).attendu) => coordonneesDUnCouple(reponse);
+}
+
 export const GABARIT_VECTEUR = Object.fromEntries(GABARITS_VECTEURS.map((g) => [g.id, g]));

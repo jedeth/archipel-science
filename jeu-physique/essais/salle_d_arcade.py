@@ -17,6 +17,12 @@
 #      proposer une partie. « Jouer » ouvre la salle par-dessus la séance, qui reste où elle était, et
 #      la progression de zoe ne bouge pas pendant la partie ; « Revenir à ma séance » la retrouve ;
 #   6. « PLUS TARD » : lou (2nde), même série ; « Plus tard » ferme l'invitation, la séance continue.
+#   7. noe (CE2) n'a pas de partie.
+# Et les finitions du 23/12 (la tranche suivante, partie B) :
+#   5. la salle ouverte par-dessus la séance n'a pas la calculatrice (elle revient avec la séance) ;
+#   8. LES VECTEURS DE CÔME : zoe (2nde) joue une manche de vecteurs, « AB(□ ; □) » : deux coordonnées
+#      à attraper, x puis y ; le piège « x et y échangés » coûte une vie et se nomme ; sa progression ne
+#      bouge pas d'un octet.
 # Des données jetables (effacées à la fin), aucun compte d'enfant.
 # AVANT : « npm run build » dans jeu-physique/.
 #   py -3.12 essais/salle_d_arcade.py
@@ -123,8 +129,19 @@ def termes(expression):
         sortie.append((-valeur if signe == "-" else valeur, lettre))
     return sortie
 
+def coordonnees_du_vecteur(enonce):
+    """Les deux coordonnées attendues d'une manche de vecteurs (les gabarits de vecteurs.js à réponse entière)."""
+    pts = [(int(a), int(b)) for a, b in re.findall(r"\((-?\d+)\\ ;\\ (-?\d+)\)", enonce)]
+    if "coordonnées du vecteur" in enonce: (a, b), (c, d) = pts[:2]; return [c - a, d - b]
+    if "vec u + \\vec v" in enonce: (a, b), (c, d) = pts[:2]; return [a + c, b + d]
+    if "vec u - \\vec v" in enonce: (a, b), (c, d) = pts[:2]; return [a - c, b - d]
+    if "parallélogramme" in enonce: (a, b), (c, d), (e, f) = pts[:3]; return [a + e - c, b + f - d]
+    if "overrightarrow{AD}" in enonce: (a, b), (c, d) = pts[:2]; return [a + c, b + d]
+    k = int(re.search(r"(-?\d+)\\,\\vec u", enonce).group(1)); (a, b) = pts[0]; return [k * a, k * b]
+
 def bons_morceaux(enonce):
-    """Les coefficients des trous, dans l'ordre : [terme en x, constante], sans les termes nuls."""
+    """Les coefficients des trous, dans l'ordre : [terme en x, constante], sans les termes nuls ; ou les deux coordonnées d'un vecteur."""
+    if "coordonnées" in enonce: return coordonnees_du_vecteur(enonce)
     m = re.search(r"A = (-?\d+)\((.*?)\)", enonce)
     if m and "Développe" in enonce:
         k = int(m.group(1))
@@ -341,6 +358,7 @@ try:
         pg.locator("[data-invitation-arcade]").get_by_role("button", name="Jouer").click()
         pg.wait_for_selector("[data-salle-d-arcade][data-ecran='partie']", timeout=10000)
         note(not pg.locator(".seance").is_visible(), "« Jouer » ouvre la salle par-dessus la séance, la partie commence tout de suite")
+        note(pg.locator("[data-outil-calculatrice]").count() == 0, "la salle ouverte par-dessus la séance n'a pas la calculatrice (finition B.3)")
         pg.screenshot(path=str(CAPTURES / "salle-d-arcade-8-partie-en-seance.png"))
         for _ in range(3):
             _, b = manche(pg)
@@ -353,6 +371,7 @@ try:
         pg.wait_for_timeout(600)
         note(pg.locator(".seance").is_visible() and texte(pg, ".seance .compte") == rang_avant and pg.locator(".seance .verdict.bon").count() == 1 and pg.locator("[data-invitation-arcade]").count() == 0,
              f"« Revenir à ma séance » la retrouve où elle était ({rang_avant}, la correction affichée), sans nouvelle invitation")
+        note(pg.locator("[data-outil-calculatrice]").count() == 1, "la calculatrice revient avec la séance")
         pg.locator(".seance .reponse > button.bouton-principal").click()
         pg.wait_for_timeout(800)
         note(texte(pg, ".seance .compte").startswith("2 /"), "la séance continue : « Suivant » mène au deuxième exercice")
@@ -384,6 +403,41 @@ try:
         note(pg.locator(".aujourdhui").count() == 1 and pg.locator("[data-vers-l-arcade]").count() == 0, "« Aujourd'hui » de noe n'a pas la ligne de la salle")
         ouvrir(pg, LE_JEU + "#arcade", 2500)
         note("pas encore de partie pour ta classe" in texte(pg, "[data-salle-d-arcade]"), "la salle le lui dit, sans rien d'autre")
+        ctx.close()
+
+        # ------------------------------------------------------------------------------------------
+        print("8. LES VECTEURS DE CÔME (zoe, 2nde)")
+        # Une graine dont la première manche est « les coordonnées de AB », avec le piège « x et y échangés »
+        # (les règles sont pures : Node la trouve, et la salle rejoue ce tirage par « #arcade-<graine> »).
+        code_js = ("import { creerHasard } from './src/olympiade/hasard.js'; import { tirerUneManche, gabaritsDeLArcade } from './src/arcade/arcade.js';"
+                   "const g2 = gabaritsDeLArcade('2nde'); for (let g = 1; g < 2000; g++) { const m = tirerUneManche(g2, creerHasard(g), null);"
+                   "if (m.gabarit === 'vec-coordonnees' && m.trous[0].choix.some((c) => c.code === 'ECHANGE')) { console.log(JSON.stringify({ g, echange: m.trous[0].choix.find((c) => c.code === 'ECHANGE').coef })); break; } }")
+        trouve = json.loads(subprocess.run([NODE, "--input-type=module", "-e", code_js], cwd=str(ESSAIS.parent), capture_output=True, text=True, encoding="utf-8", check=True).stdout)
+        ctx, pg = appareil("zoe", "zoe12345")
+        progression_de_zoe = octets("zoe")
+        ouvrir(pg, LE_JEU + f"#arcade-{trouve['g']}", 2500)
+        pg.get_by_role("button", name="Jouer", exact=True).click()
+        enonce, bons = manche(pg)
+        print("    énoncé :", enonce, "→", bons)
+        note(pg.locator("[data-arcade-reponse][data-forme='couple']").count() == 1 and "overrightarrow{AB}" in en_latex(pg, "[data-arcade-reponse]"),
+             "un gabarit de vecteurs nourrit l'arcade : « " + en_latex(pg, "[data-arcade-reponse]") + " »")
+        note(pg.locator(".trou[data-coordonnee='x'].actif").count() == 1 and pg.locator(".trou[data-coordonnee='y']").count() == 1,
+             "les deux trous se lisent comme les deux coordonnées, x (le trou en cours) puis y")
+        coefs = pg.evaluate("() => [...document.querySelectorAll('.asteroide')].map((b) => b.textContent.trim())")
+        note(str(bons[0]).replace("-", "−") in coefs and all(re.fullmatch(r"−?\d+", c) for c in coefs), f"la vague de x porte des nombres, dont le bon : {coefs}")
+        pg.screenshot(path=str(CAPTURES / "salle-d-arcade-10-vecteurs.png"))
+        toucher(pg, trouve["echange"])
+        message = texte(pg, "[data-arcade-message]")
+        note(etat(pg)["vies"] == 2 and etat(pg)["trou"] == 0 and "échangé x et y" in message, f"le piège « x et y échangés » coûte une vie et se nomme : « {message[:100]} »")
+        pg.screenshot(path=str(CAPTURES / "salle-d-arcade-11-vecteurs-piege.png"))
+        toucher(pg, bons[0])
+        note(etat(pg)["trou"] == 1 and "ordonnée" in texte(pg, "[data-arcade-message]") and pg.locator("[data-arcade-reponse] .rempli[data-coordonnee='x']").count() == 1,
+             "la bonne abscisse remplit le trou de x, et l'on passe à l'ordonnée : « " + texte(pg, "[data-arcade-reponse]") + " »")
+        toucher(pg, bons[1])
+        note(texte(pg, "[data-arcade-score]") != "Score : 0", "la bonne ordonnée complète le calcul : " + texte(pg, "[data-arcade-score]"))
+        pg.get_by_role("button", name="← Quitter").click()
+        pg.wait_for_timeout(1500)
+        note(octets("zoe") == progression_de_zoe, "la progression de zoe, sur le serveur, n'a pas changé d'un octet")
         ctx.close()
         nav.close()
 finally:
