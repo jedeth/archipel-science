@@ -362,6 +362,10 @@ function dessinerLIle(ile, ox, oy, etats, stade) {
     // Le décor posé sur la case.
     const dessin = ile.decor.get(k);
     if (dessin !== undefined) {
+      // Le nid du dragon : plus dessiné depuis le retrait de l'ancienne appli (23/12/2026 : stade null) ;
+      // le dragon ne grandissait que dans l'ancienne page des exercices. Ses données restent ; son
+      // remplaçant neutre viendra en V3.
+      if (dessin === "nid" && stade === null) continue;
       sortie += `<g transform="translate(${n(x)} ${n(y)})">${dessin === "nid" ? dessinerLeNidSurLaCarte(stade) : DECORS[dessin]}</g>`;
     }
   }
@@ -425,7 +429,8 @@ function dessinerLesEtapes(ile, monde, etats, traverses) {
     monde     : ce que rend placerLeMonde() (voir monde.js) ;
     etats     : l'état de chaque épisode ;
     traverses : la liste des épisodes traversés (pour allumer les lanternes) ;
-    stade     : le stade du dragon, de 0 à 5, pour le nid de l'île « Les parenthèses ».
+    stade     : le stade du dragon, de 0 à 5, pour le nid de l'île « Les parenthèses » ; null : pas de nid
+                (le jeu ne montre plus le dragon depuis le 23/12/2026).
                 Sans rien dire : 0, l'œuf.
   Rend le texte SVG complet. L'épisode choisi, ses liens et le pion ne sont pas ici :
   ils changent souvent, et sont dessinés par-dessus dans Carte.svelte.

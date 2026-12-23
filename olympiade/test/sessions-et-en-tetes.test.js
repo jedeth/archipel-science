@@ -425,26 +425,28 @@ test('C1 : 10 Ko au plus avant la garde, et un corps n’est pas lu pour un inco
 
 // ── C3 : une adresse par page ─────────────────────────────────────────────────
 
-test('C3 : les anciennes adresses redirigent vers l’adresse unique, question comprise', async () => {
+// Depuis le retrait de l'ancienne appli (23/12/2026), les anciennes adresses mènent au jeu (l'élève) ou à la
+// page du parent ; « ?geste=… » et « ?apercu=… » sont compris.
+test('C3, puis le retrait : les anciennes adresses mènent au jeu ou à la page du parent', async () => {
   const s = await monterServeur();
   try {
     const { cookies: come } = await s.connexion('come', 'come-mdp');
     const { cookies: papa } = await s.motDePasse('papa', 'papa-mdp');
     const attendus = [
-      [come, '/?geste=DIST&retour=%2Fjeu-physique%2F%3Fretour%3D%2Fexercices', '/exercices?geste=DIST&retour=%2Fjeu-physique%2F%3Fretour%3D%2Fexercices'],
-      [papa, '/?apercu=come', '/exercices?apercu=come'],
-      [come, '/index.html', '/exercices'],
-      [come, '/index.html?a=1', '/exercices?a=1'],
+      [come, '/?geste=DIST&retour=%2Fjeu-physique%2F%3Fretour%3D%2Fexercices', '/jeu-physique/?retour=/&geste=DIST'],
+      [papa, '/?apercu=come', '/apercu/come/'],
+      [come, '/index.html', '/jeu-physique/?retour=/'],
+      [come, '/index.html?a=1', '/jeu-physique/?retour=/'],
+      [come, '/exercices?geste=DIST', '/jeu-physique/?retour=/&geste=DIST'],
       [papa, '/parent.html', '/parent'],
-      [come, '/', '/jeu-physique/?retour=/exercices'],
+      [come, '/', '/jeu-physique/?retour=/'],
     ];
     for (const [cookies, avant, apres] of attendus) {
       const r = await s.demander(avant, { cookies });
       assert.equal(r.status, 302, avant);
       assert.equal(r.headers.get('location'), apres, avant);
     }
-    // L'adresse unique, elle, sert bien la page.
-    assert.equal((await s.demander('/exercices?geste=DIST', { cookies: come })).status, 200);
+    // La page du parent, elle, est servie.
     assert.equal((await s.demander('/parent', { cookies: papa })).status, 200);
   } finally {
     s.fermer();

@@ -19,7 +19,7 @@ import { CONFIG, MODES, etatCompetence } from './adaptatif.js';
 // au jeu (l'appli ne les réexporte pas, elle les enrobe).
 import { CODES_GENERIQUES, modeSouhaite, modeAdmis } from '../../../commun/adaptatif.js';
 import { nombreMaitrisees, TOTAL_CATALOGUE } from './creature.js';
-import { defisDe } from './defi.js';
+import { defisDe } from './defis.js';
 
 // Les compétences d'un gabarit, par son identifiant, viennent du graphe
 // (toutes familles réunies) ; on la réexporte pour les tests et parent.js.

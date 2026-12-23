@@ -59,6 +59,14 @@ export function gesteDeLEtape(id) {
 }
 
 /**
+  L'étape d'une compétence (« DIST » → « p1 », 23/12/2026 : les adresses anciennes « ?geste=DIST »).
+  Reçoit : le nom d'une compétence. Renvoie : l'étape, ou null.
+*/
+export function etapeDuGeste(geste) {
+  return ETAPES_DES_PARENTHESES.find((etape) => etape.geste === geste)?.id ?? null;
+}
+
+/**
   Vrai si ce nom est celui d'une étape de l'île des parenthèses.
   Reçoit : un nom d'étape. Renvoie : un booléen.
 */

@@ -161,27 +161,28 @@ test('PUT refuse ce qui n’est pas un objet JSON', async () => {
   assert.equal(r.status, 400);
 });
 
-test('l’accueil (14/12/2026) : « / » envoie l’élève sur l’Archipel-science, le parent sur sa page ; « /exercices » est la page des exercices', async () => {
+test('l’accueil, depuis le retrait de l’ancienne appli (23/12/2026) : « / » et « /exercices » mènent l’élève au jeu (retour « / »), le parent à sa page', async () => {
   const { cookies } = await connexion('eleve', 'secret123');
-  const racine = await fetch(`${base}/`, { headers: { cookie: cookies }, redirect: 'manual' });
-  assert.equal(racine.status, 302);
-  assert.equal(racine.headers.get('location'), '/jeu-physique/?retour=/exercices');
-  // Une adresse ancienne avec une question (« /?geste=… ») mène à la page des exercices,
-  // par une redirection qui garde la question (une adresse par page depuis le 08/12/2026).
-  const ancienne = await fetch(`${base}/?geste=DIST`, { headers: { cookie: cookies }, redirect: 'manual' });
-  assert.equal(ancienne.status, 302);
-  assert.equal(ancienne.headers.get('location'), '/exercices?geste=DIST');
-  const exercices = await fetch(`${base}/exercices`, { headers: { cookie: cookies } });
-  assert.equal(exercices.status, 200);
-  assert.ok((await exercices.text()).includes('<html'));
+  const vers = async (adresse, qui = cookies) => {
+    const r = await fetch(`${base}${adresse}`, { headers: { cookie: qui }, redirect: 'manual' });
+    assert.equal(r.status, 302, adresse);
+    return r.headers.get('location');
+  };
+  assert.equal(await vers('/'), '/jeu-physique/?retour=/');
+  // « /exercices » reste vivante (favoris, icônes installées) : elle mène au jeu, avec ou sans question.
+  assert.equal(await vers('/exercices'), '/jeu-physique/?retour=/');
+  assert.equal(await vers('/exercices?autre=1'), '/jeu-physique/?retour=/');
+  // « ?geste=DIST » (l'ancienne porte) : le jeu ouvre la série de l'étape de cette compétence.
+  assert.equal(await vers('/?geste=DIST'), '/jeu-physique/?retour=/&geste=DIST');
+  assert.equal(await vers('/exercices?geste=IR_DIFF&retour=%2Fjeu-physique%2F'), '/jeu-physique/?retour=/&geste=IR_DIFF');
+  assert.equal(await vers('/?geste=<script>'), '/jeu-physique/?retour=/', 'une compétence mal formée n’est pas recopiée');
   // Le jeu sans adresse de retour reçoit la sienne.
-  const jeu = await fetch(`${base}/jeu-physique/`, { headers: { cookie: cookies }, redirect: 'manual' });
-  assert.equal(jeu.status, 302);
-  assert.equal(jeu.headers.get('location'), '/jeu-physique/?retour=/exercices');
+  assert.equal(await vers('/jeu-physique/'), '/jeu-physique/?retour=/');
   const parent = (await connexion('parent', 'papa1234')).cookies;
-  const racineParent = await fetch(`${base}/`, { headers: { cookie: parent }, redirect: 'manual' });
-  assert.equal(racineParent.status, 302);
-  assert.equal(racineParent.headers.get('location'), '/parent');
+  assert.equal(await vers('/', parent), '/parent');
+  assert.equal(await vers('/exercices', parent), '/parent');
+  assert.equal(await vers('/exercices?apercu=eleve2', parent), '/apercu/eleve2/');
+  assert.equal(await vers('/?apercu=eleve2', parent), '/apercu/eleve2/');
 });
 
 test('l’aperçu d’un enfant dans le jeu (14/12/2026) : « /apercu/come/… » sert sa progression au parent, et à lui seul', async () => {
@@ -194,9 +195,12 @@ test('l’aperçu d’un enfant dans le jeu (14/12/2026) : « /apercu/come/… �
   assert.equal(compte.role, 'parent');
   assert.equal(compte.apercu, 'eleve2');
   assert.equal((await fetch(`${base}/apercu/eleve2/api/journal`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: '{}' })).status, 403);
+  // Depuis le retrait de l'ancienne appli (23/12/2026), « /apercu/eleve2/ » ouvre le jeu en aperçu.
   const retour = await fetch(`${base}/apercu/eleve2/`, { headers: { cookie: parent }, redirect: 'manual' });
   assert.equal(retour.status, 302);
-  assert.equal(retour.headers.get('location'), '/exercices?apercu=eleve2');
+  assert.equal(retour.headers.get('location'), '/jeu-physique/?retour=/apercu/eleve2/');
+  // L'aperçu n'écrit rien : ni progression, ni copie de l'ancienne page (ces routes n'existent pas sous /apercu).
+  assert.equal((await fetch(`${base}/apercu/eleve2/api/progression`, { method: 'PUT', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: '{}' })).status, 404);
   assert.equal((await fetch(`${base}/apercu/inconnu/api/progression`, { headers: { cookie: parent } })).status, 404);
   // Un élève n'y a pas accès : retour à l'accueil.
   const eleve = (await connexion('eleve', 'secret123')).cookies;
@@ -453,6 +457,45 @@ test('un devoir fini le reste : 190, puis 200 autres réponses ne le font pas re
   assert.deepEqual([vu.avancement.fait, vu.avancement.etat], [60, 'en cours']);
   fs.rmSync(path.join(dossier, 'devoirs', 'eleve.json'), { force: true });
   fs.rmSync(path.join(dossier, 'progression', 'eleve.json'), { force: true });
+});
+
+// ── 23/12/2026 : le retrait de l'ancienne appli, la copie qu'elle a laissée en attente ──────────────
+test('la copie de l’ancienne page des exercices : réunie avec celle du serveur, comme la page le faisait ; rien ne se perd', async () => {
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve.json');
+  const tentative = (date) => ({ juste: true, code: null, temps: 1, mode: 'trous', date, forme: 'nue' });
+  const ligne = (gabarit, date) => ({ gabarit, coefficients: {}, juste: true, code: null, temps: 1, date, forme: 'nue' });
+  const prog = (modifieLe, dates, plus = {}) => ({ version: 2, modifieLe, serie: 0, competences: { DIST: { tentatives: dates.map(tentative) } }, historique: dates.map((d) => ligne('N1_DIST_DEV', d)), sessions: [], niveauxOuverts: [1], validees: {}, ...plus });
+  const deposer = (corps, compte = 'eleve') => fetch(`${base}/api/progression/copie-de-l-appli`, { method: 'POST', headers: { cookie: eleve, 'Content-Type': 'application/json', 'X-Progression-Compte': compte }, body: JSON.stringify(corps) });
+
+  // La copie est la plus récente : elle gagne (son nom, son dragon) et reçoit les réponses du serveur.
+  fs.writeFileSync(chemin, JSON.stringify(prog('2026-12-10T10:00:00.000Z', ['2026-12-10T09:00:00.000Z'], { validees: { SIGNE: '2026-12-10T09:00:00.000Z' } })));
+  let r = await deposer(prog('2026-12-11T10:00:00.000Z', ['2026-12-11T09:00:00.000Z'], { nomApp: 'Mon appli', creature: { nom: 'Pif', stade: 3 }, defis: { records: { N1: 12 }, parties: [] } }));
+  assert.equal(r.status, 200);
+  let p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  assert.deepEqual(p.historique.map((t) => t.date), ['2026-12-10T09:00:00.000Z', '2026-12-11T09:00:00.000Z']);
+  assert.deepEqual([p.nomApp, p.creature, p.defis.records], ['Mon appli', { nom: 'Pif', stade: 3 }, { N1: 12 }]);
+  assert.ok(p.validees.SIGNE, 'l’étape validée au serveur n’est pas perdue');
+  assert.deepEqual(await r.json(), p);
+
+  // La copie est plus ancienne : le serveur gagne, et reçoit ses réponses.
+  fs.writeFileSync(chemin, JSON.stringify(prog('2026-12-20T10:00:00.000Z', ['2026-12-20T09:00:00.000Z'], { nomApp: 'Le nom du serveur' })));
+  r = await deposer(prog('2026-12-11T10:00:00.000Z', ['2026-12-11T09:00:00.000Z'], { nomApp: 'Vieux nom' }));
+  p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  assert.deepEqual(p.historique.map((t) => t.date), ['2026-12-11T09:00:00.000Z', '2026-12-20T09:00:00.000Z']);
+  assert.equal(p.nomApp, 'Le nom du serveur');
+
+  // Une copie d'avant une remise à neuf ne gagne pas, même plus récente, et ne ramène rien d'effacé.
+  fs.writeFileSync(chemin, JSON.stringify(prog('2026-12-21T10:00:00.000Z', [], { neuveDepuis: '2026-12-21T08:00:00.000Z' })));
+  r = await deposer(prog('2026-12-22T10:00:00.000Z', ['2026-12-20T09:00:00.000Z'], { nomApp: 'Avant la remise' }));
+  p = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  assert.deepEqual(p.historique, []);
+  assert.notEqual(p.nomApp, 'Avant la remise');
+
+  // Un autre compte, une copie qui n'est pas une progression : refusées.
+  assert.equal((await deposer(prog('x', []), 'autre')).status, 403);
+  assert.equal((await fetch(`${base}/api/progression/copie-de-l-appli`, { method: 'POST', headers: { cookie: eleve, 'Content-Type': 'application/json', 'X-Progression-Compte': 'eleve' }, body: '[1]' })).status, 400);
+  fs.rmSync(chemin, { force: true });
 });
 
 test('devoirs : créer avec validation, lister, modifier, clore, supprimer ; l’élève ne voit que les siens', async () => {
@@ -863,7 +906,8 @@ test('route A : le service worker du jeu peut couvrir tout le site, et lui seul 
   assert.equal(sw.status, 200);
   assert.equal(sw.headers.get('service-worker-allowed'), '/');
   assert.match(sw.headers.get('content-type'), /javascript/);
-  for (const adresse of ['/jeu-physique/?retour=/exercices', '/jeu-physique/index.html', '/jeu-physique/assets/jeu.js', '/exercices', '/js/interface.js', '/commun/journal.js', '/api/compte', '/jeu-physique/sw.js?x=1/../']) {
+  // (La page des exercices et ses modules sont partis le 23/12/2026 ; /js/gabarits.js reste servi, la page du parent le lit.)
+  for (const adresse of ['/jeu-physique/?retour=/', '/jeu-physique/index.html', '/jeu-physique/assets/jeu.js', '/js/gabarits.js', '/commun/journal.js', '/api/compte', '/jeu-physique/sw.js?x=1/../']) {
     const r = await fetch(`${base}${adresse}`, { headers: { cookie: cookies } });
     assert.equal(r.status, 200, adresse);
     assert.equal(r.headers.get('service-worker-allowed'), adresse === '/jeu-physique/sw.js?x=1/../' ? '/' : null, adresse);
@@ -893,12 +937,10 @@ test('route A, H2 : le manifeste et les icônes sont servis sans connexion, et a
 
 // L'installation depuis la page du parent (20/12/2026, décision de Jérôme) : elle porte le même
 // manifeste que la page des exercices, donc la même appli, et l'élève, lui, ne la voit jamais.
-test('l\'installation : la page du parent et celle des exercices nomment le même manifeste', async () => {
+test('l\'installation : la page du parent nomme le manifeste du jeu (la page des exercices est partie le 23/12/2026)', async () => {
   const lien = '<link rel="manifest" href="/jeu-physique/manifest.webmanifest">';
   const parent = (await connexion('parent', 'papa1234')).cookies;
-  const eleve = (await connexion('eleve', 'secret123')).cookies;
   assert.ok((await (await fetch(`${base}/parent`, { headers: { cookie: parent } })).text()).includes(lien), 'la page du parent');
-  assert.ok((await (await fetch(`${base}/exercices`, { headers: { cookie: eleve } })).text()).includes(lien), 'la page des exercices');
 });
 
 test('route A, H2 : sans jeu installé, le manifeste n\'est pas inventé (la garde, comme avant)', async () => {

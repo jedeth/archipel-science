@@ -39,6 +39,9 @@ function fichierDe(chemin, client, commun) {
     const fichier = path.resolve(dossier, relatif);
     return fichier.startsWith(path.resolve(dossier) + path.sep) ? fichier : null;
   };
+  // La page des exercices (« /exercices », « /js/… ») n'est plus dans la copie depuis le retrait de l'ancienne
+  // appli (23/12/2026). Une copie fabriquée avant la cite encore : ses fichiers sont cherchés où ils étaient,
+  // et, partis, ils font un écart (le jeu est à reconstruire).
   if (chemin === '/exercices') return path.join(client, 'index.html');
   if (chemin === '/style.css') return path.join(client, 'style.css');
   if (chemin.startsWith('/js/') || chemin.startsWith('/donnees/')) return dans(client, chemin.slice(1));

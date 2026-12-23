@@ -352,8 +352,8 @@ function rendreResume() {
   rendreCreature($('resume-dessin'), r.stade, { nom: nomPropre(r.nom) });
   $('resume-titre').textContent = `${etat.eleve} · ${nomPropre(r.nom)}, ${NOMS_STADES[r.stade]}`;
   // L'aperçu (14/12/2026) : l'Archipel-science comme l'enfant le voit, avec sa progression,
-  // sans rien enregistrer ; « ← Exercices » y mène ensuite à l'aperçu de la page des exercices
-  // (« /exercices?apercu=come »). Les adresses « /apercu/… » sont dans serveur.js.
+  // sans rien enregistrer ; depuis le retrait de l'ancienne appli (23/12/2026), son lien « ← Ma page »
+  // ramène ici. Les adresses « /apercu/… » sont dans serveur.js.
   $('voir-ecran').href = `/jeu-physique/?retour=${encodeURIComponent(`/apercu/${etat.eleve}/`)}`;
   $('voir-ecran').textContent = `Voir l’écran de ${etat.eleve}`;
   $('resume-texte').textContent = `${r.maitrisees} compétence${r.maitrisees > 1 ? 's' : ''} maîtrisée${r.maitrisees > 1 ? 's' : ''} sur ${r.total} · niveaux ouverts : ${r.niveauxOuverts.join(', ')}`;

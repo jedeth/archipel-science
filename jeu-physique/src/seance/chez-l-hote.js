@@ -138,7 +138,10 @@ export function cleDesExercicesEnAttente(compte) {
 }
 
 /*
-  La page des exercices a-t-elle, pour ce compte, une copie qui n'est pas encore partie ?
+  La page des exercices avait-elle, pour ce compte, une copie qui n'est pas encore partie ?
+  Depuis le retrait de l'ancienne appli (23/12/2026), personne ne pose plus cette marque : elle ne reste que
+  sur un appareil mis à jour, où la page avait travaillé sans réseau. Le jeu dépose alors la copie lui-même
+  (deposerLaCopieDesExercices), au lieu d'attendre une page qui n'existe plus.
   Reçoit : le carnet, le compte. Renvoie : vrai si une copie de ce compte existe ET que sa marque
   est posée (ou la marque d'avant H3, commune : la page des exercices en fera celle du premier
   compte qui l'ouvre). La marque d'un autre compte n'arrête rien.
@@ -149,6 +152,19 @@ function lesExercicesAttendent(carnet, compte) {
     return carnet.getItem(cleDesExercicesEnAttente(compte)) === "1" || carnet.getItem(MARQUE_D_AVANT) === "1";
   } catch {
     return false;
+  }
+}
+
+/*
+  Oublie la marque « en attente » de la page des exercices pour ce compte (et celle d'avant H3, commune à
+  l'appareil, qu'elle aurait donnée au premier compte ouvert). Reçoit : le carnet, le compte.
+*/
+function oublierLAttenteDesExercices(carnet, compte) {
+  try {
+    carnet.removeItem(cleDesExercicesEnAttente(compte));
+    carnet.removeItem(MARQUE_D_AVANT);
+  } catch {
+    // Un carnet interdit : rien à oublier.
   }
 }
 
@@ -363,8 +379,50 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     }
   }
 
-  // La copie de la progression que garde la page des exercices pour ce compte, si la séance sait
-  // la lire ; sinon null.
+  /*
+    LA SÉANCE GARDE SA COPIE (23/12/2026, le retrait de l'ancienne appli). Ouverte sans réseau, la séance part
+    de la copie de la progression gardée sur l'appareil ; c'était la page des exercices qui l'écrivait. Elle
+    n'existe plus : la séance écrit elle-même la progression qu'elle vient de lire ou d'envoyer, sous la même
+    clé. Jamais par-dessus une copie de la page des exercices encore en attente : celle-là doit d'abord partir.
+  */
+  function garderLaCopie(p) {
+    if (compte === null || lesExercicesAttendent(carnet, compte)) return;
+    try {
+      // Une marque de ce compte sans copie à envoyer est périmée : elle ferait déposer la copie qu'on écrit.
+      // (La marque commune d'avant H3, elle, peut viser la copie d'un autre compte : on n'y touche pas.)
+      carnet.removeItem(cleDesExercicesEnAttente(compte));
+      carnet.setItem(cleDeLaCopieDesExercices(compte), JSON.stringify(p));
+    } catch { /* un carnet plein : la séance hors ligne repartira d'une progression neuve */ }
+  }
+
+  /*
+    Dépose chez l'hôte la copie que la page des exercices a laissée en attente (23/12/2026) ; le serveur la
+    réunit avec la sienne (route « api/progression/copie-de-l-appli », olympiade/serveur.js). Ensuite, la
+    marque est oubliée et la copie devient la progression réunie.
+    Renvoie (promesse) : vrai si elle est partie (ou qu'il n'y avait rien de lisible à envoyer), faux sinon
+    (pas de réseau, hôte en panne, session finie) : elle attend, et repartira à la prochaine ouverture.
+  */
+  async function deposerLaCopieDesExercices() {
+    const copieDesExercices = lireLaCopieDesExercices(compte);
+    if (copieDesExercices === null) { oublierLAttenteDesExercices(carnet, compte); return true; }
+    let reponse;
+    try {
+      reponse = await demander(chercher, `${adresseProgression}/copie-de-l-appli`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", [ENTETE_DU_COMPTE]: compte },
+        body: JSON.stringify(copieDesExercices),
+      });
+    } catch {
+      return false;
+    }
+    if (!reponse.ok) return false;
+    oublierLAttenteDesExercices(carnet, compte);
+    if (reponse.corps !== null && estLisible(reponse.corps)) garderLaCopie(reponse.corps);
+    return true;
+  }
+
+  // La copie de la progression gardée sur l'appareil pour ce compte (par la séance, ou, avant le retrait,
+  // par la page des exercices), si la séance sait la lire ; sinon null.
   function lireLaCopieDesExercices(qui) {
     try {
       const lue = JSON.parse(carnet.getItem(cleDeLaCopieDesExercices(qui)) ?? "null");
@@ -406,6 +464,8 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     if (!estLisible(reponse.corps)) return "illisible";
     base = reponse.corps;
     dateDeLaBase = base.modifieLe ?? "";
+    // La séance garde sa copie (23/12/2026) : ouverte plus tard sans réseau, elle repartira d'ici.
+    garderLaCopie(base);
     return "lue";
   }
 
@@ -433,9 +493,10 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
         return;
       }
       if (reponse.ok) {
-        // Accepté : ce qui est parti devient la base.
+        // Accepté : ce qui est parti devient la base, et la copie gardée sur l'appareil (23/12/2026).
         base = corps;
         dateDeLaBase = corps.modifieLe;
+        garderLaCopie(corps);
         enAttente = enAttente.filter((r) => !parties.has(r));
         ecrireLeCarnet();
         continue;
@@ -489,6 +550,10 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
   // Lit la base si on ne l'a pas encore, puis envoie ce qui attend.
   async function synchroniser() {
     if (!ENVOIE.has(etat)) return;
+    // La copie de l'ancienne page des exercices part toujours avant nos réponses (23/12/2026) : écrire
+    // d'abord rendrait la version du serveur plus récente, et la copie perdrait, à la réunion, ce qui n'est
+    // pas une réponse (le nom de l'application, celui de la créature, les défis).
+    if (compte !== null && lesExercicesAttendent(carnet, compte) && !(await deposerLaCopieDesExercices())) return changer(ETATS.EN_ATTENTE);
     if (base === null) {
       const lu = await lireLaBase();
       if (lu === "panne") return changer(ETATS.EN_ATTENTE);
@@ -569,10 +634,11 @@ export function creerLaSeanceChezLHote({ chercher, carnet, retour, horloge = () 
     compte = qui.identifiant;
     classe = qui.classe ?? null;
     enAttente = reprendre(compte);
-    if (lesExercicesAttendent(carnet, compte)) {
-      // Les exercices faits sans réseau partent d'abord (voir l'en-tête) : on garde, on n'écrit pas.
+    if (lesExercicesAttendent(carnet, compte) && !(await deposerLaCopieDesExercices())) {
+      // Les exercices faits sans réseau par l'ancienne page partent d'abord : le jeu les dépose lui-même
+      // depuis le retrait (23/12/2026). Pas encore partis : on garde nos réponses, on n'écrit pas.
       baseLocale = lireLaCopieDesExercices(compte);
-      changer(ETATS.EXERCICES_D_ABORD);
+      changer(ETATS.EN_ATTENTE);
       ecrireLeCarnet();
       return etat;
     }
@@ -647,7 +713,8 @@ export async function envoyerLesReponsesGardees({ chercher, carnet, retour, comp
   } catch {
     return null;
   }
-  if (!Array.isArray(liste) || liste.length === 0) return null;
+  // Rien n'attend, ni dans la séance, ni dans la copie de l'ancienne page des exercices (23/12/2026) : rien à faire.
+  if ((!Array.isArray(liste) || liste.length === 0) && !lesExercicesAttendent(carnet, compte)) return null;
   const seance = creerLaSeanceChezLHote({ chercher, carnet, retour, ...(horloge ? { horloge } : {}) });
   return seance.ouvrir();
 }

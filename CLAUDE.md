@@ -6,7 +6,9 @@ Lire d'abord `PROCHAINE-TRANCHE.md` (depuis le 16/12/2026) : la boîte aux lettr
 conçoit, vers Claude Code, qui construit ; elle répond aux questions du dernier journal et dit la
 tranche à faire (`BOUCLE-DE-TRAVAIL.md` dit qui fait quoi). Puis l'index du journal, `journal/README.md` : une ligne par décision et les
 questions ouvertes. Puis, si besoin, `ETAT-DE-LA-PLATEFORME.md` (la carte d'entrée du dépôt, son § 10 pour
-chaque séance). L'appli de `olympiade/` a son propre `olympiade/CLAUDE.md`.
+chaque séance). L'appli de `olympiade/` a son propre `olympiade/CLAUDE.md`. **Depuis le retrait du 23/12/2026,
+le jeu est l'appli** : `olympiade/` ne garde que le serveur, la page du parent et la page de connexion
+(`journal/2026-12-23-retrait.md`).
 
 ## La règle du travail en local (décidée par Jérôme le 16/12/2026)
 
