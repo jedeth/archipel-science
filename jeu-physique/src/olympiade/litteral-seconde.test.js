@@ -30,7 +30,7 @@ const XS = [-3, -1, 0, 2, 5];
 describe("les huit gabarits", () => {
   it("ont des identifiants neufs et leurs compétences de l'ancienne appli", () => {
     expect(GABARITS_LITTERAL_SECONDE.map((g) => g.id)).toEqual(["lit2-double", "lit2-carre-plus", "lit2-carre-moins", "lit2-difference", "lit2-facteur", "lit2-facteur-groupe", "lit2-factoriser-identite", "lit2-produit-nul"]);
-    expect(GABARITS_LITTERAL_SECONDE.map((g) => g.gestesNus)).toEqual([["DOUBLE", "SIGNE"], ["IR_CARRE_PLUS"], ["IR_CARRE_MOINS"], ["IR_DIFF"], ["FACT_COMMUN"], ["COMPOSE"], ["IR_DIFF", "IR_CARRE_PLUS", "IR_CARRE_MOINS"], ["PRODUIT_NUL"]]);
+    expect(GABARITS_LITTERAL_SECONDE.map((g) => g.gestesNus)).toEqual([["DOUBLE", "SIGNE"], ["IR_CARRE_PLUS"], ["IR_CARRE_MOINS"], ["IR_DIFF"], ["FACT_COMMUN"], ["COMPOSE"], ["IR_DIFF", "IR_CARRE_PLUS", "IR_CARRE_MOINS", "RECO"], ["PRODUIT_NUL"]]);
     for (const g of GABARITS_LITTERAL_SECONDE) {
       expect(g.modes).toEqual(["saisie"]);
       expect(g.gestes, `${g.id} : jamais « habillé »`).toBeUndefined();

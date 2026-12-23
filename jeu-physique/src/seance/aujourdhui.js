@@ -98,8 +98,9 @@ export function jourLocal(date) {
   return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
 }
 
-// Une étape se joue-t-elle ici, maintenant ? Elle a son écran, elle n'est ni en construction ni cachée,
-// et elle ne se joue pas chez l'hôte.
+// Une étape se joue-t-elle ici, maintenant, en découverte ? Elle a son écran, elle n'est ni en
+// construction ni cachée, et ce n'est pas une étape de l'île des parenthèses (depuis le 23/12/2026, une
+// série d'entraînement de la séance, pas une découverte ; avant, elle se jouait chez l'hôte).
 export function seJoueIci(etape) {
   return EPISODE[etape] !== undefined && !estEnConstruction(etape) && gesteDeLEtape(etape) === null;
 }

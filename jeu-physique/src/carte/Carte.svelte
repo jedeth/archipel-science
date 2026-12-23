@@ -58,7 +58,7 @@
   import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion, ilesDeLaRegion } from "./monde.js";
   import { dessinerLeMonde, arcEntre } from "./dessin.js";
   import { traversesAvecLeLabo } from "./laboratoire.js";
-  import { traversesAvecLesParentheses, estUneEtapeDesParentheses, compteDeLEtape } from "./parentheses.js";
+  import { traversesAvecLesParentheses, compteDeLEtape } from "./parentheses.js";
   import { estEnConstruction, estCachee, estDeLOceanApplique } from "./chantiers.js";
   import { hote } from "../lib/hote.svelte.js";
   import { CARTES } from "../lib/chimiodex.js";
@@ -219,8 +219,9 @@
     const ile = ILE_DE[choix];
     const etat = etats[choix];
     const avant = ile.precedente[choix];
-    // Une étape des parenthèses, et pas d'hôte pour la jouer.
-    const ailleurs = estUneEtapeDesParentheses(choix) && !hote.present;
+    // Une étape qui ne se joue pas ici. Plus aucune depuis le 23/12/2026 : l'île des parenthèses, qui se
+    // jouait chez l'hôte, se joue dans le jeu (une série de la séance), avec ou sans hôte.
+    const ailleurs = false;
     // Une étape dessinée sur la carte, mais pas encore codée (voir chantiers.js).
     const enConstruction = estEnConstruction(choix);
     return {

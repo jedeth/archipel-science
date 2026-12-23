@@ -373,6 +373,38 @@ test('progression/:eleve : telle quelle, {} si absente, 404 si inconnu ou non é
   assert.equal((await fetch(`${base}/api/parent/progression/..%2Fcomptes`, { headers: { cookie: parent } })).status, 404);
 });
 
+// ── 23/12/2026 : les devoirs dans le jeu (PROCHAINE-TRANCHE.md partie C) ──────────────────────────
+test('devoirs : des chapitres du jeu, à côté des niveaux ou à leur place ; l’élève reçoit l’avancement, réponses du jeu comprises', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const poster = (corps) => fetch(`${base}/api/parent/devoirs/eleve`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  assert.equal((await poster({ niveaux: [], chapitres: ['inconnu'], nombre: 5, echeance: '2099-01-01' })).status, 400, 'chapitre inconnu');
+  assert.equal((await poster({ niveaux: [], chapitres: ['4e-puissances', '4e-puissances'], nombre: 5, echeance: '2099-01-01' })).status, 400, 'chapitre en double');
+  assert.equal((await poster({ niveaux: [], chapitres: [], nombre: 5, echeance: '2099-01-01' })).status, 400, 'ni niveau ni chapitre');
+  const r = await poster({ niveaux: [], chapitres: ['2nde-litteral'], nombre: 5, echeance: '2099-01-01' });
+  assert.equal(r.status, 201);
+  const deChapitre = await r.json();
+  assert.deepEqual([deChapitre.niveaux, deChapitre.chapitres], [[], ['2nde-litteral']]);
+  const deNiveau = await (await poster({ niveaux: [4], nombre: 5, echeance: '2099-01-01' })).json();
+  assert.equal(deNiveau.chapitres, undefined, 'un devoir sans chapitre s’écrit comme avant');
+  // Deux réponses du jeu, après la création des devoirs : lit2-carre-plus (IR_CARRE_PLUS, niveau 4, et le
+  // chapitre « 2nde-litteral »), et une réponse de l'appli au niveau 4.
+  const apres = new Date(Date.now() + 1000).toISOString();
+  fs.writeFileSync(path.join(dossier, 'progression', 'eleve.json'), JSON.stringify({ version: 2, competences: {}, historique: [
+    { gabarit: 'lit2-carre-plus', coefficients: {}, juste: true, code: null, temps: 1, date: apres, forme: 'nue', competences: ['lit2-carre-plus', 'IR_CARRE_PLUS'] },
+    { gabarit: 'N4_CARRE_PLUS_DEV', coefficients: {}, juste: false, code: 'DP_OUBLIE', temps: 1, date: apres, forme: 'nue' },
+  ] }));
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  const vus = await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve } })).json();
+  const chapitre = vus.find((d) => d.id === deChapitre.id), niveau = vus.find((d) => d.id === deNiveau.id);
+  assert.equal(chapitre.avancement.fait, 1, 'le chapitre compte la réponse du jeu, pas celle de l’appli');
+  assert.equal(chapitre.libelle.startsWith('Le calcul littéral · 5 exercices avant le '), true, chapitre.libelle);
+  assert.deepEqual(chapitre.admises, []);
+  assert.equal(niveau.avancement.fait, 2, 'le niveau compte les deux');
+  assert.deepEqual(niveau.admises, ['IR_CARRE_PLUS', 'IR_CARRE_MOINS', 'IR_DIFF']);
+  fs.rmSync(path.join(dossier, 'devoirs', 'eleve.json'), { force: true });
+  fs.rmSync(path.join(dossier, 'progression', 'eleve.json'), { force: true });
+});
+
 test('devoirs : créer avec validation, lister, modifier, clore, supprimer ; l’élève ne voit que les siens', async () => {
   const parent = (await connexion('parent', 'papa1234')).cookies;
   const poster = (corps) => fetch(`${base}/api/parent/devoirs/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
@@ -397,7 +429,14 @@ test('devoirs : créer avec validation, lister, modifier, clore, supprimer ; l�
   assert.deepEqual([modifie.nombre, modifie.clos, modifie.niveaux], [10, true, [3]]);
   assert.equal((await fetch(`${base}/api/parent/devoirs/eleve2/inconnu`, { method: 'PUT', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: '{}' })).status, 404);
   const eleve2 = (await connexion('eleve2', 'secret123')).cookies;
-  assert.deepEqual(await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve2 } })).json(), [modifie]);
+  // Depuis le 23/12/2026, l'élève reçoit aussi ce que le jeu ne sait pas calculer seul (libellé, compétences
+  // admises, avancement, instant du compte) ; le devoir lui-même est le même.
+  const vus = await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve2 } })).json();
+  assert.deepEqual(vus.map(({ libelle, admises, avancement, luLe, ...d }) => d), [modifie]);
+  assert.deepEqual(vus[0].admises, ['FACT_COMMUN']);
+  assert.equal(vus[0].avancement.etat, 'clos');
+  assert.match(vus[0].libelle, /^Niveau 3 · 10 exercices avant le /);
+  assert.ok(Number.isFinite(Date.parse(vus[0].luLe)));
   const eleve = (await connexion('eleve', 'secret123')).cookies;
   assert.deepEqual(await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve } })).json(), []);
   assert.equal((await fetch(`${base}/api/parent/devoirs/eleve2/${devoir.id}`, { method: 'DELETE', headers: { cookie: parent } })).status, 200);

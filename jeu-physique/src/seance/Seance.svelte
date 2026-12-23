@@ -62,7 +62,8 @@
   import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe, rappelDeCaseVide } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
-  import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes, seanceDuChapitre } from "./programmes.js";
+  import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes, seanceDuChapitre, programmeDuDevoir } from "./programmes.js";
+  import { devoirDeLaCle } from "../lib/devoirs.js";
   import { hote } from "../lib/hote.svelte.js";
   import VirguleQuiGlisse from "../composants/VirguleQuiGlisse.svelte";
   import { classeRetenue } from "../../../commun/appareil.js";
@@ -138,7 +139,10 @@
     // qu'après sa synchronisation : on la relit ici (23/12/2026 ; avant, un élève de 4e sans réseau
     // recevait la séance d'une classe inconnue, les vecteurs).
     const classe = chezLHote.classe ?? depot.vue.classe ?? classeRetenue(carnetDuNavigateur(), chezLHote.compte);
-    const designe = programmeParCle(etapeDeDepart);
+    // Un programme désigné par sa clé ; ou le DEVOIR posé par le parent (« devoir-<id> », 23/12/2026 :
+    // ../lib/devoirs.js), parmi ceux que l'hôte a donnés, gardés hors ligne.
+    const leDevoir = devoirDeLaCle(etapeDeDepart, hote.devoirs);
+    const designe = programmeParCle(etapeDeDepart) ?? (leDevoir !== null ? programmeDuDevoir(leDevoir) : null);
     hasard = creerHasard(Math.floor(Math.random() * 4294967295));
     // LE CHAPITRE DU MOMENT (23/12/2026) : quand le parent en a choisi un pour la classe, la séance prend
     // 7 exercices du chapitre et 3 rappels des chapitres vus (seanceDuChapitre) ; ouverte sans programme
@@ -344,7 +348,7 @@
               <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
               <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} grandeur={item.attendu.grandeur ?? null} unite={item.attendu.unite ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
                 touches={item.attendu.sorte === "expression" ? PAVE_EXPRESSIONS : programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
-                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} avertissement={avertissement ?? (verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null)} />
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} rappel={verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null} />
             {/if}
           {/key}
 

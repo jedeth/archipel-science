@@ -284,7 +284,12 @@ export function enregistrerTentative(progression, item, diagnostic, tempsMs, dat
     // splice(0, n) retire les n plus anciennes : la fenêtre garde les plus récentes.
     if (liste.length > CONFIG.TAILLE_FENETRE) liste.splice(0, liste.length - CONFIG.TAILLE_FENETRE);
   }
-  progression.historique.push({ gabarit: item.gabarit, coefficients: item.coefficients, juste: tentative.juste, code: tentative.code, temps: tempsMs, date, ...contexte });
+  // Les compétences de la réponse, dans la ligne d'historique (23/12/2026, les devoirs dans le jeu) : une
+  // réponse du jeu (« lit2-carre-plus ») n'est pas un gabarit de l'appli, et l'appli ne saurait pas, sans
+  // elles, qu'elle travaille IR_CARRE_PLUS (commun/devoirs.js). Seulement si l'item le demande : les
+  // réponses de l'appli s'écrivent comme avant.
+  const competences = item.noterLesCompetences === true ? { competences: [...item.competences] } : {};
+  progression.historique.push({ gabarit: item.gabarit, coefficients: item.coefficients, juste: tentative.juste, code: tentative.code, temps: tempsMs, date, ...contexte, ...competences });
   if (progression.historique.length > CONFIG.TAILLE_HISTORIQUE) {
     progression.historique.splice(0, progression.historique.length - CONFIG.TAILLE_HISTORIQUE);
   }

@@ -111,6 +111,7 @@
   import EtapeDuMoule from "./episodes/moule/EtapeDuMoule.svelte";
   import { estDuMoule } from "./episodes/moule/moule.js";
   import { gesteDeLEtape } from "./carte/parentheses.js";
+  import { programmeDeLEtape } from "./seance/programmes.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   // LE DÉPÔT DU JOURNAL (4 décembre 2026) : le jeu confie le journal du joueur à l'appli
   // qui l'a ouvert, et lui demande une fois si l'appareil est le sien (voir lib/depot.js).
@@ -286,16 +287,17 @@
     // Une étape en construction est dessinée sur la carte, mais elle n'a pas encore
     // d'écran : on ne fait rien (la fiche de la carte n'offre d'ailleurs pas de bouton).
     if (estEnConstruction(episode)) return;
-    // Une étape de l'île des parenthèses (« p5 ») se joue chez l'hôte. On note d'abord
-    // l'étape dans le carnet : au retour, la carte posera le pion dessus. Puis on quitte
-    // le jeu pour l'atelier de la compétence. Sans hôte, il n'y a nulle part où aller :
-    // on ne fait rien (la fiche de la carte n'offre d'ailleurs pas de bouton).
-    const geste = gesteDeLEtape(episode);
-    if (geste !== null) {
-      const adresse = hote.adresseDeLEtape(geste);
-      if (adresse === null) return;
+    // Une étape de l'île des parenthèses (« p5 ») : depuis le 23/12/2026, elle se joue DANS LE JEU, en
+    // série de 10 sur sa compétence (« Ma séance » sur le programme de l'étape, programmes.js) ; avant,
+    // on quittait le jeu pour l'atelier de l'ancienne appli. On note l'étape dans le carnet : en quittant
+    // la séance, la carte posera le pion dessus. Avec ou sans hôte, et sans réseau aussi.
+    if (gesteDeLEtape(episode) !== null) {
+      const deLEtape = programmeDeLEtape(episode);
+      if (deLEtape === null) return;
       progression.noterLeDernier(episode);
-      window.location.assign(adresse);
+      etapeDeDepart = deLEtape.cle;
+      ecran = "seance";
+      window.scrollTo(0, 0);
       return;
     }
     // Une étape du laboratoire (« x6 ») n'a pas d'écran à elle : elle ouvre l'atelier des

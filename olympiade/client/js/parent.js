@@ -29,7 +29,7 @@ import { confirmationValable, CE_QUI_REPART, CE_QUI_RESTE } from './repartir-de-
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
 // Les quatre réglages de l'en-tête des cartes du jeu (tranche M4b), écrits une fois dans commun/.
 import { EN_TETES_DES_CARTES, lireLEnTeteDesCartes } from '../../../commun/en-tete-des-cartes.js';
-import { ETATS_DES_CHAPITRES, EN_CE_MOMENT, VU_EN_CLASSE, chapitresDeLaClasse, lireLesChapitres } from '../../../commun/chapitres-du-moment.js';
+import { ETATS_DES_CHAPITRES, EN_CE_MOMENT, VU_EN_CLASSE, CHAPITRES_DU_MOMENT, chapitresDeLaClasse, lireLesChapitres } from '../../../commun/chapitres-du-moment.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -555,6 +555,12 @@ function rendreFormulaire() {
   }
   niveaux.addEventListener('change', rendreCompetences);
   rendreCompetences();
+  // Les chapitres du jeu (23/12/2026, les devoirs dans le jeu), avec leur classe : « 4e — les puissances ».
+  const chapitres = $('choix-chapitres');
+  chapitres.innerHTML = '';
+  for (const c of CHAPITRES_DU_MOMENT) {
+    chapitres.insertAdjacentHTML('beforeend', `<label><input type="checkbox" name="chapitres" value="${c.cle}"> ${c.classe} — ${c.nom}</label>`);
+  }
   const dans7Jours = new Date(Date.now() + 7 * 86400000);
   // Le fuseau : on prend la date locale, pas celle d'un ISO en heure universelle.
   const iso = `${dans7Jours.getFullYear()}-${String(dans7Jours.getMonth() + 1).padStart(2, '0')}-${String(dans7Jours.getDate()).padStart(2, '0')}`;
@@ -579,11 +585,14 @@ async function donnerDevoir(evenement) {
   erreur.hidden = true;
   const f = $('formulaire-devoir');
   const competences = [...$('choix-competences').querySelectorAll('input:checked')].map((i) => i.value);
+  const chapitres = [...$('choix-chapitres').querySelectorAll('input:checked')].map((i) => i.value);
   const corps = {
     niveaux: niveauxCoches(),
     competences: competences.length ? competences : null, // aucune cochée : tout le niveau
     nombre: Number(f.elements.nombre.value),
     echeance: f.elements.echeance.value,
+    // Les chapitres du jeu (23/12/2026) : seulement s'il y en a de cochés.
+    ...(chapitres.length ? { chapitres } : {}),
   };
   try {
     await api(`/api/parent/devoirs/${etat.eleve}`, { method: 'POST', body: JSON.stringify(corps) });

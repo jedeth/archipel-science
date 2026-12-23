@@ -28,10 +28,11 @@
   factorisations et le produit nul se répondent aux cases seulement (facons = ["trous"]) : leur
   « démarche » serait la réponse elle-même.
 
-  Ce qu'on ne reprend pas : la reconnaissance pure (RECO, un QCM) et la forme canonique (CANONIQUE, de
-  première).
+  Ce qu'on ne reprend pas : la reconnaissance pure (RECO, un QCM). La forme canonique (CANONIQUE, de
+  première) entre le 23/12/2026 (lit1-canonique, plus bas), pour que l'étape p11 de l'île « Les
+  parenthèses » se joue dans le jeu ; elle n'est d'aucun chapitre de seconde.
 */
-import { expression, couple, resultat, enDesordre } from "./gabarits.js";
+import { expression, couple, resultat, enDesordre, canonique } from "./gabarits.js";
 import { enExpression } from "./demarches.js";
 
 // ---- Écrire ----
@@ -246,9 +247,10 @@ const LIT2_FACTEUR_GROUPE = {
 
 const LIT2_FACTORISER_IDENTITE = {
   id: "lit2-factoriser-identite", nom: "Factoriser avec une identité", notion: "identites-remarquables", modes: ["saisie"], facons: ["trous"],
-  // La compétence de l'ancienne appli dépend de l'identité tirée (gestesNusDe).
-  gestesNus: ["IR_DIFF", "IR_CARRE_PLUS", "IR_CARRE_MOINS"],
-  gestesNusDe: ({ sorte }) => [{ diff: "IR_DIFF", plus: "IR_CARRE_PLUS", moins: "IR_CARRE_MOINS" }[sorte]],
+  // La compétence de l'ancienne appli dépend de l'identité tirée (gestesNusDe). Et RECO, « reconnaître
+  // une identité » (l'étape p8, 23/12/2026) : factoriser avec une identité, c'est l'avoir reconnue.
+  gestesNus: ["IR_DIFF", "IR_CARRE_PLUS", "IR_CARRE_MOINS", "RECO"],
+  gestesNusDe: ({ sorte }) => [{ diff: "IR_DIFF", plus: "IR_CARRE_PLUS", moins: "IR_CARRE_MOINS" }[sorte], "RECO"],
   libelles: { IR_CONFONDUES: "a² − b² pris pour (a − b)²", CARRE_COEF: "le coefficient de x² pris pour celui de x", SIGNE_CARRE: "le signe du double produit" },
   // Trois sortes : a²x² − b², a²x² + 2abx + b², a²x² − 2abx + b² ; a et b premiers entre eux, a ≥ 2.
   tirer(h) {
@@ -314,6 +316,46 @@ const LIT2_PRODUIT_NUL = {
   },
 };
 
+/*
+  LA FORME CANONIQUE (23/12/2026, PROCHAINE-TRANCHE.md partie B, l'étape p11) : x² + bx + c = (x + p)² + q,
+  avec p = b/2 et q = c − p². Le tirage et les trois erreurs de l'ancienne appli (BONUS_CANONIQUE) :
+  b au lieu de b/2 (deux variantes), p² pas retranché, le signe de p inversé.
+*/
+const LIT1_CANONIQUE = {
+  id: "lit1-canonique", nom: "La forme canonique", notion: "forme-canonique", modes: ["saisie"], facons: ["trous"],
+  gestesNus: ["CANONIQUE"],
+  libelles: { CANO_MOITIE: "b au lieu de sa moitié", CANO_CARRE: "p² pas retranché", CANO_SIGNE: "le signe dans la parenthèse" },
+  // b pair de −8 à 8 sans 0, c de −9 à 9 : p entier, de −4 à 4 sans 0.
+  tirer(h) { return { b: 2 * h.entierSauf(-4, 4, [0]), c: h.entier(-9, 9) }; },
+  construire({ b, c }) {
+    const p = b / 2, q = c - p * p;
+    const dans = `(x ${p < 0 ? "-" : "+"} ${Math.abs(p)})^{2}`;
+    const moitie = `Le double produit vaut $${b}x$ : dans la parenthèse, c'est sa moitié, $${p}$.`;
+    // Une erreur égale à la bonne réponse ne se nomme pas (b/2 = b n'arrive pas : b ≠ 0) ; deux erreurs
+    // égales entre elles non plus : on garde la première.
+    const erreurs = [];
+    const vues = new Set([`${p};${q}`]);
+    for (const [code, x, y, message] of [
+      ["CANO_MOITIE", b, c - b * b, moitie],
+      ["CANO_MOITIE", b, c, moitie],
+      ["CANO_CARRE", p, c, `$${dans}$ fait apparaître $${p * p}$ en trop : il faut le retrancher, $${c} - ${p * p} = ${q}$.`],
+      ["CANO_SIGNE", -p, q, `Le signe dans la parenthèse est celui de $${b}x$ : $${dans}$.`],
+    ]) {
+      if (vues.has(`${x};${y}`)) continue;
+      vues.add(`${x};${y}`);
+      erreurs.push({ code, valeur: canonique(x, y), message });
+    }
+    return {
+      enonce: `Écris $${poly([1, b, c]).latex}$ sous la forme canonique $(x + p)^{2} + q$ (un nombre négatif se tape avec son moins).`,
+      figure: null,
+      attendu: resultat(canonique(p, q)),
+      erreurs,
+    };
+  },
+};
+
 // Les huit gabarits, dans l'ordre des niveaux de l'ancienne appli.
 export const GABARITS_LITTERAL_SECONDE = [LIT2_DOUBLE, LIT2_CARRE_PLUS, LIT2_CARRE_MOINS, LIT2_DIFFERENCE, LIT2_FACTEUR, LIT2_FACTEUR_GROUPE, LIT2_FACTORISER_IDENTITE, LIT2_PRODUIT_NUL];
-export const GABARIT_LITTERAL_SECONDE = Object.fromEntries(GABARITS_LITTERAL_SECONDE.map((g) => [g.id, g]));
+// Le gabarit de première (23/12/2026), à part : il n'est d'aucun chapitre de seconde, seulement de l'île.
+export const GABARITS_LITTERAL_PREMIERE = [LIT1_CANONIQUE];
+export const GABARIT_LITTERAL_SECONDE = Object.fromEntries([...GABARITS_LITTERAL_SECONDE, ...GABARITS_LITTERAL_PREMIERE].map((g) => [g.id, g]));

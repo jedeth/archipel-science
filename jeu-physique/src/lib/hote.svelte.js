@@ -20,6 +20,7 @@
 */
 import { adresseDeRetour } from "./retour.js";
 import { adresseDUneEtape, derniereLecture, interrogerLHote, surveillerLHote } from "./hote.js";
+import { demanderLesDevoirs, devoirsGardes } from "./devoirs.js";
 
 // Le carnet du navigateur. Y accéder peut déjà échouer (certains réglages l'interdisent) :
 // dans ce cas on rend null, et le jeu tourne sans mémoire.
@@ -39,6 +40,8 @@ const retour = adresseDeRetour(window.location.search);
 // La lecture montrée. Au démarrage : la dernière qu'on a gardée, pour que l'île ne
 // clignote pas en attendant le réseau. Sans hôte : aucune.
 let lecture = $state(retour === null ? null : derniereLecture(carnet()));
+// Les devoirs posés par le parent (23/12/2026, ./devoirs.js) : au démarrage, ceux qu'on a gardés.
+let devoirs = $state(retour === null ? [] : devoirsGardes(carnet()));
 
 // Le numéro de la dernière question posée à l'hôte. Si deux questions se croisent, seule
 // la réponse à la plus récente compte : une réponse plus ancienne, arrivée en retard, n'est
@@ -86,6 +89,12 @@ export const hote = {
     return lecture?.chapitresDuMoment ?? {};
   },
 
+  // Les devoirs posés par le parent (23 décembre 2026, les devoirs dans le jeu : ./devoirs.js), lus avec
+  // la lecture, gardés dans le carnet, valables sans réseau ; [] sans hôte.
+  get devoirs() {
+    return devoirs;
+  },
+
   // Demande à l'hôte où en est le joueur. Ne casse jamais : sans réseau, la lecture
   // gardée reste ; si personne n'est connecté, il n'y a plus de lecture.
   // À appeler chaque fois que la carte s'affiche, et quand le joueur revient sur la page.
@@ -98,6 +107,9 @@ export const hote = {
       () => rang === question,
     );
     if (resultat.etat !== "depassee") lecture = resultat.lecture;
+    // Les devoirs, dans la foulée (23/12/2026). Une réponse dépassée n'est pas montrée.
+    const lus = await demanderLesDevoirs(retour, carnet(), (adresse, options) => window.fetch(adresse, options));
+    if (rang === question) devoirs = lus.devoirs;
   },
 
   // Veille sur l'onglet tant que le jeu est ouvert : relit la note quand un autre onglet

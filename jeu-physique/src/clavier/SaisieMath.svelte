@@ -50,6 +50,10 @@
       avertissement un message à montrer juste sous les cases (« Une case est restée vide. »),
                    ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
                    pavé est souvent le bas de l'écran ;
+      rappel       le rappel d'une case vide (« Il reste une case vide… », rappelDeCaseVide), ou null.
+                   Il ne s'affiche pas dès la première case remplie (23/12/2026, réponse de claude.ai) :
+                   seulement quand l'élève quitte les cases en laissant l'une vide, ou touche Valider
+                   grisé. Passer d'une case à l'autre, ou toucher le pavé, ce n'est pas les quitter ;
       touches      le jeu de touches : PAVE_NOMBRES_EXACTS, ou PAVE_CHIFFRES pour le CE2 (touches.js) ;
       ecriture     « affine » pour montrer un couple « ☐ x + ☐ » ; rien sinon ;
       grandeur     pour un nombre : le nom de la grandeur, en LaTeX, écrit devant la case (« v »,
@@ -59,9 +63,26 @@
   */
   let {
     sorte, ecriture = null, grandeur = null, unite = null, x = $bindable(""), y = $bindable(""), n = $bindable(""),
-    lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null,
+    lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null, rappel = null,
     touches = PAVE_NOMBRES_EXACTS,
   } = $props();
+
+  // Le rappel a-t-il été demandé (l'élève a quitté les cases, ou touché Valider grisé) ? Il s'oublie dès
+  // qu'il n'y a plus rien à rappeler (les deux cases remplies, ou toutes deux vides : un autre exercice).
+  let rappelDemande = $state(false);
+  $effect(() => { if (rappel === null) rappelDemande = false; });
+  // Le focus quitte les cases pour autre chose qu'une autre case : c'est les quitter. Une case de
+  // MathLive ne dit pas toujours où va le focus (relatedTarget vide d'une case à l'autre) : on regarde,
+  // un instant après, si le focus est encore dans une case.
+  function quitterLesCases(evenement) {
+    const cases = evenement.currentTarget;
+    setTimeout(() => {
+      if (!cases.isConnected || cases.contains(document.activeElement)) return;
+      rappelDemande = true;
+    }, 60);
+  }
+  // Ce que montre la ligne sous les cases : l'avertissement de l'écran d'abord, sinon le rappel demandé.
+  let ligneSousLesCases = $derived(avertissement ?? (rappelDemande ? rappel : null));
 
   // Le chargement de MathLive : « charge » (en cours), « pret », ou « rate ».
   let etat = $state("charge");
@@ -134,7 +155,7 @@
     <button type="button" class="bouton-principal" onclick={charger}>Réessayer</button>
     <button type="button" class="bouton-secondaire" onclick={() => location.reload()}>Recharger la page</button>
   {:else}
-    <div class="cases">
+    <div class="cases" onfocusout={quitterLesCases}>
       {#if sorte === "couple" && ecriture === "affine"}
         <span class="case">
           {#if etat === "pret"}
@@ -158,6 +179,20 @@
         <span class="case exposant" data-case-exposant>
           {#if etat === "pret"}
             <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="L'exposant de 10" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+      {:else if sorte === "couple" && ecriture === "canonique"}
+        <!-- La forme canonique (23/12/2026, l'étape p11) : « (x + ☐)² + ☐ » ; un moins se tape dans la case. -->
+        <span class="signe">(x +</span>
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="Le nombre dans la parenthèse" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+        <span class="signe">)² +</span>
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="Le nombre seul" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
           {:else}<span class="attente"></span>{/if}
         </span>
       {:else if sorte === "couple" && ecriture === "solutions"}
@@ -218,13 +253,13 @@
       {/if}
     </div>
 
-    {#if avertissement}<p class="avertissement" role="alert">{avertissement}</p>{/if}
+    {#if ligneSousLesCases}<p class="avertissement" role="alert">{ligneSousLesCases}</p>{/if}
 
     {#if !lectureSeule}
       <!-- Seulement avec une souris : sur un téléphone, « ton clavier » ferait chercher celui du
            téléphone, qui reste fermé. Les touches suffisent. -->
       <p class="aide-souris">{touches === PAVE_NOMBRES_EXACTS ? "Les touches, ou ton clavier : / fait une fraction, sqrt une racine, ^ une puissance." : "Les touches, ou les chiffres de ton clavier."}</p>
-      <Pave {touches} {peutValider} {occupe} onaction={agir} />
+      <Pave {touches} {peutValider} {occupe} onaction={agir} onvaliderGrise={() => (rappelDemande = true)} />
     {/if}
   {/if}
 </div>
