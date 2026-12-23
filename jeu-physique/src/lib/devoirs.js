@@ -13,9 +13,12 @@
   l'appli que ses niveaux admettent), « avancement » (compté par l'hôte sur sa progression) et « luLe »
   (l'instant de ce compte).
 
-  HORS LIGNE : le devoir reçu à la dernière synchronisation reste ; le compte de l'hôte s'augmente des
-  réponses faites depuis « luLe », qui attendent dans le carnet de la séance (../seance/chez-l-hote.js) et
-  partiront au retour du réseau. À la lecture suivante, l'hôte les compte lui-même.
+  LE COMPTE DU JEU (23/12/2026, « un devoir fini le reste », PROCHAINE-TRANCHE.md § 1). Chaque réponse rangée
+  par la séance dans le périmètre d'un devoir augmente, tout de suite, son compte, gardé dans le carnet
+  (CLE_DES_COMPTES) : hors ligne, le devoir gardé avance aussitôt. Ce compte part avec la progression
+  (« comptesDesDevoirs », ../seance/chez-l-hote.js) ; le serveur garde le plus grand compte atteint. Ainsi
+  250 réponses faites hors ligne comptent toutes, alors que l'historique et la file d'attente de la séance
+  n'en gardent que 200. Le compte repart chaque fois du plus grand de lui-même et de celui de l'hôte.
 
   La note du carnet commence par « jeu-physique:hote: » : l'appli l'efface à chaque connexion et
   déconnexion (olympiade/client/js/note-du-jeu.js), comme la lecture de l'hôte. Les devoirs d'un enfant
@@ -28,6 +31,8 @@ import { reponseDuJeuDansLeDevoir, finEcheance } from "../../../commun/devoirs.j
 import { competencesDeLaReponse } from "../seance/seance.js";
 
 export const CLE_DES_DEVOIRS = "jeu-physique:hote:devoirs:v1";
+// Le compte du jeu, { id du devoir : nombre de réponses } (23/12/2026). Même préfixe : effacé à chaque connexion.
+export const CLE_DES_COMPTES = "jeu-physique:hote:devoirs-comptes:v1";
 
 const estUnObjet = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
 const estUnTexte = (v) => typeof v === "string" && v.length > 0 && v.length <= 300;
@@ -58,6 +63,8 @@ export function lireLesDevoirs(corps) {
     id: d.id, nombre: d.nombre, creeLe: d.creeLe, echeance: d.echeance, clos: d.clos === true, libelle: d.libelle,
     admises: [...d.admises], chapitres: Array.isArray(d.chapitres) ? d.chapitres.filter((c) => typeof c === "string") : [],
     avancement: { fait: d.avancement.fait, etat: String(d.avancement.etat ?? "en cours") }, luLe: d.luLe,
+    // La date de fin, gardée par le serveur (23/12/2026) : un devoir fini le reste.
+    faitLe: typeof d.faitLe === "string" ? d.faitLe : null,
   }));
 }
 
@@ -108,39 +115,84 @@ export async function demanderLesDevoirs(retour, stockage, chercher) {
   return { etat: "injoignable", devoirs: devoirsGardes(stockage) };
 }
 
+// Le compte du jeu gardé dans le carnet ({} s'il n'y en a pas, ou si la note est abîmée).
+export function comptesGardes(stockage) {
+  try {
+    const note = JSON.parse(stockage.getItem(CLE_DES_COMPTES));
+    if (!estUnObjet(note)) return {};
+    return Object.fromEntries(Object.entries(note).filter(([id, n]) => estUnTexte(id) && Number.isInteger(n) && n >= 0));
+  } catch {
+    return {};
+  }
+}
+
 /*
-  Une réponse de la séance, pas encore chez l'hôte, compte-t-elle pour ce devoir ?
-  Reçoit : le devoir, la réponse gardée ({ item, date }). Renvoie : un booléen. Elle compte si elle a été
-           faite après le compte de l'hôte (luLe : sinon, l'hôte l'a peut-être déjà comptée), depuis la
-           création du devoir (même en retard : il se fait encore), et dans son périmètre (commun/devoirs.js).
+  Une réponse du jeu est-elle dans le périmètre du devoir ?
+  Reçoit : le devoir, l'item répondu ({ gabarit, coefficients }), la date de la réponse.
+  Renvoie : un booléen : faite depuis la création du devoir (même en retard : il se fait encore), et dans
+            son périmètre (commun/devoirs.js). Un gabarit inconnu n'y est pas.
 */
-export function reponseEnAttenteDansLeDevoir(devoir, reponse) {
-  if (!estUnObjet(reponse) || !estUnObjet(reponse.item) || typeof reponse.item.gabarit !== "string") return false;
-  const quand = Date.parse(reponse.date);
-  if (!Number.isFinite(quand) || quand <= Date.parse(devoir.luLe) || quand < Date.parse(devoir.creeLe)) return false;
+export function reponseDansLeDevoir(devoir, item, date) {
+  if (!estUnObjet(item) || typeof item.gabarit !== "string") return false;
+  const quand = Date.parse(date);
+  if (!Number.isFinite(quand) || quand < Date.parse(devoir.creeLe)) return false;
   let competences;
-  try { competences = competencesDeLaReponse(reponse.item); } catch { return false; }
-  return reponseDuJeuDansLeDevoir(devoir, { gabarit: reponse.item.gabarit, competences }, devoir.admises);
+  try { competences = competencesDeLaReponse(item); } catch { return false; }
+  return reponseDuJeuDansLeDevoir(devoir, { gabarit: item.gabarit, competences }, devoir.admises);
+}
+
+/*
+  Compte une réponse de la séance pour les devoirs (23/12/2026) : chaque devoir ouvert dont elle est dans le
+  périmètre avance d'une réponse, à partir du plus grand de son compte gardé et du compte de l'hôte.
+  Reçoit : le carnet, les devoirs (gardés), l'item répondu, la date de la réponse.
+  Renvoie : le compte du jeu à jour ({ id: n }), gardé dans le carnet.
+*/
+export function compterUneReponse(stockage, devoirs, item, date) {
+  const comptes = comptesGardes(stockage);
+  let change = false;
+  for (const d of devoirs) {
+    if (d.clos || !reponseDansLeDevoir(d, item, date)) continue;
+    comptes[d.id] = Math.max(comptes[d.id] ?? 0, d.avancement.fait) + 1;
+    change = true;
+  }
+  if (change) {
+    try { stockage.setItem(CLE_DES_COMPTES, JSON.stringify(comptes)); } catch { /* pas de carnet : l'hôte comptera sur l'historique */ }
+  }
+  return comptes;
 }
 
 /*
   Le devoir que montre « Aujourd'hui ».
-  Reçoit : les devoirs (lus ou gardés), les réponses de la séance qui attendent dans le carnet, l'instant
-           présent (ms).
-  Renvoie : null s'il n'y a rien à faire (aucun devoir, tous clos ou faits) ; sinon, pour celui dont
-            l'échéance vient la première : { id, titre, fait, nombre, reste, echeance, enRetard }.
-            « enRetard » ne sert qu'à choisir une phrase sans reproche : un devoir en retard se fait encore.
+  Reçoit : les devoirs (lus ou gardés), le compte du jeu ({ id: n }), l'instant présent (ms).
+  Renvoie : null s'il n'y a rien à faire (aucun devoir, tous clos ou finis) ; sinon, pour celui dont
+            l'échéance vient la première : { id, titre, fait, nombre, reste, echeance, enRetard }. Le compte
+            montré est le plus grand de celui de l'hôte et de celui du jeu ; un devoir fini (faitLe, ou le
+            quota atteint) ne revient pas. « enRetard » ne sert qu'à choisir une phrase sans reproche : un
+            devoir en retard se fait encore.
 */
-export function devoirAMontrer(devoirs, enAttente, maintenant) {
+export function devoirAMontrer(devoirs, comptes, maintenant) {
   const aFaire = devoirs
-    .filter((d) => !d.clos)
+    .filter((d) => !d.clos && d.faitLe === null && d.avancement.etat !== "fait")
     .map((d) => {
-      const fait = d.avancement.fait + enAttente.filter((r) => reponseEnAttenteDansLeDevoir(d, r)).length;
+      const fait = Math.max(d.avancement.fait, comptes?.[d.id] ?? 0);
       return { id: d.id, titre: d.libelle, fait: Math.min(fait, d.nombre), nombre: d.nombre, reste: Math.max(0, d.nombre - fait), echeance: d.echeance, enRetard: maintenant > finEcheance(d) };
     })
     .filter((d) => d.reste > 0)
     .sort((a, b) => a.echeance.localeCompare(b.echeance));
   return aFaire[0] ?? null;
+}
+
+/*
+  Ajoute le compte du jeu à une progression qui part chez l'hôte (« comptesDesDevoirs ») : pour chaque devoir,
+  le plus grand de ce qu'elle porte déjà et du compte gardé. Reçoit : la progression (modifiée), le compte.
+*/
+export function ajouterLesComptes(progression, comptes) {
+  if (Object.keys(comptes).length === 0) return progression;
+  const deja = estUnObjet(progression.comptesDesDevoirs) ? progression.comptesDesDevoirs : {};
+  const fusion = { ...deja };
+  for (const [id, n] of Object.entries(comptes)) fusion[id] = Math.max(Number.isInteger(deja[id]) ? deja[id] : 0, n);
+  progression.comptesDesDevoirs = fusion;
+  return progression;
 }
 
 /*

@@ -603,6 +603,17 @@ async function donnerDevoir(evenement) {
   }
 }
 
+/*
+  L'état d'un devoir, en mots (23/12/2026, « un devoir fini le reste ») : un devoir fini dit sa date de fin,
+  sans autre mot (« fait le mardi 22 décembre »), qu'il ait été fini à temps ou après l'échéance.
+  Reçoit : son avancement (devoirs.js). Renvoie : du texte.
+*/
+function etatDuDevoir(a) {
+  if (a.etat !== 'fait' || !a.faitLe) return a.etat;
+  const date = new Date(a.faitLe).toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+  return `fait le ${date}`;
+}
+
 function rendreDevoirs() {
   const liste = $('liste-devoirs');
   liste.innerHTML = '';
@@ -615,7 +626,7 @@ function rendreDevoirs() {
     bloc.className = `devoir ${a.etat.replace(' ', '-')}`;
     const erreurs = Object.entries(a.erreurs).sort((x, y) => y[1] - x[1]).map(([e, n]) => `${LIBELLES_ERREURS[e] ?? echapperHtml(e)} × ${n}`).join(', ');
     bloc.innerHTML = `<h3>${libelleDevoir(d)}</h3>`
-      + `<p><strong>${a.fait} / ${d.nombre}</strong>, ${a.justes} juste${a.justes > 1 ? 's' : ''} · ${a.etat}</p>`
+      + `<p><strong>${a.fait} / ${d.nombre}</strong>, ${a.justes} juste${a.justes > 1 ? 's' : ''} · ${etatDuDevoir(a)}</p>`
       + (erreurs ? `<p class="erreurs">${erreurs}</p>` : '')
       + `<p class="actions-devoir">${d.clos ? '' : '<button type="button" data-action="clore">Clore</button> '}<button type="button" data-action="supprimer">Supprimer</button></p>`;
     bloc.querySelector('[data-action="clore"]')?.addEventListener('click', async () => {

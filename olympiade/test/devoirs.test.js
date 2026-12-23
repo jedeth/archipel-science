@@ -36,12 +36,13 @@ test('avancement : items du périmètre depuis la création, même après l’é
     t('N3_FACT_K', new Date(finEcheance(devoir) + 60000).toISOString()), // le lendemain : compté aussi depuis le 23/12/2026
   ];
   const enCours = avancement(devoir, p, Date.parse('2026-10-12T12:00:00'));
-  assert.deepEqual(enCours, { fait: 4, justes: 3, erreurs: { FACT_RESTE_FAUX: 1 }, etat: 'fait' });
+  // faitLe (23/12/2026) : la date de la réponse qui a atteint le quota (la troisième du périmètre).
+  assert.deepEqual(enCours, { fait: 4, justes: 3, erreurs: { FACT_RESTE_FAUX: 1 }, etat: 'fait', faitLe: new Date(finEcheance(devoir) - 60000).toISOString() });
   const pasFini = avancement({ ...devoir, nombre: 6 }, p, Date.parse('2026-10-12T12:00:00'));
   assert.equal(pasFini.etat, 'en cours');
   assert.equal(avancement({ ...devoir, nombre: 6 }, p, finEcheance(devoir) + 1).etat, 'en retard');
   assert.equal(avancement({ ...devoir, clos: true }, p, Date.parse('2026-10-12T12:00:00')).etat, 'clos');
-  assert.deepEqual(avancement(devoir, creerProgression(), 0), { fait: 0, justes: 0, erreurs: {}, etat: 'en cours' }, 'historique vide (Review Focus 4)');
+  assert.deepEqual(avancement(devoir, creerProgression(), 0), { fait: 0, justes: 0, erreurs: {}, etat: 'en cours', faitLe: null }, 'historique vide (Review Focus 4)');
 });
 
 test('libelleDevoir et libellePerimetre', () => {

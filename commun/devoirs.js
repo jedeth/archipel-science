@@ -13,6 +13,17 @@
 // compte désormais toutes les réponses faites depuis sa création ; il reste « en retard » tant que le
 // quota n'est pas atteint, puis il est « fait ».
 //
+// UN DEVOIR FINI LE RESTE (23/12/2026, PROCHAINE-TRANCHE.md § 1, défaut trouvé par claude.ai). L'historique
+// ne garde que les 200 dernières réponses : un devoir de 20, fini, puis 190 autres réponses, retombait à
+// « 10 sur 20, en retard », et revenait dans « Aujourd'hui ». Désormais l'avancement ne redescend jamais :
+//   · le serveur garde, dans le fichier des devoirs, le plus haut compte atteint (« meilleur ») et, au
+//     quota, la date de fin (« faitLe ») : olympiade/serveur.js, tenirLesDevoirs ;
+//   · le jeu tient aussi son compte à part, réponse par réponse (jeu-physique/src/lib/devoirs.js), et le
+//     dépose avec la progression (« comptesDesDevoirs ») : 250 réponses faites hors ligne, déposées d'un
+//     coup, comptent toutes, même si l'historique n'en garde que 200.
+// Le compte montré est le plus grand des trois : celui de l'historique, le meilleur gardé, celui du jeu.
+// L'historique ne grandit pas : cela n'aurait fait que repousser le défaut.
+//
 // LE PÉRIMÈTRE D'UN DEVOIR, en deux parties qui s'ajoutent :
 //   · des niveaux de l'appli (et, s'il le faut, quelques-unes de leurs compétences), comme avant ;
 //   · depuis le 23/12/2026, des CHAPITRES du jeu (« les puissances », « la physique » :
@@ -55,13 +66,18 @@ export function reponseDuJeuDansLeDevoir(devoir, ligne, admises) {
 /**
  * L'avancement d'un devoir : les réponses de son périmètre faites depuis sa création (même après
  * l'échéance : un devoir en retard se fait encore).
- * Reçoit : le devoir, l'historique de la progression, l'instant courant (ms), et la fonction qui dit si
- *          une ligne d'historique est dans le périmètre (celle de l'appli, qui connaît ses gabarits).
- * Renvoie : { fait, justes, erreurs (par code), etat }, où « etat » vaut 'clos' (le parent l'a clos),
- *          'fait' (le quota est atteint), 'en retard' (l'échéance est passée) ou 'en cours'. Rien n'est
- *          punitif : « en retard » n'enlève rien, c'est une information pour le parent.
+ * Reçoit : le devoir (avec, s'il les a, « meilleur » et « faitLe », gardés par le serveur), l'historique de
+ *          la progression, l'instant courant (ms), la fonction qui dit si une ligne d'historique est dans
+ *          le périmètre (celle de l'appli, qui connaît ses gabarits), et le compte tenu par le jeu (0 s'il
+ *          n'y en a pas).
+ * Renvoie : { fait, justes, erreurs (par code), etat, faitLe }. « fait » : le plus grand de l'historique,
+ *          du meilleur gardé et du compte du jeu (il ne redescend jamais) ; « justes » et « erreurs » :
+ *          ceux de l'historique ; « etat » : 'clos' (le parent l'a clos), 'fait' (le quota a été atteint),
+ *          'en retard' (l'échéance est passée) ou 'en cours'. Rien n'est punitif : « en retard » n'enlève
+ *          rien, c'est une information pour le parent. « faitLe » : la date de fin gardée ; sinon, quand
+ *          l'historique atteint le quota, la date de la réponse qui l'a atteint ; sinon null.
  */
-export function avancementDuDevoir(devoir, historique, maintenant, dansLePerimetre) {
+export function avancementDuDevoir(devoir, historique, maintenant, dansLePerimetre, compteDuJeu = 0) {
   const debut = Date.parse(devoir.creeLe);
   const fin = finEcheance(devoir);
   const lignes = (historique ?? []).filter((t) => {
@@ -74,11 +90,23 @@ export function avancementDuDevoir(devoir, historique, maintenant, dansLePerimet
     const code = t.code ?? 'CALCUL';
     erreurs[code] = (erreurs[code] ?? 0) + 1;
   }
+  const entier = (n) => (Number.isInteger(n) && n >= 0 ? n : 0);
+  const fait = Math.max(lignes.length, entier(devoir.meilleur), entier(compteDuJeu));
+  const faitLe = typeof devoir.faitLe === 'string' ? devoir.faitLe : lignes.length >= devoir.nombre ? lignes[devoir.nombre - 1].date : null;
   let etat = 'en cours';
   if (devoir.clos) etat = 'clos';
-  else if (lignes.length >= devoir.nombre) etat = 'fait';
+  else if (fait >= devoir.nombre || faitLe !== null) etat = 'fait';
   else if (maintenant > fin) etat = 'en retard';
-  return { fait: lignes.length, justes: lignes.filter((t) => t.juste).length, erreurs, etat };
+  return { fait, justes: lignes.filter((t) => t.juste).length, erreurs, etat, faitLe };
+}
+
+/*
+  Le compte qu'un jeu a tenu pour un devoir, lu dans la progression (« comptesDesDevoirs », { id: n }).
+  Reçoit : la progression, l'identifiant du devoir. Renvoie : un entier, 0 s'il n'y en a pas.
+*/
+export function compteDuJeuPour(progression, id) {
+  const n = progression?.comptesDesDevoirs?.[id];
+  return Number.isInteger(n) && n >= 0 ? n : 0;
 }
 
 /** Les noms des chapitres d'un devoir, en toutes lettres : « les puissances et la physique », ou ''. */

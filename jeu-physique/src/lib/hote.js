@@ -287,6 +287,54 @@ export function derniereLecture(stockage) {
   return { validees, comptes: Object.fromEntries(comptes), creature: lireLaCreature(note.creature), enTeteDesCartes: lireLEnTete(note.enTeteDesCartes), ...reglagesDuParent(note) };
 }
 
+/*
+  LES ÉTAPES DORÉES TOUT DE SUITE (23 décembre 2026, PROCHAINE-TRANCHE.md § 2). Quand une série de l'île fait
+  passer sa compétence au seuil, la séance la note dans « validees » (../seance/seance.js) ; mais la carte
+  lisait les étapes dorées chez l'hôte seulement, et, hors ligne, l'étape attendait le retour du réseau.
+  Les compétences validées par la séance sont donc gardées aussi dans le carnet (CLE_DES_VALIDEES_LOCALES),
+  et la lecture montrée les ajoute aux siennes : l'étape se dore aussitôt. Quand l'hôte les a à son tour, elles
+  sortent du carnet. Une étape dorée ne se dédore pas : on ne fait qu'ajouter.
+  Même préfixe que la lecture : l'appli efface la note à chaque connexion et déconnexion.
+*/
+export const CLE_DES_VALIDEES_LOCALES = "jeu-physique:hote:validees-locales:v1";
+
+// Les compétences validées par la séance, pas encore chez l'hôte ([] s'il n'y en a pas, ou si la note est abîmée).
+export function valideesLocales(stockage) {
+  try {
+    const note = JSON.parse(stockage.getItem(CLE_DES_VALIDEES_LOCALES));
+    return Array.isArray(note) ? note.filter((nom) => typeof nom === "string" && NOM_DE_COMPETENCE.test(nom)) : [];
+  } catch {
+    return [];
+  }
+}
+
+/*
+  Garde les compétences validées par la séance, moins celles que l'hôte a déjà.
+  Reçoit : le carnet, les compétences (« IR_CARRE_PLUS »…), et la lecture de l'hôte (ou null).
+  Renvoie : la liste gardée. Un carnet absent ou plein n'est pas une panne.
+*/
+export function garderDesValidees(stockage, noms, lecture) {
+  const chezLHote = new Set(lecture?.validees ?? []);
+  const liste = [...new Set([...valideesLocales(stockage), ...noms])].filter((nom) => typeof nom === "string" && NOM_DE_COMPETENCE.test(nom) && !chezLHote.has(nom));
+  try {
+    if (liste.length === 0) stockage.removeItem(CLE_DES_VALIDEES_LOCALES);
+    else stockage.setItem(CLE_DES_VALIDEES_LOCALES, JSON.stringify(liste));
+  } catch {
+    // Pas de carnet : l'étape se dorera au retour du réseau.
+  }
+  return liste;
+}
+
+/*
+  La lecture montrée : celle de l'hôte, ses étapes dorées augmentées de celles que la séance a validées.
+  Reçoit : la lecture (ou null), la liste locale. Renvoie : la lecture (la même si rien n'est à ajouter),
+           ou null sans lecture.
+*/
+export function avecLesValideesLocales(lecture, locales) {
+  if (lecture === null || locales.length === 0) return lecture;
+  return { ...lecture, validees: [...new Set([...lecture.validees, ...locales])] };
+}
+
 /**
   Oublie la lecture gardée. Reçoit : le carnet du navigateur (ou rien). Ne renvoie rien.
 */

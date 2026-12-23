@@ -50,8 +50,7 @@
   import Revision from "../revision/Revision.svelte";
   import BoutonLire from "../composants/BoutonLire.svelte";
   import { texteALire } from "../lib/voix.js";
-  import { devoirAMontrer } from "../lib/devoirs.js";
-  import { cleDesReponses } from "../seance/chez-l-hote.js";
+  import { devoirAMontrer, comptesGardes } from "../lib/devoirs.js";
 
   let {
     classe = null,          // la classe de l'enfant (« 2nde », « 4e »…), ou null
@@ -88,14 +87,12 @@
   const maintenant = new Date();
   const veille = lireLaVeille();
   // LE DEVOIR (23 décembre 2026, les devoirs dans le jeu : ../lib/devoirs.js) : celui qui reste à faire,
-  // parmi ceux que l'hôte a donnés (gardés hors ligne), compté avec les réponses de la séance qui
-  // attendent encore dans le carnet. Rien les jours sans devoir.
-  function reponsesEnAttente() {
-    const compte = depot.vue.compte;
-    if (compte === null || compte === undefined) return [];
-    try { const liste = JSON.parse(window.localStorage.getItem(cleDesReponses(compte)) ?? "[]"); return Array.isArray(liste) ? liste : []; } catch { return []; }
+  // parmi ceux que l'hôte a donnés (gardés hors ligne), avec le compte que le jeu tient réponse par réponse
+  // (même hors ligne). Rien les jours sans devoir, ni pour un devoir fini.
+  function compteDuJeu() {
+    try { return comptesGardes(window.localStorage); } catch { return {}; }
   }
-  const leDevoir = $derived(devoir !== undefined ? devoir : devoirAMontrer(hote.devoirs, reponsesEnAttente(), maintenant.getTime()));
+  const leDevoir = $derived(devoir !== undefined ? devoir : devoirAMontrer(hote.devoirs, compteDuJeu(), maintenant.getTime()));
   // La date de l'échéance, en toutes lettres : « vendredi 17 octobre » (midi : pas de décalage de fuseau).
   const dateDe = (jour) => new Date(`${jour}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   // chapitres : le chapitre du moment réglé par le parent (23/12/2026), lu chez l'hôte et gardé hors ligne.

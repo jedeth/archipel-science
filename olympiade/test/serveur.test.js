@@ -405,6 +405,56 @@ test('devoirs : des chapitres du jeu, à côté des niveaux ou à leur place ; l
   fs.rmSync(path.join(dossier, 'progression', 'eleve.json'), { force: true });
 });
 
+// ── 23/12/2026 : un devoir fini le reste (PROCHAINE-TRANCHE.md § 1) ───────────────────────────────
+test('un devoir fini le reste : 190, puis 200 autres réponses ne le font pas retomber ; 250 réponses déposées d’un coup comptent toutes', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const poster = async (corps) => (await fetch(`${base}/api/parent/devoirs/eleve`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) })).json();
+  const devoir = await poster({ niveaux: [4], nombre: 20, echeance: '2099-01-01' });
+  const debut = Date.parse(devoir.creeLe) + 1000;
+  // Une réponse du jeu : dans le périmètre (IR_CARRE_PLUS, niveau 4), ou dehors (les vecteurs).
+  const ligne = (i, dedans) => ({ gabarit: dedans ? 'lit2-carre-plus' : 'vec-somme', coefficients: {}, juste: true, code: null, temps: 1, date: new Date(debut + i * 1000).toISOString(), forme: 'nue', competences: dedans ? ['lit2-carre-plus', 'IR_CARRE_PLUS'] : ['vec-somme'] });
+  const historique = [];
+  const ecrire = (extra = {}) => fs.writeFileSync(path.join(dossier, 'progression', 'eleve.json'), JSON.stringify({ version: 2, competences: {}, historique: historique.slice(-200), ...extra }));
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  const lire = async () => (await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve } })).json()).find((d) => d.id === devoir.id);
+  for (let i = 0; i < 20; i++) historique.push(ligne(i, true));
+  ecrire();
+  let vu = await lire();
+  assert.deepEqual([vu.avancement.fait, vu.avancement.etat], [20, 'fait']);
+  const faitLe = vu.faitLe;
+  assert.equal(faitLe, historique[19].date, 'la date de la vingtième réponse');
+  // 190 autres réponses : l'historique (200) n'en garde plus que 10 du devoir.
+  for (let i = 20; i < 210; i++) historique.push(ligne(i, false));
+  ecrire();
+  vu = await lire();
+  assert.deepEqual([vu.avancement.fait, vu.avancement.etat, vu.faitLe], [20, 'fait', faitLe], 'pas 10 sur 20, en retard');
+  // 200 autres encore : plus aucune réponse du devoir dans l'historique.
+  for (let i = 210; i < 410; i++) historique.push(ligne(i, false));
+  ecrire();
+  vu = await lire();
+  assert.deepEqual([vu.avancement.fait, vu.avancement.etat, vu.faitLe], [20, 'fait', faitLe], 'pas 0 sur 20');
+  // La page du parent voit le meilleur compte et la date de fin.
+  const pourLeParent = (await (await fetch(`${base}/api/parent/devoirs/eleve`, { headers: { cookie: parent } })).json()).find((d) => d.id === devoir.id);
+  assert.deepEqual([pourLeParent.meilleur, pourLeParent.faitLe], [20, faitLe]);
+
+  // 250 réponses faites hors ligne, déposées d'un coup par le jeu : 60 dans le périmètre d'un devoir de 100,
+  // puis 190 dehors. L'historique (200) n'en garde que 10 du devoir ; le compte du jeu (« comptesDesDevoirs »)
+  // les a toutes.
+  const grand = await poster({ niveaux: [4], nombre: 100, echeance: '2099-01-01' });
+  const debut2 = Date.parse(grand.creeLe) + 1000;
+  const lot = Array.from({ length: 250 }, (_, i) => ({ ...ligne(0, i < 60), date: new Date(debut2 + i * 1000).toISOString() }));
+  const actuelle = JSON.parse(fs.readFileSync(path.join(dossier, 'progression', 'eleve.json'), 'utf8'));
+  const entetes = { cookie: eleve, 'Content-Type': 'application/json', 'X-Progression-Compte': 'eleve', 'X-Progression-Base': actuelle.modifieLe ?? '' };
+  const r = await fetch(`${base}/api/progression`, { method: 'PUT', headers: entetes, body: JSON.stringify({ version: 2, modifieLe: 'T-lot', competences: {}, historique: lot.slice(-200), comptesDesDevoirs: { [grand.id]: 60 } }) });
+  assert.equal(r.status, 200);
+  const garde = JSON.parse(fs.readFileSync(path.join(dossier, 'devoirs', 'eleve.json'), 'utf8')).find((d) => d.id === grand.id);
+  assert.equal(garde.meilleur, 60, 'compté au dépôt, avant toute lecture (l’historique n’en montre que 10)');
+  vu = (await (await fetch(`${base}/api/devoirs`, { headers: { cookie: eleve } })).json()).find((d) => d.id === grand.id);
+  assert.deepEqual([vu.avancement.fait, vu.avancement.etat], [60, 'en cours']);
+  fs.rmSync(path.join(dossier, 'devoirs', 'eleve.json'), { force: true });
+  fs.rmSync(path.join(dossier, 'progression', 'eleve.json'), { force: true });
+});
+
 test('devoirs : créer avec validation, lister, modifier, clore, supprimer ; l’élève ne voit que les siens', async () => {
   const parent = (await connexion('parent', 'papa1234')).cookies;
   const poster = (corps) => fetch(`${base}/api/parent/devoirs/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });

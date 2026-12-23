@@ -13,7 +13,7 @@
 // aussi ; les réponses faites dans le jeu comptent, et un devoir peut porter sur des chapitres du jeu.
 
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
-import { finEcheance as finDuJour, avancementDuDevoir, reponseDuJeuDansLeDevoir, nomsDesChapitres, chapitresDuDevoir } from '../../../commun/devoirs.js';
+import { finEcheance as finDuJour, avancementDuDevoir, reponseDuJeuDansLeDevoir, nomsDesChapitres, chapitresDuDevoir, compteDuJeuPour } from '../../../commun/devoirs.js';
 
 /**
  * Les compétences de l'appli qu'un devoir admet : celles que le parent a cochées, sinon toutes celles de
@@ -60,7 +60,9 @@ export function finEcheance(devoir) {
  * n'enlève rien, c'est une information pour le parent.
  */
 export function avancement(devoir, progression, maintenant = Date.now()) {
-  return avancementDuDevoir(devoir, progression.historique, maintenant, (t) => dansPerimetre(devoir, t));
+  // Depuis le 23/12/2026, il ne redescend jamais : le meilleur gardé par le serveur et le compte tenu par
+  // le jeu comptent aussi (commun/devoirs.js).
+  return avancementDuDevoir(devoir, progression.historique, maintenant, (t) => dansPerimetre(devoir, t), compteDuJeuPour(progression, devoir.id));
 }
 
 /** « a », « a et b », « a, b et c ». */
