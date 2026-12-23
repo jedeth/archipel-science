@@ -3,7 +3,15 @@
 // Rôle : un trou, c'est un bouton de signe (+ ou −) et un champ numérique.
 // Pourquoi un bouton de signe ? Parce que le clavier numérique des téléphones
 // n'a pas toujours de touche moins. Sur ordinateur, taper « - » dans le champ
-// bascule aussi le signe. Un trou vide vaut zéro.
+// bascule aussi le signe.
+//
+// UNE CASE VIDE N'EST JAMAIS UNE FAUTE (23/12/2026, PROCHAINE-TRANCHE.md partie D). Avant, un trou vide
+// valait zéro : pour z = ½·g·t², l'élève qui laissait vide la case devant g (il n'y a rien à y mettre)
+// était compté faux, la case attendant 1. Désormais, une réponse où il reste une case vide n'est pas
+// jugée : lire() rend caseVide(…), l'écran dit « Il reste une case vide… » (saisie.js) et met le curseur
+// dans la première case vide. On ne remplace jamais une case vide par 1 : dans un développement, elle
+// pourrait aussi vouloir dire 0. Toutes les cases vides : lire() rend null, comme avant (le rappel de
+// la nature : « Choisis la forme… »).
 //
 // Six rendus : le développement (la structure est imposée, on remplit les
 // coefficients), la factorisation (on choisit d'abord la forme parmi celles
@@ -35,6 +43,28 @@ export function interpreterSaisie(texteBrut) {
   return { chiffres, basculer };
 }
 
+/*
+  Une réponse où il reste une case vide (23/12/2026) : elle n'est pas jugée.
+  Reçoit : la fonction qui met le curseur dans la première case vide (ou rien, pour les essais).
+  Renvoie : { caseVide: true, focus }.
+*/
+export const caseVide = (focus = null) => ({ caseVide: true, focus });
+/** Vrai pour une réponse rendue par caseVide(…). */
+export const estUneCaseVide = (reponse) => Boolean(reponse && reponse.caseVide === true);
+
+/*
+  Lit les cases d'une réponse (23/12/2026).
+  Reçoit : les cases, [{ nom, valeur }] (valeur null pour une case vide).
+  Renvoie : null si toutes sont vides ; { caseVide: true, rang } (le rang de la première vide) si
+            certaines seulement le sont ; sinon { nom: valeur }.
+*/
+export function reponseDesTrous(cases) {
+  if (cases.every((c) => c.valeur === null)) return null;
+  const rang = cases.findIndex((c) => c.valeur === null);
+  if (rang >= 0) return { caseVide: true, rang };
+  return Object.fromEntries(cases.map((c) => [c.nom, c.valeur]));
+}
+
 /** La valeur d'un trou : null s'il est vide, sinon l'entier signé. */
 export function valeurDuTrou(signe, chiffres, sansSigne = false) {
   if (sansSigne) signe = '+'; // un trou sans bouton de signe : un « − » tapé ne compte pas
@@ -50,13 +80,15 @@ export function valeurDuTrou(signe, chiffres, sansSigne = false) {
  * Reçoit : les deux valeurs lues (entier ou null). Renvoie : { solutions } ou null.
  */
 export function solutionsDepuis(s1, s2) {
-  if (s1 === null || s2 === null) return null;
+  if (s1 === null && s2 === null) return null;
+  if (s1 === null || s2 === null) return caseVide();   // une seule remplie : pas jugée (23/12/2026)
   return { solutions: [s1, s2] };
 }
 
 /**
- * La forme canonique : p est obligatoire, q vide vaut 0 ((x + 3)² tout court).
- * Reçoit : les deux valeurs lues. Renvoie : { p, q } ou null.
+ * La forme canonique : p et q sont tous deux à remplir (depuis le 23/12/2026, q vide ne vaut plus 0 :
+ * « S'il n'y a pas de terme, écris 0 »). Reçoit : les deux valeurs lues.
+ * Renvoie : { p, q } ; null si les deux sont vides ; caseVide() si une seule l'est.
  */
 /**
  * Une isolation : la forme est obligatoire ; des trous, s'il y en a, au moins
@@ -71,6 +103,7 @@ export function solutionsDepuis(s1, s2) {
 export function isolationDepuis(forme, coefficients, texteValeur, avecCalcul) {
   if (!forme) return null;
   if (coefficients === null) return null;
+  if (estUneCaseVide(coefficients)) return coefficients;   // une case vide : pas jugée (23/12/2026)
   const reponse = { forme, coefficients: coefficients ?? {} };
   if (avecCalcul) {
     const valeur = lireNombre(texteValeur ?? '');
@@ -86,6 +119,8 @@ export function isolationDepuis(forme, coefficients, texteValeur, avecCalcul) {
  * Reçoit : la pente lue et l'ordonnée lue. Renvoie : { a, b } ou null.
  */
 export function affineDepuis(a, b) {
+  if (a === null && b === null) return null;
+  if (a === null || b === null) return caseVide();   // une seule remplie : pas jugée (23/12/2026)
   return typeof a === 'number' && typeof b === 'number' ? { a, b } : null;
 }
 
@@ -99,13 +134,16 @@ export function calculDepuis(texte) {
 }
 
 export function canoniqueDepuis(p, q) {
-  if (p === null) return null;
-  return { p, q: q ?? 0 };
+  if (p === null && q === null) return null;
+  if (p === null || q === null) return caseVide();
+  return { p, q };
 }
 
 // ── Un trou ──────────────────────────────────────────────────────────────────
 
-function creerTrou(nom, { sansSigne = false } = {}) {
+// lettre : la lettre écrite juste après la case (« x », « g »), ou null : sert à la remarque « 1 × g
+// s'écrit simplement g » après une réponse juste (23/12/2026).
+function creerTrou(nom, { sansSigne = false, lettre = null } = {}) {
   const element = document.createElement('span');
   element.className = `trou${sansSigne ? ' sans-signe' : ''}`;
 
@@ -139,8 +177,19 @@ function creerTrou(nom, { sansSigne = false } = {}) {
     champ,
     lire: () => valeurDuTrou(signe.textContent, champ.value, sansSigne),
     focus: () => champ.focus(),
+    lettre,
   };
 }
+
+/*
+  Les cases remplies d'un 1 ou d'un −1 devant une lettre (23/12/2026) : pour la remarque « 1 × g
+  s'écrit simplement g ». Reçoit : les trous. Renvoie : [{ lettre, valeur }].
+*/
+function unsDevantUneLettre(trous) {
+  return trous.filter((t) => t.lettre && (t.lire() === 1 || t.lire() === -1)).map((t) => ({ lettre: t.lettre, valeur: t.lire() }));
+}
+// La lettre d'un monôme du développement (« x2 » → « x² »), ou null pour la constante.
+const lettreDuMonome = (monome) => (monome === '1' ? null : monome.replace('2', '²'));
 
 /**
  * Un champ pour un nombre calculé : décimal (virgule ou point, clavier
@@ -179,12 +228,14 @@ function brancherEntree(trous, surValider) {
   });
 }
 
-/** Lit tous les trous ; null si aucun n'est rempli, sinon { nom: valeur } avec 0 pour les vides. */
+/*
+  Lit tous les trous. Renvoie : null si aucun n'est rempli ; caseVide(…) s'il en reste un vide (le
+  curseur ira dans le premier vide) ; sinon { nom: valeur }. Avant le 23/12/2026, un trou vide valait 0.
+*/
 function lireTous(trous) {
-  if (trous.every((t) => t.lire() === null)) return null;
-  const valeurs = {};
-  for (const t of trous) valeurs[t.nom] = t.lire() ?? 0;
-  return valeurs;
+  const lu = reponseDesTrous(trous.map((t) => ({ nom: t.nom, valeur: t.lire() })));
+  if (estUneCaseVide(lu)) return caseVide(() => trous[lu.rang].focus());
+  return lu;
 }
 
 // ── Développement ────────────────────────────────────────────────────────────
@@ -201,7 +252,7 @@ export function rendreDeveloppement(conteneur, structure, surValider) {
   const trous = [];
   structure.forEach((monome, i) => {
     if (i > 0) zone.append(operateur('+'));
-    const trou = creerTrou(monome);
+    const trou = creerTrou(monome, { lettre: lettreDuMonome(monome) });
     trous.push(trou);
     zone.append(trou.element);
     const m = document.createElement('span');
@@ -213,9 +264,11 @@ export function rendreDeveloppement(conteneur, structure, surValider) {
   return {
     lire() {
       const valeurs = lireTous(trous);
-      return valeurs === null ? null : polynome(valeurs);
+      if (valeurs === null || estUneCaseVide(valeurs)) return valeurs;
+      return polynome(valeurs);
     },
     focus: () => trous[0].focus(),
+    uns: () => unsDevantUneLettre(trous),
   };
 }
 
@@ -252,7 +305,15 @@ function rendreJetons(zone, jetons, second, trous, sansSigne) {
   // Ce qui est entre parenthèses va dans un groupe insécable : sur un
   // téléphone, une parenthèse coupée en deux lignes ne se lit plus.
   let cible = zone;
-  for (const jeton of jetons) {
+  // La lettre écrite juste après une case (« $a », « · », « z » → « z » ; « $a », « S » → le second
+  // monôme) : pour la remarque « 1 × z s'écrit simplement z » (23/12/2026).
+  const lettreApres = (i) => {
+    let suivant = jetons[i + 1];
+    if (suivant === '·') suivant = jetons[i + 2];
+    if (suivant === 'S') return lettreDuMonome(second ?? '1');
+    return typeof suivant === 'string' && /^\p{L}/u.test(suivant) ? suivant : null;
+  };
+  for (const [i, jeton] of jetons.entries()) {
     if (typeof jeton !== 'string') {
       rendreJeton(cible, jeton, (element, interieur) => rendreJetons(element, interieur, second, trous, sansSigne));
     } else if (jeton === '(') {
@@ -264,7 +325,7 @@ function rendreJetons(zone, jetons, second, trous, sansSigne) {
       cible.append(')');
       cible = zone;
     } else if (jeton.startsWith('$')) {
-      const trou = creerTrou(jeton.slice(1), { sansSigne });
+      const trou = creerTrou(jeton.slice(1), { sansSigne, lettre: lettreApres(i) });
       trous.push(trou);
       cible.append(trou.element);
     } else if (jeton === 'S') {
@@ -309,9 +370,11 @@ export function rendreFactorisation(conteneur, item, surValider) {
       if (!forme) return null;
       if (forme === 'aucune') return { forme: 'aucune', coefficients: {} };
       const coefficients = lireTous(trous);
-      return coefficients === null ? null : { forme, coefficients };
+      if (coefficients === null || estUneCaseVide(coefficients)) return coefficients;
+      return { forme, coefficients };
     },
     focus: choix.focus,
+    uns: () => unsDevantUneLettre(choix.etat().trous ?? []),
   };
 }
 
@@ -410,6 +473,7 @@ export function rendreIsolation(conteneur, item, hasard, surValider) {
       return isolationDepuis(forme, coefficients, champValeur?.champ.value ?? null, Boolean(item.valeurs));
     },
     focus: choix.focus,
+    uns: () => unsDevantUneLettre(choix.etat().trous ?? []),
   };
 }
 
@@ -472,7 +536,10 @@ export function rendreAffine(conteneur, item, surValider) {
   }
   brancherEntree([a, b], surValider);
   return {
-    lire: () => affineDepuis(a.lire(), b.lire()),
+    lire() {
+      const r = affineDepuis(a.lire(), b.lire());
+      return estUneCaseVide(r) ? caseVide(() => (a.lire() === null ? a : b).focus()) : r;
+    },
     focus: () => a.focus(),
   };
 }
@@ -535,7 +602,10 @@ export function rendreSolutions(conteneur, surValider) {
   conteneur.append(zone);
   brancherEntree([s1, s2], surValider);
   return {
-    lire: () => solutionsDepuis(s1.lire(), s2.lire()),
+    lire() {
+      const r = solutionsDepuis(s1.lire(), s2.lire());
+      return estUneCaseVide(r) ? caseVide(() => (s1.lire() === null ? s1 : s2).focus()) : r;
+    },
     focus: () => s1.focus(),
   };
 }
@@ -564,7 +634,10 @@ export function rendreCanonique(conteneur, surValider) {
   conteneur.append(zone);
   brancherEntree([p, q], surValider);
   return {
-    lire: () => canoniqueDepuis(p.lire(), q.lire()),
+    lire() {
+      const r = canoniqueDepuis(p.lire(), q.lire());
+      return estUneCaseVide(r) ? caseVide(() => (p.lire() === null ? p : q).focus()) : r;
+    },
     focus: () => p.focus(),
   };
 }

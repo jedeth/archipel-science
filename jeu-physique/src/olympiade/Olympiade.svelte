@@ -40,7 +40,7 @@
   import Formule from "../composants/Formule.svelte";
   import MiniRepere from "./MiniRepere.svelte";
   import SaisieMath from "../clavier/SaisieMath.svelte";
-  import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, jugerDesChamps, messageAReprendre, messageDe, latexDe } from "./gabarits.js";
+  import { fabriquerUneSerie, bilanDUneSerie, jugerLeChoix, jugerOuiNon, jugerDesChamps, messageAReprendre, messageDe, latexDe, rappelDeCaseVide } from "./gabarits.js";
   import { GABARITS_VECTEURS } from "./vecteurs.js";
   import { GABARITS_FONCTIONS } from "./fonctions.js";
 
@@ -230,7 +230,7 @@
                  Valider. {#key item} : un exercice neuf a des cases neuves. -->
             {#key item}
               <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
-                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} avertissement={avertissement ?? (verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null)} />
             {/key}
           {/if}
 

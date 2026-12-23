@@ -13,7 +13,8 @@
 // « Choisir un autre problème » pour revenir à l'accueil.
 
 import { CONFIG } from './adaptatif.js';
-import { consignePour, messageVidePour, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
+import { consignePour, messageVidePour, rendreSaisie, rendreRetour, figerSaisie, retourCaseVide } from './saisie.js';
+import { estUneCaseVide } from './trous.js';
 import { tirerExercice, jugerEtape, creerDeroule, avancer, ordreSession, enregistrerExercice, bilanPhysique, marquerFicheVue, inscrireDetour, inscrireResultatDetour, exerciceParId, LISTE_MODELES } from './physique.js';
 import { demarrerRoutage, reprendreExercice } from './routage.js';
 import { ficheHtml, idAncre } from './fiche.js';
@@ -259,6 +260,11 @@ export function preparerPhysique(options) {
     const reponse = etat.saisie.lire();
     if (reponse === null) {
       rendreRetour(blocRetour(), { juste: false, message: messageVidePour(etape.item) });
+      return;
+    }
+    // Une case vide (23/12/2026) : pas jugée, l'étape attend.
+    if (estUneCaseVide(reponse)) {
+      rendreRetour(blocRetour(), retourCaseVide(reponse));
       return;
     }
     const temps = Date.now() - etat.debut;

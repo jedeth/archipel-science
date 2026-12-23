@@ -59,7 +59,7 @@
   import Tuiles from "./Tuiles.svelte";
   import Chasse from "./Chasse.svelte";
   import { jugerTuiles, jugerChasse } from "./modes.js";
-  import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
+  import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe, rappelDeCaseVide } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
   import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes, seanceDuChapitre } from "./programmes.js";
@@ -236,7 +236,7 @@
     const juste = jugement.verdict === "juste";
     // Le message : celui que la correction donne (dans la chasse : la recopie, ou le message de chasse
     // de l'erreur choisie, « Ce calcul fait… », tranche E4), sinon celui de l'erreur (« Tu as calculé… »).
-    verdict = { juste, erreur: jugement.erreur, message: jugement.message ?? (jugement.erreur ? messageDe(item, jugement.erreur) : null) };
+    verdict = { juste, erreur: jugement.erreur, message: jugement.message ?? (jugement.erreur ? messageDe(item, jugement.erreur) : null), remarque: jugement.remarque ?? null };
     verdictLe = performance.now();
     resultats = [...resultats, { gabarit: item.gabarit, nom: item.nom, juste, erreur: jugement.erreur }];
     // L'envoi part sans qu'on l'attende : l'élève passe à la suite, l'état dira s'il a échoué. La réponse
@@ -344,7 +344,7 @@
               <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
               <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} grandeur={item.attendu.grandeur ?? null} unite={item.attendu.unite ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
                 touches={item.attendu.sorte === "expression" ? PAVE_EXPRESSIONS : programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
-                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} avertissement={avertissement ?? (verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null)} />
             {/if}
           {/key}
 
@@ -352,6 +352,8 @@
             <div class="verdict" class:bon={verdict.juste} class:mauvais={!verdict.juste}>
               {#if verdict.juste}
                 <p class="titre">Juste.</p>
+                <!-- Un 1 écrit devant x (23/12/2026) : « 1 × x s'écrit simplement x. » -->
+                {#if verdict.remarque}<p class="pourquoi" data-remarque>{verdict.remarque}</p>{/if}
               {:else}
                 <p class="titre">Non. La réponse : <Formule latex={latexDe(item.attendu)} /></p>
                 <!-- Le message dessine ses formules comme l'énoncé (« $P = m \times g$ ») : jusqu'au 22/12/2026,

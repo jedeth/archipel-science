@@ -462,6 +462,45 @@ export const MESSAGES_ILLISIBLE = Object.freeze({
   illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
 });
 
+/*
+  UNE CASE VIDE N'EST JAMAIS UNE FAUTE (23 décembre 2026, PROCHAINE-TRANCHE.md partie D). Dans le jeu,
+  « Valider » reste grisé tant qu'une case est vide : aucune réponse n'est jugée avec une case vide. Mais
+  rien ne disait pourquoi. Quand une case est remplie et l'autre vide, la séance montre ce message sous
+  les cases, le même que dans l'ancienne appli ; il ne dit pas quelle case attend 1.
+*/
+export const MESSAGE_CASE_VIDE = "Il reste une case vide. Devant une lettre seule, écris 1. S'il n'y a pas de terme, écris 0.";
+
+/*
+  Faut-il le dire ? Reçoit : la sorte de la réponse, et le LaTeX des deux cases (x et y).
+  Renvoie : MESSAGE_CASE_VIDE pour un couple dont UNE case seulement est remplie ; null sinon (rien de
+            rempli : rien à dire encore ; tout rempli : on peut valider).
+*/
+export function rappelDeCaseVide(sorte, x, y) {
+  if (sorte !== "couple") return null;
+  const vide = (v) => String(v ?? "").trim() === "";
+  return vide(x) !== vide(y) ? MESSAGE_CASE_VIDE : null;
+}
+
+/*
+  La remarque après une réponse JUSTE qui écrit un 1 devant x (23/12/2026) : « 1 × x s'écrit simplement
+  x. » Une expression « 1x² + 6x » (accepté : c'est égal, et écrit développé), ou la case « devant x »
+  d'une écriture « ☐ x + ☐ » remplie de 1.
+  Reçoit : l'item, et ce que l'élève a tapé, traduit pour Giac ({ x, y } ou { n }). Renvoie : la phrase, ou null.
+*/
+export function remarqueDesUns(item, ecritures) {
+  const phrase = (v) => (v < 0 ? "−1 × x s'écrit simplement −x." : "1 × x s'écrit simplement x.");
+  if (item.attendu.sorte === "expression") {
+    // Un « 1 » seul juste avant « *x » : au début, ou après +, −, × ou une parenthèse (pas « 21*x », ni « 0.1*x »).
+    const m = String(ecritures.n ?? "").match(/(^|[+\-*(])1\*x/);
+    return m ? phrase(m[1] === "-" ? -1 : 1) : null;
+  }
+  if (item.attendu.sorte === "couple" && item.attendu.ecriture === "affine") {
+    const a = String(ecritures.x ?? "").replace(/[()\s]/g, "");
+    if (a === "1" || a === "-1") return phrase(a === "-1" ? -1 : 1);
+  }
+  return null;
+}
+
 // Une valeur approchée (tranche E2 ter, 11 décembre 2026) : la réponse n'est pas illisible, mais
 // elle ne se compte pas non plus ; l'élève la réécrit en valeur exacte.
 export const MESSAGE_APPROCHEE = "C'est une valeur approchée. Écris la valeur exacte, avec une fraction ou une racine.";
@@ -546,12 +585,19 @@ export async function jugerUneExpression(item, ecriture, interroger) {
   }
 }
 
+// Une réponse juste qui écrit un 1 devant x reçoit sa remarque (remarqueDesUns, 23/12/2026).
+function avecLaRemarque(jugement, item, ecritures) {
+  if (jugement.verdict !== "juste") return jugement;
+  const remarque = remarqueDesUns(item, ecritures);
+  return remarque ? { ...jugement, remarque } : jugement;
+}
+
 export async function jugerDesChamps(item, champs, interroger) {
   // Une expression (23/12/2026) : une case, où la lettre x est permise.
   if (item.attendu.sorte === "expression") {
     const t = latexVersGiac(champs.n, { lettres: ["x"] });
     if ("manque" in t) return { verdict: "illisible", erreur: null, raison: t.manque === "lettre" ? "lettre-x" : t.manque };
-    return jugerUneExpression(item, t.ecriture, interroger);
+    return avecLaRemarque(await jugerUneExpression(item, t.ecriture, interroger), item, { n: t.ecriture });
   }
   // Les cases de la réponse, dans l'ordre : deux pour un couple, une pour un nombre.
   const cles = item.attendu.sorte === "couple" ? ["x", "y"] : ["n"];
@@ -563,7 +609,7 @@ export async function jugerDesChamps(item, champs, interroger) {
   }
   // Toutes les cases sont traduites : la correction d'E2, inchangée.
   const saisie = Object.fromEntries(cles.map((cle, rang) => [cle, traductions[rang].ecriture]));
-  const jugement = await jugerUneSaisie(item, saisie, interroger);
+  const jugement = avecLaRemarque(await jugerUneSaisie(item, saisie, interroger), item, saisie);
   // Une écriture traduite que Giac ne sait pas calculer (une division par zéro) : illisible aussi.
   // (Un calcul tapé à la place d'un résultat garde sa raison, « calcul ».)
   if (jugement.verdict === "illisible") return { ...jugement, raison: jugement.raison ?? "illisible" };

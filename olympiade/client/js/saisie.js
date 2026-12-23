@@ -39,15 +39,53 @@ const CONSIGNES = {
     isoler: 'Isoler : laquelle est juste ?',
   },
 };
+/*
+  UNE CASE VIDE N'EST JAMAIS UNE FAUTE (23/12/2026, PROCHAINE-TRANCHE.md partie D) : quand il reste une
+  case vide (trous.js, caseVide), la réponse n'est pas jugée, et ce message s'affiche sous les cases. Le
+  même partout ; il ne dit pas quelle case attend 1 (ce serait donner la réponse).
+*/
+export const MESSAGE_CASE_VIDE = "Il reste une case vide. Devant une lettre seule, écris 1. S'il n'y a pas de terme, écris 0.";
+
+/*
+  Le retour d'une réponse où il reste une case vide : pas un verdict (rien n'est compté, rien n'est
+  rangé), un rappel ; le curseur va dans la première case vide.
+  Reçoit : la réponse lue (caseVide(…)). Renvoie : { aCompleter: true, juste: false, message }.
+*/
+export function retourCaseVide(reponse) {
+  reponse.focus?.();
+  return { aCompleter: true, juste: false, message: MESSAGE_CASE_VIDE };
+}
+
+/*
+  La remarque après une réponse JUSTE qui contient un 1 (ou un −1) devant une lettre (23/12/2026) :
+  « 1 × g s'écrit simplement g. » Reçoit : la saisie (son uns(), s'il en a), le diagnostic.
+  Renvoie : le diagnostic, la remarque ajoutée à celle qu'il avait peut-être.
+*/
+export function avecRemarqueDesUns(diagnostic, saisie) {
+  if (!diagnostic.juste) return diagnostic;
+  const vus = new Set();
+  const phrases = [];
+  for (const { lettre, valeur } of saisie?.uns?.() ?? []) {
+    const cle = `${valeur}${lettre}`;
+    if (vus.has(cle)) continue;
+    vus.add(cle);
+    phrases.push(valeur === 1 ? `1 × ${lettre} s’écrit simplement ${lettre}.` : `−1 × ${lettre} s’écrit simplement −${lettre}.`);
+  }
+  if (phrases.length === 0) return diagnostic;
+  return { ...diagnostic, remarque: [diagnostic.remarque, ...phrases].filter(Boolean).join(' ') };
+}
+
 /** Le rappel quand on valide sans rien avoir saisi, par mode puis par nature. */
+// Depuis le 23/12/2026, toutes les cases se remplissent (une case vide n'est plus lue comme 0) : les
+// messages ne disent plus « au moins un trou » et rappellent le 1 et le 0.
 const MESSAGES_VIDE = {
   trous: {
-    developper: 'Remplis au moins un trou.',
-    factoriser: 'Choisis la forme et remplis au moins un trou.',
+    developper: 'Remplis les trous. Devant une lettre seule, écris 1. S’il n’y a pas de terme, écris 0.',
+    factoriser: 'Choisis la forme et remplis ses trous. Devant une lettre seule, écris 1.',
     reconnaitre: 'Choisis une forme et remplis-la, ou choisis « aucune ».',
     resoudre: 'Remplis les deux solutions.',
-    canonique: 'Remplis au moins le premier trou.',
-    isoler: 'Choisis la forme et remplis ses trous.',
+    canonique: 'Remplis les deux trous. S’il n’y a pas de terme, écris 0.',
+    isoler: 'Choisis la forme et remplis ses trous. Devant une lettre seule, écris 1.',
     isoler_calcul: 'Choisis la forme, remplis ses trous et écris la valeur calculée.',
     calculer: 'Écris la valeur.',
     affine: 'Remplis la pente et l’ordonnée à l’origine (0 se tape).',
@@ -110,7 +148,8 @@ export function rendreSaisie(conteneur, item, hasard, surValider) {
  */
 export function rendreRetour({ retour, message, correction }, diagnostic) {
   retour.hidden = false;
-  retour.className = `retour ${diagnostic.juste ? 'juste' : 'faux'}`;
+  // Une case vide (23/12/2026) : ni juste ni faux, un rappel « à compléter ».
+  retour.className = `retour ${diagnostic.aCompleter ? 'a-completer' : diagnostic.juste ? 'juste' : 'faux'}`;
   // Juste, parfois avec une remarque (une écriture qu'on peut simplifier) : la
   // remarque vient des natures, en HTML (une racine dessinée).
   if (diagnostic.juste) message.innerHTML = diagnostic.remarque ? `Juste. ${diagnostic.remarque}` : 'Juste.';
