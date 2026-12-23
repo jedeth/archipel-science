@@ -162,24 +162,23 @@ describe("les étapes en préparation, cachées à un enfant", () => {
 import { ILES_APPLIQUEES_VALIDEES, estDeLOceanApplique, estCachee } from "./chantiers.js";
 import { merMontree, mersDeLOcean } from "../ocean/ocean.js";
 import { estDesMetiersSeulement, notionsPromises, PARCOURS_EN_PREPARATION } from "../parcours/parcours.js";
-describe("l'océan des notions appliquées, gelé pour les enfants", () => {
+describe("l'océan des notions appliquées, ouvert aux enfants île par île", () => {
   const COURANT = ["alternatif1", "alternatif2", "alternatif3", "alternatif4", "alternatif5"];
-  it("ses quatre îles sont celles du Courant ; aucune n'est encore validée par Jérôme", () => {
+  it("ses quatre îles sont celles du Courant ; Jérôme a validé « Le courant qui tourne » (22 décembre 2026)", () => {
     expect(["alternatif", "fer", "interrupteur", "plombs"].every(estDeLOceanApplique)).toBe(true);
     expect(estDeLOceanApplique("charges")).toBe(false);
-    expect(ILES_APPLIQUEES_VALIDEES).toEqual([]);
-    expect(ETAPES_EN_PREPARATION).toEqual(expect.arrayContaining(COURANT));
+    expect(ILES_APPLIQUEES_VALIDEES).toEqual(["alternatif"]);
+    for (const id of COURANT) expect(ETAPES_EN_PREPARATION, id).not.toContain(id);
   });
-  it("ses étapes se jouent pour le parent, et restent cachées à un enfant tant que l'île n'est pas validée", () => {
+  it("une île validée se joue pour l'enfant comme pour le parent, et l'autre océan lui apparaît", () => {
     const ligne = LIGNES.find((l) => l.cle === "alternatif");
     masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(false, null));   // le parent
     expect(etapesJouables(ligne).map((e) => e.id)).toEqual(COURANT);
     expect(merMontree(mersDeLOcean().find((m) => m.cle === "appliquee"))).toBe(true);
     masquerLesEtapesEnPreparation(cacherLesEtapesEnPreparation(true, { montrerEnPreparation: false }));   // un enfant
-    expect(etapesJouables(ligne)).toEqual([]);
-    expect(COURANT.every(estCachee)).toBe(true);
-    // L'autre océan disparaît de l'écran de l'océan ; les quatre mers du fondamental restent.
-    expect(mersDeLOcean().filter(merMontree).map((m) => m.cle)).toEqual(["ecole", "barre", "large", "machines"]);
+    expect(etapesJouables(ligne).map((e) => e.id)).toEqual(COURANT);
+    expect(COURANT.some(estCachee)).toBe(false);
+    expect(mersDeLOcean().filter(merMontree).map((m) => m.cle)).toEqual(["ecole", "barre", "large", "machines", "appliquee"]);
     masquerLesEtapesEnPreparation(false);
   });
   it("la voie générale ne promet pas une notion que seul l'océan appliqué joue", () => {
