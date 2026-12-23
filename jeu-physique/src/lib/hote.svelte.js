@@ -79,6 +79,13 @@ export const hote = {
     return lecture?.lectureAVoixHaute === true;
   },
 
+  // Le chapitre du moment et les chapitres vus en classe, réglés par le parent (23 décembre 2026,
+  // l'entraînement de 4e) : { « 4e-puissances » : « en-ce-moment », … }, ou {} sans réglage ni hôte.
+  // Lu dans la lecture : gardé dans le carnet, valable sans réseau.
+  get chapitresDuMoment() {
+    return lecture?.chapitresDuMoment ?? {};
+  },
+
   // Demande à l'hôte où en est le joueur. Ne casse jamais : sans réseau, la lecture
   // gardée reste ; si personne n'est connecté, il n'y a plus de lecture.
   // À appeler chaque fois que la carte s'affiche, et quand le joueur revient sur la page.

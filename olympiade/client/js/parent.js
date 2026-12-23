@@ -29,6 +29,7 @@ import { confirmationValable, CE_QUI_REPART, CE_QUI_RESTE } from './repartir-de-
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
 // Les quatre réglages de l'en-tête des cartes du jeu (tranche M4b), écrits une fois dans commun/.
 import { EN_TETES_DES_CARTES, lireLEnTeteDesCartes } from '../../../commun/en-tete-des-cartes.js';
+import { ETATS_DES_CHAPITRES, EN_CE_MOMENT, VU_EN_CLASSE, chapitresDeLaClasse, lireLesChapitres } from '../../../commun/chapitres-du-moment.js';
 
 const $ = (id) => document.getElementById(id);
 
@@ -110,6 +111,7 @@ async function recharger() {
   rendreEnTete();
   rendreEnPreparation();
   rendreVoixHaute();
+  rendreChapitres();
   rendreDevoirs();
   rendreRepartirDeZero();
 }
@@ -245,6 +247,60 @@ async function changerLaVoixHaute() {
     // Refusé (pas encore de partie, réseau) : la case revient au réglage connu, et la page dit pourquoi.
     $('choix-voix-haute').checked = etat.progression?.lectureAVoixHaute === true;
     $('etat-voix-haute').textContent = `Non enregistré : ${erreur.message}`;
+  }
+}
+
+// ── Le chapitre du moment (23/12/2026, l'entraînement de 4e) ─────────────────
+// Le même chemin que la lecture à voix haute. Pour un élève de 4e, une liste par chapitre : pas encore,
+// en ce moment (un seul), vu en classe. Choisir « en ce moment » pour un chapitre range l'ancien chapitre
+// du moment parmi les « vus en classe » : la classe est passée au suivant.
+
+/** Le réglage de l'enfant choisi, ou rien s'il n'est pas d'une classe qui a des chapitres. */
+function rendreChapitres() {
+  const classe = etat.eleves.find((e) => e.identifiant === etat.eleve)?.classe ?? null;
+  const chapitres = chapitresDeLaClasse(classe);
+  $('formulaire-chapitres').hidden = chapitres.length === 0;
+  const liste = $('liste-chapitres');
+  liste.innerHTML = '';
+  const reglage = lireLesChapitres(etat.progression?.chapitresDuMoment);
+  for (const { cle, nom } of chapitres) {
+    const ligne = document.createElement('label');
+    ligne.className = 'chapitre';
+    const texte = document.createElement('span');
+    texte.textContent = nom.charAt(0).toUpperCase() + nom.slice(1);
+    const select = document.createElement('select');
+    select.dataset.chapitre = cle;
+    for (const { valeur, libelle } of ETATS_DES_CHAPITRES) {
+      const option = document.createElement('option');
+      option.value = valeur;
+      option.textContent = libelle;
+      select.append(option);
+    }
+    select.value = reglage[cle] ?? '';
+    select.addEventListener('change', () => changerLesChapitres(cle, select.value));
+    ligne.append(texte, ' ', select);
+    liste.append(ligne);
+  }
+  $('etat-chapitres').textContent = '';
+}
+
+/** Le parent change l'état d'un chapitre : le serveur range tout le réglage ; la page dit si c'est fait. */
+async function changerLesChapitres(cle, valeur) {
+  const eleve = etat.eleve;
+  const reglage = { ...lireLesChapitres(etat.progression?.chapitresDuMoment) };
+  // Un seul chapitre en ce moment : l'ancien passe parmi les chapitres vus.
+  if (valeur === EN_CE_MOMENT) for (const [autre, etatDuChapitre] of Object.entries(reglage)) if (autre !== cle && etatDuChapitre === EN_CE_MOMENT) reglage[autre] = VU_EN_CLASSE;
+  if (valeur === '') delete reglage[cle]; else reglage[cle] = valeur;
+  $('etat-chapitres').textContent = 'Enregistrement…';
+  try {
+    const reponse = await api(`/api/parent/chapitres/${eleve}`, { method: 'POST', body: JSON.stringify({ chapitresDuMoment: reglage }) });
+    if (etat.progression) { if (Object.keys(reponse.chapitresDuMoment).length > 0) etat.progression.chapitresDuMoment = reponse.chapitresDuMoment; else delete etat.progression.chapitresDuMoment; }
+    rendreChapitres();
+    $('etat-chapitres').textContent = `Enregistré : ${eleve} le verra à sa prochaine séance.`;
+  } catch (erreur) {
+    // Refusé (pas encore de partie, réseau) : les listes reviennent au réglage connu, et la page dit pourquoi.
+    rendreChapitres();
+    $('etat-chapitres').textContent = `Non enregistré : ${erreur.message}`;
   }
 }
 
@@ -738,6 +794,7 @@ async function demarrer() {
   $('formulaire-en-preparation').addEventListener('submit', (evenement) => evenement.preventDefault());
   $('choix-voix-haute').addEventListener('change', changerLaVoixHaute);
   $('formulaire-voix-haute').addEventListener('submit', (evenement) => evenement.preventDefault());
+  $('formulaire-chapitres').addEventListener('submit', (evenement) => evenement.preventDefault());
   rendreFormulaire();
   rendreReinitialisation();
   brancherRepartirDeZero();

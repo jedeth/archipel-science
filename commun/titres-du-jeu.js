@@ -1372,6 +1372,104 @@ export const TITRES_DU_JEU = {
         "cle": "physique-2nde",
         "nom": "la physique de 2nde"
       }
+    },
+    "pui-base-negative": {
+      "nom": "Une puissance d'un nombre négatif",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "SIGNE": "le signe du résultat",
+        "PRODUIT": "la base multipliée par l'exposant",
+        "SANS-PARENTHESES": "−a^n lu (−a)^n"
+      },
+      "programme": {
+        "cle": "4e-puissances",
+        "nom": "les puissances"
+      }
+    },
+    "pui-petits-exposants": {
+      "nom": "Les exposants 0, 1 et négatifs",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "ZERO-NUL": "a⁰ pris pour 0",
+        "ZERO-BASE": "a⁰ pris pour a",
+        "UN-UN": "a¹ pris pour 1",
+        "NEGATIF": "un exposant négatif lu comme un nombre négatif",
+        "NEGATIF-PRODUIT": "a⁻ⁿ pris pour −a × n"
+      },
+      "programme": {
+        "cle": "4e-puissances",
+        "nom": "les puissances"
+      }
+    },
+    "pui-puissance": {
+      "nom": "La puissance d'une puissance de 10",
+      "facons": [
+        "trous",
+        "tuiles",
+        "chasse"
+      ],
+      "erreurs": {
+        "AJOUT": "les exposants ajoutés",
+        "PUISSANCE": "un exposant élevé à la puissance de l'autre"
+      },
+      "programme": {
+        "cle": "4e-puissances",
+        "nom": "les puissances"
+      }
+    },
+    "pui-prefixe": {
+      "nom": "Les préfixes et les puissances de 10",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "SIGNE": "le signe de l'exposant",
+        "VOISIN": "le préfixe voisin",
+        "DEUX-RANGS": "deux rangs de mille au lieu d'un",
+        "SENS": "multiplié au lieu de divisé, ou l'inverse"
+      },
+      "programme": {
+        "cle": "4e-puissances",
+        "nom": "les puissances"
+      }
+    },
+    "pui-sci-ecrire": {
+      "nom": "Écrire en écriture scientifique",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "TROP-GRAND": "égal, mais le premier nombre au-delà de 10",
+        "TROP-PETIT": "égal, mais le premier nombre sous 1",
+        "SIGNE": "le signe de l'exposant",
+        "ENVERS": "la virgule compensée à l'envers"
+      },
+      "programme": {
+        "cle": "4e-puissances",
+        "nom": "les puissances"
+      }
+    },
+    "pyth-reciproque": {
+      "nom": "Pythagore : le triangle est-il rectangle ?",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "SOMME": "les longueurs ajoutées, pas leurs carrés",
+        "GRAND-DANS-LA-SOMME": "le plus grand côté mis dans la somme"
+      },
+      "programme": {
+        "cle": "4e-triangles",
+        "nom": "Pythagore"
+      }
     }
   },
   "revisables": [

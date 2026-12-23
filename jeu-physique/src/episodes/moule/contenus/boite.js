@@ -47,6 +47,8 @@ const LE_MODELE = { cle: "modele", nom: "Le modèle" };
 // Le réglage d'une machine du portrait, avec ses vrais noms (la boîte n'est plus noire).
 const LES_MACHINES = (...liste) => ({ cle: "machine", nom: "La fonction", valeurs: liste.map(([nom, valeur]) => ({ nom, valeur })) });
 const LES_COURBES = (...liste) => ({ cle: "reflet", nom: "La courbe", valeurs: liste.map(([nom, valeur]) => ({ nom, valeur })) });
+// Le choix de la fonction du portrait (23/12/2026) : le réglage « machine », avec les noms des fonctions.
+const LA_FONCTION = (...liste) => ({ cle: "machine", nom: "La fonction", valeurs: liste.map(([nom, valeur]) => ({ nom, valeur })) });
 
 export const ETAPES = {
   // -------------------------------------------------------------------------------------
@@ -483,6 +485,15 @@ export const ETAPES = {
         bouton: "Une racine qui part de zéro",
         figure: atelier({ mode: "portrait", machine: 6, courbe: 1 }, { depart: 4, alt: "La courbe de √x, de −1 à 9 : rien avant 0, puis une courbe qui monte de moins en moins vite." }),
         texte: "La racine carrée part de l'origine et monte de moins en moins vite : √1 = 1, √4 = 2, √9 = 3. Pour x négatif, rien : aucun carré n'est négatif, donc pas de côté. La courbe s'arrête net en 0.",
+      },
+      {
+        // Le 23/12/2026 (PROCHAINE-TRANCHE.md partie D) : le réglage « machine » offert à l'élève, pour que
+        // le tableau de valeurs se recalcule d'une fonction à l'autre (garder, dans le monde des fonctions).
+        // x² en premier : un réglage part de sa première valeur. Pas la machine sans recette ; pas 2x + 1
+        // non plus : un réglage du moule a quatre valeurs au plus, on garde les quatre fonctions de référence.
+        bouton: "Une fonction, deux visages",
+        figure: atelier({ mode: "portrait", machine: 2, courbe: 1 }, { depart: 1, reglages: [LA_FONCTION(["x²", 2], ["x³", 5], ["1/x", 4], ["√x", 6])], alt: "La courbe d'une fonction de référence à choisir, x², x³, 1/x ou √x, son tableau de valeurs, et la glissière de x." }),
+        texte: "Lâche x en −2, en 0 et en 2 sur x² : le tableau garde les trois lignes. Passe à x³ : les mêmes x, mais l'image de −2 devient négative, (−2)³ = −8. Passe à 1/x : la ligne de 0 n'a plus d'image, on ne divise pas par 0. Le tableau change avec la fonction, les x restent.",
       },
     ],
     aRefaire: "Sur une feuille à carreaux, dessine des carrés de 1, 4, 9 et 16 carreaux : quel est leur côté ? Dessine ensuite un carré de côté 1,5 : son aire n'est pas un nombre entier de carreaux. Place les points (aire ; côté) : la courbe de √x apparaît.",

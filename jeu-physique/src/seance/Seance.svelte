@@ -62,7 +62,10 @@
   import { jugerDesChamps, messageAReprendre, bilanDUneSerie, messageDe, latexDe } from "../olympiade/gabarits.js";
   import { tirerUnItem, gesteARetravailler, EXERCICES_PAR_SEANCE } from "./seance.js";
   import { creerLaSeanceChezLHote, messageDeLEtat, ETATS } from "./chez-l-hote.js";
-  import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes } from "./programmes.js";
+  import { programmesDeLaClasse, programmeParCle, melangeDesProgrammes, seanceDuChapitre } from "./programmes.js";
+  import { hote } from "../lib/hote.svelte.js";
+  import VirguleQuiGlisse from "../composants/VirguleQuiGlisse.svelte";
+  import { classeRetenue } from "../../../commun/appareil.js";
   import { entrainablesDe } from "./aujourdhui.js";
   import { progression } from "../lib/progression.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
@@ -131,13 +134,26 @@
 
   // Commence une séance : le programme de la classe, un nouveau hasard, et le premier exercice.
   function commencer() {
-    const classe = chezLHote.classe ?? depot.vue.classe;
+    // Sans réseau, l'hôte ne dit pas la classe, et celle que l'appareil a retenue n'arrive dans le dépôt
+    // qu'après sa synchronisation : on la relit ici (23/12/2026 ; avant, un élève de 4e sans réseau
+    // recevait la séance d'une classe inconnue, les vecteurs).
+    const classe = chezLHote.classe ?? depot.vue.classe ?? classeRetenue(carnetDuNavigateur(), chezLHote.compte);
     const designe = programmeParCle(etapeDeDepart);
-    const programmes = designe !== null ? [designe] : programmesDeLaClasse(classe);
-    programme = programmes.length === 0 ? null : melangeDesProgrammes(programmes);
-    if (programme === null) return;
-    entrainables = entrainablesDe(programmes, progression.traverses, classe);
     hasard = creerHasard(Math.floor(Math.random() * 4294967295));
+    // LE CHAPITRE DU MOMENT (23/12/2026) : quand le parent en a choisi un pour la classe, la séance prend
+    // 7 exercices du chapitre et 3 rappels des chapitres vus (seanceDuChapitre) ; ouverte sans programme
+    // désigné, ou désignée « quatrieme » ou sur ce chapitre. Le chapitre est ouvert en entier : pas de
+    // pont découverte → entraînement. Sans réglage, la séance d'avant.
+    const duChapitre = designe === null || designe.cle === "quatrieme" || designe.chapitreDe !== undefined ? seanceDuChapitre(classe, hote.chapitresDuMoment, hasard) : null;
+    if (duChapitre !== null && (designe?.chapitreDe === undefined || designe.cle === duChapitre.cle)) {
+      programme = duChapitre;
+      entrainables = null;
+    } else {
+      const programmes = designe !== null ? [designe] : programmesDeLaClasse(classe);
+      programme = programmes.length === 0 ? null : melangeDesProgrammes(programmes);
+      if (programme === null) return;
+      entrainables = entrainablesDe(programmes, progression.traverses, classe);
+    }
     rang = 0;
     resultats = [];
     fini = false;
@@ -147,7 +163,7 @@
 
   // Tire l'exercice suivant d'après la progression à jour (les réponses de la séance comprises).
   function tirer() {
-    item = tirerUnItem(chezLHote.vue(), hasard, Date.now(), programme, entrainables);
+    item = tirerUnItem(chezLHote.vue(), hasard, Date.now(), programme, entrainables, rang);
     verdict = null;
     avertissement = null;
     invitation = null;
@@ -312,7 +328,9 @@
         <p class="consigne">{consigneDe(item)}</p>
       {/if}
       <div class="corps" class:sans-figure={!item.figure}>
-        {#if item.figure}<div class="figure"><MiniRepere figure={item.figure} /></div>{/if}
+        <!-- Une figure : un repère (les vecteurs), ou la virgule qui glisse (l'écriture scientifique, 23/12/2026). -->
+        {#if item.figure?.sorte === "virgule"}<div class="figure">{#key item}<VirguleQuiGlisse ecrit={item.figure.ecrit} />{/key}</div>
+        {:else if item.figure}<div class="figure"><MiniRepere figure={item.figure} /></div>{/if}
         <div class="reponse">
           <!-- La façon de répondre : les tuiles, la chasse, ou les cases, la ligne d'aide et le pavé
                (dont Valider). {#key item} : un exercice neuf a des cases neuves (vides,

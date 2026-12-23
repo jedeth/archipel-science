@@ -82,7 +82,7 @@ import { cartesGagnees, carteDeLEtape, ILE } from "../ocean/ocean.js";
 import { NATURES_DE_LA_BRIQUE } from "../ocean/brique.js";
 import { CARTE_REVISEE, SEANCE_FINIE, depuisLeDernierEffacement } from "../lib/journal.js";
 import { duPlusAncienAuPlusRecent } from "../../../commun/journal.js";
-import { VECTEURS, programmesDeLaClasse, programmesDuFait, GABARIT_DE_LA_SEANCE } from "./programmes.js";
+import { VECTEURS, programmesDeLaClasse, programmesDuFait, GABARIT_DE_LA_SEANCE, seanceDuChapitre } from "./programmes.js";
 
 export { SEANCE_FINIE };
 
@@ -294,7 +294,8 @@ const aujourdhui = (faits, sorte, jour, condition = () => true) =>
 
 /*
   LA JOURNÉE.
-  Reçoit : enfant      : { classe } (« 2nde », « 4e »…, ou null) ;
+  Reçoit : enfant      : { classe, chapitres } : la classe (« 2nde », « 4e »…, ou null), et le chapitre du
+                         moment réglé par le parent (23/12/2026, chapitresDuMoment, lu chez l'hôte), ou rien ;
            traverses   : les étapes traversées (la progression) ;
            faits       : le journal (pour la boîte à cartes) ;
            comptes     : les comptes de l'hôte, compétence par compétence (hote.lecture.comptes), ou {} ;
@@ -314,6 +315,10 @@ const aujourdhui = (faits, sorte, jour, condition = () => true) =>
 export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, maintenant, devoir = null, hier = null, dernier = null } = {}) {
   if (!(maintenant instanceof Date)) throw new TypeError("journeeDe : il faut l'instant présent, une Date, donné par celui qui appelle");
   const classe = enfant?.classe ?? null;
+  // LE CHAPITRE DU MOMENT (23/12/2026) : quand le parent en a choisi un, la séance du jour est la sienne
+  // (7 exercices du chapitre, 3 rappels), et la découverte du jour des maths est la prochaine étape de ce
+  // chapitre dans le parcours, proposée sans être imposée (rien n'empêche d'aller ailleurs).
+  const duChapitre = seanceDuChapitre(classe, enfant?.chapitres ?? null);
   const cycle = cycleDeLaClasse(classe);
   const plafond = plafondDeLaClasse(classe);
   const jour = jourLocal(maintenant);
@@ -330,7 +335,12 @@ export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, ma
     decouverte = descriptionDeLEtape(retenue);
     discipline = hier.discipline ?? null;
   } else if (parcours.length > 0) {
-    const candidates = parcours.map((p) => ({ champ: p.champ, etape: prochaineEtape(etapesDuParcours(p), traverses, cycle, plafond) })).filter((c) => c.etape !== null);
+    // Le chapitre du parcours que suit le chapitre du moment, s'il y en a un et s'il reste une étape à y faire.
+    const duMoment = (p) => {
+      const ch = duChapitre !== null ? p.chapitres?.find((c) => c.titre === duChapitre.chapitre.titreDuParcours) : null;
+      return ch ? prochaineEtape(ch.etapes, traverses, cycle, plafond) : null;
+    };
+    const candidates = parcours.map((p) => ({ champ: p.champ, etape: duMoment(p) ?? prochaineEtape(etapesDuParcours(p), traverses, cycle, plafond) })).filter((c) => c.etape !== null);
     discipline = disciplineDuJour(candidates.map((c) => c.champ), hier, jour);
     const choisie = candidates.find((c) => c.champ === discipline);
     if (choisie) decouverte = descriptionDeLEtape(choisie.etape);
@@ -342,7 +352,7 @@ export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, ma
 
   // L'entraînement : « Ma séance » dans le programme du jour, parmi ceux de la classe, s'il y en a.
   const seances = faitsDuParcours.filter((f) => f.fait === SEANCE_FINIE && typeof f.sur === "string");
-  const choisi = programmeDuJour(programmesDeLaClasse(classe), { comptes, seances, jour, traverses, classe });
+  const choisi = programmeDuJour(duChapitre !== null ? [duChapitre] : programmesDeLaClasse(classe), { comptes, seances, jour, traverses, classe });
   const entrainement = choisi === null ? null : {
     sorte: "seance",
     programme: choisi.programme.cle,

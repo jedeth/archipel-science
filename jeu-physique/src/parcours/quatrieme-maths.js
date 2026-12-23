@@ -41,7 +41,7 @@ export const QUATRIEME_MATHS = {
     // Nombres et calculs
     "regle-des-signes",
     "fractions-egales", "addition-fractions", "multiplication-fractions", "division-fractions",
-    "notation-puissance", "puissances-de-dix", "exposants-negatifs", "ecriture-scientifique", "prefixes-unites", "ordres-de-grandeur", "estimation",
+    "notation-puissance", "puissances-de-dix", "exposants-negatifs", "regles-puissances", "ecriture-scientifique", "prefixes-unites", "ordres-de-grandeur", "estimation",
     "carres-parfaits", "racine-carree", "encadrer-racine",
     "nombres-premiers", "crible-eratosthene", "decomposition-facteurs-premiers",
     "expression-litterale", "distributivite", "moins-devant-parenthese", "factoriser", "identite",
@@ -76,7 +76,9 @@ export const QUATRIEME_MATHS = {
     {
       titre: "Les puissances",
       programme: "Nombres et calculs : les puissances de 10, la notation scientifique, les ordres de grandeur, les préfixes de nano à giga",
-      etapes: ["geants2", "geants3", "geants5", "geants7", "geants4", "geants8", "geants9"],
+      // geants6, « Empiler les exposants », ajoutée le 23/12/2026 (l'entraînement de 4e, lot 1) : le cours de la
+      // classe enseigne les règles de calcul (produit, quotient, puissance d'une puissance).
+      etapes: ["geants2", "geants3", "geants5", "geants6", "geants7", "geants4", "geants8", "geants9"],
       histoire: "Vers 220 av. J.-C., dans L'Arénaire, Archimède compte les grains de sable qu'il faudrait pour remplir l'univers. Il en trouve moins de 10⁶³, et il invente pour cela une façon d'écrire les très grands nombres, par paquets de myriades de myriades.",
       refs: ["Ant-Man (rétrécir jusqu'au monde quantique : des puissances de dix négatives)", "Men in Black (une galaxie entière dans la bille du collier d'un chat : un zoom vertigineux)"],
     },

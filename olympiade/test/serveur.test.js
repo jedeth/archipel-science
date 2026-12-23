@@ -1201,3 +1201,34 @@ test('lecture à voix haute : un booléen, rangé dans la progression et daté ;
   assert.equal((await poster({ lectureAVoixHaute: false })).status, 200);
   assert.equal('lectureAVoixHaute' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
 });
+
+// Le chapitre du moment (23/12/2026, l'entraînement de 4e) : le même chemin, un objet relu par
+// lireLesChapitres (commun/chapitres-du-moment.js).
+test('chapitre du moment : rangé relu (clés et états inconnus ignorés, un seul « en ce moment ») et daté ; refusé à un élève et avant la première partie ; gardé par « tout réinitialiser » ; vide, la clé disparaît', async () => {
+  const parent = (await connexion('parent', 'papa1234')).cookies;
+  const chemin = path.join(dossier, 'progression', 'eleve2.json');
+  const poster = (corps, cookie = parent) => fetch(`${base}/api/parent/chapitres/eleve2`, { method: 'POST', headers: { cookie, 'Content-Type': 'application/json' }, body: JSON.stringify(corps) });
+  fs.rmSync(chemin, { force: true });
+  assert.equal((await poster({ chapitresDuMoment: { '4e-puissances': 'en-ce-moment' } })).status, 409);
+  assert.equal(fs.existsSync(chemin), false);
+  fs.writeFileSync(chemin, JSON.stringify(progressionDemo()));
+  for (const abime of [{}, { chapitresDuMoment: 'vu' }, { chapitresDuMoment: ['4e-puissances'] }, { chapitresDuMoment: null }]) assert.equal((await poster(abime)).status, 400, JSON.stringify(abime));
+  const eleve = (await connexion('eleve', 'secret123')).cookies;
+  assert.equal((await poster({ chapitresDuMoment: { '4e-puissances': 'en-ce-moment' } }, eleve)).status, 403, 'un élève ne règle pas');
+  const reponse = await poster({ chapitresDuMoment: { '4e-triangles': 'en-ce-moment', '4e-puissances': 'en-ce-moment', '4e-litteral': 'vu', inconnu: 'vu', '4e-equations': 'bientot' } });
+  assert.equal(reponse.status, 200);
+  const attendu = { '4e-puissances': 'en-ce-moment', '4e-litteral': 'vu' };
+  assert.deepEqual((await reponse.json()).chapitresDuMoment, attendu);
+  const { modifieLe, chapitresDuMoment, ...apres } = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+  const { modifieLe: ancien, ...avant } = progressionDemo();
+  assert.deepEqual(chapitresDuMoment, attendu);
+  assert.ok(modifieLe > ancien, 'daté après l’ancienne version : l’appareil de l’enfant reprendra celle-ci');
+  assert.deepEqual(apres, avant, 'rien d’autre n’est touché');
+  assert.deepEqual((await (await fetch(`${base}/api/parent/progression/eleve2`, { headers: { cookie: parent } })).json()).chapitresDuMoment, attendu);
+  const remise = await fetch(`${base}/api/parent/reinitialiser/eleve2`, { method: 'POST', headers: { cookie: parent, 'Content-Type': 'application/json' }, body: JSON.stringify({ tout: true, confirme: true }) });
+  assert.equal(remise.status, 200);
+  assert.deepEqual(JSON.parse(fs.readFileSync(chemin, 'utf8')).chapitresDuMoment, attendu);
+  // Tout remis à « pas encore » : la clé disparaît, la séance redevient celle d'avant.
+  assert.equal((await poster({ chapitresDuMoment: {} })).status, 200);
+  assert.equal('chapitresDuMoment' in JSON.parse(fs.readFileSync(chemin, 'utf8')), false);
+});
