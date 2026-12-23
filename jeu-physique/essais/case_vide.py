@@ -9,7 +9,8 @@
 #      vide, rien n'est jugé et la progression, sur le serveur, ne bouge pas d'un octet ; puis le 1 écrit :
 #      juste, avec la remarque « 1 × y s'écrit simplement y ».
 #   2. LE JEU (« Ma séance » de zoe, en 2nde) : une case remplie et l'autre vide, le même message sous les
-#      cases, Valider grisé ; les deux remplies, le message s'en va.
+#      cases, mais pas dès la première case remplie : quand l'élève touche Valider grisé, ou quitte les
+#      cases (23/12/2026) ; les deux remplies, le message s'en va.
 # Des données jetables (effacées à la fin), aucun compte d'enfant. AVANT : « npm run build ».
 #   py -3.12 essais/case_vide.py
 # Les photos vont dans essais/captures/ (case-vide-*.png), que git ignore.
@@ -130,10 +131,25 @@ try:
         champs = pg.locator(".seance math-field")
         champs.nth(0).click(); pg.wait_for_timeout(200)
         pg.locator(".seance .pave").get_by_role("button", name="3", exact=True).click(); pg.wait_for_timeout(300)
-        avert = pg.locator(".seance .avertissement").inner_text() if pg.locator(".seance .avertissement").count() else ""
+        avert = lambda: pg.locator(".seance .avertissement").inner_text() if pg.locator(".seance .avertissement").count() else ""
         valider = pg.locator(".seance .pave button", has_text="Valider")
-        note(avert == MESSAGE and valider.is_disabled(), f"une case remplie, l'autre vide : « {avert} », Valider grisé")
+        # Pas dès la première case remplie (23/12/2026) : l'élève n'a pas encore eu le temps d'aller à l'autre.
+        note(avert() == "" and valider.is_disabled(), "une case remplie, l'autre vide, l'élève y est encore : pas de message, Valider grisé")
+        champs.nth(1).click(); pg.wait_for_timeout(200)
+        note(avert() == "", "passer à l'autre case, ce n'est pas quitter les cases : pas de message")
+        # Toucher Valider grisé : le message dit pourquoi.
+        pg.locator(".seance .zone-valider").click(); pg.wait_for_timeout(300)
+        note(avert() == MESSAGE, f"Valider grisé touché : « {avert()} »")
         pg.screenshot(path=str(CAPTURES / "case-vide-3-jeu.png"))
+        # Quitter les cases (toucher l'énoncé) en laissant l'une vide : le message aussi.
+        pg.reload(); pg.wait_for_timeout(2500)
+        while pg.locator(".seance math-field").count() != 2:
+            pg.reload(); pg.wait_for_timeout(2500)
+        champs.nth(0).click(); pg.wait_for_timeout(200)
+        pg.locator(".seance .pave").get_by_role("button", name="3", exact=True).click(); pg.wait_for_timeout(300)
+        note(avert() == "", "un autre exercice : pas de message tant qu'on écrit")
+        pg.locator(".seance .gabarit").first.click(position={"x": 5, "y": 5}); pg.wait_for_timeout(300)
+        note(avert() == MESSAGE, "quitter les cases en laissant l'une vide : le message")
         champs.nth(1).click(); pg.wait_for_timeout(200)
         pg.locator(".seance .pave").get_by_role("button", name="4", exact=True).click(); pg.wait_for_timeout(300)
         note(pg.locator(".seance .avertissement").count() == 0 and not valider.is_disabled(), "les deux remplies : le message s'en va, on peut valider")

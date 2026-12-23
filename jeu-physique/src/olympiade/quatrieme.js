@@ -318,6 +318,10 @@ const LIT_REDUIRE = {
 
 const LIT_DEVELOPPER = {
   id: "lit-developper", nom: "Développer une expression", notion: "expression-litterale", modes: ["saisie"], facons: ["trous"],
+  // L'île « Les parenthèses » dans le jeu (23/12/2026) : la réponse avance aussi la distributivité de
+  // l'ancienne appli (DIST, l'étape p1), et le signe devant la parenthèse (SIGNE, p2) quand k est négatif.
+  gestesNus: ["DIST", "SIGNE"],
+  gestesNusDe: ({ k }) => (k < 0 ? ["DIST", "SIGNE"] : ["DIST"]),
   libelles: { OUBLI: "le second terme pas multiplié", SIGNE: "une erreur de signe", ADDITION: "k ajouté au lieu d'être multiplié" },
   tirer(h) { return { k: h.entierSauf(-9, 9, [0, 1, -1]), a: h.entierSauf(-9, 9, [0]) }; },
   construire({ k, a }) {

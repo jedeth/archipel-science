@@ -205,7 +205,8 @@ describe("les compétences de l'ancienne appli, rangées en double (le calcul li
     const p = progressionNeuve();
     ranger(p, item("lit2-factoriser-identite", { sorte: "moins", a: 2, b: 3 }), { verdict: "juste", erreur: null }, 9000, quand(0));
     ranger(p, item("lit2-double", { a: 2, b: 3, c: 1, d: -5 }), { verdict: "juste", erreur: null }, 9000, quand(1));
-    expect(Object.keys(p.competences).sort()).toEqual(["DOUBLE", "IR_CARRE_MOINS", "SIGNE", "lit2-double", "lit2-factoriser-identite"]);
+    // Et RECO (23/12/2026, l'étape p8 de l'île) : factoriser avec une identité, c'est l'avoir reconnue.
+    expect(Object.keys(p.competences).sort()).toEqual(["DOUBLE", "IR_CARRE_MOINS", "RECO", "SIGNE", "lit2-double", "lit2-factoriser-identite"]);
   });
 
   it("quand IR_CARRE_PLUS devient maîtrisée, le jeu note « validees » (l'île « Les parenthèses » se dore), une seule fois", () => {

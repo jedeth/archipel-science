@@ -90,6 +90,13 @@ export const expression = (ecriture, forme, latex) => ({ sorte: "expression", va
 export const enDesordre = (reponse) => ({ ...reponse, ordreLibre: true });
 export const membres = (a, b, noms) => ({ ...couple(a, b), ecriture: "membres", noms: [...noms] });
 /*
+  La FORME CANONIQUE (23/12/2026, l'île « Les parenthèses » dans le jeu, étape p11) : « (x + ☐)² + ☐ »,
+  deux nombres p et q, chacun dans sa case, comme dans l'ancienne appli ; un moins se tape dans la case
+  ((x + (−3))² + (−4) s'écrit, corrigé, (x − 3)² − 4). Garder « + » à l'écran laisse le signe de p à
+  trouver : c'est l'erreur la plus fréquente (CANO_SIGNE).
+*/
+export const canonique = (p, q) => ({ ...couple(p, q), ecriture: "canonique" });
+/*
   Un nombre écrit comme les gabarits l'écrivent (« 9/2 », « -45 », « 4.5 »), en décimal à la française
   pour LaTeX (« 4{,}5 », « -45 ») quand il tombe juste ; sinon null.
 */
@@ -148,12 +155,24 @@ export function latexDe(reponse) {
   if (reponse.sorte === "expression") return reponse.latex;
   // Les deux solutions d'une équation (le produit nul, 23/12/2026) : « x = 3 ou x = −5 ».
   if (reponse.sorte === "couple" && reponse.ecriture === "solutions") return `x = ${l(reponse.x)} \\text{ ou } x = ${l(reponse.y)}`;
+  if (reponse.sorte === "couple" && reponse.ecriture === "canonique") return latexCanonique(reponse.x, reponse.y, l);
   if (reponse.sorte === "couple" && reponse.ecriture === "membres") return `${reponse.noms[0]} = ${l(reponse.x)}\\ ;\\ ${reponse.noms[1]} = ${l(reponse.y)}`;
   if (reponse.sorte === "couple") return `\\left(${l(reponse.x)}\\ ;\\ ${l(reponse.y)}\\right)`;
   // Une grandeur physique s'écrit avec son unité (« 19{,}6\ \mathrm{m} »).
   if (reponse.sorte === "nombre") return (reponse.latex ?? l(reponse.valeur)) + (reponse.unite ? `\\ \\mathrm{${reponse.unite}}` : "");
   if (reponse.sorte === "ouinon") return reponse.valeur ? "\\text{oui}" : "\\text{non}";
   return reponse.latex ?? reponse.texte;
+}
+
+/*
+  « (x + p)² + q » en LaTeX, comme on l'écrit dans un cahier : « (x - 3)^{2} - 4 », « (x + 2)^{2} », et
+  « x^{2} + 5 » quand p vaut 0. Reçoit : p et q (des écritures de nombres), la mise en LaTeX d'un nombre.
+*/
+function latexCanonique(p, q, l) {
+  const negatif = (v) => String(v).startsWith("-");
+  const sansSigne = (v) => String(v).replace(/^-/, "");
+  const carre = String(p) === "0" ? "x^{2}" : `\\left(x ${negatif(p) ? "-" : "+"} ${l(sansSigne(p))}\\right)^{2}`;
+  return String(q) === "0" ? carre : `${carre} ${negatif(q) ? "-" : "+"} ${l(sansSigne(q))}`;
 }
 
 /*
@@ -466,7 +485,9 @@ export const MESSAGES_ILLISIBLE = Object.freeze({
   UNE CASE VIDE N'EST JAMAIS UNE FAUTE (23 décembre 2026, PROCHAINE-TRANCHE.md partie D). Dans le jeu,
   « Valider » reste grisé tant qu'une case est vide : aucune réponse n'est jugée avec une case vide. Mais
   rien ne disait pourquoi. Quand une case est remplie et l'autre vide, la séance montre ce message sous
-  les cases, le même que dans l'ancienne appli ; il ne dit pas quelle case attend 1.
+  les cases, le même que dans l'ancienne appli ; il ne dit pas quelle case attend 1. Pas dès la première
+  case remplie (23/12/2026, réponse de claude.ai) : quand l'élève quitte les cases en laissant l'une
+  vide, ou touche Valider grisé (clavier/SaisieMath.svelte, son « rappel »).
 */
 export const MESSAGE_CASE_VIDE = "Il reste une case vide. Devant une lettre seule, écris 1. S'il n'y a pas de terme, écris 0.";
 

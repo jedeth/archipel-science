@@ -7,8 +7,23 @@
 // le même calcul avec ce module, pur et testé en Node, et personne n'a
 // besoin d'écrire dans le fichier de l'autre.
 // À lire après gabarits.js.
+//
+// Depuis le 23/12/2026 (les devoirs dans le jeu, ../../../journal/2026-12-23-tout-dans-le-jeu.md) : le
+// calcul qui ne dépend pas des gabarits de l'appli est dans ../../../commun/devoirs.js, que le jeu lit
+// aussi ; les réponses faites dans le jeu comptent, et un devoir peut porter sur des chapitres du jeu.
 
 import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
+import { finEcheance as finDuJour, avancementDuDevoir, reponseDuJeuDansLeDevoir, nomsDesChapitres, chapitresDuDevoir } from '../../../commun/devoirs.js';
+
+/**
+ * Les compétences de l'appli qu'un devoir admet : celles que le parent a cochées, sinon toutes celles de
+ * ses niveaux. Reçoit : le devoir. Renvoie : une liste de codes (« DIST », « IR_DIFF »), peut-être vide.
+ */
+export function competencesAdmises(devoir) {
+  if (devoir.competences) return [...devoir.competences];
+  const niveaux = devoir.niveaux ?? [];
+  return [...new Set(NIVEAUX.filter((n) => niveaux.includes(n.numero)).flatMap((n) => n.competences))];
+}
 
 /**
  * L'item est-il dans le périmètre du devoir ?
@@ -18,7 +33,9 @@ import { GABARITS, NIVEAUX, LIBELLES_COMPETENCES } from './gabarits.js';
  */
 export function dansPerimetre(devoir, item) {
   const g = GABARITS.find((x) => x.id === item.gabarit);
-  if (!g || !devoir.niveaux.includes(g.niveau)) return false;
+  // Une réponse du jeu (23/12/2026) : elle porte ses compétences ; commun/devoirs.js la juge.
+  if (!g) return reponseDuJeuDansLeDevoir(devoir, item, competencesAdmises(devoir));
+  if (!(devoir.niveaux ?? []).includes(g.niveau)) return false;
   // Des compétences précisées : il faut que le gabarit en entraîne au moins une.
   if (devoir.competences && !g.competences.some((c) => devoir.competences.includes(c))) return false;
   return true;
@@ -31,7 +48,7 @@ export function dansPerimetre(devoir, item) {
  * Reçoit : le devoir. Renvoie : un instant en ms.
  */
 export function finEcheance(devoir) {
-  return new Date(`${devoir.echeance}T23:59:59.999`).getTime();
+  return finDuJour(devoir);
 }
 
 /**
@@ -43,23 +60,7 @@ export function finEcheance(devoir) {
  * n'enlève rien, c'est une information pour le parent.
  */
 export function avancement(devoir, progression, maintenant = Date.now()) {
-  const debut = Date.parse(devoir.creeLe);
-  const fin = finEcheance(devoir);
-  const items = (progression.historique ?? []).filter((t) => {
-    const d = Date.parse(t.date);
-    return Number.isFinite(d) && d >= debut && d <= fin && dansPerimetre(devoir, t);
-  });
-  const erreurs = {};
-  for (const t of items) {
-    if (t.juste) continue;
-    const code = t.code ?? 'CALCUL';
-    erreurs[code] = (erreurs[code] ?? 0) + 1;
-  }
-  let etat = 'en cours';
-  if (devoir.clos) etat = 'clos';
-  else if (items.length >= devoir.nombre) etat = 'fait';
-  else if (maintenant > fin) etat = 'en retard';
-  return { fait: items.length, justes: items.filter((t) => t.juste).length, erreurs, etat };
+  return avancementDuDevoir(devoir, progression.historique, maintenant, (t) => dansPerimetre(devoir, t));
 }
 
 /** « a », « a et b », « a, b et c ». */
@@ -72,11 +73,27 @@ function enumerer(mots) {
  * avec les compétences entre parenthèses s'il y en a.
  */
 export function libellePerimetre(devoir) {
-  const noms = devoir.niveaux.map((n) => (NIVEAUX.find((x) => x.numero === n)?.bonus ? 'bonus' : String(n)));
-  let texte = `${devoir.niveaux.length > 1 ? 'Niveaux' : 'Niveau'} ${enumerer(noms)}`;
-  if (devoir.competences) texte += ` (${enumerer(devoir.competences.map((c) => LIBELLES_COMPETENCES[c] ?? c))})`;
-  return texte;
+  const niveaux = devoir.niveaux ?? [];
+  const morceaux = [];
+  if (niveaux.length > 0) {
+    const noms = niveaux.map((n) => (NIVEAUX.find((x) => x.numero === n)?.bonus ? 'bonus' : String(n)));
+    let texte = `${niveaux.length > 1 ? 'Niveaux' : 'Niveau'} ${enumerer(noms)}`;
+    if (devoir.competences) texte += ` (${enumerer(devoir.competences.map((c) => LIBELLES_COMPETENCES[c] ?? c))})`;
+    morceaux.push(texte);
+  }
+  // Les chapitres du jeu (23/12/2026) : « Le calcul littéral », « Les puissances et la physique ».
+  const chapitres = nomsDesChapitres(devoir);
+  if (chapitres) morceaux.push(chapitres.charAt(0).toUpperCase() + chapitres.slice(1));
+  return morceaux.join(' ; ');
 }
+
+/** Vrai si le devoir se fait aussi dans cette appli : il a des niveaux (un devoir de chapitres seuls se fait dans le jeu). */
+export function seFaitDansLAppli(devoir) {
+  return (devoir.niveaux ?? []).length > 0;
+}
+
+// Les chapitres d'un devoir, pour qui en a besoin (le serveur, la page du parent).
+export { chapitresDuDevoir };
 
 /** « Niveau 3 · 20 exercices avant le vendredi 17 octobre ». */
 export function libelleDevoir(devoir) {

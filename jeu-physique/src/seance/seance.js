@@ -167,11 +167,30 @@ export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS, entrain
   const permis = entrainables === null ? tous : tous.filter((g) => entrainables.has(g.id));
   const candidats = gabaritsEspaces(permis.length > 0 ? permis : tous, p.historique);
   const gabarit = tirerPondere(hasard, candidats.map((g) => ({ valeur: g, poids: poidsCompetence(p, g.id, maintenant) })));
-  const item = itemNeuf(gabarit, p, hasard);
+  const item = itemNeuf(avecLesTirages(gabarit, programme.tirages?.[gabarit.id]), p, hasard);
   item.facon = choisirLaFacon(p, item, hasard);
   if (item.facon === "tuiles") item.tuiles = preparerTuiles(item);
   if (item.facon === "chasse") item.propositions = preparerChasse(item).propositions;
   return item;
+}
+
+/*
+  Un gabarit dont on ne garde que certains tirages (23/12/2026 : une étape de l'île « Les parenthèses »,
+  programmes.js). Reçoit : le gabarit, et la condition sur ses coefficients (ou rien).
+  Renvoie : le gabarit lui-même sans condition ; sinon une copie dont « tirer » recommence jusqu'à un
+            tirage qui la remplit (au plus deux cents fois : après, le dernier, plutôt que rien). Son
+            identifiant ne change pas : la réponse se range sous la même compétence.
+*/
+function avecLesTirages(gabarit, garde) {
+  if (typeof garde !== "function") return gabarit;
+  return {
+    ...gabarit,
+    tirer(h) {
+      let c = gabarit.tirer(h);
+      for (let essai = 0; essai < 200 && !garde(c); essai++) c = gabarit.tirer(h);
+      return c;
+    },
+  };
 }
 
 /*
@@ -206,22 +225,36 @@ export function ranger(p, item, jugement, tempsMs, date) {
   // L'engin écrit « série + 1 » : sans série, cela ferait NaN.
   if (!Number.isInteger(p.serie)) p.serie = 0;
   const juste = jugement.verdict === "juste";
-  const gabarit = GABARIT_DE_LA_SEANCE[item.gabarit];
-  const gestes = gabarit.gestes ?? [];
-  // L'ALGÈBRE DE SECONDE (23/12/2026, ../olympiade/litteral-seconde.js) : ses réponses sont rangées aussi
-  // sous les compétences de l'ancienne appli (« gestesNus » ; « gestesNusDe » choisit selon l'exercice),
-  // en forme NUE : pas de marque « habille », qui veut dire « des grandeurs physiques ».
-  const nus = typeof gabarit.gestesNusDe === "function" ? gabarit.gestesNusDe(item.coefficients) : gabarit.gestesNus ?? [];
+  const gestes = GABARIT_DE_LA_SEANCE[item.gabarit].gestes ?? [];
+  const competences = competencesDeLaReponse(item);
   enregistrerTentative(
     p,
-    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit, ...gestes, ...nus], mode: facon, ...(gestes.length > 0 ? { habille: true } : {}) },
+    // noterLesCompetences (23/12/2026) : l'historique garde aussi les compétences de la réponse, pour que
+    // l'appli sache compter un devoir sur IR_CARRE_PLUS avec une réponse à « lit2-carre-plus ».
+    { gabarit: item.gabarit, coefficients: item.coefficients, competences, noterLesCompetences: true, mode: facon, ...(gestes.length > 0 ? { habille: true } : {}) },
     { juste, code: juste ? null : jugement.erreur ?? CODE_INCONNU },
     // Un temps entier et jamais négatif, comme ceux de l'appli.
     Math.max(0, Math.round(tempsMs)),
     date,
   );
-  noterValidees(p, [...gestes, ...nus], date);
+  noterValidees(p, competences.slice(1), date);
   return p;
+}
+
+/*
+  Les compétences sous lesquelles une réponse de la séance est rangée : celle de son gabarit, puis les
+  gestes de l'appli qu'il continue (« gestes », la physique), puis les compétences de l'ancienne appli
+  (« gestesNus » ; « gestesNusDe » choisit selon l'exercice). L'ALGÈBRE DE SECONDE (23/12/2026,
+  ../olympiade/litteral-seconde.js) est rangée en forme NUE : pas de marque « habille », qui veut dire
+  « des grandeurs physiques ».
+  Reçoit : l'item (son gabarit et ses coefficients). Renvoie : [gabarit, ...gestes, ...nus].
+  Lève une erreur pour un gabarit qui n'est pas de la séance. Sert aussi aux devoirs (../lib/devoirs.js).
+*/
+export function competencesDeLaReponse(item) {
+  const gabarit = GABARIT_DE_LA_SEANCE[item.gabarit];
+  if (gabarit === undefined) throw new TypeError(`« ${item.gabarit} » n'est pas une compétence de la séance`);
+  const nus = typeof gabarit.gestesNusDe === "function" ? gabarit.gestesNusDe(item.coefficients) : gabarit.gestesNus ?? [];
+  return [item.gabarit, ...(gabarit.gestes ?? []), ...nus];
 }
 
 /*

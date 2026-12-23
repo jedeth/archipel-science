@@ -1595,6 +1595,21 @@ export const TITRES_DU_JEU = {
         "cle": "2nde-litteral",
         "nom": "le calcul littéral"
       }
+    },
+    "lit1-canonique": {
+      "nom": "La forme canonique",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "CANO_MOITIE": "b au lieu de sa moitié",
+        "CANO_CARRE": "p² pas retranché",
+        "CANO_SIGNE": "le signe dans la parenthèse"
+      },
+      "programme": {
+        "cle": "parentheses-p11",
+        "nom": "la forme canonique"
+      }
     }
   },
   "revisables": [

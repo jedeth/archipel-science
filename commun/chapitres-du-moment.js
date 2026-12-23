@@ -27,6 +27,42 @@ export const CHAPITRES_DU_MOMENT = Object.freeze([
   Object.freeze({ cle: '2nde-physique', classe: '2nde', nom: 'la physique' }),
 ]);
 
+/*
+  Les compétences du jeu de chaque chapitre (les identifiants de ses gabarits, dans l'ordre où on les
+  apprend). Elles étaient écrites dans le jeu seul (jeu-physique/src/seance/programmes.js) ; depuis le
+  23/12/2026 (les devoirs dans le jeu, journal/2026-12-23-tout-dans-le-jeu.md), un devoir peut porter sur
+  un chapitre, et l'appli doit savoir compter ses réponses : la liste est écrite ici, une fois, et le jeu
+  la lit. Une compétence ne change jamais de nom (elle est dans des progressions).
+*/
+export const COMPETENCES_DES_CHAPITRES = Object.freeze({
+  '4e-puissances': Object.freeze(['pui-valeur', 'pui-base-negative', 'pui-petits-exposants', 'pui-dix-negatif', 'pui-produit', 'pui-quotient', 'pui-puissance', 'pui-prefixe', 'pui-scientifique', 'pui-sci-ecrire']),
+  '4e-litteral': Object.freeze(['lit-valeur', 'lit-reduire', 'lit-developper']),
+  '4e-equations': Object.freeze(['eq-premier-degre', 'eq-deux-membres']),
+  '4e-proportions': Object.freeze(['prop-quatrieme', 'prop-pourcentage']),
+  '4e-triangles': Object.freeze(['pyth-hypotenuse', 'pyth-cote', 'pyth-reciproque']),
+  // La seconde (23/12/2026) : le calcul littéral, puis les vecteurs et la physique, avec les compétences de
+  // leurs programmes.
+  '2nde-litteral': Object.freeze(['lit2-double', 'lit2-carre-plus', 'lit2-carre-moins', 'lit2-difference', 'lit2-facteur', 'lit2-facteur-groupe', 'lit2-factoriser-identite', 'lit2-produit-nul']),
+  '2nde-vecteurs': Object.freeze([
+    'vec-coordonnees', 'vec-somme', 'vec-difference', 'vec-produit', 'vec-milieu',
+    'vec-distance', 'vec-gravite', 'vec-point', 'vec-parallelogramme',
+  ]),
+  '2nde-physique': Object.freeze([
+    'phy-fusion', 'phy-vitesse-moyenne', 'phy-kmh-ms', 'phy-poids', 'phy-chute-hauteur',
+    'phy-frequence', 'phy-echo', 'phy-snell', 'phy-noeuds', 'phy-mailles', 'phy-ohm',
+  ]),
+});
+
+/** Les compétences du jeu d'un chapitre (« 4e-puissances »), ou [] pour une clé inconnue. */
+export function competencesDuChapitre(cle) {
+  return Object.hasOwn(COMPETENCES_DES_CHAPITRES, cle) ? COMPETENCES_DES_CHAPITRES[cle] : [];
+}
+
+/** Le chapitre d'une clé (« 4e-puissances »), ou null. */
+export function chapitreParCle(cle) {
+  return CHAPITRES_DU_MOMENT.find((c) => c.cle === cle) ?? null;
+}
+
 /** Les deux états qu'on écrit ; « pas encore » ne s'écrit pas (le chapitre est absent). */
 export const EN_CE_MOMENT = 'en-ce-moment';
 export const VU_EN_CLASSE = 'vu';

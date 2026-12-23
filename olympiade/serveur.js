@@ -30,7 +30,8 @@ import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
-import { lireLesChapitres } from '../commun/chapitres-du-moment.js';
+import { lireLesChapitres, chapitreParCle } from '../commun/chapitres-du-moment.js';
+import { avancement, competencesAdmises, libelleDevoir } from './client/js/devoirs.js';
 import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
 import { confirmationValable } from './client/js/repartir-de-zero.js';
@@ -152,9 +153,16 @@ function competencesDesNiveaux(niveaux) {
  */
 function erreurDevoir(corps) {
   if (!corps || typeof corps !== 'object') return 'Un devoir est un objet JSON.';
-  const { niveaux, competences, nombre, echeance } = corps;
+  const { niveaux, competences, nombre, echeance, chapitres } = corps;
   const numeros = NIVEAUX.map((n) => n.numero);
-  if (!Array.isArray(niveaux) || niveaux.length === 0 || !niveaux.every((n) => numeros.includes(n))) return 'Il faut au moins un niveau connu.';
+  // Les chapitres du jeu (23/12/2026, les devoirs dans le jeu) : facultatifs, des clés connues, chacune
+  // une fois. Avec au moins un chapitre, les niveaux peuvent manquer (un devoir de chapitres seuls).
+  if (chapitres !== undefined && chapitres !== null) {
+    if (!Array.isArray(chapitres) || chapitres.length === 0 || !chapitres.every((c) => chapitreParCle(c) !== null) || new Set(chapitres).size !== chapitres.length) return 'Les chapitres doivent être des chapitres du jeu.';
+  }
+  const avecChapitres = Array.isArray(chapitres) && chapitres.length > 0;
+  if (!Array.isArray(niveaux) || !niveaux.every((n) => numeros.includes(n))) return 'Il faut au moins un niveau connu.';
+  if (niveaux.length === 0 && !avecChapitres) return 'Il faut au moins un niveau ou un chapitre.';
   if (competences !== undefined && competences !== null) {
     const admises = competencesDesNiveaux(niveaux);
     if (!Array.isArray(competences) || competences.length === 0 || !competences.every((c) => admises.includes(c))) return 'Les compétences doivent être celles des niveaux choisis.';
@@ -716,8 +724,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.post('/api/parent/devoirs/:eleve', (req, res) => {
     const erreur = erreurDevoir(req.body);
     if (erreur) return res.status(400).json({ erreur });
-    const { niveaux, competences = null, nombre, echeance } = req.body;
+    const { niveaux, competences = null, nombre, echeance, chapitres = null } = req.body;
     const devoir = { id: randomUUID(), niveaux: [...niveaux].sort((a, b) => a - b), competences, nombre, creeLe: new Date().toISOString(), echeance, clos: false };
+    // Les chapitres du jeu (23/12/2026), seulement s'il y en a : un devoir d'avant s'écrit comme avant.
+    if (Array.isArray(chapitres) && chapitres.length > 0) devoir.chapitres = [...chapitres];
     const chemin = cheminDevoirs(req.params.eleve);
     ecrireAtomique(chemin, JSON.stringify([...lireDevoirs(chemin), devoir], null, 2));
     res.status(201).json(devoir);
@@ -962,7 +972,24 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
 
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).
-  app.get('/api/devoirs', (req, res) => res.json(lireDevoirs(cheminDevoirs(req.session.identifiant))));
+  // Depuis le 23/12/2026 (les devoirs dans le jeu), chaque devoir arrive avec ce que le jeu ne sait pas
+  // calculer seul, faute de connaître les gabarits de l'appli : « libelle » (« Niveau 4 · 20 exercices
+  // avant le vendredi 17 octobre »), « admises » (les compétences de l'appli que ses niveaux admettent) et
+  // « avancement » (compté maintenant, sur la progression du serveur), avec « luLe », l'instant du compte.
+  // Rien de cela n'est écrit dans le fichier des devoirs ; l'appli, elle, ignore ces champs.
+  app.get('/api/devoirs', (req, res) => {
+    const identifiant = req.session.identifiant;
+    const chemin = cheminProgression(identifiant);
+    let progression = { historique: [] };
+    try {
+      if (fs.existsSync(chemin)) progression = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+    } catch { /* une progression abîmée : on compte sur une progression vide */ }
+    const maintenant = Date.now();
+    const luLe = new Date(maintenant).toISOString();
+    res.json(lireDevoirs(cheminDevoirs(identifiant)).map((d) => ({
+      ...d, libelle: libelleDevoir(d), admises: competencesAdmises(d), avancement: avancement(d, progression, maintenant), luLe,
+    })));
+  });
 
   // Le dossier client, servi tel quel. Sans sa page d'index : la page des exercices n'a
   // qu'une adresse, « /exercices » (audit, C3). Un essai veille à ce que ce dossier ne

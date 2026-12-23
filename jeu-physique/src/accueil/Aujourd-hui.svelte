@@ -50,11 +50,13 @@
   import Revision from "../revision/Revision.svelte";
   import BoutonLire from "../composants/BoutonLire.svelte";
   import { texteALire } from "../lib/voix.js";
+  import { devoirAMontrer } from "../lib/devoirs.js";
+  import { cleDesReponses } from "../seance/chez-l-hote.js";
 
   let {
     classe = null,          // la classe de l'enfant (« 2nde », « 4e »…), ou null
     comptes = {},           // les comptes de l'hôte, compétence par compétence (hote.lecture.comptes)
-    devoir = null,          // le devoir posé par le parent : null pour ce premier pas
+    devoir = undefined,     // le devoir à montrer ; sans rien, celui des devoirs de l'hôte (23/12/2026)
     auOuvrir,               // (etape) => … : ouvre une étape, comme depuis la carte
     auSeance,               // (programme) => … : ouvre « Ma séance » dans ce programme (« physique-2nde »)
     auOcean,                // ouvre l'océan : tout ce qui est prévu, en mers et en îles
@@ -85,9 +87,20 @@
   // et la veille, elles, sont lues une fois : le même jour, la discipline reste la même (disciplineDuJour).
   const maintenant = new Date();
   const veille = lireLaVeille();
+  // LE DEVOIR (23 décembre 2026, les devoirs dans le jeu : ../lib/devoirs.js) : celui qui reste à faire,
+  // parmi ceux que l'hôte a donnés (gardés hors ligne), compté avec les réponses de la séance qui
+  // attendent encore dans le carnet. Rien les jours sans devoir.
+  function reponsesEnAttente() {
+    const compte = depot.vue.compte;
+    if (compte === null || compte === undefined) return [];
+    try { const liste = JSON.parse(window.localStorage.getItem(cleDesReponses(compte)) ?? "[]"); return Array.isArray(liste) ? liste : []; } catch { return []; }
+  }
+  const leDevoir = $derived(devoir !== undefined ? devoir : devoirAMontrer(hote.devoirs, reponsesEnAttente(), maintenant.getTime()));
+  // La date de l'échéance, en toutes lettres : « vendredi 17 octobre » (midi : pas de décalage de fuseau).
+  const dateDe = (jour) => new Date(`${jour}T12:00:00`).toLocaleDateString("fr-FR", { weekday: "long", day: "numeric", month: "long" });
   // chapitres : le chapitre du moment réglé par le parent (23/12/2026), lu chez l'hôte et gardé hors ligne.
   const journee = $derived(journeeDe({ classe, chapitres: hote.chapitresDuMoment }, {
-    traverses: progression.traverses, faits: journal.faits, comptes: comptes ?? {}, maintenant, devoir,
+    traverses: progression.traverses, faits: journal.faits, comptes: comptes ?? {}, maintenant, devoir: leDevoir,
     hier: veille, dernier: progression.dernier,
   }));
   // On retient la discipline, et l'étape du jour quand la classe est connue (voir l'en-tête).
@@ -206,11 +219,19 @@
       </li>
     </ol>
 
-    <!-- LE DEVOIR : seulement s'il y en a un (jamais pour ce premier pas). -->
+    <!-- LE DEVOIR : seulement s'il y en a un (23/12/2026 : ceux du parent, lus chez l'hôte). Sa date et ce
+         qu'il reste ; un devoir en retard se fait encore, sans reproche. -->
     {#if journee.devoir}
-      <section class="bloc devoir" aria-labelledby="titre-devoir">
+      <section class="bloc devoir" aria-labelledby="titre-devoir" data-devoir>
         <h2 id="titre-devoir">Le devoir</h2>
         <p class="texte">{journee.devoir.titre}</p>
+        {#if journee.devoir.reste !== undefined}
+          <p class="texte" data-reste>
+            {journee.devoir.fait} sur {journee.devoir.nombre} : encore {journee.devoir.reste} exercice{journee.devoir.reste > 1 ? "s" : ""}.
+            {journee.devoir.enRetard ? `Il était pour le ${dateDe(journee.devoir.echeance)} : il se fait encore.` : `À faire pour le ${dateDe(journee.devoir.echeance)}.`}
+          </p>
+          <button type="button" class="bouton-principal" onclick={() => auSeance(`devoir-${journee.devoir.id}`)} data-faire-le-devoir>Faire le devoir</button>
+        {/if}
       </section>
     {/if}
 

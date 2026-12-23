@@ -29,7 +29,7 @@ import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, 
 import { estUneCaseVide } from './trous.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
-import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
+import { avancement, libelleDevoir, libellePerimetre, seFaitDansLAppli } from './devoirs.js';
 import { preparerPhysique } from './ecran-physique.js';
 import { noterItemDetour } from './routage.js';
 import { bonusPropose, lancerAsteroides, enregistrerPartieBonus } from './asteroides.js';
@@ -410,7 +410,10 @@ function rendreDevoirs() {
     const article = document.createElement('article');
     article.className = `devoir ${a.etat.replace(' ', '-')}`;
     article.innerHTML = `<p>${libelleDevoir(d)}</p><p><strong>${a.fait} / ${d.nombre}</strong>${a.etat === 'fait' ? ' · fait !' : ''}</p>`;
-    if (a.etat !== 'fait') {
+    // Un devoir de chapitres seuls (23/12/2026) n'a pas d'exercice ici : il se fait dans le jeu.
+    if (a.etat !== 'fait' && !seFaitDansLAppli(d)) {
+      article.insertAdjacentHTML('beforeend', '<p class="note">Ce devoir se fait dans le jeu de sciences.</p>');
+    } else if (a.etat !== 'fait') {
       const bouton = document.createElement('button');
       bouton.type = 'button';
       bouton.textContent = 'Travailler ce devoir';

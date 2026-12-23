@@ -221,7 +221,8 @@ describe("le rangement d'une réponse", () => {
     const p = progressionNeuve();
     ranger(p, item, { verdict: "juste", erreur: null }, 8123.4, DATE);
     expect(p.competences["vec-milieu"].tentatives).toEqual([{ juste: true, code: null, temps: 8123, mode: "trous", date: DATE, forme: "nue" }]);
-    expect(p.historique).toEqual([{ gabarit: "vec-milieu", coefficients: item.coefficients, juste: true, code: null, temps: 8123, date: DATE, forme: "nue" }]);
+    // Depuis le 23/12/2026, la ligne d'historique garde aussi les compétences de la réponse (les devoirs dans le jeu).
+    expect(p.historique).toEqual([{ gabarit: "vec-milieu", coefficients: item.coefficients, juste: true, code: null, temps: 8123, date: DATE, forme: "nue", competences: ["vec-milieu"] }]);
     expect(p.serie).toBe(1);
   });
 

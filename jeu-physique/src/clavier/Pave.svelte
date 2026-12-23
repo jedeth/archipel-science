@@ -19,9 +19,12 @@
       touches     le jeu de touches, rangée après rangée (PAVE_NOMBRES_EXACTS, dans touches.js) ;
       peutValider vrai quand toutes les cases sont remplies (sinon Valider est grisé) ;
       occupe      vrai pendant que Giac corrige (Valider dit alors « Giac vérifie… ») ;
-      onaction    appelé avec l'action de la touche touchée.
+      onaction    appelé avec l'action de la touche touchée ;
+      onvaliderGrise appelé quand l'élève touche Valider alors qu'il est grisé (23/12/2026 : la
+                  séance dit alors pourquoi, « Il reste une case vide… »). Un bouton grisé ne reçoit
+                  aucun toucher : c'est la zone qui l'entoure qui l'entend.
   */
-  let { touches, peutValider = false, occupe = false, onaction } = $props();
+  let { touches, peutValider = false, occupe = false, onaction, onvaliderGrise } = $props();
 
   // Les chiffres et la virgule ont l'allure d'une touche simple ; les autres (signes, formes,
   // flèches) celle d'une touche de fonction ; Valider, celle du bouton principal.
@@ -34,6 +37,24 @@
 
 <div class="pave" role="group" aria-label="Le clavier">
   {#each touches.flat() as touche (touche.id)}
+    {@render laTouche(touche)}
+  {/each}
+</div>
+
+{#snippet laTouche(touche)}
+  {#if estValider(touche)}
+    <!-- La zone de Valider (23/12/2026) : grisé, le bouton laisse passer le toucher (pointer-events),
+         et la zone le reçoit. Elle prend la place de la touche dans la grille. -->
+    <span class="zone-valider" role="presentation" style:grid-column={touche.largeur > 1 ? `span ${touche.largeur}` : null}
+      onpointerdown={(e) => { e.preventDefault(); if (!peutValider && !occupe) onvaliderGrise?.(); }}>
+      {@render leBouton(touche)}
+    </span>
+  {:else}
+    {@render leBouton(touche)}
+  {/if}
+{/snippet}
+
+{#snippet leBouton(touche)}
     <button
       type="button"
       class="touche"
@@ -46,8 +67,7 @@
       onmousedown={garderLeCurseur}
       onclick={() => onaction?.(touche.action)}
     >{estValider(touche) && occupe ? "Giac vérifie…" : touche.etiquette}</button>
-  {/each}
-</div>
+{/snippet}
 
 <style>
   /* Cinq colonnes égales : à 390 px de large (moins les marges), environ 66 px par touche. */
@@ -71,5 +91,6 @@
   .touche.chiffre { background: var(--carte); color: var(--encre); font-weight: 500; }
   .touche:active { background: var(--action); color: #fff; }
   .touche.valider { border-color: var(--action); background: var(--action); color: #fff; font-size: 17px; font-weight: 700; }
-  .touche.valider:disabled { border-color: var(--trait); background: var(--trait); color: var(--encre-douce); }
+  .touche.valider:disabled { border-color: var(--trait); background: var(--trait); color: var(--encre-douce); pointer-events: none; }
+  .zone-valider { display: grid; min-width: 0; }
 </style>
