@@ -6,10 +6,10 @@ import {
   chapitresDeLaClasse, lireLesChapitres, chapitreEnCeMoment, chapitresVus,
 } from './chapitres-du-moment.js';
 
-test('les cinq chapitres de 4e et les trois de 2nde (23/12/2026), leurs clés posées une fois pour toutes', () => {
-  assert.deepEqual(CHAPITRES_DU_MOMENT.map((c) => c.cle), ['4e-puissances', '4e-litteral', '4e-equations', '4e-proportions', '4e-triangles', '2nde-litteral', '2nde-vecteurs', '2nde-physique']);
+test('les cinq chapitres de 4e et les quatre de 2nde (23/12/2026 : les fonctions affines ensuite), leurs clés posées une fois pour toutes', () => {
+  assert.deepEqual(CHAPITRES_DU_MOMENT.map((c) => c.cle), ['4e-puissances', '4e-litteral', '4e-equations', '4e-proportions', '4e-triangles', '2nde-litteral', '2nde-vecteurs', '2nde-physique', '2nde-fonctions']);
   assert.deepEqual(chapitresDeLaClasse('4e').length, 5);
-  assert.deepEqual(chapitresDeLaClasse('2nde').map((c) => c.nom), ['le calcul littéral', 'les vecteurs', 'la physique']);
+  assert.deepEqual(chapitresDeLaClasse('2nde').map((c) => c.nom), ['le calcul littéral', 'les vecteurs', 'la physique', 'les fonctions affines']);
   assert.deepEqual(chapitresDeLaClasse('3e'), []);
   assert.deepEqual(ETATS_DES_CHAPITRES.map((e) => e.libelle), ['pas encore', 'en ce moment', 'vu en classe']);
 });

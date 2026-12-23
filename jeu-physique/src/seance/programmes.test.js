@@ -134,7 +134,8 @@ describe("la physique de 2nde (V2-E·a, 22 décembre 2026)", () => {
 
   it("les gestes de l'appli rangés en plus : G_CARRE et G_UNITES, puis (23/12/2026) les compétences du calcul littéral", () => {
     // Puis (23/12/2026, l'île « Les parenthèses » dans le jeu) DIST, RECO et CANONIQUE : les onze compétences de l'île.
-    expect([...GESTES_DE_L_APPLI].sort()).toEqual(["CANONIQUE", "COMPOSE", "DIST", "DOUBLE", "FACT_COMMUN", "G_CARRE", "G_UNITES", "IR_CARRE_MOINS", "IR_CARRE_PLUS", "IR_DIFF", "PRODUIT_NUL", "RECO", "SIGNE"]);
+    // Puis (23/12/2026, isoler une grandeur et les lois affines) G_PROD_QUOT, G_ISOLER_CARRE et G_AFFINE.
+    expect([...GESTES_DE_L_APPLI].sort()).toEqual(["CANONIQUE", "COMPOSE", "DIST", "DOUBLE", "FACT_COMMUN", "G_AFFINE", "G_CARRE", "G_ISOLER_CARRE", "G_PROD_QUOT", "G_UNITES", "IR_CARRE_MOINS", "IR_CARRE_PLUS", "IR_DIFF", "PRODUIT_NUL", "RECO", "SIGNE"]);
   });
 
   it("programmeParCle : un programme par sa clé, ou null", () => {

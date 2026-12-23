@@ -28,6 +28,15 @@ for (const programme of PROGRAMMES) {
           const item = fabriquerItem(gabarit, i * 104729, "saisie");
           const quoi = `${gabarit.id}, graine ${i * 104729}`;
           // Une expression en x (23/12/2026) : tapée en LaTeX, comme au pavé, et jugée par jugerDesChamps.
+          // Une formule (isoler une grandeur, 23/12/2026) : son LaTeX tapé, jugé par jugerDesChamps.
+          if (item.attendu.sorte === "formule") {
+            expect(await jugerDesChamps(item, { n: item.attendu.latex }, demander), quoi).toEqual({ verdict: "juste", erreur: null });
+            for (const e of item.erreurs) expect(await jugerDesChamps(item, { n: e.valeur.latex }, demander), `${quoi}, ${e.code}`).toEqual({ verdict: "faux", erreur: e.code });
+            continue;
+          }
+          // Un choix (« aff-nature », 23/12/2026) : il se juge sur l'écran de la chasse, sans Giac
+          // (isoler-et-affines.test.js).
+          if (item.attendu.sorte === "choix") continue;
           if (item.attendu.sorte === "expression") {
             expect(await jugerDesChamps(item, { n: latexDe(item.attendu) }, demander), quoi).toEqual({ verdict: "juste", erreur: null });
             for (const e of item.erreurs) expect(await jugerDesChamps(item, { n: latexDe(e.valeur) }, demander), `${quoi}, ${e.code}`).toEqual({ verdict: "faux", erreur: e.code });

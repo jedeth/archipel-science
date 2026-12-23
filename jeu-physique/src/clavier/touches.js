@@ -157,6 +157,38 @@ export const PAVE_EXPRESSIONS = Object.freeze([
 ]);
 
 /*
+  LE PAVÉ D'UNE FORMULE (23 décembre 2026, isoler une grandeur : PROCHAINE-TRANCHE.md partie A). L'élève
+  écrit « √(2z/g) » : la fraction, la racine, le carré, et SEULEMENT les lettres de la loi (le brief : « le
+  pavé ne montre que les lettres de l'énoncé »), sans celle qu'on isole, déjà écrite devant la case.
+  Reçoit : les lettres (« ["z", "g"] », trois au plus). Renvoie : les rangées du pavé, cinq colonnes chacune.
+*/
+export function paveDeFormule(lettres) {
+  const desLettres = lettres.slice(0, 3).map((l) => touche(`lettre-${l}`, l, `la lettre ${l}`, { sorte: "taper", texte: l }));
+  // La rangée des lettres a cinq colonnes : les lettres, puis le moins et le plus ; avec moins de trois
+  // lettres, la dernière s'élargit.
+  const reste = 5 - 2 - desLettres.length;
+  if (reste > 0 && desLettres.length > 0) desLettres[desLettres.length - 1] = Object.freeze({ ...desLettres.at(-1), largeur: 1 + reste });
+  return Object.freeze([
+    Object.freeze([chiffre("7"), chiffre("8"), chiffre("9"),
+      touche("fraction", "a/b", "fraction", { sorte: "poser", latex: "\\frac{#@}{#?}" }),
+      touche("racine", "√", "racine carrée", { sorte: "poser", latex: "\\sqrt{#0}" })]),
+    Object.freeze([chiffre("4"), chiffre("5"), chiffre("6"),
+      touche("multiplier", "×", "fois", { sorte: "poser", latex: "\\times" }),
+      touche("carre", "a²", "au carré", { sorte: "poser", latex: "#@^{2}" })]),
+    Object.freeze([chiffre("1"), chiffre("2"), chiffre("3"), chiffre("0"),
+      touche("parentheses", "( )", "parenthèses", { sorte: "poser", latex: "\\left(#0\\right)" })]),
+    Object.freeze([...desLettres,
+      touche("moins", "−", "moins", { sorte: "taper", texte: "-" }),
+      touche("plus", "+", "plus", { sorte: "taper", texte: "+" })]),
+    Object.freeze([
+      touche("effacer", "⌫", "effacer", { sorte: "commande", nom: "deleteBackward" }, 3),
+      touche("reculer", "←", "reculer", { sorte: "commande", nom: "moveToPreviousChar" }),
+      touche("avancer", "→", "avancer", { sorte: "commande", nom: "moveToNextChar" })]),
+    Object.freeze([touche("valider", "Valider", "valider", { sorte: "valider" }, 5)]),
+  ]);
+}
+
+/*
   Une flèche du pavé doit-elle faire changer de case ?
   Pour un couple (x ; y), il y a deux cases. Au bout de la case x, → passe à la case y : le
   pouce n'a pas à quitter le pavé pour toucher l'autre case (validé par Jérôme). Au début de la

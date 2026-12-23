@@ -49,7 +49,8 @@ test('les noms de la séance sont dans commun/titres-du-jeu.js : chaque compéte
   assert.equal(ids.filter((id) => seance[id].programme?.cle === 'ce2').length, 12);
   for (const [id, c] of Object.entries(seance)) {
     assert.match(c.nom, /\S/, id);
-    assert.ok(c.facons.includes('trous'), id);
+    // Des cases, sauf « aff-nature » (23/12/2026) : proportionnelle, affine, ou ni l'une ni l'autre se choisit.
+    assert.ok(c.facons.includes('trous') || (id === 'aff-nature' && c.facons.includes('chasse')), id);
     assert.ok(Object.keys(c.erreurs).length > 0, id);
     assert.match(c.programme.nom, /\S/, id);
   }

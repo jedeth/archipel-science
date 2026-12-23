@@ -223,6 +223,18 @@ function centTirages(gabarit) {
     const item = fabriquerItem(gabarit, graine, "saisie");
     // Une expression en x (le calcul littéral de seconde, 23/12/2026) : son LaTeX, relu avec la lettre x
     // permise, redonne le même polynôme.
+    // Une formule (isoler une grandeur, 23/12/2026) : son LaTeX, relu avec les lettres de la loi, se
+    // traduit sans lettre de trop (l'égalité, c'est Giac qui la juge : programmes-giac.test.js).
+    if (item.attendu.sorte === "formule") {
+      for (const r of [item.attendu, ...item.erreurs.map((e) => e.valeur)]) {
+        const t = latexVersGiac(r.latex, { lettres: r.lettres });
+        expect("ecriture" in t, `${gabarit.id}, graine ${graine} : ${r.latex}`).toBe(true);
+        essais += 2;
+      }
+      continue;
+    }
+    // Un choix (« aff-nature », 23/12/2026) : rien à taper.
+    if (item.attendu.sorte === "choix") { essais += 2; continue; }
     if (item.attendu.sorte === "expression") {
       for (const r of [item.attendu, ...item.erreurs.map((e) => e.valeur)]) {
         const t = latexVersGiac(latexDe(r), { lettres: ["x"] });
