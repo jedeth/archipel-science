@@ -55,7 +55,7 @@
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
   import SaisieMath from "../clavier/SaisieMath.svelte";
-  import { PAVE_CHIFFRES, PAVE_NOMBRES_EXACTS } from "../clavier/touches.js";
+  import { PAVE_CHIFFRES, PAVE_NOMBRES_EXACTS, PAVE_EXPRESSIONS } from "../clavier/touches.js";
   import Tuiles from "./Tuiles.svelte";
   import Chasse from "./Chasse.svelte";
   import { jugerTuiles, jugerChasse } from "./modes.js";
@@ -144,7 +144,7 @@
     // 7 exercices du chapitre et 3 rappels des chapitres vus (seanceDuChapitre) ; ouverte sans programme
     // désigné, ou désignée « quatrieme » ou sur ce chapitre. Le chapitre est ouvert en entier : pas de
     // pont découverte → entraînement. Sans réglage, la séance d'avant.
-    const duChapitre = designe === null || designe.cle === "quatrieme" || designe.chapitreDe !== undefined ? seanceDuChapitre(classe, hote.chapitresDuMoment, hasard) : null;
+    const duChapitre = designe === null || programmesDeLaClasse(classe).includes(designe) || designe.chapitreDe !== undefined ? seanceDuChapitre(classe, hote.chapitresDuMoment, hasard) : null;
     if (duChapitre !== null && (designe?.chapitreDe === undefined || designe.cle === duChapitre.cle)) {
       programme = duChapitre;
       entrainables = null;
@@ -343,7 +343,7 @@
             {:else}
               <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
               <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} grandeur={item.attendu.grandeur ?? null} unite={item.attendu.unite ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
-                touches={programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
+                touches={item.attendu.sorte === "expression" ? PAVE_EXPRESSIONS : programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
                 lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} />
             {/if}
           {/key}

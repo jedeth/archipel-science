@@ -46,6 +46,7 @@
 */
 import { creerHasard } from "./hasard.js";
 import { latexVersGiac } from "../clavier/latex-vers-giac.js";
+import { valeurDUneEcriture, formeTenue, PAS_FINI } from "./expressions.js";
 
 // Les coordonnées exactes d'un point ou d'un vecteur, écrites pour Giac et pour l'écran.
 // Une fraction entière se simplifie : fraction(7, 2) → "7/2", fraction(4, 2) → "2".
@@ -74,6 +75,19 @@ export const affine = (a, b) => ({ ...couple(a, b), ecriture: "affine" });
       est le plus grand) : SaisieMath écrit « le plus grand côté au carré », « la somme des deux autres ».
 */
 export const scientifique = (m, e) => ({ ...couple(m, e), ecriture: "scientifique" });
+/*
+  Une EXPRESSION EN x (23 décembre 2026, le calcul littéral de seconde ; ./expressions.js) : l'élève écrit
+  l'expression entière, « 9x² + 24x + 16 », « (5x − 4)(5x + 4) ».
+  Reçoit : l'écriture pour Giac (« (5*x-4)*(5*x+4) »), la forme exigée (« developpee » ou « factorisee »)
+           et son LaTeX pour l'écran.
+  Une erreur connue s'écrit aussi expression(…) ; sa forme n'importe pas (on ne compare que les valeurs).
+*/
+export const expression = (ecriture, forme, latex) => ({ sorte: "expression", valeur: ecriture, forme, latex });
+/*
+  Deux cases dans n'importe quel ordre (23/12/2026, le produit nul : les deux solutions, 3 et −5 ou −5 et
+  3). Reçoit : un couple. Renvoie : le même, marqué ordreLibre ; la correction essaie les deux ordres.
+*/
+export const enDesordre = (reponse) => ({ ...reponse, ordreLibre: true });
 export const membres = (a, b, noms) => ({ ...couple(a, b), ecriture: "membres", noms: [...noms] });
 /*
   Un nombre écrit comme les gabarits l'écrivent (« 9/2 », « -45 », « 4.5 »), en décimal à la française
@@ -117,7 +131,11 @@ export const mesure = (reponse, grandeur, unite = null) => ({ ...resultat(repons
 
 // Le texte d'une réponse, pour l'écran et pour comparer deux choix d'un QCM.
 export function texteDe(reponse) {
+  // Deux cases dans n'importe quel ordre : le même texte dans les deux ordres.
+  if (reponse.sorte === "couple" && reponse.ordreLibre) return `{${[reponse.x, reponse.y].sort().join(" ; ")}}`;
   if (reponse.sorte === "couple") return `(${reponse.x} ; ${reponse.y})`;
+  // Une expression : la valeur de son polynôme, la même pour deux écritures égales (expressions.js).
+  if (reponse.sorte === "expression") return valeurDUneEcriture(reponse.valeur);
   if (reponse.sorte === "nombre") return reponse.valeur;
   if (reponse.sorte === "ouinon") return reponse.valeur ? "oui" : "non";
   return reponse.texte;
@@ -127,6 +145,9 @@ export function latexDe(reponse) {
   const l = (v) => String(v).replace(/^(-?)(\d+)\/(\d+)$/, "$1\\frac{$2}{$3}").replace(/sqrt\(([^)]+)\)/g, "\\sqrt{$1}").replace(/\*/g, "\\cdot ");
   if (reponse.sorte === "couple" && reponse.ecriture === "affine") return latexAffine(reponse.x, reponse.y, l);
   if (reponse.sorte === "couple" && reponse.ecriture === "scientifique") return `${decimalDuTexte(reponse.x) ?? l(reponse.x)} \\times 10^{${reponse.y}}`;
+  if (reponse.sorte === "expression") return reponse.latex;
+  // Les deux solutions d'une équation (le produit nul, 23/12/2026) : « x = 3 ou x = −5 ».
+  if (reponse.sorte === "couple" && reponse.ecriture === "solutions") return `x = ${l(reponse.x)} \\text{ ou } x = ${l(reponse.y)}`;
   if (reponse.sorte === "couple" && reponse.ecriture === "membres") return `${reponse.noms[0]} = ${l(reponse.x)}\\ ;\\ ${reponse.noms[1]} = ${l(reponse.y)}`;
   if (reponse.sorte === "couple") return `\\left(${l(reponse.x)}\\ ;\\ ${l(reponse.y)}\\right)`;
   // Une grandeur physique s'écrit avec son unité (« 19{,}6\ \mathrm{m} »).
@@ -366,6 +387,17 @@ export function messageDe(item, code) {
   personne ne l'écrit).
 */
 export async function jugerUneSaisie(item, saisie, interroger) {
+  const premier = await jugerDansLOrdre(item, saisie, interroger);
+  // Deux cases dans n'importe quel ordre (enDesordre) : sinon juste, on essaie l'autre ordre ; il gagne
+  // s'il est juste, ou s'il nomme une erreur que le premier ne nommait pas.
+  if (!item.attendu.ordreLibre || item.attendu.sorte !== "couple" || premier.verdict === "juste") return premier;
+  const autre = await jugerDansLOrdre(item, { x: saisie.y, y: saisie.x }, interroger);
+  if (autre.verdict === "juste" || (premier.verdict === "faux" && premier.erreur === null && autre.verdict === "faux" && autre.erreur !== null)) return autre;
+  return premier;
+}
+
+// La correction d'une saisie, les cases dans l'ordre où elles sont (voir jugerUneSaisie).
+async function jugerDansLOrdre(item, saisie, interroger) {
   const attendu = item.attendu;
   // Les cases tapées, écrites comme Giac les lit : deux pour un couple, une pour un nombre.
   const tapees = attendu.sorte === "couple" ? [enEcritureGiac(saisie.x), enEcritureGiac(saisie.y)] : [enEcritureGiac(saisie.n)];
@@ -423,6 +455,8 @@ export async function jugerUneSaisie(item, saisie, interroger) {
 export const MESSAGES_ILLISIBLE = Object.freeze({
   "case-vide": "Une case est restée vide.",
   lettre: "Écris un nombre : pas de lettre ici.",
+  // Une expression (23/12/2026) : seule la lettre x est permise.
+  "lettre-x": "Écris avec la lettre x seulement.",
   // Un calcul tapé là où l'on attend un résultat (resultat(…), la séance commune, 20/12/2026).
   calcul: "Écris seulement le résultat : un nombre, sans opération.",
   illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
@@ -458,6 +492,8 @@ export function messageDIllisible(raison) {
 */
 export function messageAReprendre(jugement) {
   if (jugement.verdict === "juste" || jugement.verdict === "faux") return null;
+  // Égale mais pas finie (une expression, 23/12/2026) : ce qui reste à faire ; l'élève continue.
+  if (jugement.verdict === "pas-fini") return jugement.message ?? "C'est bien égal, mais ce n'est pas fini.";
   if (jugement.verdict === "panne") return MESSAGE_PANNE;
   if (jugement.verdict === "approchee") return MESSAGE_APPROCHEE;
   return messageDIllisible(jugement.verdict === "illisible" ? jugement.raison : undefined);
@@ -479,7 +515,44 @@ const ORDRE_DES_RAISONS = ["case-vide", "lettre", "calcul", "illisible"];
   Une case que la traduction refuse (case vide, lettre, écriture illisible) n'est pas envoyée à
   Giac : la réponse est illisible, et aucune case n'est corrigée.
 */
+/*
+  Corrige une EXPRESSION tapée (23 décembre 2026, le calcul littéral de seconde ; voir expressions.js).
+  Reçoit : l'item (son attendu : expression(…), ses erreurs), l'écriture pour Giac de ce que l'élève a
+           tapé (« (5*x+4)*(5*x-4) »), et la fonction qui interroge Giac.
+  Renvoie : { verdict, erreur } :
+    « juste »     égale à l'attendu (Giac : simplify(a − b) rend 0) ET dans la forme demandée ;
+    « pas-fini »  égale, mais pas dans la forme (« 3(2x² − 3x) », l'énoncé recopié) : ce n'est pas une
+                  faute, rien ne se range, l'élève continue sur le même exercice ; « raison » et
+                  « message » disent ce qui reste à faire. (La règle R1 du plan de 4e, la fraction
+                  irréductible, se servira du même verdict.) ;
+    « faux »      pas égale ; erreur : le code de l'erreur connue de même valeur (Giac), ou null ;
+    « illisible » ce n'est pas une expression en x que le lecteur sait lire ;
+    « panne »     Giac n'a pas répondu.
+*/
+export async function jugerUneExpression(item, ecriture, interroger) {
+  try { valeurDUneEcriture(ecriture); } catch { return { verdict: "illisible", erreur: null, raison: "illisible" }; }
+  const egale = async (valeur) => String((await interroger(exacte(ecriture, valeur))) ?? "").trim() === "0";
+  try {
+    if (await egale(item.attendu.valeur)) {
+      const forme = formeTenue(ecriture, item.attendu.forme);
+      return forme.ok ? { verdict: "juste", erreur: null } : { verdict: "pas-fini", erreur: null, raison: forme.raison, message: PAS_FINI[forme.raison] };
+    }
+    for (const e of item.erreurs ?? []) {
+      if (e.valeur.sorte === "expression" && (await egale(e.valeur.valeur))) return { verdict: "faux", erreur: e.code };
+    }
+    return { verdict: "faux", erreur: null };
+  } catch {
+    return { verdict: "panne", erreur: null };
+  }
+}
+
 export async function jugerDesChamps(item, champs, interroger) {
+  // Une expression (23/12/2026) : une case, où la lettre x est permise.
+  if (item.attendu.sorte === "expression") {
+    const t = latexVersGiac(champs.n, { lettres: ["x"] });
+    if ("manque" in t) return { verdict: "illisible", erreur: null, raison: t.manque === "lettre" ? "lettre-x" : t.manque };
+    return jugerUneExpression(item, t.ecriture, interroger);
+  }
   // Les cases de la réponse, dans l'ordre : deux pour un couple, une pour un nombre.
   const cles = item.attendu.sorte === "couple" ? ["x", "y"] : ["n"];
   const traductions = cles.map((cle) => latexVersGiac(champs[cle]));

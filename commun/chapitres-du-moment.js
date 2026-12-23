@@ -20,6 +20,11 @@ export const CHAPITRES_DU_MOMENT = Object.freeze([
   Object.freeze({ cle: '4e-equations', classe: '4e', nom: 'les équations' }),
   Object.freeze({ cle: '4e-proportions', classe: '4e', nom: 'la proportionnalité' }),
   Object.freeze({ cle: '4e-triangles', classe: '4e', nom: 'Pythagore' }),
+  // La seconde (23/12/2026, le calcul littéral de seconde) : sans chapitre en ce moment, sa séance reste
+  // celle d'avant (les vecteurs et la physique), et le calcul littéral n'y entre pas.
+  Object.freeze({ cle: '2nde-litteral', classe: '2nde', nom: 'le calcul littéral' }),
+  Object.freeze({ cle: '2nde-vecteurs', classe: '2nde', nom: 'les vecteurs' }),
+  Object.freeze({ cle: '2nde-physique', classe: '2nde', nom: 'la physique' }),
 ]);
 
 /** Les deux états qu'on écrit ; « pas encore » ne s'écrit pas (le chapitre est absent). */

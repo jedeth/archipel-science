@@ -6,7 +6,7 @@
 # taille d'un téléphone :
 #   1. SANS RÉGLAGE, RIEN NE CHANGE : leo (4e) joue une séance ; ses dix exercices sont du calcul de 4e
 #      (« quatrieme »), aucun des six gabarits neufs ; le journal note « quatrieme » ;
-#   2. LA PAGE DU PARENT : le bloc « Le chapitre du moment » est là pour leo (4e), absent pour zoe (2nde) ;
+#   2. LA PAGE DU PARENT : le bloc « Le chapitre du moment » est là pour leo (4e), avec les chapitres de 4e ;
 #      le parent met « les puissances » en ce moment et « Pythagore » vu ; le serveur le range ;
 #   3. LA SÉANCE 7 + 3 : la séance suivante de leo compte 7 exercices des puissances et 3 de Pythagore, un
 #      rappel dans chaque tiers ; le journal note « 4e-puissances » ;
@@ -167,7 +167,8 @@ try:
         parent.on("pageerror", lambda e: erreurs.append("parent : " + str(e)[:300]))
         parent.goto(ICI + "/parent"); parent.wait_for_timeout(2000)
         parent.locator("#onglets-eleves button", has_text="zoe").click(); parent.wait_for_timeout(1200)
-        note(parent.locator("#formulaire-chapitres").is_hidden(), "zoe (2nde) : pas de bloc « Le chapitre du moment »")
+        # (Depuis le 23/12, la 2nde a aussi ses chapitres : trois listes, pas cinq.)
+        note(parent.locator("#liste-chapitres select").count() == 3, "zoe (2nde) : ses trois chapitres de 2nde, pas ceux de 4e")
         parent.locator("#onglets-eleves button", has_text="leo").click(); parent.wait_for_timeout(1200)
         bloc = parent.locator("#formulaire-chapitres")
         note(bloc.is_visible() and parent.locator("#liste-chapitres select").count() == 5, "leo (4e) : le bloc, une liste par chapitre (cinq)")

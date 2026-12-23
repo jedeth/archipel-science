@@ -589,9 +589,10 @@ export function controlerLEtape(etape) {
   }
   if (etape.aRefaire !== undefined && etape.aRefaire !== null && !estUnTexte(etape.aRefaire, 320)) erreurs.push("aRefaire : texte vide ou trop long");
 
-  // Les défis : trois, le troisième est le piège.
+  // Les défis : trois, le dernier est le piège. Quatre au plus, par exception (décidé par Jérôme le
+  // 23/12/2026 : geants6 ajoute la puissance d'une puissance avant son piège).
   const defis = etape.defis;
-  if (!Array.isArray(defis) || defis.length !== 3) erreurs.push("il faut exactement trois défis");
+  if (!Array.isArray(defis) || defis.length < 3 || defis.length > 4) erreurs.push("il faut trois défis (quatre au plus, par exception)");
   else defis.forEach((defi, rang) => erreurs.push(...controlerLeDefi(defi, rang)));
 
   // Les idées de la trouvaille.

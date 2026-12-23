@@ -117,6 +117,46 @@ export const PAVE_CHIFFRES = Object.freeze([
 ]);
 
 /*
+  LE PAVÉ « EXPRESSIONS » (23 décembre 2026, le calcul littéral de seconde) : pour écrire une expression
+  en x, « 9x² + 24x + 16 », « (5x − 4)(5x + 4) ». La lettre x, le carré, les parenthèses ; ni fraction ni
+  racine (aucun exercice de ce pavé n'en demande). Cinq colonnes :
+
+    [ 7 ][ 8 ][ 9 ][ x ][ a² ]
+    [ 4 ][ 5 ][ 6 ][ × ][ ( ) ]
+    [ 1 ][ 2 ][ 3 ][ − ][ + ]
+    [    0   ][ ⌫ ][ ← ][ → ]
+    [         Valider        ]
+
+  a² met au carré ce qui précède : x devient x², une parenthèse fermée devient (2x + 3)².
+*/
+export const PAVE_EXPRESSIONS = Object.freeze([
+  Object.freeze([
+    chiffre("7"), chiffre("8"), chiffre("9"),
+    touche("x", "x", "x", { sorte: "taper", texte: "x" }),
+    touche("carre", "a²", "au carré", { sorte: "poser", latex: "#@^{2}" }),
+  ]),
+  Object.freeze([
+    chiffre("4"), chiffre("5"), chiffre("6"),
+    touche("multiplier", "×", "fois", { sorte: "poser", latex: "\\times" }),
+    touche("parentheses", "( )", "parenthèses", { sorte: "poser", latex: "\\left(#0\\right)" }),
+  ]),
+  Object.freeze([
+    chiffre("1"), chiffre("2"), chiffre("3"),
+    touche("moins", "−", "moins", { sorte: "taper", texte: "-" }),
+    touche("plus", "+", "plus", { sorte: "taper", texte: "+" }),
+  ]),
+  Object.freeze([
+    touche("0", "0", "0", { sorte: "taper", texte: "0" }, 2),
+    touche("effacer", "⌫", "effacer", { sorte: "commande", nom: "deleteBackward" }),
+    touche("reculer", "←", "reculer", { sorte: "commande", nom: "moveToPreviousChar" }),
+    touche("avancer", "→", "avancer", { sorte: "commande", nom: "moveToNextChar" }),
+  ]),
+  Object.freeze([
+    touche("valider", "Valider", "valider", { sorte: "valider" }, 5),
+  ]),
+]);
+
+/*
   Une flèche du pavé doit-elle faire changer de case ?
   Pour un couple (x ; y), il y a deux cases. Au bout de la case x, → passe à la case y : le
   pouce n'a pas à quitter le pavé pour toucher l'autre case (validé par Jérôme). Au début de la

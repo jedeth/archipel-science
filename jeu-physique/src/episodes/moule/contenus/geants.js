@@ -749,6 +749,19 @@ export const ETAPES = {
         },
       },
       {
+        // La puissance d'une puissance (23/12/2026, PROCHAINE-TRANCHE.md partie C) : un quatrième défi, par
+        // exception au moule, avant le piège, qui reste le dernier.
+        type: "nombre",
+        consigne: "(10²)³ = 10 à la puissance combien ?",
+        attendu: 6,
+        reussi: "Oui : (10²)³ = 10² × 10² × 10² = 10⁶. Trois fois l'exposant 2 : on multiplie, 2 × 3.",
+        rate: "(10²)³, c'est 10² × 10² × 10² : combien d'exposants 2 ajoutés ?",
+        indices: {
+          "5": "Tu as ajouté 2 et 3. Mais (10²)³ = 10² × 10² × 10² : trois fois l'exposant 2, donc 2 × 3.",
+          "8": "Tu as calculé 2³. Les exposants ne s'élèvent pas l'un à l'autre : 10² trois fois, c'est 2 + 2 + 2.",
+        },
+      },
+      {
         type: "choix",
         consigne: "Le piège. 10² + 10³, est-ce 10⁵ ?",
         reponses: [

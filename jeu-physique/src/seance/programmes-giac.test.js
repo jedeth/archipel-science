@@ -11,7 +11,7 @@
 */
 import { describe, it, expect, beforeAll } from "vitest";
 import { giacPourLesEssais } from "../lib/giac-pour-les-essais.js";
-import { fabriquerItem, jugerUneSaisie } from "../olympiade/gabarits.js";
+import { fabriquerItem, jugerUneSaisie, jugerDesChamps, latexDe } from "../olympiade/gabarits.js";
 import { PROGRAMMES, gabaritsDuProgramme } from "./programmes.js";
 
 let demander;
@@ -27,6 +27,12 @@ for (const programme of PROGRAMMES) {
         for (let i = 1; i <= 30; i++) {
           const item = fabriquerItem(gabarit, i * 104729, "saisie");
           const quoi = `${gabarit.id}, graine ${i * 104729}`;
+          // Une expression en x (23/12/2026) : tapée en LaTeX, comme au pavé, et jugée par jugerDesChamps.
+          if (item.attendu.sorte === "expression") {
+            expect(await jugerDesChamps(item, { n: latexDe(item.attendu) }, demander), quoi).toEqual({ verdict: "juste", erreur: null });
+            for (const e of item.erreurs) expect(await jugerDesChamps(item, { n: latexDe(e.valeur) }, demander), `${quoi}, ${e.code}`).toEqual({ verdict: "faux", erreur: e.code });
+            continue;
+          }
           expect(await jugerUneSaisie(item, tape(item.attendu), demander), quoi).toEqual({ verdict: "juste", erreur: null });
           if (item.attendu.latex?.includes("{,}")) {
             const aLaFrancaise = item.attendu.latex.replace(/\\,/g, "").replace("{,}", ",");

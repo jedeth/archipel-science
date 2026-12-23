@@ -28,7 +28,7 @@
   Logique pure : l'heure est passée en argument (« maintenant », « date »), le hasard aussi.
   Vérifié par seance.test.js.
 */
-import { CONFIG, poidsCompetence, tirerPondere, gabaritsEspaces, dejaTire, enregistrerTentative } from "../../../commun/adaptatif.js";
+import { CONFIG, poidsCompetence, tirerPondere, gabaritsEspaces, dejaTire, enregistrerTentative, etatCompetence } from "../../../commun/adaptatif.js";
 import { VECTEURS, TOUTES_LES_COMPETENCES, GESTES_DE_L_APPLI, GABARIT_DE_LA_SEANCE, gabaritsDuProgramme, programmeDeLaClasse } from "./programmes.js";
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { FACONS, choisirLaFacon, preparerTuiles, preparerChasse } from "./modes.js";
@@ -208,14 +208,38 @@ export function ranger(p, item, jugement, tempsMs, date) {
   const juste = jugement.verdict === "juste";
   const gabarit = GABARIT_DE_LA_SEANCE[item.gabarit];
   const gestes = gabarit.gestes ?? [];
-  return enregistrerTentative(
+  // L'ALGÈBRE DE SECONDE (23/12/2026, ../olympiade/litteral-seconde.js) : ses réponses sont rangées aussi
+  // sous les compétences de l'ancienne appli (« gestesNus » ; « gestesNusDe » choisit selon l'exercice),
+  // en forme NUE : pas de marque « habille », qui veut dire « des grandeurs physiques ».
+  const nus = typeof gabarit.gestesNusDe === "function" ? gabarit.gestesNusDe(item.coefficients) : gabarit.gestesNus ?? [];
+  enregistrerTentative(
     p,
-    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit, ...gestes], mode: facon, ...(gestes.length > 0 ? { habille: true } : {}) },
+    { gabarit: item.gabarit, coefficients: item.coefficients, competences: [item.gabarit, ...gestes, ...nus], mode: facon, ...(gestes.length > 0 ? { habille: true } : {}) },
     { juste, code: juste ? null : jugement.erreur ?? CODE_INCONNU },
     // Un temps entier et jamais négatif, comme ceux de l'appli.
     Math.max(0, Math.round(tempsMs)),
     date,
   );
+  noterValidees(p, [...gestes, ...nus], date);
+  return p;
+}
+
+/*
+  LES COMPÉTENCES DE L'ANCIENNE APPLI DEVENUES MAÎTRISÉES (23 décembre 2026) : la séance les note dans
+  « validees », comme l'ancienne appli le faisait seule (noterValidees, olympiade/client/js/adaptatif.js).
+  C'est ce que lit la carte pour dorer les étapes de l'île « Les parenthèses » : elles se dorent donc
+  aussi quand l'élève travaille dans le jeu, sans ouvrir l'ancienne appli.
+  Reçoit : la progression (modifiée), les codes rangés avec la réponse, la date de la réponse.
+  Un code déjà noté garde sa première date ; « validees » ne fait que grandir (rien ne se perd). Un champ
+  abîmé (pas un objet) n'est pas touché : mieux vaut ne rien écrire qu'abîmer.
+*/
+function noterValidees(p, codes, date) {
+  if (codes.length === 0) return;
+  if (p.validees === undefined) p.validees = {};
+  if (!estUnObjet(p.validees)) return;
+  for (const code of codes) {
+    if (!Object.hasOwn(p.validees, code) && etatCompetence(p, code).maitrisee) p.validees[code] = date;
+  }
 }
 
 /*
