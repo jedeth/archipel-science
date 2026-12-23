@@ -1596,6 +1596,87 @@ export const TITRES_DU_JEU = {
         "nom": "le calcul littéral"
       }
     },
+    "iso-produit": {
+      "nom": "Isoler dans un produit ou un quotient",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PRODUIT_AU_LIEU_QUOTIENT": "multiplié au lieu de diviser",
+        "QUOTIENT_AU_LIEU_PRODUIT": "divisé au lieu de multiplier",
+        "QUOTIENT_INVERSE": "le quotient inversé",
+        "FACTEUR_2_OUBLIE": "le facteur 2 oublié",
+        "DEMI_MAL_PASSE": "le ½ mal passé",
+        "RACINE_OUBLIEE": "la racine oubliée",
+        "RACINE_PARTIELLE": "la racine sur une partie seulement"
+      },
+      "programme": {
+        "cle": "2nde-physique",
+        "nom": "la physique"
+      }
+    },
+    "iso-carre": {
+      "nom": "Isoler sous un carré",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PRODUIT_AU_LIEU_QUOTIENT": "multiplié au lieu de diviser",
+        "QUOTIENT_AU_LIEU_PRODUIT": "divisé au lieu de multiplier",
+        "QUOTIENT_INVERSE": "le quotient inversé",
+        "FACTEUR_2_OUBLIE": "le facteur 2 oublié",
+        "DEMI_MAL_PASSE": "le ½ mal passé",
+        "RACINE_OUBLIEE": "la racine oubliée",
+        "RACINE_PARTIELLE": "la racine sur une partie seulement"
+      },
+      "programme": {
+        "cle": "2nde-physique",
+        "nom": "la physique"
+      }
+    },
+    "aff-tableau": {
+      "nom": "La loi d'un tableau de valeurs",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PENTE_UN_POINT": "la pente lue en un seul point",
+        "ORDONNEE_FAUSSE": "l'ordonnée à l'origine lue au premier point"
+      },
+      "programme": {
+        "cle": "2nde-fonctions",
+        "nom": "les fonctions affines"
+      }
+    },
+    "aff-graphe": {
+      "nom": "La loi d'une droite tracée",
+      "facons": [
+        "trous"
+      ],
+      "erreurs": {
+        "PENTE_UN_POINT": "la pente lue en un seul point",
+        "ORDONNEE_FAUSSE": "l'ordonnée à l'origine lue au premier point"
+      },
+      "programme": {
+        "cle": "2nde-fonctions",
+        "nom": "les fonctions affines"
+      }
+    },
+    "aff-nature": {
+      "nom": "Proportionnelle, affine, ou ni l'une ni l'autre",
+      "facons": [
+        "chasse"
+      ],
+      "erreurs": {
+        "AFFINE_A_TORT": "dit affine à tort",
+        "AFFINE_MANQUEE": "une relation affine pas reconnue",
+        "ORDONNEE_FAUSSE": "proportionnelle et affine confondues"
+      },
+      "programme": {
+        "cle": "2nde-fonctions",
+        "nom": "les fonctions affines"
+      }
+    },
     "lit1-canonique": {
       "nom": "La forme canonique",
       "facons": [

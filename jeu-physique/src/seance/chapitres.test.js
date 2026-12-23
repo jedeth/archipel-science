@@ -180,7 +180,8 @@ describe("le chapitre du moment de la 2nde", () => {
   it("la physique peut servir de rappel, et le chapitre « la physique » est ouvert en entier (sans pont découverte)", () => {
     const s = seanceDuChapitre("2nde", { "2nde-physique": "en-ce-moment", "2nde-litteral": "vu" });
     expect(s.chapitre.selonLesDecouvertes).toBe(false);
-    expect(s.groupes.chapitre).toEqual(PHYSIQUE_SECONDE.competences);
+    // Le chapitre « la physique » ajoute, depuis le 23/12/2026, isoler une grandeur (absent du programme servi sans réglage).
+    expect(s.groupes.chapitre).toEqual([...PHYSIQUE_SECONDE.competences, "iso-produit", "iso-carre"]);
     expect(s.groupes.rappel.every((id) => id.startsWith("lit2-"))).toBe(true);
   });
 

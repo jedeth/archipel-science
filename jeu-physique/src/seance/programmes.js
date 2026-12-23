@@ -36,6 +36,7 @@ import { GABARIT_QUATRIEME } from "../olympiade/quatrieme.js";
 import { GABARIT_CE2 } from "../olympiade/ce2.js";
 import { GABARIT_PHYSIQUE_SECONDE } from "../olympiade/physique-seconde.js";
 import { GABARIT_LITTERAL_SECONDE } from "../olympiade/litteral-seconde.js";
+import { GABARIT_ISOLER_ET_AFFINES } from "../olympiade/isoler-et-affines.js";
 import { CHAPITRES_DU_MOMENT, COMPETENCES_DES_CHAPITRES, chapitreEnCeMoment, chapitresVus } from "../../../commun/chapitres-du-moment.js";
 
 // Un programme figé : ni lui, ni ses listes ne peuvent changer, même par erreur.
@@ -189,7 +190,7 @@ export function programmeDuDevoir(devoir) {
 export const PROGRAMMES = Object.freeze([VECTEURS, QUATRIEME, CE2, PHYSIQUE_SECONDE, ...CHAPITRES, ...ILE_DES_PARENTHESES]);
 
 // Les gabarits de tous les programmes, par identifiant.
-const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR, ...GABARIT_QUATRIEME, ...GABARIT_CE2, ...GABARIT_PHYSIQUE_SECONDE, ...GABARIT_LITTERAL_SECONDE };
+const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR, ...GABARIT_QUATRIEME, ...GABARIT_CE2, ...GABARIT_PHYSIQUE_SECONDE, ...GABARIT_LITTERAL_SECONDE, ...GABARIT_ISOLER_ET_AFFINES };
 export const GABARIT_DE_LA_SEANCE = Object.freeze(Object.fromEntries(
   PROGRAMMES.flatMap((p) => p.competences.map((id) => [id, TOUS_LES_GABARITS[id]])),
 ));

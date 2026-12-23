@@ -84,6 +84,16 @@ export const scientifique = (m, e) => ({ ...couple(m, e), ecriture: "scientifiqu
 */
 export const expression = (ecriture, forme, latex) => ({ sorte: "expression", valeur: ecriture, forme, latex });
 /*
+  Une FORMULE (23 décembre 2026, isoler une grandeur : PROCHAINE-TRANCHE.md partie A ;
+  ./isoler-et-affines.js) : l'élève écrit l'expression de la grandeur isolée, avec les lettres de la loi,
+  une fraction, une racine : « t = √(2z/g) ». Giac juge l'égalité, les grandeurs étant positives
+  (jugerUneFormule) ; la forme n'est pas exigée (√(4z/(2g)) est juste aussi).
+  Reçoit : l'écriture pour Giac (« sqrt(2*z/g) »), son LaTeX pour l'écran, les lettres permises (celles de
+           la loi, sans celle qu'on isole) et la lettre isolée (écrite devant la case : « t = ☐ »).
+  Une erreur connue s'écrit aussi formule(…) ; seule sa valeur compte.
+*/
+export const formule = (ecriture, latex, lettres, inconnue) => ({ sorte: "formule", valeur: ecriture, latex, lettres: [...lettres], inconnue, grandeur: inconnue });
+/*
   Deux cases dans n'importe quel ordre (23/12/2026, le produit nul : les deux solutions, 3 et −5 ou −5 et
   3). Reçoit : un couple. Renvoie : le même, marqué ordreLibre ; la correction essaie les deux ordres.
 */
@@ -143,6 +153,9 @@ export function texteDe(reponse) {
   if (reponse.sorte === "couple") return `(${reponse.x} ; ${reponse.y})`;
   // Une expression : la valeur de son polynôme, la même pour deux écritures égales (expressions.js).
   if (reponse.sorte === "expression") return valeurDUneEcriture(reponse.valeur);
+  // Une formule : son écriture (deux formules égales écrites autrement ne se reconnaissent pas ici ; Giac
+  // les reconnaît, jugerUneFormule).
+  if (reponse.sorte === "formule") return reponse.valeur;
   if (reponse.sorte === "nombre") return reponse.valeur;
   if (reponse.sorte === "ouinon") return reponse.valeur ? "oui" : "non";
   return reponse.texte;
@@ -153,6 +166,7 @@ export function latexDe(reponse) {
   if (reponse.sorte === "couple" && reponse.ecriture === "affine") return latexAffine(reponse.x, reponse.y, l);
   if (reponse.sorte === "couple" && reponse.ecriture === "scientifique") return `${decimalDuTexte(reponse.x) ?? l(reponse.x)} \\times 10^{${reponse.y}}`;
   if (reponse.sorte === "expression") return reponse.latex;
+  if (reponse.sorte === "formule") return `${reponse.inconnue} = ${reponse.latex}`;
   // Les deux solutions d'une équation (le produit nul, 23/12/2026) : « x = 3 ou x = −5 ».
   if (reponse.sorte === "couple" && reponse.ecriture === "solutions") return `x = ${l(reponse.x)} \\text{ ou } x = ${l(reponse.y)}`;
   if (reponse.sorte === "couple" && reponse.ecriture === "canonique") return latexCanonique(reponse.x, reponse.y, l);
@@ -476,6 +490,9 @@ export const MESSAGES_ILLISIBLE = Object.freeze({
   lettre: "Écris un nombre : pas de lettre ici.",
   // Une expression (23/12/2026) : seule la lettre x est permise.
   "lettre-x": "Écris avec la lettre x seulement.",
+  // Une formule (23/12/2026, isoler une grandeur) : les lettres de la loi, et pas celle qu'on isole.
+  "lettre-formule": "Écris avec les lettres de la loi seulement.",
+  inconnue: "La grandeur que tu isoles ne reste pas de l'autre côté du signe = : elle est seule devant.",
   // Un calcul tapé là où l'on attend un résultat (resultat(…), la séance commune, 20/12/2026).
   calcul: "Écris seulement le résultat : un nombre, sans opération.",
   illisible: "Je n'ai pas su lire ta réponse. Écris-la autrement.",
@@ -606,6 +623,61 @@ export async function jugerUneExpression(item, ecriture, interroger) {
   }
 }
 
+/*
+  LES LETTRES D'UNE ÉCRITURE POUR GIAC (23/12/2026, les formules) : les noms d'une seule lettre
+  (« z », « P ») ; « sqrt » et les autres fonctions, faites de plusieurs lettres, n'en sont pas.
+  Reçoit : l'écriture (« sqrt(((2*z)/(g))) »). Renvoie : ses lettres, dans l'ordre, sans doublon.
+*/
+export function lettresDe(ecriture) {
+  return [...new Set((String(ecriture).match(/[A-Za-z]+/g) ?? []).filter((nom) => nom.length === 1))];
+}
+
+/*
+  Remplace chaque lettre d'une écriture par un nombre (23/12/2026, les formules).
+  Reçoit : l'écriture, { lettre: nombre }. Renvoie : l'écriture, chaque lettre remplacée par « (nombre) » ;
+           les noms de plusieurs lettres (sqrt) ne sont pas touchés.
+*/
+export function remplacerLesLettres(ecriture, valeurs) {
+  return String(ecriture).replace(/[A-Za-z]+/g, (nom) => (nom.length === 1 && Object.hasOwn(valeurs, nom) ? `(${valeurs[nom]})` : nom));
+}
+
+// Trois jeux de valeurs positives, des nombres premiers différents pour chaque lettre : deux formules
+// égales en ces trois points le sont (des produits, quotients, racines de lettres ne s'y croisent pas
+// par hasard).
+const PREMIERS = [2, 3, 5, 7, 11, 13, 17];
+function pointsDEssai(lettres) {
+  return [0, 2, 4].map((decalage) => Object.fromEntries(lettres.map((l, rang) => [l, PREMIERS[(rang + decalage) % PREMIERS.length]])));
+}
+
+/*
+  JUGER UNE FORMULE (23 décembre 2026, isoler une grandeur : PROCHAINE-TRANCHE.md partie A).
+  Reçoit : l'item (attendu formule(…), erreurs formule(…)), l'écriture de l'élève traduite pour Giac, et
+           interroger (une écriture pour Giac → sa réponse).
+  Renvoie (promesse) : { verdict: "juste" | "faux" | "panne", erreur } : juste si elle est égale à la bonne
+           formule pour les grandeurs positives (Giac, en trois jeux de valeurs : les lettres remplacées
+           par des nombres premiers) ; sinon l'erreur connue à laquelle elle est égale, ou null ; « panne »
+           si Giac ne répond pas.
+*/
+export async function jugerUneFormule(item, ecriture, interroger) {
+  const points = pointsDEssai(item.attendu.lettres);
+  const egale = async (valeur) => {
+    for (const point of points) {
+      const reponse = String((await interroger(exacte(remplacerLesLettres(ecriture, point), remplacerLesLettres(valeur, point)))) ?? "").trim();
+      if (reponse !== "0") return false;
+    }
+    return true;
+  };
+  try {
+    if (await egale(item.attendu.valeur)) return { verdict: "juste", erreur: null };
+    for (const e of item.erreurs ?? []) {
+      if (e.valeur.sorte === "formule" && (await egale(e.valeur.valeur))) return { verdict: "faux", erreur: e.code };
+    }
+    return { verdict: "faux", erreur: null };
+  } catch {
+    return { verdict: "panne", erreur: null };
+  }
+}
+
 // Une réponse juste qui écrit un 1 devant x reçoit sa remarque (remarqueDesUns, 23/12/2026).
 function avecLaRemarque(jugement, item, ecritures) {
   if (jugement.verdict !== "juste") return jugement;
@@ -614,6 +686,16 @@ function avecLaRemarque(jugement, item, ecritures) {
 }
 
 export async function jugerDesChamps(item, champs, interroger) {
+  // Une formule (23/12/2026, isoler une grandeur) : une case, avec les lettres de la loi. La lettre
+  // isolée n'y est pas permise : elle est déjà devant la case.
+  if (item.attendu.sorte === "formule") {
+    const { lettres, inconnue } = item.attendu;
+    const avecLInconnue = latexVersGiac(champs.n, { lettres: [...lettres, inconnue] });
+    if (!("manque" in avecLInconnue) && lettresDe(avecLInconnue.ecriture).includes(inconnue)) return { verdict: "illisible", erreur: null, raison: "inconnue" };
+    const t = latexVersGiac(champs.n, { lettres });
+    if ("manque" in t) return { verdict: "illisible", erreur: null, raison: t.manque === "lettre" ? "lettre-formule" : t.manque };
+    return jugerUneFormule(item, t.ecriture, interroger);
+  }
   // Une expression (23/12/2026) : une case, où la lettre x est permise.
   if (item.attendu.sorte === "expression") {
     const t = latexVersGiac(champs.n, { lettres: ["x"] });

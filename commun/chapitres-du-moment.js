@@ -25,6 +25,9 @@ export const CHAPITRES_DU_MOMENT = Object.freeze([
   Object.freeze({ cle: '2nde-litteral', classe: '2nde', nom: 'le calcul littéral' }),
   Object.freeze({ cle: '2nde-vecteurs', classe: '2nde', nom: 'les vecteurs' }),
   Object.freeze({ cle: '2nde-physique', classe: '2nde', nom: 'la physique' }),
+  // Les fonctions affines (23/12/2026, PROCHAINE-TRANCHE.md partie A : lire une loi affine dans un
+  // tableau ou sur une droite, reconnaître sa nature).
+  Object.freeze({ cle: '2nde-fonctions', classe: '2nde', nom: 'les fonctions affines' }),
 ]);
 
 /*
@@ -47,10 +50,14 @@ export const COMPETENCES_DES_CHAPITRES = Object.freeze({
     'vec-coordonnees', 'vec-somme', 'vec-difference', 'vec-produit', 'vec-milieu',
     'vec-distance', 'vec-gravite', 'vec-point', 'vec-parallelogramme',
   ]),
+  // La physique, et depuis le 23/12/2026 (PROCHAINE-TRANCHE.md partie A) isoler une grandeur dans une loi :
+  // ces deux-là ne sont que dans le chapitre (la séance de la 2nde sans réglage ne change pas).
   '2nde-physique': Object.freeze([
     'phy-fusion', 'phy-vitesse-moyenne', 'phy-kmh-ms', 'phy-poids', 'phy-chute-hauteur',
     'phy-frequence', 'phy-echo', 'phy-snell', 'phy-noeuds', 'phy-mailles', 'phy-ohm',
+    'iso-produit', 'iso-carre',
   ]),
+  '2nde-fonctions': Object.freeze(['aff-tableau', 'aff-graphe', 'aff-nature']),
 });
 
 /** Les compétences du jeu d'un chapitre (« 4e-puissances »), ou [] pour une clé inconnue. */

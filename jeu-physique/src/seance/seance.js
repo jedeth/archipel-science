@@ -168,6 +168,14 @@ export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS, entrain
   const candidats = gabaritsEspaces(permis.length > 0 ? permis : tous, p.historique);
   const gabarit = tirerPondere(hasard, candidats.map((g) => ({ valeur: g, poids: poidsCompetence(p, g.id, maintenant) })));
   const item = itemNeuf(avecLesTirages(gabarit, programme.tirages?.[gabarit.id]), p, hasard);
+  // UN GABARIT QUI DONNE SES PROPOSITIONS (23/12/2026, « aff-nature » : proportionnelle, affine, ou ni
+  // l'une ni l'autre) : il se répond toujours en choisissant, sur l'écran de la chasse, parmi ses
+  // propositions, dans un ordre tiré au sort.
+  if (typeof gabarit.propositions === "function") {
+    item.facon = "chasse";
+    item.propositions = hasard.melanger(gabarit.propositions(item.coefficients));
+    return item;
+  }
   item.facon = choisirLaFacon(p, item, hasard);
   if (item.facon === "tuiles") item.tuiles = preparerTuiles(item);
   if (item.facon === "chasse") item.propositions = preparerChasse(item).propositions;

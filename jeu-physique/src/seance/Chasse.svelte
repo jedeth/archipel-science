@@ -28,9 +28,11 @@
       choisie      le rang du calcul choisi, ou null ; « $bindable » : l'écran le lit pour corriger ;
       apres        vrai après la correction : les calculs sont nommés, on ne choisit plus ;
       peutValider  vrai quand un calcul est choisi ;
-      onvalider    appelé quand l'élève touche Valider.
+      onvalider    appelé quand l'élève touche Valider ;
+      bonne        ce qu'on dit de la proposition juste : « le bon calcul », ou « la bonne réponse » quand
+                   on choisit une réponse et pas un calcul (23/12/2026, « aff-nature »).
   */
-  let { propositions, choisie = $bindable(null), apres = false, peutValider = false, onvalider } = $props();
+  let { propositions, choisie = $bindable(null), apres = false, peutValider = false, onvalider, bonne = "le bon calcul" } = $props();
 
   // La taille des calculs, en pixels : la taille normale, et le plus petit qu'on s'autorise.
   const TAILLE_NORMALE = 19;
@@ -98,7 +100,7 @@
               « Celui-ci : … » pour une fausse.
   */
   function noteDe(p, rang) {
-    if (p.juste) return (rang === choisie ? "Ton choix, le bon calcul : " : "Le bon calcul : ") + p.note;
+    if (p.juste) return (rang === choisie ? `Ton choix, ${bonne} : ` : `${bonne.charAt(0).toUpperCase()}${bonne.slice(1)} : `) + p.note;
     return (rang === choisie ? "Ton choix : " : "Celui-ci : ") + p.note;
   }
 </script>

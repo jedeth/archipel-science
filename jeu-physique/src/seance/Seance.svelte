@@ -55,7 +55,7 @@
   import MiniRepere from "../olympiade/MiniRepere.svelte";
   import { creerHasard } from "../olympiade/hasard.js";
   import SaisieMath from "../clavier/SaisieMath.svelte";
-  import { PAVE_CHIFFRES, PAVE_NOMBRES_EXACTS, PAVE_EXPRESSIONS } from "../clavier/touches.js";
+  import { PAVE_CHIFFRES, PAVE_NOMBRES_EXACTS, PAVE_EXPRESSIONS, paveDeFormule } from "../clavier/touches.js";
   import Tuiles from "./Tuiles.svelte";
   import Chasse from "./Chasse.svelte";
   import { jugerTuiles, jugerChasse } from "./modes.js";
@@ -189,6 +189,8 @@
 
   // La ligne qui dit quoi faire, pour les tuiles et la chasse (rien pour les cases).
   function consigneDe(item) {
+    // Une consigne propre à l'exercice (23/12/2026 : « aff-nature » choisit une réponse, pas un calcul).
+    if (item.consigne) return item.consigne;
     if (item.facon === "tuiles") return "Touche les nombres de la réponse, dans l'ordre.";
     if (item.facon === "chasse") return "Un seul de ces calculs est juste. Lequel ?";
     return null;
@@ -343,11 +345,11 @@
             {#if item.facon === "tuiles"}
               <Tuiles tuiles={item.tuiles} bind:poses lectureSeule={verdict !== null} {peutValider} onvalider={valider} />
             {:else if item.facon === "chasse"}
-              <Chasse propositions={item.propositions} bind:choisie apres={verdict !== null} {peutValider} onvalider={valider} />
+              <Chasse propositions={item.propositions} bind:choisie apres={verdict !== null} {peutValider} onvalider={valider} bonne={item.consigne ? "la bonne réponse" : "le bon calcul"} />
             {:else}
               <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
               <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} grandeur={item.attendu.grandeur ?? null} unite={item.attendu.unite ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
-                touches={item.attendu.sorte === "expression" ? PAVE_EXPRESSIONS : programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
+                touches={item.attendu.sorte === "formule" ? paveDeFormule(item.attendu.lettres) : item.attendu.sorte === "expression" ? PAVE_EXPRESSIONS : programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
                 lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} rappel={verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null} />
             {/if}
           {/key}
