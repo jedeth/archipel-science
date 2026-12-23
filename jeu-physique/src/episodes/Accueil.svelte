@@ -20,7 +20,7 @@
   Chimiodex comprises.
 -->
 <script>
-  import { adresseDeRetour } from "../lib/retour.js";
+  import { adresseDeRetour, lienPourQuitterLeJeu } from "../lib/retour.js";
   import { progression } from "../lib/progression.svelte.js";
   import { LIGNES } from "../carte/episodes.js";
   import { traversesAvecLeLabo, memoireDuNavigateur, effacerLeLaboratoire } from "../carte/laboratoire.js";
@@ -100,9 +100,9 @@
 </script>
 
 <div class="accueil">
-  {#if retour !== null}
-    <!-- Un lien, pas un bouton : il quitte le jeu pour une autre page. -->
-    <a class="retour bouton-secondaire" href={retour}>← Revenir aux exercices</a>
+  <!-- « ← Revenir aux exercices » est parti avec l'ancienne appli (23/12/2026) ; en aperçu, le parent revient à sa page. -->
+  {#if lienPourQuitterLeJeu(retour) !== null}
+    <a class="retour bouton-secondaire" href={lienPourQuitterLeJeu(retour).adresse}>{lienPourQuitterLeJeu(retour).texte}</a>
   {/if}
   {#if auVoirLaCarte !== null}
     <button class="retour bouton-secondaire" onclick={auVoirLaCarte}>← La carte</button>

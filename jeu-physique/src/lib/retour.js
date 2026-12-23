@@ -54,6 +54,29 @@ export function estUnCheminDuSite(texte) {
   }
 }
 
+/*
+  LE LIEN QUI QUITTE LE JEU (23 décembre 2026, le retrait de l'ancienne appli : PROCHAINE-TRANCHE.md § 6).
+  L'ancienne page des exercices n'existe plus : le jeu est l'appli. « ← Exercices » disparaît. Seul le parent,
+  quand il regarde l'écran d'un enfant (l'aperçu : « /apercu/come/ » pour adresse de retour), garde un
+  lien pour revenir à sa page.
+  Reçoit : l'adresse de retour (adresseDeRetour), ou null.
+  Renvoie : { texte: "← Ma page", adresse: "/parent" } en aperçu ; null sinon (pas de lien).
+*/
+export function lienPourQuitterLeJeu(retour) {
+  return typeof retour === "string" && /^\/apercu\/[a-z0-9_-]{1,32}\/$/.test(retour) ? { texte: "← Ma page", adresse: "/parent" } : null;
+}
+
+/*
+  L'étape de l'île des parenthèses qu'une adresse ancienne demande (« ?geste=DIST », 23/12/2026) : les favoris
+  et les liens de l'ancienne porte (« /?geste=DIST ») arrivent ainsi sur la série de cette compétence.
+  Reçoit : la partie « ?… » de l'adresse, et la fonction qui donne l'étape d'une compétence.
+  Renvoie : l'étape (« p1 »), ou null.
+*/
+export function etapeDuGesteDemande(recherche, etapeDuGeste) {
+  const geste = new URLSearchParams(recherche).get("geste");
+  return typeof geste === "string" && /^[A-Z][A-Z0-9_]{0,39}$/.test(geste) ? etapeDuGeste(geste) : null;
+}
+
 /**
  * L'adresse de retour lue dans la partie « ?… » de l'adresse de la page.
  * Reçoit : cette partie (window.location.search), par exemple "?retour=/".

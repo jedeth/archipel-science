@@ -25,8 +25,8 @@ import { fileURLToPath } from 'node:url';
 // codes existent et quels gabarits entraînent un geste, pour réinitialiser.
 import { NIVEAUX } from './client/js/gabarits.js';
 import { CODES_GESTES, competencesDuGabarit } from './client/js/graphe.js';
-import { VERSION_PROGRESSION } from './client/js/migration.js';
-import { neuveDepuis } from './client/js/adaptatif.js';
+import { VERSION_PROGRESSION, aLaFormeDUneProgression, migrerProgression } from './client/js/migration.js';
+import { neuveDepuis, reunirValidees, reunirReponses } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
@@ -641,13 +641,24 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // Une page, UNE adresse (audit, C3, 08/12/2026) : « / » suivi d'une question (une adresse
   // ancienne gardée par un navigateur, « /?geste=… ») et « /index.html » renvoient sur
   // « /exercices », question comprise ; les anciens favoris marchent encore.
-  const ACCUEIL_DU_JEU = '/jeu-physique/?retour=/exercices';
-  app.get('/', (req, res) => {
-    if (Object.keys(req.query).length > 0) return res.redirect(`/exercices${laQuestion(req)}`);
-    res.redirect(req.session.role === 'parent' ? '/parent' : ACCUEIL_DU_JEU);
-  });
-  app.get('/index.html', (req, res) => res.redirect(`/exercices${laQuestion(req)}`));
-  app.get('/exercices', (req, res) => res.sendFile(path.join(CLIENT, 'index.html')));
+  //
+  // LE RETRAIT DE L'ANCIENNE APPLI (23/12/2026, PROCHAINE-TRANCHE.md § 6). La page des exercices n'existe
+  // plus : le jeu est l'appli, et son adresse de retour est « / ». « /exercices » reste une adresse vivante
+  // (des favoris, des icônes installées y mènent) : comme « / » et « /index.html », elle mène l'élève au
+  // jeu, le parent à sa page. Une question d'avant est comprise : « ?geste=DIST » ouvre dans le jeu la série
+  // de l'étape de cette compétence ; « ?apercu=come », pour un parent, l'aperçu de l'enfant.
+  const ACCUEIL_DU_JEU = '/jeu-physique/?retour=/';
+  const versLaBonnePage = (req, res) => {
+    if (req.session.role === 'parent') {
+      const apercu = req.query.apercu;
+      return res.redirect(typeof apercu === 'string' && IDENTIFIANT_VALIDE.test(apercu) ? `/apercu/${apercu}/` : '/parent');
+    }
+    const geste = req.query.geste;
+    res.redirect(typeof geste === 'string' && /^[A-Z][A-Z0-9_]{0,39}$/.test(geste) ? `${ACCUEIL_DU_JEU}&geste=${geste}` : ACCUEIL_DU_JEU);
+  };
+  app.get('/', versLaBonnePage);
+  app.get('/index.html', versLaBonnePage);
+  app.get('/exercices', versLaBonnePage);
 
   // ── La page parent et ses routes (rôle parent) ────────────────────────────
   const estParent = (req) => req.session.role === 'parent';
@@ -674,7 +685,10 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // la page des exercices. Rien n'est en session : l'adresse dit tout, et un élève qui
   // la tape retourne à l'accueil.
   app.use('/apercu', (req, res, next) => (estParent(req) ? next() : res.redirect('/')));
-  app.get('/apercu/:eleve/', (req, res) => res.redirect(`/exercices?apercu=${encodeURIComponent(req.params.eleve)}`));
+  // Depuis le retrait de l'ancienne appli (23/12/2026), l'aperçu ouvre le jeu, « /apercu/come/ » pour adresse de
+  // retour : le jeu y lit la progression de l'enfant, n'y écrit rien (le parent n'enregistre ni réponse ni
+  // journal), et son lien « ← Ma page » ramène le parent à sa page.
+  app.get('/apercu/:eleve/', (req, res) => res.redirect(`/jeu-physique/?retour=/apercu/${req.params.eleve}/`));
   app.get('/apercu/:eleve/api/progression', (req, res) => envoyerLaProgression(res, req.params.eleve));
   app.get('/apercu/:eleve/api/compte', (req, res) => res.json({ identifiant: req.session.identifiant, role: 'parent', nomAppProvisoire, apercu: req.params.eleve }));
   app.post('/apercu/:eleve/api/journal', (req, res) => res.status(403).json({ erreur: 'Seul un élève dépose son journal.' }));
@@ -1123,6 +1137,51 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     // l'historique et « comptesDesDevoirs » ; il n'y écrit rien. Une panne ici ne fait pas échouer le dépôt.
     try { tenirLesDevoirs(req.session.identifiant, corps); } catch { /* recompté à la prochaine lecture */ }
     res.json({ ok: true });
+  });
+
+  /*
+    LA COPIE QUE L'ANCIENNE PAGE DES EXERCICES A LAISSÉE EN ATTENTE (23/12/2026, le retrait de l'ancienne
+    appli : PROCHAINE-TRANCHE.md § 7). Sur un appareil mis à jour, la page des exercices n'existe plus, mais
+    sa copie de la progression, faite sans réseau et marquée « en attente » (client/js/stockage.js, avant le
+    retrait), est restée dans le navigateur. Le jeu la dépose ici (jeu-physique/src/seance/chez-l-hote.js),
+    et le serveur la réunit avec la sienne par la règle que la page appliquait à son chargement (stockage.js,
+    charger) : la plus récente des deux gagne, et reçoit les réponses et les étapes dorées de l'autre
+    (reunirReponses, reunirValidees), sauf celles qu'une réinitialisation ou une remise à neuf a effacées
+    depuis ; une copie d'avant une remise à neuf ne gagne jamais. Rien ne se perd, rien n'est réécrit qui
+    vient d'être effacé.
+    Reçoit : la copie (une progression), l'en-tête X-Progression-Compte. Renvoie : la progression réunie,
+    écrite.
+  */
+  app.post('/api/progression/copie-de-l-appli', (req, res) => {
+    const annonce = req.get(ENTETE_DU_COMPTE);
+    if (annonce === undefined) return res.status(400).json({ erreur: `L'en-tête ${ENTETE_DU_COMPTE} manque.` });
+    if (annonce !== req.session.identifiant) return res.status(403).json({ erreur: 'autre-compte' });
+    if (!aLaFormeDUneProgression(req.body)) return res.status(400).json({ erreur: 'Une progression est un objet JSON.' });
+    const locale = migrerProgression(req.body);
+    const chemin = cheminProgression(req.session.identifiant);
+    let serveur = null;
+    try {
+      if (fs.existsSync(chemin)) {
+        const lue = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+        if (aLaFormeDUneProgression(lue)) serveur = migrerProgression(lue);
+      }
+    } catch { /* un fichier illisible : la copie le remplace, comme la page l'aurait fait */ }
+    let gardee = locale;
+    if (serveur !== null) {
+      const localeDAvantLaRemise = neuveDepuis(serveur) > neuveDepuis(locale);
+      if (!localeDAvantLaRemise && (locale.modifieLe ?? '') > (serveur.modifieLe ?? '')) {
+        reunirValidees(locale, serveur);
+        reunirReponses(locale, serveur);
+      } else {
+        reunirValidees(serveur, locale);
+        reunirReponses(serveur, locale);
+        gardee = serveur;
+      }
+    }
+    gardee.modifieLe = new Date().toISOString();
+    ecrireAtomique(chemin, JSON.stringify(gardee, null, 2));
+    try { tenirLesDevoirs(req.session.identifiant, gardee); } catch { /* recompté à la prochaine lecture */ }
+    res.json(gardee);
   });
 
   // ── Le journal du jeu de sciences (chantier 3, 04/12/2026) ─────────────────

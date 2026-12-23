@@ -20,6 +20,7 @@
 -->
 <script>
   import { EPISODE } from "../carte/episodes.js";
+  import { lienPourQuitterLeJeu } from "../lib/retour.js";
 
   let { auSeance, seance = true, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null, auAujourdhui = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
@@ -60,8 +61,10 @@
       <button type="button" class="raccourci" onclick={auExplorer}>Reprendre la carte : « {titreDuDernier} »</button>
     {/if}
     <button type="button" class="raccourci" onclick={() => auOuvrir("repere")}>Le repère : courbes, points et vecteurs</button>
-    {#if retour !== null}
-      <a class="raccourci" href={retour}>Les exercices de calcul et les devoirs</a>
+    <!-- « Les exercices de calcul et les devoirs » : partis avec l'ancienne appli (23/12/2026) ; les devoirs
+         sont dans « Aujourd'hui ». En aperçu, le parent revient à sa page. -->
+    {#if lienPourQuitterLeJeu(retour) !== null}
+      <a class="raccourci" href={lienPourQuitterLeJeu(retour).adresse}>{lienPourQuitterLeJeu(retour).texte}</a>
     {/if}
   </section>
 </div>

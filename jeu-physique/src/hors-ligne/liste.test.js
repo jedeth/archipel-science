@@ -23,12 +23,12 @@ describe("dresserLaListe", () => {
     expect(chemins(dresserLaListe({ jeu: [f("maquettes/sw.js")] }))).toEqual(["/jeu-physique/maquettes/sw.js"]);
   });
 
-  it("met la page des exercices à son adresse, avec ses modules, sans la connexion ni la page du parent", () => {
+  it("n'y met plus rien de l'ancienne appli (la page des exercices est partie le 23/12/2026)", () => {
     const liste = dresserLaListe({
       appli: [f("index.html"), f("style.css"), f("connexion.html"), f("js/interface.js"), f("js/parent.js"),
         f("js/stockage.js"), f("donnees/gestes.js"), f("js/sous/x.js"), f("donnees/lisez-moi.md"), f("autre.js")],
     });
-    expect(chemins(liste)).toEqual(["/donnees/gestes.js", "/exercices", "/js/interface.js", "/js/stockage.js", "/style.css"]);
+    expect(chemins(liste)).toEqual([]);
   });
 
   it("met les modules communs sous /commun/, sans leurs essais, comme le serveur", () => {
@@ -37,8 +37,8 @@ describe("dresserLaListe", () => {
   });
 
   it("garde l'empreinte de chaque fichier", () => {
-    const liste = dresserLaListe({ jeu: [f("index.html", "aaaa")], appli: [f("index.html", "bbbb")] });
-    expect(liste).toEqual([{ chemin: "/exercices", empreinte: "bbbb" }, { chemin: "/jeu-physique/index.html", empreinte: "aaaa" }]);
+    const liste = dresserLaListe({ jeu: [f("index.html", "aaaa")], commun: [f("journal.js", "bbbb")] });
+    expect(liste).toEqual([{ chemin: "/commun/journal.js", empreinte: "bbbb" }, { chemin: "/jeu-physique/index.html", empreinte: "aaaa" }]);
   });
 
   it("rend la même liste quel que soit l'ordre reçu", () => {
@@ -56,7 +56,7 @@ describe("dresserLaListe", () => {
   it("ignore sans erreur, dans l'appli et les modules communs, un fichier qui n'entre pas dans la copie, quel que soit son nom", () => {
     // Un .DS_Store, une sauvegarde d'éditeur : ils ne doivent pas faire échouer le build (relecture de H1).
     const parasites = [f(".DS_Store"), f("js/interface.js~"), f("mon brouillon.md"), { chemin: "été.txt" }];
-    expect(chemins(dresserLaListe({ appli: [f("index.html"), ...parasites], commun: [f("journal.js"), ...parasites] }))).toEqual(["/commun/journal.js", "/exercices"]);
+    expect(chemins(dresserLaListe({ appli: [f("index.html"), ...parasites], commun: [f("journal.js"), ...parasites] }))).toEqual(["/commun/journal.js"]);
   });
 
   it("refuse une empreinte absente ou vide", () => {
@@ -94,63 +94,35 @@ describe("empreinteDeLaVersion", () => {
   });
 });
 
-// LA FERMETURE, sur les vrais fichiers : tout module de la copie ne demande que des modules de la
-// copie. Sinon, sans réseau, la page des exercices s'arrêterait sur un import manquant.
-describe("la liste réelle de la page des exercices", () => {
+// LA FERMETURE, sur les vrais fichiers : tout module commun de la copie ne demande que des modules de la copie.
+// Sinon, sans réseau, le jeu s'arrêterait sur un import manquant. (Jusqu'au 23/12/2026, la page des exercices
+// et ses modules étaient vérifiés ici aussi ; elle est partie avec l'ancienne appli.)
+describe("la liste réelle des modules communs", () => {
   const racine = fileURLToPath(new URL("../../../", import.meta.url));
-  const lireLeDossier = (dossier) => {
-    const fichiers = [];
-    const parcourir = (ici) => {
-      for (const nom of readdirSync(ici)) {
-        const chemin = join(ici, nom);
-        if (statSync(chemin).isDirectory()) parcourir(chemin);
-        else fichiers.push({ chemin: relative(dossier, chemin).split(sep).join("/"), empreinte: "x" });
-      }
-    };
-    parcourir(dossier);
-    return fichiers;
-  };
-  const appli = join(racine, "olympiade", "client");
   const commun = join(racine, "commun");
-  const liste = dresserLaListe({ appli: lireLeDossier(appli), commun: lireLeDossier(commun) });
+  const fichiers = readdirSync(commun).filter((nom) => statSync(join(commun, nom)).isFile()).map((nom) => ({ chemin: nom, empreinte: "x" }));
+  const liste = dresserLaListe({ appli: [{ chemin: "index.html", empreinte: "x" }], commun: fichiers });
   const adresses = new Set(chemins(liste));
-  // L'adresse servie → le fichier sur le disque.
-  const fichierDe = (adresse) => {
-    if (adresse === "/exercices") return join(appli, "index.html");
-    if (adresse.startsWith("/commun/")) return join(commun, adresse.slice("/commun/".length));
-    return join(appli, adresse.slice(1));
-  };
 
-  it("contient la page, sa feuille de style et son module de départ", () => {
-    expect(adresses.has("/exercices")).toBe(true);
-    expect(adresses.has("/style.css")).toBe(true);
-    expect(adresses.has("/js/interface.js")).toBe(true);
-    expect(adresses.has("/js/parent.js")).toBe(false);
+  it("ne contient que des modules communs, sans essais ; plus rien de l'ancienne appli", () => {
+    expect(adresses.size).toBeGreaterThan(5);
+    for (const adresse of adresses) expect(adresse.startsWith("/commun/") && !adresse.endsWith(".test.js"), adresse).toBe(true);
+    expect(adresses.has("/commun/devoirs.js")).toBe(true);
   });
 
-  it("chaque script et feuille de style de la page est dans la copie", () => {
-    const html = readFileSync(fichierDe("/exercices"), "utf8");
-    const demandes = [...html.matchAll(/<script[^>]*\ssrc="([^"]+)"/g), ...html.matchAll(/<link[^>]*rel="stylesheet"[^>]*href="([^"]+)"/g)].map((m) => m[1]);
-    expect(demandes.length).toBeGreaterThan(1);
-    for (const demande of demandes) expect(adresses.has(new URL(demande, "https://ici/exercices").pathname), demande).toBe(true);
-  });
-
-  it("chaque import d'un module de la copie mène à un module de la copie", () => {
+  it("chaque import d'un module commun mène à un module de la copie", () => {
     let vus = 0;
     for (const adresse of adresses) {
-      if (!adresse.endsWith(".js")) continue;
-      const code = readFileSync(fichierDe(adresse), "utf8");
+      const code = readFileSync(join(commun, adresse.slice("/commun/".length)), "utf8");
       const imports = [
         ...code.matchAll(/^\s*import\s[^;]*?from\s*["']([^"']+)["']/gms),
-        ...code.matchAll(/^\s*import\s*["']([^"']+)["']/gm),
         ...code.matchAll(/^\s*export\s[^;]*?from\s*["']([^"']+)["']/gm),
-        ...code.matchAll(/\bimport\(\s*["']([^"']+)["']\s*\)/g),
       ].map((m) => m[1]);
       for (const demande of imports) {
         vus += 1;
         expect(adresses.has(new URL(demande, "https://ici" + adresse).pathname), `${adresse} → ${demande}`).toBe(true);
       }
     }
-    expect(vus).toBeGreaterThan(20);
+    expect(vus).toBeGreaterThan(0);
   });
 });

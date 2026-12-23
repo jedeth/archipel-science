@@ -110,7 +110,8 @@
   // gestes, les trois défis). Voir MOULE.md et src/episodes/moule/.
   import EtapeDuMoule from "./episodes/moule/EtapeDuMoule.svelte";
   import { estDuMoule } from "./episodes/moule/moule.js";
-  import { gesteDeLEtape } from "./carte/parentheses.js";
+  import { gesteDeLEtape, etapeDuGeste } from "./carte/parentheses.js";
+  import { etapeDuGesteDemande } from "./lib/retour.js";
   import { programmeDeLEtape } from "./seance/programmes.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   // LE DÉPÔT DU JOURNAL (4 décembre 2026) : le jeu confie le journal du joueur à l'appli
@@ -225,6 +226,13 @@
     // « #x6 » : une étape du laboratoire. Elle ouvre l'atelier, à son défi.
     ecran = "labo";
     etapeDeDepart = String(defiDeLEtape(demande[0]));
+  }
+  // « ?geste=DIST » (23/12/2026, le retrait de l'ancienne appli) : une adresse ancienne de la porte des
+  // exercices (« /?geste=DIST », un favori) ouvre la série de l'étape de cette compétence, dans le jeu.
+  const etapeDemandee = etapeDuGesteDemande(window.location.search, etapeDuGeste);
+  if (ecran === "accueil" && etapeDemandee !== null && programmeDeLEtape(etapeDemandee) !== null) {
+    ecran = "seance";
+    etapeDeDepart = programmeDeLEtape(etapeDemandee).cle;
   }
 
   // Entrer dans le monde, au zoom et à l'endroit où on l'avait laissé. La page remonte en haut :

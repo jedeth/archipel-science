@@ -321,48 +321,51 @@ describe("les requêtes (fetch)", () => {
     expect(reponse).toBe("passe");
   });
 
+  // (Jusqu'au 23/12/2026, ces essais prenaient la page des exercices pour exemple de page : partie avec
+  // l'ancienne appli, elle est remplacée par une page du jeu de la copie.)
   it("une page, en ligne : celle du réseau", async () => {
-    const r = await sw.requete("/exercices?geste=DIST", { mode: "navigate" });
-    expect(await texteDe(r)).toBe("<html>exercices v1</html>");
-    expect(sw.serveur.demandes.map((d) => d.cle)).toEqual(["/exercices?geste=DIST"]);
+    const r = await sw.requete("/jeu-physique/index.html?x=1", { mode: "navigate" });
+    expect(await texteDe(r)).toBe("<html>le jeu v1</html>");
+    expect(sw.serveur.demandes.map((d) => d.cle)).toEqual(["/jeu-physique/index.html?x=1"]);
   });
 
   it("une page, en ligne, session éteinte : la redirection du serveur, telle quelle (D3)", async () => {
-    sw.serveur.redirections.set("/jeu-physique/?retour=/exercices", "/connexion");
-    const r = await sw.requete("/jeu-physique/?retour=/exercices", { mode: "navigate" });
+    sw.serveur.redirections.set("/jeu-physique/?retour=/", "/connexion");
+    const r = await sw.requete("/jeu-physique/?retour=/", { mode: "navigate" });
     expect(r.type).toBe("opaqueredirect");
   });
 
   it("une page, en ligne, d'une version plus neuve que la copie : celle de la copie (D4)", async () => {
-    sw.serveur.fichiers.set("/exercices", "<html>exercices v2</html>");
-    const r = await sw.requete("/exercices", { mode: "navigate" });
-    expect(await texteDe(r)).toBe("<html>exercices v1</html>");
+    sw.serveur.fichiers.set("/jeu-physique/index.html", "<html>le jeu v2</html>");
+    const r = await sw.requete("/jeu-physique/index.html", { mode: "navigate" });
+    expect(await texteDe(r)).toBe("<html>le jeu v1</html>");
   });
 
   it("une page, sans réseau : celle de la copie", async () => {
     sw.serveur.reseau = false;
-    expect(await texteDe(await sw.requete("/jeu-physique/?retour=/exercices", { mode: "navigate" }))).toBe("<html>le jeu v1</html>");
-    expect(await texteDe(await sw.requete("/exercices?geste=DIST&retour=x", { mode: "navigate" }))).toBe("<html>exercices v1</html>");
+    expect(await texteDe(await sw.requete("/jeu-physique/?retour=/", { mode: "navigate" }))).toBe("<html>le jeu v1</html>");
+    // « /exercices » (l'ancienne page, partie le 23/12/2026) : vers le jeu, « ?geste=… » compris.
+    expect(await sw.requete("/exercices?geste=DIST&retour=x", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/jeu-physique/?retour=/&geste=DIST" });
   });
 
   it("une page, quand le serveur est en panne (502) : celle de la copie", async () => {
-    sw.serveur.erreurs.set("/exercices", 502);
-    expect(await texteDe(await sw.requete("/exercices", { mode: "navigate" }))).toBe("<html>exercices v1</html>");
+    sw.serveur.erreurs.set("/jeu-physique/index.html", 502);
+    expect(await texteDe(await sw.requete("/jeu-physique/index.html", { mode: "navigate" }))).toBe("<html>le jeu v1</html>");
   });
 
   it("une page qui ne répond pas en 4 secondes : celle de la copie", async () => {
     vi.useFakeTimers();
     sw.serveur.pendre = true;
-    const promesse = sw.requete("/exercices", { mode: "navigate" });
+    const promesse = sw.requete("/jeu-physique/index.html", { mode: "navigate" });
     await vi.advanceTimersByTimeAsync(4100);
-    expect(await texteDe(await promesse)).toBe("<html>exercices v1</html>");
+    expect(await texteDe(await promesse)).toBe("<html>le jeu v1</html>");
   });
 
-  it("l'accueil, sans réseau : vers le jeu de l'élève, ou vers les exercices avec la question", async () => {
+  it("l'accueil, sans réseau : vers le jeu de l'élève, « ?geste=… » compris (depuis le retrait de l'ancienne appli)", async () => {
     sw.serveur.reseau = false;
-    expect(await sw.requete("/", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/jeu-physique/?retour=/exercices" });
-    expect(await sw.requete("/?geste=DIST&retour=x", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/exercices?geste=DIST&retour=x" });
-    expect(await sw.requete("/jeu-physique/", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/jeu-physique/?retour=/exercices" });
+    expect(await sw.requete("/", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/jeu-physique/?retour=/" });
+    expect(await sw.requete("/?geste=DIST&retour=x", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/jeu-physique/?retour=/&geste=DIST" });
+    expect(await sw.requete("/jeu-physique/", { mode: "navigate" })).toMatchObject({ status: 302, redirige: ORIGINE + "/jeu-physique/?retour=/" });
   });
 
   it("« le jeu est-il là ? » : le serveur en ligne, « oui » sans réseau", async () => {
@@ -463,21 +466,20 @@ describe("la relecture de H1 : la copie ne sert que les pages de jeu, et en lign
     await sw.activer();
     sw.serveur.fichiers.set("/js/interface.js", "export const v = 2; // le serveur est plus neuf");
     sw.serveur.demandes.length = 0;
-    sw.clientsConnus.set("jeu", { url: ORIGINE + "/jeu-physique/?retour=/exercices" });
+    sw.clientsConnus.set("jeu", { url: ORIGINE + "/jeu-physique/?retour=/" });
     sw.clientsConnus.set("exercices", { url: ORIGINE + "/exercices?geste=DIST" });
     sw.clientsConnus.set("parent", { url: ORIGINE + "/parent" });
     sw.clientsConnus.set("connexion", { url: ORIGINE + "/connexion" });
     sw.clientsConnus.set("barre", { url: ORIGINE + "/exercices/" });
   });
 
-  it("un fichier demandé par le jeu ou la page des exercices vient de la copie", async () => {
-    expect(await texteDe(await sw.requete("/js/interface.js", { clientId: "exercices" }))).toBe("export const v = 1;");
+  it("un fichier demandé par le jeu vient de la copie", async () => {
     expect(await texteDe(await sw.requete("/js/interface.js", { clientId: "jeu" }))).toBe("export const v = 1;");
     expect(sw.serveur.demandes).toEqual([]);
   });
 
-  it("un fichier demandé par la page du parent, la connexion ou /exercices/ vient du réseau, comme sa page", async () => {
-    for (const clientId of ["parent", "connexion", "barre"]) {
+  it("un fichier demandé par la page du parent, la connexion, /exercices (l'ancienne page, partie le 23/12/2026) ou /exercices/ vient du réseau, comme sa page", async () => {
+    for (const clientId of ["parent", "connexion", "exercices", "barre"]) {
       expect(await texteDe(await sw.requete("/js/interface.js", { clientId })), clientId).toBe("export const v = 2; // le serveur est plus neuf");
     }
   });
@@ -500,8 +502,8 @@ describe("la relecture de H1 : la copie ne sert que les pages de jeu, et en lign
   });
 
   it("une page dont le corps se coupe en route : celle de la copie", async () => {
-    sw.serveur.coupes.add("/exercices");
-    expect(await texteDe(await sw.requete("/exercices", { mode: "navigate" }))).toBe("<html>exercices v1</html>");
+    sw.serveur.coupes.add("/jeu-physique/index.html");
+    expect(await texteDe(await sw.requete("/jeu-physique/index.html", { mode: "navigate" }))).toBe("<html>le jeu v1</html>");
   });
 });
 
@@ -546,7 +548,7 @@ describe("fabriquer", () => {
     ]);
   });
 
-  it("écrit dist/sw.js : la liste du jeu, des exercices et des modules communs", () => {
+  it("écrit dist/sw.js : la liste du jeu et des modules communs (plus rien de l'ancienne appli, depuis le 23/12/2026)", () => {
     ecrire("dist/index.html", "<html>jeu</html>");
     ecrire("dist/sw.js", "l'ancien");
     ecrire("client/index.html", "<html>ex</html>");
@@ -554,11 +556,13 @@ describe("fabriquer", () => {
     ecrire("client/js/interface.js", "export {}");
     ecrire("commun/journal.js", "export {}");
     const { version, nombre } = fabriquer({ dist: join(dossier, "dist"), appli: join(dossier, "client"), commun: join(dossier, "commun") });
-    expect(nombre).toBe(4);
+    expect(nombre).toBe(2);
     const texte = readFileSync(join(dossier, "dist", "sw.js"), "utf8");
     expect(texte).toContain(`"archipel-copie-" + VERSION`);
     expect(texte).toContain(JSON.stringify(version));
-    for (const chemin of ["/jeu-physique/index.html", "/exercices", "/js/interface.js", "/commun/journal.js"]) expect(texte).toContain(`"${chemin}"`);
+    for (const chemin of ["/jeu-physique/index.html", "/commun/journal.js"]) expect(texte).toContain(`"${chemin}"`);
+    // (« /exercices » reste écrit dans les règles recopiées : elles renvoient cette adresse au jeu.)
+    expect(texte).not.toContain(`"/js/interface.js"`);
     expect(texte).not.toContain("connexion.html");
     expect(() => new Function(texte)).not.toThrow();
   });

@@ -35,7 +35,7 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 
 | Qui | Après la connexion | Tapé à la main : `/` |
 |---|---|---|
-| un élève | `/jeu-physique/?retour=/exercices` : l'Archipel-science, trois portes | la même chose |
+| un élève | `/jeu-physique/?retour=/` : l'Archipel-science (depuis le retrait de l'ancienne appli, 23/12/2026) | la même chose |
 | le parent | `/parent` | `/parent` |
 
 ## Les routes, dans l'ordre du serveur
@@ -51,13 +51,11 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/api/connexion/second-facteur` | POST | pré-session | le code d'appareil (élève) ou le code TOTP (parent). Limite d'essais (429) |
 | `/api/deconnexion` | POST | public | ferme la session, renvoie `/connexion` |
 | **la garde** | | | tout ce qui suit exige une session |
-| `/` | GET | connecté | **l'accueil** : élève → le jeu avec `?retour=/exercices`, parent → `/parent`. Avec une question (`/?geste=…`, adresse ancienne) : renvoie sur `/exercices?geste=…`, question comprise |
-| `/index.html` | GET | connecté | adresse ancienne : renvoie sur `/exercices`, question comprise |
-| `/exercices` | GET | connecté | la page des exercices (atelier de calcul, devoirs, suivi, réglages, onglet « Jeu de sciences »). `?geste=CODE&retour=…` ouvre l'atelier d'un geste (porte de l'île des parenthèses) ; `?apercu=come` l'aperçu du parent |
+| `/`, `/index.html`, `/exercices` | GET | connecté | **l'accueil** (depuis le retrait de l'ancienne appli, 23/12/2026 : la page des exercices est partie, `/exercices` reste une adresse vivante) : élève → le jeu, `/jeu-physique/?retour=/` ; `?geste=CODE` gardé (`&geste=CODE` : le jeu ouvre la série de l'étape de cette compétence). Parent → `/parent` ; `?apercu=come` → `/apercu/come/` |
 | `/parent` | GET | parent | la page du parent ; un élève est renvoyé sur `/` |
 | `/parent.html` | GET | connecté | adresse ancienne : renvoie sur `/parent` |
 | `/api/parent/*` | * | parent | 403 pour un élève |
-| `/apercu/:eleve/` | GET | parent | renvoie sur `/exercices?apercu=:eleve` (c'est le « ← Exercices » du jeu ouvert comme l'enfant) |
+| `/apercu/:eleve/` | GET | parent | ouvre le jeu en aperçu : `/jeu-physique/?retour=/apercu/:eleve/` (depuis le 23/12/2026) ; son lien « ← Ma page » ramène à `/parent` |
 | `/apercu/:eleve/api/progression` | GET | parent | la progression de l'enfant, lue par le jeu (étapes dorées, dragon) |
 | `/apercu/:eleve/api/compte` | GET | parent | `{ identifiant, role: "parent", apercu }` : le jeu sait qu'il ne dépose rien |
 | `/apercu/:eleve/api/journal` | POST | parent | 403 : un parent ne dépose jamais de journal |
@@ -77,19 +75,20 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/api/devoirs` | GET | connecté | les devoirs du compte connecté |
 | `client/` (statique) | GET | connecté | `js/`, `donnees/`… tout le dossier client, sans page d'index (`/index.html` est redirigée plus haut). Un essai n'y admet que des pages, styles, modules, données et images |
 | `/commun/*.js` | GET | connecté | les modules partagés avec le jeu (jamais les essais ni le reste) |
-| `/jeu-physique/` | GET | connecté | sans `?retour`, renvoie sur `/jeu-physique/?retour=/exercices` ; le `#…` survit |
+| `/jeu-physique/` | GET | connecté | sans `?retour`, renvoie sur `/jeu-physique/?retour=/` ; le `#…` survit |
 | `/jeu-physique/*` | GET | connecté | le jeu assemblé (`dist/` du projet du jeu, monté en lecture seule) |
 | `/api/compte` | GET | connecté | qui est connecté : identifiant, rôle, classe (élève), avertissement TOTP (parent) |
-| `/api/progression` | GET, PUT | connecté | la progression du compte connecté ; PUT exige `X-Progression-Compte` (400 sans), refuse un autre compte annoncé (403) et une base périmée (409) |
+| `/api/progression` | GET, PUT | connecté | la progression du compte connecté ; PUT exige `X-Progression-Compte` (400 sans), refuse un autre compte annoncé (403) et une base périmée (409) ; chaque dépôt recompte les devoirs (meilleur compte, date de fin) |
+| `/api/progression/copie-de-l-appli` | POST | élève | la copie que l'ancienne page des exercices a laissée en attente sur un appareil mis à jour (23/12/2026) : le serveur la réunit avec la sienne (la règle de l'ancien `stockage.js`) et rend la progression réunie. Exige `X-Progression-Compte` |
 | `/api/journal` | POST | élève | dépôt et réception du journal du jeu |
 
 ## Ce que le jeu demande à l'appli
 
 Le jeu ne connaît l'appli que par son adresse de retour (`?retour=…`, un chemin du site). Il
 lit **à côté** de cette adresse : `api/compte`, `api/progression`, `api/journal`
-(`jeu-physique/src/lib/hote.js`, `depot.js`). Avec `?retour=/exercices`, ce sont les routes
+(`jeu-physique/src/lib/hote.js`, `depot.js`). Avec `?retour=/` (depuis le 23/12/2026 ; avant, `/exercices`), ce sont les routes
 `/api/…` du compte connecté ; avec `?retour=/apercu/come/`, les routes `/apercu/come/api/…`,
-celles de l'enfant que le parent regarde. Le jeu n'écrit jamais la progression.
+celles de l'enfant que le parent regarde. Le jeu n'écrit jamais la progression en aperçu ; pour l'élève, c'est la séance qui l'écrit (`seance/chez-l-hote.js`).
 
 ## L'audit
 

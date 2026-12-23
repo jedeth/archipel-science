@@ -21,8 +21,20 @@
 export const INTERDITES = ["/api/", "/connexion", "/parent", "/apercu/"];
 
 // L'adresse où le serveur envoie un élève qui ouvre le site (olympiade/serveur.js, la même) :
-// sans réseau, le service worker fait pareil.
-export const ACCUEIL_DU_JEU = "/jeu-physique/?retour=/exercices";
+// sans réseau, le service worker fait pareil. Depuis le retrait de l'ancienne appli (23/12/2026), le jeu
+// est l'appli, et son adresse de retour est « / ».
+export const ACCUEIL_DU_JEU = "/jeu-physique/?retour=/";
+
+/*
+  L'accueil du jeu pour une adresse ancienne (23/12/2026) : « ?geste=DIST » (l'ancienne porte d'une étape
+  des parenthèses) est gardé, pour que le jeu ouvre la série de cette étape ; le reste de la question est
+  oublié, comme le serveur le fait (olympiade/serveur.js, versLaBonnePage).
+  Reçoit : la question (« ?geste=DIST&retour=… », ou ""). Renvoie : l'adresse du jeu.
+*/
+function accueilPour(recherche) {
+  const geste = new URLSearchParams(recherche).get("geste");
+  return typeof geste === "string" && /^[A-Z][A-Z0-9_]{0,39}$/.test(geste) ? `${ACCUEIL_DU_JEU}&geste=${geste}` : ACCUEIL_DU_JEU;
+}
 
 /**
   QUE FAIRE D'UNE REQUÊTE.
@@ -51,10 +63,10 @@ export function quoiFaire({ methode, mode, chemin, recherche }, chemins) {
       const avecRetour = new URLSearchParams(recherche).has("retour");
       return avecRetour ? { sorte: "page", cle: "/jeu-physique/index.html", renvoi: null } : { sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU };
     }
-    if (chemin === "/exercices") return { sorte: "page", cle: "/exercices", renvoi: null };
-    // L'accueil : le serveur envoie l'élève vers le jeu, et une adresse ancienne avec une question
-    // (« /?geste=… », la porte d'une étape des parenthèses) vers les exercices, question comprise.
-    if (chemin === "/") return { sorte: "page", cle: null, renvoi: recherche === "" ? ACCUEIL_DU_JEU : "/exercices" + recherche };
+    // L'accueil, et « /exercices », qui reste une adresse vivante depuis le retrait de l'ancienne appli
+    // (23/12/2026 : des favoris, des icônes installées y mènent) : le serveur envoie l'élève vers le jeu ;
+    // sans réseau, on fait de même, « ?geste=… » compris.
+    if (chemin === "/" || chemin === "/exercices" || chemin === "/index.html") return { sorte: "page", cle: null, renvoi: accueilPour(recherche) };
     // Une autre page de la copie, ouverte directement (« /jeu-physique/imprimer-les-cartes.html ») :
     // comme une page, le réseau d'abord. En ligne, sans session, le serveur mène à la connexion :
     // rien ne s'ouvre depuis la copie en ligne sans session (D3 ; relecture de H1, point 7).
@@ -72,7 +84,8 @@ export function quoiFaire({ methode, mode, chemin, recherche }, chemins) {
   Reçoit : l'adresse de la page qui demande, sans la question ("/parent"). Renvoie : true ou false.
 */
 export function estUnePageDeJeu(chemin) {
-  return chemin === "/exercices" || chemin.startsWith("/jeu-physique/");
+  // (Jusqu'au 23/12/2026, la page des exercices, « /exercices », en était une aussi.)
+  return chemin.startsWith("/jeu-physique/");
 }
 
 /**

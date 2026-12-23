@@ -73,10 +73,10 @@
         for (const nom of notes) localStorage.removeItem(nom);
       } catch { /* carnet refusé : tant pis, la carte relira le compte */ }
       // « / » est le point d'entrée : le serveur y envoie l'élève sur l'Archipel-science (14/12/2026).
-      // Route A, H3 : « Me connecter » dans la page des exercices mène ici avec « ?suite=/exercices »,
-      // pour y revenir (elle envoie alors ce qui a été fait sans réseau). Cette seule adresse.
-      const suite = new URLSearchParams(location.search).get('suite');
-      location.href = corps.role === 'parent' ? '/parent' : (suite === '/exercices' ? '/exercices' : '/');
+      // Route A, H3 : « Me connecter » dans la page des exercices menait ici avec « ?suite=/exercices ».
+      // Depuis le retrait de l'ancienne appli (23/12/2026), cette adresse mène au jeu, comme « / » : le jeu
+      // dépose lui-même ce que l'ancienne page avait fait sans réseau.
+      location.href = corps.role === 'parent' ? '/parent' : '/';
     }
 
     /** Montre la seconde étape ; le mot de passe tapé reste dans son champ, replié. */

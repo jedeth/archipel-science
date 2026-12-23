@@ -7,9 +7,10 @@
   Sur un appareil rattaché à un enfant, le navigateur garde une COPIE de tout ce qui se joue, pour
   que l'enfant joue sans réseau. Ce fichier dit quelles adresses entrent dans la copie :
     · le jeu entier (le dossier dist/, servi sous /jeu-physique/), sauf le service worker lui-même ;
-    · la page des exercices : la page (/exercices), sa feuille de style, ses modules (/js/…) et ses
-      données (/donnees/…) ; mais ni la page de connexion, ni le module de la page du parent ;
     · les modules communs (/commun/…), sans leurs essais, comme le serveur les sert.
+  Jusqu'au 23/12/2026, la page des exercices y entrait aussi (sa page, sa feuille de style, ses modules) :
+  elle est partie avec l'ancienne appli, et la copie ne la contient plus. La partie « appli » de
+  dresserLaListe est gardée vide, pour qu'une liste ancienne se lise encore.
   Chaque adresse porte l'EMPREINTE du fichier (un résumé de son contenu) : le service worker vérifie
   chaque fichier reçu avec elle, et ne retélécharge pas un fichier dont l'empreinte n'a pas changé.
 
@@ -40,14 +41,9 @@ function verifier({ chemin, empreinte }) {
   return { chemin, empreinte };
 }
 
-// L'adresse d'un fichier de la page des exercices (chemin relatif à olympiade/client), ou null
-// s'il n'entre pas dans la copie.
-function adresseDansLAppli(chemin) {
-  if (chemin === "index.html") return "/exercices";
-  if (chemin === "style.css") return "/style.css";
-  if (chemin === "js/parent.js") return null; // le module de la page du parent
-  if (/^(js|donnees)\/[^/]+\.js$/.test(chemin)) return "/" + chemin;
-  return null; // connexion.html, et tout le reste
+// L'adresse d'un fichier de l'ancienne appli dans la copie : aucune, depuis le retrait (23/12/2026).
+function adresseDansLAppli() {
+  return null;
 }
 
 // L'adresse d'un module commun (chemin relatif à commun/), ou null.

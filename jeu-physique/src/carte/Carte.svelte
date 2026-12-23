@@ -52,7 +52,7 @@
 -->
 <script>
   import { onMount, tick } from "svelte";
-  import { adresseDeRetour } from "../lib/retour.js";
+  import { adresseDeRetour, lienPourQuitterLeJeu } from "../lib/retour.js";
   import { progression } from "../lib/progression.svelte.js";
   import { EPISODE, accroche } from "./episodes.js";
   import { ILES, ILE_DE, REGIONS, etatsDuJeu, liensDe, placerLeMonde, placeDuPion, premiereEtapeDeLaRegion, ilesDeLaRegion } from "./monde.js";
@@ -65,7 +65,6 @@
   import { collectionAvec } from "../lib/chimiodex-collection.js";
   import { journal } from "../lib/journal.svelte.js";
   import { carteDeLEtape, cartesGagnees, NOMBRE_DE_CARTES } from "./cartes-parentheses.js";
-  import { decrireLeDragon } from "./dragon.js";
   import CarteDesParentheses from "../composants/CarteDesParentheses.svelte";
   import AlbumDesParentheses from "./AlbumDesParentheses.svelte";
   import Recherche from "../recherche/Recherche.svelte";
@@ -88,6 +87,7 @@
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
+  // (« lienPourQuitterLeJeu », plus bas : depuis le 23/12/2026, seul le parent en aperçu a un lien qui quitte le jeu.)
 
   // ---- La taille de la fenêtre décide de la mise en page ----
   let largeurFenetre = $state(window.innerWidth);
@@ -141,7 +141,10 @@
   // La couche ouverte par-dessus la carte : l'album, une carte en grand, le nid. null : aucune.
   let couche = $state(null);
 
-  let dessin = $derived(dessinerLeMonde(monde, etats, traverses, creature.stade));
+  // Le dragon ne s'affiche plus dans le jeu (23/12/2026, le retrait de l'ancienne appli : c'est elle qui le
+  // faisait grandir) : pas de nid sur la carte (stade null), pas de bouton vers lui. Ses données restent
+  // dans la progression ; son remplaçant neutre viendra en V3.
+  let dessin = $derived(dessinerLeMonde(monde, etats, traverses, null));
 
   // Le bouton du Chimiodex : sa place (en pourcentage de l'image, comme les étapes) et sa
   // largeur. Il est dessiné dans l'image, pour grandir et rapetisser avec elle.
@@ -335,9 +338,9 @@
 
 <div class="ecran-carte" class:paysage>
   <header class="barre">
-    {#if retour !== null}
-      <!-- Un lien, pas un bouton : il quitte le jeu pour une autre page. -->
-      <a class="petit-bouton" href={retour}>← Exercices</a>
+    <!-- « ← Exercices » est parti avec l'ancienne appli (23/12/2026) ; en aperçu, le parent revient à sa page. -->
+    {#if lienPourQuitterLeJeu(retour) !== null}
+      <a class="petit-bouton" href={lienPourQuitterLeJeu(retour).adresse}>{lienPourQuitterLeJeu(retour).texte}</a>
     {/if}
     {#if auVoirLesPortes !== null}<button class="petit-bouton" onclick={auVoirLesPortes} aria-label="Revenir à l'accueil">Accueil</button>{/if}
     <h1>Le monde</h1>
@@ -446,13 +449,7 @@
         aria-label={"Ouvrir les cartes des parenthèses : " + gagnees.length + " sur " + NOMBRE_DE_CARTES}
         onclick={() => (couche = { sorte: "album" })}
       ></button>
-      <!-- Le bouton invisible posé sur le nid du dragon. -->
-      <button
-        class="vers-le-nid"
-        style="left: {boutonDuNid.gauche}%; top: {boutonDuNid.haut}%"
-        aria-label={decrireLeDragon(creature.stade, creature.nom) + " : le voir de près"}
-        onclick={() => (couche = { sorte: "nid" })}
-      ></button>
+      <!-- (Le bouton posé sur le nid du dragon est parti le 23/12/2026, avec le nid.) -->
     {/if}
   </div>
   </div>
@@ -676,21 +673,8 @@
     border-radius: 22px;
     background: transparent;
   }
-  /* Le bouton invisible du nid : un rond de 48 points, comme une étape. */
-  .vers-le-nid {
-    position: absolute;
-    width: var(--pas);
-    min-width: 44px;
-    aspect-ratio: 1;
-    transform: translate(-50%, -50%);
-    padding: 0;
-    border: none;
-    border-radius: 50%;
-    background: transparent;
-  }
   .vers-le-chimiodex:focus-visible,
-  .vers-les-cartes:focus-visible,
-  .vers-le-nid:focus-visible {
+  .vers-les-cartes:focus-visible {
     outline: 3px solid var(--action);
   }
 

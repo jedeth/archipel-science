@@ -22,7 +22,7 @@ test('la page du parent porte un lien vers la planche de relecture, dans la sect
   const [, adresse, attributs, texte] = lien;
   // Le jeu, servi sous /jeu-physique/, avec son adresse de retour (sans elle, le serveur
   // redirige) et l'écran de la planche après le « # », que le jeu lit au chargement.
-  assert.equal(adresse, '/jeu-physique/?retour=/exercices#ocean-cartes');
+  assert.equal(adresse, '/jeu-physique/?retour=/#ocean-cartes');
   assert.match(attributs, /target="_blank"/);
   assert.match(attributs, /rel="noopener"/);
   assert.equal(texte, 'Ouvrir la planche de relecture');

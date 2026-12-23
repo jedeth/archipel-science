@@ -13,7 +13,6 @@ import {
   tirerExercice, construireExercice, jugerEtape, reponseJusteEtape, creerDeroule, avancer,
   idsExercices, modelesAccessibles, exerciceParId, ordreSession, marquerFicheVue, IDS_EXERCICES,
 } from '../client/js/physique.js';
-import { demarrerRoutage, reprendreExercice } from '../client/js/routage.js';
 import { creerProgression } from '../client/js/adaptatif.js';
 
 const IDS = ['P1_HYPOTENUSE', 'P2_COTE', 'P3_RECIPROQUE', 'P4_DEUX_TRIANGLES'];
@@ -90,7 +89,7 @@ test('P1 à la main : la rédaction complète en six étapes, et ses réponses',
   assert.equal(ex.etapes[4].item.unite, null, 'la conclusion demande l’unité : le champ ne la donne pas');
 });
 
-test('un exercice de Pythagore se déroule jusqu’au bout ; un détour revient au même exercice', () => {
+test('un exercice de Pythagore se déroule jusqu’au bout ; deux échecs sur un geste non maîtrisé proposent le détour', () => {
   const d = creerDeroule(tirerExercice('P2_COTE', creerHasard(4)));
   while (d.index < 4) avancer(d, jugerEtape(d.exercice.etapes[d.index], reponseJusteEtape(d.exercice.etapes[d.index])));
   // L'étape « calculer » ratée deux fois sur un geste non maîtrisé : le détour.
@@ -99,13 +98,11 @@ test('un exercice de Pythagore se déroule jusqu’au bout ; un détour revient 
   const r = avancer(d, jugerEtape(etape, { valeur: 999 }), { gesteMaitrise: false });
   assert.equal(r.action, 'detour');
   assert.equal(r.geste, 'G_PYTHA_COTE');
-  const routage = JSON.parse(JSON.stringify(demarrerRoutage({ deroule: d, geste: r.geste, session: { ordre: IDS, rang: 0, finis: [] }, date: '2026-11-16' })));
-  assert.equal(routage.modele, 'pythagore');
-  const { deroule } = reprendreExercice(routage);
-  assert.equal(JSON.stringify(deroule.exercice), JSON.stringify(d.exercice));
-  avancer(deroule, jugerEtape(etape, reponseJusteEtape(etape)));
-  while (!deroule.fini) avancer(deroule, jugerEtape(deroule.exercice.etapes[deroule.index], reponseJusteEtape(deroule.exercice.etapes[deroule.index])));
-  assert.equal(deroule.fini, true);
+  // Le routage vers l'atelier et le retour (routage.js) est parti avec la page des exercices le 23/12/2026 ;
+  // le contenu des problèmes reste, pour la V3. L'exercice reprend et va au bout.
+  avancer(d, jugerEtape(etape, reponseJusteEtape(etape)));
+  while (!d.fini) avancer(d, jugerEtape(d.exercice.etapes[d.index], reponseJusteEtape(d.exercice.etapes[d.index])));
+  assert.equal(d.fini, true);
 });
 
 test('la fiche vue se retient par modèle ; celle de la chute libre garde son champ', () => {

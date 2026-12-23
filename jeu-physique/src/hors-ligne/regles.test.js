@@ -60,14 +60,18 @@ describe("quoiFaire : les pages", () => {
     expect(nav("/jeu-physique/", "?x=1")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
   });
 
-  it("la page des exercices, avec ou sans question (un geste des parenthèses)", () => {
-    expect(nav("/exercices")).toEqual({ sorte: "page", cle: "/exercices", renvoi: null });
-    expect(nav("/exercices", "?geste=DIST&retour=%2Fjeu-physique%2F")).toEqual({ sorte: "page", cle: "/exercices", renvoi: null });
+  // Depuis le retrait de l'ancienne appli (23/12/2026) : « / », « /exercices » et « /index.html » mènent au jeu,
+  // « ?geste=… » compris (l'ancienne porte), comme le serveur.
+  it("« /exercices », avec ou sans question : vers le jeu (l'ancienne page est partie), « ?geste=… » compris", () => {
+    expect(nav("/exercices")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
+    expect(nav("/exercices", "?geste=DIST&retour=%2Fjeu-physique%2F")).toEqual({ sorte: "page", cle: null, renvoi: `${ACCUEIL_DU_JEU}&geste=DIST` });
+    expect(nav("/exercices", "?geste=<script>")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
   });
 
-  it("l'accueil : sans réseau, vers le jeu ; avec une question, vers les exercices, question comprise", () => {
+  it("l'accueil et « /index.html » : sans réseau, vers le jeu, « ?geste=… » compris", () => {
     expect(nav("/")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
-    expect(nav("/", "?geste=DIST&retour=x")).toEqual({ sorte: "page", cle: null, renvoi: "/exercices?geste=DIST&retour=x" });
+    expect(nav("/", "?geste=DIST&retour=x")).toEqual({ sorte: "page", cle: null, renvoi: `${ACCUEIL_DU_JEU}&geste=DIST` });
+    expect(nav("/index.html", "?a=1")).toEqual({ sorte: "page", cle: null, renvoi: ACCUEIL_DU_JEU });
   });
 
   it("une navigation vers un fichier de la liste : le réseau d'abord, comme une page (en ligne, sans session, la connexion)", () => {
@@ -75,8 +79,7 @@ describe("quoiFaire : les pages", () => {
     expect(nav("/jeu-physique/index.html")).toEqual({ sorte: "page", cle: "/jeu-physique/index.html", renvoi: null });
   });
 
-  it("une autre navigation passe (une page inconnue, /index.html, /exercices/ avec sa barre)", () => {
-    expect(nav("/index.html")).toEqual({ sorte: "passer" });
+  it("une autre navigation passe (une page inconnue, /exercices/ avec sa barre)", () => {
     expect(nav("/inconnue")).toEqual({ sorte: "passer" });
     expect(nav("/exercices/")).toEqual({ sorte: "passer" });
   });
@@ -99,13 +102,13 @@ describe("quoiFaire : la question de la page des exercices", () => {
 });
 
 describe("estUnePageDeJeu : les pages auxquelles la copie sert ses fichiers", () => {
-  it("le jeu et la page des exercices", () => {
-    for (const chemin of ["/jeu-physique/", "/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/assets/worker-A1.js", "/exercices"]) {
+  it("le jeu (la page des exercices n'en est plus une depuis le 23/12/2026)", () => {
+    for (const chemin of ["/jeu-physique/", "/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/assets/worker-A1.js"]) {
       expect(estUnePageDeJeu(chemin), chemin).toBe(true);
     }
   });
   it("pas la page du parent, la connexion, l'aperçu, l'accueil, ni /exercices/ avec sa barre", () => {
-    for (const chemin of ["/parent", "/parent.html", "/connexion", "/apercu/come/", "/", "/exercices/", "/exercicesX", "/jeu-physique"]) {
+    for (const chemin of ["/parent", "/parent.html", "/connexion", "/apercu/come/", "/", "/exercices", "/exercices/", "/exercicesX", "/jeu-physique"]) {
       expect(estUnePageDeJeu(chemin), chemin).toBe(false);
     }
   });

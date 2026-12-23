@@ -132,13 +132,6 @@ function sansCommentaires(texte) {
   return texte.replace(/\/\*[\s\S]*?\*\//g, '').replace(/(^|[^:'"`\\])\/\/.*$/gm, '$1');
 }
 
-test('la page de l’élève surveille son compte et prévient son stockage', () => {
-  const code = sansCommentaires(fs.readFileSync(new URL('../client/js/interface.js', import.meta.url), 'utf8'));
-  assert.match(code, /surveillerLeCompte\(\{[^}]*identifiant: \(\) => etat\.identifiant[^}]*surAutreCompte: [a-zA-Z]+[^}]*\}\)/, 'la surveillance reçoit le compte de la page et le geste à faire');
-  assert.match(code, /creerStockage\(\{[^}]*surAutreCompte: [a-zA-Z]+[^}]*\}\)/, 'le stockage aussi');
-  assert.doesNotMatch(code, /function surveillerSession/, 'l’ancienne surveillance, qui ne regardait que le 401, est remplacée');
-});
-
 // ── Route A, tranche H3 : le compte de la page, sans réseau ──────────────────
 function carnet(donnees = {}) {
   return { getItem: (c) => (c in donnees ? donnees[c] : null), setItem: (c, v) => { donnees[c] = String(v); }, removeItem: (c) => { delete donnees[c]; } };
