@@ -84,6 +84,22 @@ function expression(termes) {
   return texte === "" ? "0" : texte;
 }
 
+/*
+  LES MORCEAUX D'UNE RÉPONSE « ax + b », POUR LA SALLE D'ARCADE (23 décembre 2026, V2-E·b·1 ; voir
+  ../arcade/arcade.js et le crochet « morceaux » décrit dans gabarits.js).
+  Reçoit : une réponse affine (affine(a, b) : l'attendu, ou la valeur d'une erreur connue).
+  Renvoie : ses termes dans l'ordre où on les écrit, [{ coef: a, lettre: "x" }, { coef: b, lettre: "" }],
+            sans les termes nuls (« 5x + 0 » s'écrit « 5x ») ; s'ils le sont tous, le terme constant seul.
+  Un coefficient qui n'est pas entier (aucun gabarit d'aujourd'hui n'en donne) n'est pas un morceau
+  qu'on sait écrire sur un astéroïde : la liste est alors vide, et l'arcade ne s'en sert pas.
+*/
+export function termesDUnAffine(reponse) {
+  const termes = [{ coef: Number(reponse.x), lettre: "x" }, { coef: Number(reponse.y), lettre: "" }];
+  if (!termes.every((t) => Number.isInteger(t.coef))) return [];
+  const nonNuls = termes.filter((t) => t.coef !== 0);
+  return nonNuls.length > 0 ? nonNuls : [termes[1]];
+}
+
 // Un produit répété, a × a × … × a (n fois), en arbre de démarche.
 function produitRepete(a, n) {
   let e = nb(a);
@@ -293,6 +309,8 @@ const LIT_REDUIRE = {
       erreurs,
     };
   },
+  // La salle d'arcade (23/12/2026) : les termes de la réponse réduite, ou d'une erreur connue.
+  morceaux(c, reponse = LIT_REDUIRE.construire(c).attendu) { return termesDUnAffine(reponse); },
 };
 
 const LIT_DEVELOPPER = {
@@ -311,6 +329,8 @@ const LIT_DEVELOPPER = {
       ],
     };
   },
+  // La salle d'arcade (23/12/2026) : les termes du développement, ou d'une erreur connue.
+  morceaux(c, reponse = LIT_DEVELOPPER.construire(c).attendu) { return termesDUnAffine(reponse); },
 };
 
 const EQ_PREMIER_DEGRE = {

@@ -83,6 +83,11 @@ export const SERIE_OLYMPIADE = "serie-olympiade";
 // pour dire que l'entraînement du jour est fait (src/seance/aujourdhui.js).
 export const SEANCE_FINIE = "seance-finie";
 
+// Une autre, depuis la salle d'arcade (23 décembre 2026, V2-E·b·1) : une partie bonus des astéroïdes
+// finie. « sur » porte le score et le nombre d'exercices résolus : « 120:4 » (../arcade/arcade.js,
+// surDUnePartie). Le record de la salle se relit dans ces faits ; la partie n'écrit rien d'autre.
+export const PARTIE_ARCADE = "partie-arcade";
+
 export {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
   CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION,
@@ -319,6 +324,14 @@ export function faitsDUneSerie(faits, domaine, justes, total, contexte) {
  */
 export function faitsDUneSeance(faits, programme, justes, total, contexte) {
   return [nouveauFait(SEANCE_FINIE, `${programme}:${justes}/${total}`, contexte)];
+}
+
+/**
+ * Le joueur a fini une partie de la salle d'arcade (23 décembre 2026). Chaque partie compte.
+ * Reçoit : le journal, le « sur » de la partie (« 120:4 »), le contexte. Renvoie : un fait.
+ */
+export function faitsDUnePartieDArcade(faits, sur, contexte) {
+  return [nouveauFait(PARTIE_ARCADE, sur, contexte)];
 }
 
 /**

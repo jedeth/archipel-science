@@ -83,7 +83,8 @@
   //                       dans l'océan : la carte s'ouvre dessus. Sinon null.
   // rechercheAuDepart   : true pour ouvrir le panneau de recherche tout de suite (« #chercher »).
   // auVoirLesPortes     : la fonction à appeler pour revenir aux trois portes (l'accueil, 14 décembre 2026).
-  let { auChoisir, auVoirLaListe, auDezoomer, auRegarder = null, auVoirLesPortes = null, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false } = $props();
+  // auArcade            : ouvre la salle d'arcade (23 décembre 2026), ou null ; sa pastille flotte au-dessus de la fiche.
+  let { auChoisir, auVoirLaListe, auDezoomer, auRegarder = null, auVoirLesPortes = null, auOuvrirLeChimiodex, ileDeDepart = null, etapeAMontrer = null, rechercheAuDepart = false, auArcade = null } = $props();
 
   // Le lien de retour vers le site qui a ouvert le jeu, s'il y en a un (src/lib/retour.js).
   const retour = adresseDeRetour(window.location.search);
@@ -457,6 +458,14 @@
 
   <!-- La fiche de l'épisode choisi. aria-live : un lecteur d'écran annonce son changement. -->
   <section class="fiche" bind:this={boiteDeLaFiche} aria-live="polite">
+    <!-- LA SALLE D'ARCADE (23 décembre 2026, V2-E·b·1) : une pastille posée juste au-dessus de la fiche (elle
+         la suit quand la fiche reste collée en bas), pour ne jamais cacher « Jouer ». En paysage, au bas de la fiche. -->
+    {#if auArcade !== null}
+      <button type="button" class="vers-l-arcade" onclick={auArcade} data-vers-l-arcade>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2 L16 12 L21 17 L14.5 15.5 L12 21 L9.5 15.5 L3 17 L8 12 Z" fill="currentColor" /></svg>
+      <span>Salle d'arcade</span>
+    </button>
+    {/if}
     <p class="ligne">
       <span class="ile" style="color: {fiche.couleur}">{fiche.ile}</span>
       <span class="etat">{fiche.etat}</span>
@@ -841,6 +850,12 @@
   .paysage .bassin {
     background: #2f8fd0;
   }
+  /* La pastille de la salle d'arcade, au-dessus de la fiche (23/12/2026). */
+  .vers-l-arcade { position: absolute; right: 12px; bottom: calc(100% + 10px); display: inline-flex; align-items: center; gap: 8px;
+    min-height: 44px; padding: 0 14px; border: 2px solid #101a33; border-radius: 22px; background: #233a6b; color: #ffe27a;
+    font: inherit; font-size: 14px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); cursor: pointer; }
+  .vers-l-arcade span { color: #fff; }
+  .paysage .vers-l-arcade { position: static; order: 99; align-self: flex-end; }
   .paysage .fiche {
     position: static;
     align-self: start;

@@ -34,7 +34,7 @@
 import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
-  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDUneSeance, faitsDUneRevision, faitsDeLaReprise,
+  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDUneSeance, faitsDUneRevision, faitsDeLaReprise, faitsDUnePartieDArcade,
   faitsDUneEtapeEnConstruction, faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
@@ -144,6 +144,17 @@ export const journal = {
   // « Ma séance » est allée jusqu'au bilan (la séance commune, 20 décembre 2026).
   noterUneSeance(programme, justes, total) {
     ajouter((dejaNotes, contexte) => faitsDUneSeance(dejaNotes, programme, justes, total, contexte));
+  },
+
+  // Une partie de la salle d'arcade est finie (23 décembre 2026) : « sur » vaut « 120:4 ».
+  noterUnePartieDArcade(sur) {
+    ajouter((dejaNotes, contexte) => faitsDUnePartieDArcade(dejaNotes, sur, contexte));
+  },
+
+  // Qui joue en ce moment (le compte connecté, sinon le propriétaire de l'appareil), ou null : la salle
+  // d'arcade lit le record de ce joueur-là.
+  get joueur() {
+    return quiJoue();
   },
 
   // Le joueur a retourné une carte en révision et dit s'il savait (16 décembre 2026).

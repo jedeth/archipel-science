@@ -60,6 +60,7 @@
     auCarte,                // ouvre la carte des îles, où l'on joue
     auMonde,                // ouvre « Le monde » : l'ancien accueil, ses portes, la carte, l'océan
     auAlbum,                // ouvre « Mon album » : l'album unifié des cartes gagnées
+    auArcade = null,        // ouvre la salle d'arcade (23/12/2026), ou null : pas de partie pour cette classe
     auAncienAccueil = null, // revient à l'ancien accueil, le temps de la bascule (null : pas de lien)
   } = $props();
 
@@ -218,6 +219,12 @@
       <button type="button" class="lieu" onclick={auAlbum}>Mon album</button>
     </nav>
 
+    <!-- LA SALLE D'ARCADE (23 décembre 2026, V2-E·b·1) : un jeu, jamais une étape de la journée. Une ligne
+         discrète sous les lieux ; elle est aussi dans le monde (sa pastille). -->
+    {#if auArcade}
+      <p class="arcade"><button type="button" class="lien" onclick={auArcade} data-vers-l-arcade>Envie d'une pause ? La salle d'arcade</button></p>
+    {/if}
+
     {#if auAncienAccueil}
       <p class="ancien"><button type="button" class="lien" onclick={auAncienAccueil}>Revenir à l'ancien accueil</button></p>
     {/if}
@@ -281,6 +288,8 @@
   .lieu { display: grid; place-items: center; min-height: 48px; padding: 6px; border: 2px solid var(--trait); border-radius: 14px; background: var(--carte); color: var(--action); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer; }
   .lieu.actif { border-color: var(--action); background: color-mix(in srgb, var(--action) 12%, var(--carte)); color: var(--encre); cursor: default; }
   .ancien { margin: 0; text-align: center; }
+  .arcade { margin: 0; text-align: center; }
+  .arcade .lien { color: var(--action); font-weight: 700; }
   .pied { display: grid; gap: 4px; margin: 0; text-align: center; font-size: 13px; line-height: 1.4; color: var(--encre-douce); }
   .pied p { margin: 0; }
   .lien { padding: 8px; border: none; background: none; color: var(--encre-douce); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }

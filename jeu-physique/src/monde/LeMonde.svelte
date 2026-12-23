@@ -40,6 +40,7 @@
     auVoirLaListe,                 // passe à la liste en colonne
     auQuitter = null,              // quitte le monde (vers Aujourd'hui ou les portes)
     auOuvrirLeChimiodex,           // ouvre l'album du Chimiodex
+    auArcade = null,               // ouvre la salle d'arcade (23 décembre 2026), ou null : pas de pastille
   } = $props();
 
   // Sur quelle étape la carte s'ouvre : calculé à chaque fois qu'on (re)vient de près. Une entrée
@@ -81,7 +82,27 @@
   {#if zoom === "loin"}
     <Ocean bind:lieu auVoirLaCarte={avancer} {auQuitter} />
   {:else}
-    <Carte {auChoisir} {auVoirLaListe} auDezoomer={reculer} auRegarder={regarder} auVoirLesPortes={auQuitter} {auOuvrirLeChimiodex}
+    <Carte {auChoisir} {auVoirLaListe} auDezoomer={reculer} auRegarder={regarder} auVoirLesPortes={auQuitter} {auOuvrirLeChimiodex} {auArcade}
            ileDeDepart={ouverture.ileDeDepart} etapeAMontrer={ouverture.etapeAMontrer} rechercheAuDepart={rechercheOuverte} />
   {/if}
+  <!-- LA SALLE D'ARCADE (23 décembre 2026, V2-E·b·1) : un lieu du monde, aux deux niveaux de zoom, qu'on touche
+       si l'on veut ; rien n'y mène de force. De près, sa pastille flotte au-dessus de la fiche de la carte
+       (Carte.svelte) ; de loin, elle est ici, en bas à droite, et une marge laisse défiler l'océan au-delà. -->
+  {#if auArcade !== null && zoom === "loin"}
+    <div class="marge-arcade" aria-hidden="true"></div>
+    <button type="button" class="arcade" onclick={auArcade} data-vers-l-arcade>
+      <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2 L16 12 L21 17 L14.5 15.5 L12 21 L9.5 15.5 L3 17 L8 12 Z" fill="currentColor" /></svg>
+      <span>Salle d'arcade</span>
+    </button>
+  {/if}
 </div>
+
+<style>
+  /* La pastille de la salle d'arcade : posée sur le monde, en bas à droite, au-dessus de la bande opaque
+     d'Android (safe-area). La calculatrice, en bas à gauche, ne vit que dans les écrans de jeu. */
+  .arcade { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; display: inline-flex; align-items: center; gap: 8px;
+    min-height: 48px; padding: 0 16px; border: 2px solid #101a33; border-radius: 24px; background: #233a6b; color: #ffe27a;
+    font: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); cursor: pointer; }
+  .arcade span { color: #fff; }
+  .marge-arcade { height: 80px; }
+</style>
