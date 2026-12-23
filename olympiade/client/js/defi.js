@@ -14,7 +14,8 @@
 import { CONFIG, choisirItem } from './adaptatif.js';
 import { diagnostiquer } from './erreurs.js';
 import { corpsDragon } from './creature.js';
-import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
+import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie, retourCaseVide, avecRemarqueDesUns } from './saisie.js';
+import { estUneCaseVide } from './trous.js';
 
 // ── Règles ───────────────────────────────────────────────────────────────────
 
@@ -323,8 +324,13 @@ export function lancerDefi({ niveau, progression, hasard, section, stade, modeFo
       rendreRetour(elementsRetour(), { juste: false, message: messageVidePour(item) });
       return;
     }
+    // Une case vide (23/12/2026) : pas jugée, le défi continue sur le même calcul.
+    if (estUneCaseVide(reponse)) {
+      rendreRetour(elementsRetour(), retourCaseVide(reponse));
+      return;
+    }
     valide = true;
-    const diagnostic = diagnostiquer(item, reponse);
+    const diagnostic = avecRemarqueDesUns(diagnostiquer(item, reponse), saisie);
     saisie.apresVerdict?.(diagnostic); // la chasse annote ses propositions
     rendreRetour(elementsRetour(), diagnostic);
     figerSaisie($('defi-saisie'));

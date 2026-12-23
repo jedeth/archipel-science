@@ -25,7 +25,8 @@ import { diagnostiquer } from './erreurs.js';
 import { CONFIG, MODES, choisirItem, choisirItemGeste, enregistrerTentative, bilanSession, etatCompetence, niveauxDebloques, noterValidees, reunirValidees } from './adaptatif.js';
 import { GESTES, CODES_GESTES, modelesDuGeste, gabaritsDuGeste } from './graphe.js';
 import { creerStockage, creerStockageApercu, ConflitProgression } from './stockage.js';
-import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie } from './saisie.js';
+import { consignePour, messageVidePour, enonceHtml, rendreSaisie, rendreRetour, figerSaisie, retourCaseVide, avecRemarqueDesUns } from './saisie.js';
+import { estUneCaseVide } from './trous.js';
 import { mettreAJourStade, prochainSeuil, NOMS_STADES, nomPropre, rendreCreature } from './creature.js';
 import { lancerDefi, defisDe, enregistrerDefi } from './defi.js';
 import { avancement, libelleDevoir, libellePerimetre } from './devoirs.js';
@@ -243,8 +244,13 @@ async function valider() {
     afficherRetour({ juste: false, message: messageVidePour(etat.item) }, false);
     return;
   }
+  // Une case vide (23/12/2026) : la réponse n'est pas jugée, rien ne s'enregistre, la série continue.
+  if (estUneCaseVide(reponse)) {
+    afficherRetour(retourCaseVide(reponse), false);
+    return;
+  }
   const temps = Date.now() - etat.debut;
-  const diagnostic = diagnostiquer(etat.item, reponse);
+  const diagnostic = avecRemarqueDesUns(diagnostiquer(etat.item, reponse), etat.saisie);
   const serieAvant = etat.progression.serie;
   enregistrerTentative(etat.progression, etat.item, diagnostic, temps);
   const evolution = mettreAJourAcquis(etat.progression); // le stade et les compétences validées sont dans la progression avant la sauvegarde

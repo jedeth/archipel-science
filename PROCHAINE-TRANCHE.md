@@ -2,8 +2,6 @@
 
 *La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 23/12/2026, depuis `main` à `dce0890`. « Lis PROCHAINE-TRANCHE.md et fais-le ». Rien en ligne sans l'accord de Jérôme. **Rien n'est retiré dans cette tranche.***
 
-*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `litteral-de-seconde`. Le bilan, les choix de Jérôme, les écarts et les questions : `journal/2026-12-23-litteral-de-seconde.md`. Écarts : codes neufs IR_CONFONDUES, FACT_SIGNE, COMPOSE_PRODUIT ; la chasse pour les développements seulement ; geants6 à quatre défis (le moule en exigeait trois : décidé par Jérôme) ; le jeu note `validees` lui-même. La version précédente de ce fichier : `git show dce0890:PROCHAINE-TRANCHE.md`.)*
-
 ## Où on en est
 
 La PR #110 (les puissances, le chapitre du moment) est fusionnée et relue : 4 714 essais du jeu relancés dans un clone propre, tous verts, et un échantillon de chaque gabarit neuf relu. Réponses à ses questions :
@@ -21,7 +19,7 @@ Avant de retirer `/exercices`, claude.ai a suivi les imports. Trois faits :
 
 - **Huit fichiers seulement** de `olympiade/client/js/` ne servent qu'à la page des exercices : `asteroides`, `ecran-physique`, `fiche`, `hasard`, `interface`, `porte`, `routage`, `stockage`. Tous les autres sont lus par `serveur.js`, la page du parent ou les outils : `gabarits`, `graphe`, `migration`, `adaptatif`, `physique`… Supprimer `olympiade/client/` casserait le serveur.
 - **L'île « Les parenthèses »** (p1 à p11) dore ses étapes d'après les exercices de l'ancienne appli.
-- **Un vrai contenu manque au jeu** : les niveaux 2 à 6, c'est-à-dire la double distributivité, le facteur commun, les identités remarquables et le produit nul. C'est du programme de **seconde**. Dans « Ma séance », Côme n'a que les vecteurs et la physique.
+- **Un vrai contenu manque au jeu** : les niveaux 2 à 6, c'est-à-dire la double distributivité, le facteur commun, les identités remarquables et le produit nul. C'est du programme de **seconde**. Dans « Ma séance », Côme n'a que les vecteurs et la physique. Il manque aussi **isoler une grandeur dans une formule** (`GN_ISOLER_*`, `GH_ISOLER_*`) et les lois affines (`GN_AFFINE_*`) : à rapatrier dans une tranche suivante, avant tout retrait.
 
 Donc : ce contenu d'abord (cette tranche), le retrait ensuite, quand Jérôme l'aura décidé.
 
@@ -79,15 +77,39 @@ Sans réglage, la 2nde garde exactement sa séance d'aujourd'hui, et le calcul l
 
 Un défi de plus : « (10²)³ = 10 puissance combien ? » → 6, avec un indice pour 5 (exposants ajoutés) et un pour 8 (2 élevé à la puissance 3).
 
+## PARTIE D — Une case vide n'est jamais une faute
+
+**Le défaut, signalé par Jérôme.** Dans l'ancienne appli, pour z = ½·g·t², l'élève choisit la forme √(☐·z / ☐·g). Il met 2 devant z et laisse vide la case devant g, puisqu'il n'y a rien à y mettre. La réponse est comptée fausse : la case attend 1, et `lireTous` (`client/js/trous.js`) lit une case vide comme 0. Son raisonnement est pourtant juste.
+
+**L'audit** (claude.ai, 400 tirages par gabarit, jugés par `diagnostiquer`) : la même chose arrive dans **20 gabarits**, chaque fois qu'un 1 est attendu devant une lettre.
+
+- **À chaque tirage** : `GN_ISOLER_K`, `GN_ISOLER_DEMI`, `GH_ISOLER_T`, et au premier palier les six identités remarquables (`N4_CARRE_PLUS`, `N4_CARRE_MOINS`, `N4_DIFF`, en `_DEV` et en `_FACT`).
+- **Environ une fois sur deux** : `N6_COMPOSE_DIFF`, `N6_COMPOSE_COMMUN`, `N5_RECO_CARRE_PLUS`, `N5_RECO_CARRE_MOINS`, `N5_RECO_DIFF`.
+- **Plus rarement** : `N3_FACT_X`, `N3_FACT_K`, `N3_FACT_KX`, `N2_DOUBLE_DEV`, `N1_SIGNE_DEV`, `N1_DIST_DEV`.
+
+**La règle, pour l'ancienne appli et pour le jeu :**
+
+1. **Une réponse où il reste une case vide n'est pas jugée.** Rien n'est compté, rien n'est rangé dans la progression, la série continue.
+2. **Un message sous les cases**, pas de fenêtre : « Il reste une case vide. Devant une lettre seule, écris 1. S'il n'y a pas de terme, écris 0. » Le même partout : il ne dit pas quelle case attend 1. La première case vide prend le curseur.
+3. **Après une réponse juste qui contient un 1 devant une lettre**, une remarque : « 1 × g s'écrit simplement g. » Les remarques existent déjà pour les écritures à simplifier (`rendreRetour`).
+4. **On ne remplace pas en silence une case vide par 1** : dans un développement, elle peut aussi vouloir dire 0.
+
+**Où.** Dans l'ancienne appli, `lireTous` rend `null` dès qu'une case est vide, et les messages de `MESSAGES_VIDE` (`saisie.js`) prennent le texte ci-dessus ; le mode calme et le défi passent tous deux par là. Même règle pour `q` dans la forme canonique. Dans le jeu, « Valider » est grisé tant qu'une case est vide, donc aucune fausse erreur, mais rien n'explique pourquoi : montrer le même message quand une case est remplie et l'autre vide.
+
+**Pour les expressions de la partie A**, le problème n'existe pas : l'élève écrit `x`, pas `1x`. Accepter `1x` comme juste, avec la remarque du point 3.
+
+**Pour les futurs gabarits**, un essai général, qui parcourt tous les gabarits à plusieurs cases, présents et à venir : vider une case quelconque donne « à compléter », jamais une erreur.
+
 ## Ce qu'on ne fait pas
 
-Aucun retrait dans `olympiade/client/`, aucun déplacement des fichiers que le serveur lit. Pas de nouveau compagnon. Pas de changement aux compétences, clés ou codes existants.
+Dans `olympiade/client/`, seulement la correction de la partie D : aucun retrait, aucun déplacement des fichiers que le serveur lit. Pas de nouveau compagnon. Pas de changement aux compétences, clés ou codes existants.
 
 ## La vérification
 
 - **La forme, le point délicat** : un tableau d'écritures jugées par le vrai Giac, au moins trente, avec le verdict attendu pour chacune : justes dans tous les ordres, justes mais pas finies, fausses connues, fausses inconnues, illisibles.
 - Chaque gabarit sur 600 tirages : attendu recalculé par un autre chemin, aucune erreur égale à la bonne réponse, jamais d'expression dégénérée (coefficient nul, « 1x »).
 - Le vrai serveur, données jetables : un élève de 2nde **sans réglage** ne voit aucun changement ; avec « le calcul littéral en ce moment, les vecteurs vus », 7 et 3 ; une réponse juste à `lit2-carre-plus` fait avancer `IR_CARRE_PLUS` ; la 4e et la 3e inchangées.
+- Partie D, dans l'ancienne appli : `GH_ISOLER_T` avec 2 et une case vide affiche le message et ne touche pas la progression ; avec 2 et 1, c'est juste. Les vingt gabarits passent l'essai général.
 - Taper `(5x − 4)(5x + 4)` au pavé, à 390 px, avec captures. Hors ligne aussi. `npm test` vert.
 
 ## Les règles (rappel)
