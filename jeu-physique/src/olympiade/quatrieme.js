@@ -301,7 +301,8 @@ const LIT_REDUIRE = {
     const erreurs = [
       { code: "MELANGE", valeur: affine(p + q + r + s, 0), message: "Tu as mélangé les x et les nombres seuls. On ajoute les x entre eux, puis les nombres seuls entre eux." },
     ];
-    if (r < 0) erreurs.push({ code: "SIGNE", valeur: affine(p - r, q + s), message: `Le signe devant $${-r}x$ va avec lui : $${p}x - ${-r}x = ${p + r}x$.` });
+    if (r < 0) erreurs.push({ code: "SIGNE", valeur: affine(p - r, q + s), message: `Le signe devant $${terme(-r, "x", true)}$ va avec lui : $${terme(p, "x", true)}${terme(r, "x", false)} = ${terme(p + r, "x", true)}$.` });
+    // (Le texte seul a changé le 23/12/2026 : « x » et « −x », plus « 1x » ni « −1x » ; ni le code ni la valeur.)
     return {
       enonce: `Réduis $A = ${expression([[p, "x"], [q, ""], [r, "x"], [s, ""]])}$. Écris-la sous la forme $ax + b$ (b peut être négatif).`,
       figure: null,

@@ -20,6 +20,10 @@
                 pour 6x − 15. Sans « reponse », celle de l'attendu ; avec, la valeur d'une erreur connue
                 (c'est d'elle que l'arcade tire ses pièges). La salle ne propose que les gabarits qui
                 ont ce crochet ; il n'est jamais obligatoire, et il ne change ni l'attendu ni les erreurs.
+                UNE COORDONNÉE (23/12/2026, les vecteurs, vecteurs.js) : un morceau peut porter en plus
+                « coordonnee: "x" » ou « "y" » ; c'est alors un nombre à sa place dans « (□ ; □) »,
+                [{ coef: 3, lettre: "", coordonnee: "x" }, { coef: -2, lettre: "", coordonnee: "y" }]
+                pour (3 ; −2). Ajout facultatif : un morceau sans ce champ reste un terme.
 
   UN ITEM est ce que le joueur voit : { gabarit, graine, enonce, figure, attendu, erreurs, mode,
   choix }. L'attendu a une sorte : « couple » (un vecteur ou un point, deux coordonnées exactes

@@ -20,7 +20,7 @@
   import Formule from "../composants/Formule.svelte";
   import {
     REGLAGES, tirerUneManche, creerPartie, vitesse, modeDeJeu, attraper, texteDUnTerme, enonceDuCiel,
-    tirTouche, atteignable, bornerVaisseau, HAUTEUR_CIEL, BANDE_VAISSEAU,
+    objetDesCoordonnees, tirTouche, atteignable, bornerVaisseau, HAUTEUR_CIEL, BANDE_VAISSEAU,
   } from "./arcade.js";
   import { creerHasard } from "../olympiade/hasard.js";
 
@@ -44,6 +44,9 @@
   let anime = null, precedent = 0, dernierTir = 0, glisse = false, compteur = 0;
 
   let enonce = $derived(manche ? enonceDuCiel(manche.enonce) : { texte: "", nom: null });
+  // Une manche de coordonnées (les vecteurs, 23/12/2026) : ce dont on demande les coordonnées, « AB ».
+  let objet = $derived(manche?.forme === "couple" ? objetDesCoordonnees(manche.enonce) : null);
+  const NOM_DE_LA_COORDONNEE = { x: "l’abscisse", y: "l’ordonnée" };
 
   // L'énoncé et les messages : du texte avec des bouts de LaTeX entre « $ ».
   function morceaux(texte) {
@@ -84,7 +87,8 @@
         return;
       }
       trou += 1;
-      dire("Oui !", "juste");
+      const suivante = manche.trous[trou].juste.coordonnee;
+      dire(suivante ? `Oui ! Maintenant ${NOM_DE_LA_COORDONNEE[suivante]}, ${suivante}.` : "Oui !", "juste");
       lacher();
     } else {
       a.etat = "piege";
@@ -196,12 +200,24 @@
       {#each morceaux(enonce.texte) as m, i (i)}{#if m.latex}<Formule latex={m.texte} />{:else}{m.texte}{/if}{/each}
     </p>
     <!-- La réponse en construction : les trous remplis, le trou en cours souligné. -->
-    <p class="reponse" data-arcade-reponse>
-      {#if enonce.nom}<span class="nom">{enonce.nom} =</span>{/if}
-      {#each manche.trous as t, i (i)}
-        {#if i < trou}<span class="rempli">{texteDUnTerme(t.juste, i === 0)}</span>
-        {:else}<span class="trou" class:actif={i === trou}>□</span>{/if}
-      {/each}
+    <p class="reponse" data-arcade-reponse data-forme={manche.forme}>
+      {#if manche.forme === "couple"}
+        <!-- Des coordonnées, « AB(□ ; □) » : chaque trou dit sa place (x, puis y), pas deux nombres anonymes. -->
+        {#if objet}<span class="nom"><Formule latex={objet} /></span>{/if}
+        <span class="parenthese">(</span>
+        {#each manche.trous as t, i (i)}
+          {#if i > 0}<span class="parenthese">;</span>{/if}
+          {#if i < trou}<span class="rempli" data-coordonnee={t.juste.coordonnee}>{texteDUnTerme(t.juste)}</span>
+          {:else}<span class="trou coordonnee" class:actif={i === trou} data-coordonnee={t.juste.coordonnee} aria-label={`${NOM_DE_LA_COORDONNEE[t.juste.coordonnee]}, à trouver`}>□<small aria-hidden="true">{t.juste.coordonnee}</small></span>{/if}
+        {/each}
+        <span class="parenthese">)</span>
+      {:else}
+        {#if enonce.nom}<span class="nom">{enonce.nom} =</span>{/if}
+        {#each manche.trous as t, i (i)}
+          {#if i < trou}<span class="rempli">{texteDUnTerme(t.juste, i === 0)}</span>
+          {:else}<span class="trou" class:actif={i === trou}>□</span>{/if}
+        {/each}
+      {/if}
     </p>
   {/if}
 
@@ -241,6 +257,11 @@
   .trou { display: inline-grid; place-items: center; min-width: 34px; color: var(--encre-douce); }
   .trou.actif { color: var(--action); border-bottom: 3px solid var(--action); }
   .rempli { color: #0b6e4f; }
+  .parenthese { color: var(--encre-douce); font-weight: 600; }
+  /* Un trou de coordonnée : sa lettre (x, y) sous lui, sous le soulignement du trou en cours. */
+  .reponse[data-forme="couple"] { padding-bottom: 16px; }
+  .trou.coordonnee { position: relative; }
+  .trou.coordonnee small { position: absolute; top: calc(100% + 3px); left: 0; right: 0; text-align: center; font-size: 13px; font-style: italic; font-weight: 600; line-height: 1; }
   /* Le ciel : une nuit, où rien ne déborde. touch-action : le doigt ne fait pas défiler la page. */
   .ciel { position: relative; overflow: hidden; border-radius: 14px; background: radial-gradient(ellipse at 50% 120%, #233a6b 0%, #101a33 60%, #0a1024 100%); touch-action: none; user-select: none; }
   .asteroide { position: absolute; left: 0; top: 0; min-width: 64px; min-height: 52px; padding: 0 10px; border: 2px solid #8d7f6b; border-radius: 46% 54% 50% 48% / 52% 46% 54% 48%;

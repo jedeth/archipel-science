@@ -25,10 +25,15 @@
   dépendance à l'ancienne appli : un exercice vient d'un gabarit du jeu, au moule de gabarits.js. Les
   BONS MORCEAUX viennent de morceaux(c) ; les PIÈGES, du champ « erreurs » du gabarit, chaque erreur
   découpée par le même crochet (morceaux(c, e.valeur)). Seuls les gabarits qui ont ce crochet entrent
-  dans la salle : aujourd'hui, le calcul littéral de 4e (développer, réduire).
+  dans la salle : le calcul littéral de 4e (développer, réduire) et, depuis le 23/12 (partie B.1), les
+  vecteurs de seconde dont la réponse est un couple d'entiers (../olympiade/vecteurs.js).
 
   UN MORCEAU est un terme : { coef, lettre }, un coefficient entier et sa lettre (« x », « x^2 », ou
   « » pour un nombre seul). Le trou d'un terme en x n'attrape que des termes en x.
+  UNE COORDONNÉE est un morceau qui porte en plus « coordonnee: "x" » (ou « "y" ») : un nombre à sa
+  place dans « (□ ; □) », écrit sans « + » (« 3 », « −2 », « 0 »). Le trou de l'abscisse n'attrape que
+  des abscisses (les pièges sont les abscisses des erreurs connues), celui de l'ordonnée que des
+  ordonnées. La manche le dit dans « forme » : « couple » pour des coordonnées, « somme » pour des termes.
 */
 import { fabriquerItem } from "../olympiade/gabarits.js";
 import { TOUTES_LES_COMPETENCES, GABARIT_DE_LA_SEANCE, programmeDuGabarit } from "../seance/programmes.js";
@@ -97,7 +102,9 @@ const EXPOSANTS = { "^2": "²", "^3": "³" };
   Reçoit : le terme { coef, lettre }, et vrai pour le premier terme d'une réponse déjà remplie.
   Le signe moins est le vrai « − » (U+2212), comme dans un cahier.
 */
-export function texteDUnTerme({ coef, lettre }, premier = false) {
+export function texteDUnTerme({ coef, lettre, coordonnee }, premier = false) {
+  // Une coordonnée est un nombre à sa place, « (3 ; −2) » : jamais de « + » devant.
+  if (coordonnee !== undefined) return (coef < 0 ? "−" : "") + String(Math.abs(coef));
   const signe = coef < 0 ? "−" : premier ? "" : "+";
   const valeur = Math.abs(coef);
   const lettreEcrite = lettre.replace(/\^\d/, (e) => EXPOSANTS[e] ?? e);
@@ -106,6 +113,9 @@ export function texteDUnTerme({ coef, lettre }, premier = false) {
 }
 
 // ---- Préparer une manche ---------------------------------------------------------------------
+
+// Deux morceaux vont-ils dans le même trou ? Même lettre, et même coordonnée s'ils en sont une.
+const memePlace = (a, b) => a.lettre === b.lettre && (a.coordonnee ?? null) === (b.coordonnee ?? null);
 
 // Les deux messages des pièges qui ne viennent pas d'une erreur connue (ceux de l'appli, 16/11).
 export const MESSAGE_DU_SIGNE = "Attention au signe : c’est le bon nombre, mais pas le bon signe.";
@@ -118,14 +128,15 @@ export const CODE_DU_CALCUL = "CALCUL";
   l'ordre), le bon terme et des pièges.
   Reçoit : le gabarit (avec son crochet « morceaux »), l'item fabriqué (fabriquerItem : il porte les
            coefficients et les erreurs connues), et le hasard à graine.
-  Renvoie : { gabarit, nom, enonce, trous: [{ juste, choix: [{ coef, lettre, code, message }] }] } ;
-            les choix d'un trou sont mélangés, le bon parmi eux.
+  Renvoie : { gabarit, nom, enonce, forme, trous: [{ juste, choix: [{ coef, lettre, code, message }] }] } ;
+            les choix d'un trou sont mélangés, le bon parmi eux ; « forme » vaut « couple » quand les
+            trous sont des coordonnées (les choix portent alors leur « coordonnee »), « somme » sinon.
   LES PIÈGES, dans cet ordre, jusqu'à REGLAGES.PAR_TROU choix (le bon compris) :
-    1. les erreurs connues du gabarit : chacune découpée en morceaux, son terme de la même lettre, s'il
-       diffère du bon (une erreur qui ne touche pas ce terme n'est pas un piège pour ce trou) ;
+    1. les erreurs connues du gabarit : chacune découpée en morceaux, son terme de la même lettre (ou sa
+       coordonnée de même place), s'il diffère du bon (une erreur qui ne touche pas ce terme n'est pas un piège pour ce trou) ;
     2. le bon terme au signe inversé, nommé comme tel ;
     3. des fautes de calcul plausibles : un de plus, un de moins, deux de plus.
-  Jamais deux choix au même coefficient, jamais un « 0x ».
+  Jamais deux choix au même coefficient, jamais un « 0x » (une coordonnée nulle, elle, est un nombre).
 */
 export function preparerManche(gabarit, item, hasard) {
   const bons = gabarit.morceaux(item.coefficients);
@@ -137,17 +148,19 @@ export function preparerManche(gabarit, item, hasard) {
     const ajouter = (coef, code, message) => {
       if (choix.length >= REGLAGES.PAR_TROU || choix.some((c) => c.coef === coef)) return;
       if (coef === 0 && juste.lettre !== "") return; // « +0x » n'est pas un morceau qu'on écrirait
-      choix.push({ coef, lettre: juste.lettre, code, message });
+      const place = juste.coordonnee === undefined ? {} : { coordonnee: juste.coordonnee };
+      choix.push({ coef: coef + 0, lettre: juste.lettre, ...place, code, message }); // « + 0 » : pas de −0
     };
     for (const e of erreurs) {
-      const terme = e.termes.find((t) => t.lettre === juste.lettre);
+      const terme = e.termes.find((t) => memePlace(t, juste));
       if (terme) ajouter(terme.coef, e.code, e.message);
     }
     ajouter(-juste.coef, CODE_DU_CALCUL, MESSAGE_DU_SIGNE);
     for (const v of [juste.coef + 1, juste.coef - 1, juste.coef + 2]) ajouter(v, CODE_DU_CALCUL, MESSAGE_DU_CALCUL);
     return { juste, choix: hasard.melanger(choix) };
   });
-  return { gabarit: gabarit.id, nom: gabarit.nom, enonce: item.enonce, trous };
+  const forme = bons.every((b) => b.coordonnee !== undefined) ? "couple" : "somme";
+  return { gabarit: gabarit.id, nom: gabarit.nom, enonce: item.enonce, forme, trous };
 }
 
 /*
@@ -178,6 +191,17 @@ export function enonceDuCiel(enonce) {
   const texte = String(enonce).replace(/\s*Écris-la sous la forme[^]*$/, "").trim();
   const nom = texte.match(/\$([A-Z])\s*=/)?.[1] ?? null;
   return { texte, nom };
+}
+
+/*
+  Ce dont on demande les coordonnées, pour écrire la réponse à trous « AB(□ ; □) » (une manche de forme
+  « couple »).
+  Reçoit : l'énoncé du gabarit (« … Quelles sont les coordonnées du vecteur $\overrightarrow{AB}$ ? »).
+  Renvoie : le LaTeX de l'objet (« \overrightarrow{AB} », « \vec u + \vec v », « D »), ou null si
+            l'énoncé ne le dit pas sous cette forme (on écrit alors « (□ ; □) » seul).
+*/
+export function objetDesCoordonnees(enonce) {
+  return String(enonce).match(/coordonnées\s+(?:du vecteur |du point |de |du )?\$([^$]+)\$/)?.[1].trim() ?? null;
 }
 
 // ---- La partie -------------------------------------------------------------------------------

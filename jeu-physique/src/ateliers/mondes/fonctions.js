@@ -36,6 +36,15 @@
         peu importe la recette ». Entre deux entiers, sa courbe est lissée (voir valeurDuPortrait) ;
     4 : f(x) = 1/x, qui n'a pas d'image en 0 ; 5 : f(x) = x³ ; 6 : f(x) = √x, qui n'a pas d'image
         pour x négatif.
+
+  LE TABLEAU DE VALEURS (23 décembre 2026, PROCHAINE-TRANCHE.md partie A). Dans le mode portrait, un
+  tableau à deux colonnes, x et f(x), se tient à côté du repère (dessous sur un téléphone) : ses lignes
+  sont les x lâchés, dans l'ordre. C'est un AFFICHAGE DE PLUS du portrait, pas un sous-mode : chaque
+  étape portrait l'a, et rien d'autre ne change. Le double sens : lâcher le curseur sur un x allume sa
+  ligne, et toucher une ligne y ramène le curseur, dont le point s'allume avec ses pointillés. Le point
+  allumé et la ligne allumée sont toujours le même : celui du curseur. La colonne f(x) est EXACTE :
+  Giac la calcule (« √2 », « 1/3 »), la courbe reste tracée en nombres à virgule. Une entrée sans image
+  laisse « — ». Atelier.svelte dessine le tableau (avecTableau, tableau, garder : voir plus bas).
 */
 import { ENCRE, ENCRE_DOUCE, COULEURS, CUIVRE, auCran, texteAuHalo } from "./commun.js";
 import { relatif } from "./nombres.js";
@@ -115,13 +124,15 @@ export function valeurDuPortrait(x) {
 // dans chaque mode ([de, a, pas]), la hauteur du repère du portrait ([bas, haut]), et, pour celles
 // qui ont des entrées sans image, la raison écrite au compteur.
 export const MACHINES = {
-  1: { recette: "2x + 1", f: (x) => 2 * x + 1, machine: [-2, 10, 0.5], portrait: [-2, 4, 0.5], hauteur: [-3, 9] },
-  2: { recette: "x²", f: (x) => x * x, machine: [-4, 4, 1], portrait: [-3, 3, 0.5], hauteur: [-1, 9] },
+  1: { recette: "2x + 1", f: (x) => 2 * x + 1, machine: [-2, 10, 0.5], portrait: [-2, 4, 0.5], hauteur: [-3, 9], giac: "2*x+1" },
+  2: { recette: "x²", f: (x) => x * x, machine: [-4, 4, 1], portrait: [-3, 3, 0.5], hauteur: [-1, 9], giac: "x^2" },
   3: { recette: null, f: valeurDuPortrait, machine: [0, 8, 1], portrait: [0, 8, 1], hauteur: [-1, 5] },
-  4: { recette: "1/x", f: inverse, machine: [-4, 4, 0.25], portrait: [-4, 4, 0.25], hauteur: [-4, 4], interdit: "on ne divise pas par 0" },
-  5: { recette: "x³", f: (x) => x ** 3, machine: [-3, 3, 0.5], portrait: [-2, 2, 0.25], hauteur: [-8, 8] },
-  6: { recette: "√x", f: racine, machine: [-4, 16, 1], portrait: [-1, 9, 0.25], hauteur: [-1, 3], interdit: "pas de racine d'un négatif" },
+  4: { recette: "1/x", f: inverse, machine: [-4, 4, 0.25], portrait: [-4, 4, 0.25], hauteur: [-4, 4], interdit: "on ne divise pas par 0", giac: "1/x" },
+  5: { recette: "x³", f: (x) => x ** 3, machine: [-3, 3, 0.5], portrait: [-2, 2, 0.25], hauteur: [-8, 8], giac: "x^3" },
+  6: { recette: "√x", f: racine, machine: [-4, 16, 1], portrait: [-1, 9, 0.25], hauteur: [-1, 3], interdit: "pas de racine d'un négatif", giac: "sqrt(x)" },
 };
+// « giac » (23/12/2026) : la recette écrite pour Giac, qui calcule les valeurs EXACTES du tableau de
+// valeurs. La machine sans recette n'en a pas : son tableau est ses entiers, exacts par définition.
 
 // ---- Les deux courbes du croisement (étape 3) -------------------------------------------
 // Chaque duo : f et g, leurs recettes, et la fenêtre [de, a, pas, bas, haut]. Le duo 3 a deux
@@ -421,6 +432,136 @@ function avancer(etat, dt, { m, tenu }) {
   if (tenu) { etat.touche = true; return; }
   if (etat.touche) etat.vus[m.x] = m.image;
 }
+
+// ---- Le tableau de valeurs du portrait (23 décembre 2026, partie A) ---------------------
+/** Le monde montre-t-il un tableau de valeurs à côté du dessin, dans ce mode ? Le portrait seul. */
+export function avecTableau(mode) { return mode === "portrait"; }
+
+// Les valeurs EXACTES rendues par Giac, gardées le temps de la page : « giac|x » → { texte, latex },
+// ou ATTENTE (la question est partie), ou ECHEC (Giac n'a pas su : on écrit alors « ≈ » et la valeur
+// à virgule, sans jamais la faire passer pour exacte).
+const EXACTES = new Map();
+const ATTENTE = "attente", ECHEC = "echec";
+let demanderAGiac = null;      // (commande) → promesse de la réponse ; posé par preparer(), ou par les essais
+const enCours = new Set();     // les promesses des questions parties (pour que les essais les attendent)
+
+/** Branche Giac : une fonction (commande) → promesse de la réponse (le jeu, ou le vrai Giac des essais). */
+export function brancherGiac(demander) { demanderAGiac = demander; }
+/** Oublie Giac et ses réponses (pour les essais). */
+export function oublierLesValeursExactes() { EXACTES.clear(); enCours.clear(); demanderAGiac = null; }
+/** Attend que toutes les questions parties à Giac aient leur réponse (pour les essais). */
+export async function valeursExactesPretes() { while (enCours.size > 0) await Promise.all([...enCours]); }
+
+// Un x du curseur en fraction exacte pour Giac : 0,25 → « 1/4 », −2,5 → « -5/2 », 3 → « 3 ».
+// (Le curseur est arrondi au millionième : valeurDuCurseur.)
+export function fractionPourGiac(x) {
+  let n = Math.round(x * 1e6), d = 1e6;
+  const pgcd = (a, b) => (b === 0 ? Math.abs(a) : pgcd(b, a % b));
+  const g = pgcd(n, d) || 1;
+  n /= g; d /= g;
+  return d === 1 ? String(n) : n + "/" + d;
+}
+
+/** La commande Giac de la valeur exacte de la machine en x : « simplify(subst(sqrt(x),x=1/2)) » (simplify et non normal, qui laisse « 1/-4 »). */
+export function commandeDeLaValeur(machine, x) {
+  const M = MACHINES[machine];
+  return M?.giac ? "simplify(subst(" + M.giac + ",x=" + fractionPourGiac(x) + "))" : null;
+}
+
+/*
+  Met en forme une valeur exacte rendue par Giac, pour la colonne f(x).
+  Reçoit : la réponse de Giac, telle quelle (« sqrt(2)/2=0.707106781187 » : Giac ajoute sa valeur à
+           virgule après « = », qu'on laisse).
+  Renvoie : { texte, latex } (« √2/2 » pour un lecteur d'écran, « \frac{\sqrt{2}}{2} » pour l'écran),
+            ou null si la réponse n'est pas une valeur de la forme attendue : un entier, une fraction,
+            une racine d'entier, éventuellement multipliée et divisée par des entiers.
+  Une fraction qui tombe juste en quatre décimales au plus s'écrit en décimal (« 2,5 », « 0,0625 ») :
+  c'est la même valeur exacte, comme le curseur l'écrit ; les autres restent des fractions (« 1/3 »).
+*/
+export function valeurExacteAffichee(reponse) {
+  const texteGiac = String(reponse ?? "").split("=")[0].replace(/\s+/g, "");
+  const m = texteGiac.match(/^(-)?(?:(\d+)\*)?(?:(\d+)|sqrt\((\d+)\))(?:\/(\d+))?$/);
+  if (!m) return null;
+  const [, moins, facteur, entier, sousRacine, diviseur] = m;
+  const signe = moins ? "−" : "", signeLatex = moins ? "-" : "";
+  if (sousRacine === undefined) {
+    if (facteur !== undefined) return null;                    // « 2*3 » : Giac ne l'écrit pas ainsi
+    const n = Number(entier), d = diviseur === undefined ? 1 : Number(diviseur);
+    if (d === 1) return { texte: signe + entier, latex: signeLatex + entier };
+    // Tombe juste en quatre décimales au plus ? Alors c'est un décimal, écrit à la française.
+    if ((10 ** 4 * n) % d === 0) { const t = ecrire((moins ? -1 : 1) * n / d, 4); return { texte: t, latex: t.replace(",", "{,}").replace("−", "-") }; }
+    return { texte: signe + n + "/" + d, latex: signeLatex + "\\frac{" + n + "}{" + d + "}" };
+  }
+  const devant = facteur ?? "";
+  const racineTexte = devant + "√" + sousRacine, racineLatex = devant + "\\sqrt{" + sousRacine + "}";
+  if (diviseur === undefined) return { texte: signe + racineTexte, latex: signeLatex + racineLatex };
+  return { texte: signe + racineTexte + "/" + diviseur, latex: signeLatex + "\\frac{" + racineLatex + "}{" + diviseur + "}" };
+}
+
+// La valeur exacte de la machine en x, si Giac l'a déjà donnée ; sinon, la question part (une fois) et
+// l'on rend ATTENTE. Sans Giac branché, ATTENTE aussi : la colonne écrit « … » en attendant.
+function valeurExacte(machine, x) {
+  const commande = commandeDeLaValeur(machine, x);
+  if (commande === null) return ECHEC;
+  if (EXACTES.has(commande)) return EXACTES.get(commande);
+  if (demanderAGiac === null) return ATTENTE;
+  EXACTES.set(commande, ATTENTE);
+  const question = Promise.resolve()
+    .then(() => demanderAGiac(commande))
+    .then((reponse) => { EXACTES.set(commande, valeurExacteAffichee(reponse) ?? ECHEC); })
+    .catch(() => { EXACTES.set(commande, ECHEC); })
+    .finally(() => { enCours.delete(question); });
+  enCours.add(question);
+  return ATTENTE;
+}
+
+/*
+  Le tableau de valeurs du portrait.
+  Reçoit : r, les réglages ; mode ; s, la position du curseur ; etat, les essais (avancer).
+  Renvoie : null hors du portrait ; sinon { lignes, recette } : une ligne par x lâché, dans l'ordre des x,
+            { cle, x, fx, latex, exacte, allumee, s, lecture } :
+              · fx : ce que la colonne écrit (« √2 », « 1/3 », « — » sans image, « … » en attendant Giac,
+                « ≈ 1,41 » si Giac n'a pas su) ; latex : la même valeur pour l'écran, ou null ;
+              · allumee : c'est le x du curseur (le point allumé du repère) ;
+              · s : la position du curseur qui montre ce x (toucher la ligne l'y ramène) ;
+              · lecture : la ligne lue à voix haute, « x = 3, f(x) = 9 ».
+*/
+export function tableauDeValeurs(r, mode, s, etat) {
+  if (mode !== "portrait") return null;
+  const M = MACHINES[r.machine], xCurseur = valeurDuCurseur(r, "portrait", s);
+  const lignes = essaisDe(etat).map(([x, y]) => {
+    const texteX = ecrire(x, 6);
+    let fx, latex = null, exacte = true;
+    if (!existe(y)) fx = "—";
+    else if (!M.giac) { fx = ecrire(y, 6); latex = fx.replace(",", "{,}").replace("−", "-"); }   // la machine sans recette : ses entiers
+    else {
+      const v = valeurExacte(r.machine, x);
+      if (v === ATTENTE) { fx = "…"; exacte = false; }
+      else if (v === ECHEC) { fx = "≈ " + ecrire(y); exacte = false; }
+      else { fx = v.texte; latex = v.latex; }
+    }
+    const lecture = existe(y) ? "x = " + texteX + ", f(x) = " + (fx === "…" ? "en calcul" : fx) : "x = " + texteX + ", pas d'image : " + M.interdit;
+    return { cle: String(x), x: texteX, fx, latex, exacte, allumee: etat?.touche === true && egaux(x, xCurseur), s: sDeLaValeur(r, "portrait", x), lecture };
+  });
+  return { lignes, recette: M.recette };
+}
+
+/*
+  Changer de machine dans le portrait : le tableau se RECALCULE. Les x lâchés qui tombent encore dans la
+  fenêtre de la nouvelle machine, sur un de ses crans, restent, avec l'image de la nouvelle fonction ; les
+  autres s'en vont. Hors du portrait, null : les essais s'effacent comme avant (refaire).
+  Reçoit : l'état d'avant, les réglages d'après, le mode. Renvoie : le nouvel état, ou null.
+*/
+export function garder(etat, r, mode) {
+  if (mode !== "portrait" || !etat) return null;
+  const { de, a, pas } = fenetre(r, "portrait"), M = MACHINES[r.machine];
+  const surUnCran = (x) => x >= de - 1e-9 && x <= a + 1e-9 && Math.abs((x - de) / pas - Math.round((x - de) / pas)) < 1e-6;
+  const vus = {};
+  for (const [x] of essaisDe(etat)) if (surUnCran(x)) vus[x] = M.f(x);
+  // « touche » repart à faux : le curseur revient à son départ, et ce départ n'est pas un x lâché.
+  return { vus, touche: false };
+}
+
 
 // ---- Le dessin : les outils communs ----------------------------------------------------
 const SECONDE = COULEURS.bleu;      // la droite de la sortie cherchée, jamais de la couleur de l'île
@@ -850,4 +991,10 @@ export const FONCTIONS = {
   modes: MODES, reglages: REGLAGES, defauts: DEFAUTS, bornes: BORNES, valeurs: VALEURS, mesurables: MESURABLES,
   // Changer de machine, de duo, de loupe ou d'écriture efface les essais : ils ne valent plus rien.
   regler, mesures, geometrie, ajuster, etatDeDepart, avancer, refaire: ["machine", "duo", "loupe", "ecriture"], dessiner,
+  // Le tableau de valeurs du portrait (23/12/2026) : Atelier.svelte le dessine à côté du canevas.
+  // « garder » : changer de machine RECALCULE le tableau au lieu de l'effacer (les x restent, les images
+  // sont celles de la nouvelle fonction). « preparer » ne charge pas Giac : il se charge à la première
+  // valeur exacte demandée, et les autres modes n'en ont jamais besoin.
+  avecTableau, tableau: tableauDeValeurs, garder,
+  preparer: async () => { brancherGiac((commande) => import("../../lib/giac.js").then(({ demanderAGiac }) => demanderAGiac(commande))); },
 };

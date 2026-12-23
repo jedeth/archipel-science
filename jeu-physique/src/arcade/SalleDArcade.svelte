@@ -21,6 +21,14 @@
   import { gabaritsDeLArcade, recordDansLeJournal, surDUnePartie, REGLAGES } from "./arcade.js";
   import { journal } from "../lib/journal.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
+  import { onMount } from "svelte";
+  import { salleDArcade } from "./salle-ouverte.svelte.js";
+
+  // La salle dit qu'elle est ouverte : App.svelte cache la calculatrice, même par-dessus « Ma séance ».
+  onMount(() => {
+    salleDArcade.ouvertes += 1;
+    return () => { salleDArcade.ouvertes -= 1; };
+  });
 
   // auQuitter : revenir d'où l'on vient ; enSeance : ouverte par l'invitation de « Ma séance ».
   // etapeDeDepart : l'adresse « #arcade-<graine> » rejoue un tirage (pour les bancs), sinon null.
