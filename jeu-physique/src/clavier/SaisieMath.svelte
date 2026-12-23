@@ -22,6 +22,9 @@
   L'ÉCRITURE « ax + b » (la séance commune, 20 décembre 2026) : un couple dont l'attendu porte
   ecriture = "affine" (réduire, développer, en 4e) se montre « ☐ x + ☐ » au lieu de « ( ☐ ; ☐ ) ».
   Les deux cases restent x et y : la correction ne change pas.
+  Deux écritures de plus le 23 décembre 2026 (l'entraînement de 4e, lot 1) : « scientifique », « ☐ × 10^☐ »
+  (la case de l'exposant relevée) ; « membres », deux nombres nommés l'un sous l'autre (le carré du plus
+  grand côté, la somme des carrés des deux autres : Pythagore réciproque).
 
   Ce qu'il ne fait pas : corriger. L'écran le fait, avec jugerDesChamps (../olympiade/gabarits.js),
   sur le LaTeX des cases qu'il reçoit par bind:x, bind:y, bind:n.
@@ -144,6 +147,38 @@
             <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="Le nombre seul" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
           {:else}<span class="attente"></span>{/if}
         </span>
+      {:else if sorte === "couple" && ecriture === "scientifique"}
+        <!-- L'écriture scientifique (23/12/2026) : « ☐ × 10^☐ », la case de l'exposant en haut à droite. -->
+        <span class="case">
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="Le nombre entre 1 et 10" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+        <span class="signe">× 10</span>
+        <span class="case exposant" data-case-exposant>
+          {#if etat === "pret"}
+            <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="L'exposant de 10" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
+          {:else}<span class="attente"></span>{/if}
+        </span>
+      {:else if sorte === "couple" && ecriture === "membres"}
+        <!-- Deux nombres nommés (Pythagore réciproque, 23/12/2026), l'un sous l'autre. Les noms ne disent
+             pas quel côté est le plus grand : c'est à l'élève de le trouver. -->
+        <span class="membres">
+          <span class="membre"><span class="nom-membre">le plus grand côté au carré</span>
+            <span class="case">
+              {#if etat === "pret"}
+                <ChampMath bind:this={champs[0]} bind:valeur={x} etiquette="Le carré du plus grand côté" {lectureSeule} fige={occupe} prendLeCurseur onactif={() => (actif = 0)} onentree={() => entree(0)} />
+              {:else}<span class="attente"></span>{/if}
+            </span>
+          </span>
+          <span class="membre"><span class="nom-membre">la somme des carrés des deux autres</span>
+            <span class="case">
+              {#if etat === "pret"}
+                <ChampMath bind:this={champs[1]} bind:valeur={y} etiquette="La somme des carrés des deux autres côtés" {lectureSeule} fige={occupe} onactif={() => (actif = 1)} onentree={() => entree(1)} />
+              {:else}<span class="attente"></span>{/if}
+            </span>
+          </span>
+        </span>
       {:else if sorte === "couple"}
         <span class="signe">(</span>
         <span class="case">
@@ -185,6 +220,12 @@
   .cases { display: flex; align-items: center; gap: 6px; font-size: 22px; }
   .case { flex: 1; min-width: 0; }
   .signe { color: var(--encre); white-space: nowrap; }
+  /* L'écriture scientifique : la case de l'exposant, plus étroite, relevée comme un exposant. */
+  .case.exposant { flex: 0 0 34%; align-self: flex-start; margin-top: -14px; }
+  /* Deux nombres nommés, l'un sous l'autre, leur nom au-dessus de leur case. */
+  .membres { display: grid; gap: 8px; width: 100%; }
+  .membre { display: grid; gap: 2px; }
+  .nom-membre { font-size: 14px; color: var(--encre-douce); }
   /* La case en attendant MathLive : la même taille que la vraie. */
   .attente { display: block; box-sizing: border-box; min-height: 48px; border: 2px solid var(--trait); border-radius: 10px; background: var(--carte); }
   .aide-souris { display: none; margin: 0; color: var(--encre-douce); font-size: 13px; }

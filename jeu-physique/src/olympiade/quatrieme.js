@@ -28,7 +28,7 @@
   Les identifiants sont posés une fois pour toutes : on en AJOUTE, on n'en renomme jamais (la
   progression de l'enfant range ses réponses sous ces noms). Vérifié par quatrieme.test.js.
 */
-import { nombre, fraction, affine, resultat } from "./gabarits.js";
+import { nombre, fraction, affine, resultat, scientifique, membres } from "./gabarits.js";
 import { nb, plus, moins, fois, sur, racine, carre, absolu, valeurDUneExpression } from "./demarches.js";
 
 // ---- Écrire les nombres ----
@@ -119,7 +119,7 @@ const PUI_VALEUR = {
   libelles: { PRODUIT: "la base multipliée par l'exposant", INVERSE: "la base et l'exposant échangés", ZERO: "un zéro de trop" },
   demarches({ a, n }) {
     return {
-      juste: { expression: enNombre(produitRepete(a, n)), pourquoi: "la base multipliée par elle-même, autant de fois que l'exposant." },
+      juste: { expression: enNombre(produitRepete(a, n)), pourquoi: "un produit de facteurs égaux à la base, autant de facteurs que l'exposant." },
       PRODUIT: { expression: enNombre(fois(nb(a), nb(n))), nom: "la base multipliée par l'exposant." },
       INVERSE: { expression: enNombre(produitRepete(n, a)), nom: "la base et l'exposant échangés." },
       ZERO: { expression: enNombre(produitRepete(a, n + 1)), nom: "un facteur 10 de trop." },
@@ -132,7 +132,9 @@ const PUI_VALEUR = {
   },
   construire({ a, n }) {
     const erreurs = [
-      { code: "PRODUIT", valeur: nombre(a * n), message: `Tu as multiplié ${a} par ${n}. $${a}^{${n}}$, c'est ${a} multiplié par lui-même ${n} fois.`, chasse: `Ce calcul multiplie ${a} par ${n}. $${a}^{${n}}$, c'est ${a} multiplié par lui-même ${n} fois.` },
+      // (Le 23/12/2026, seul le texte a changé : « multiplié par lui-même n fois » ferait n + 1 facteurs ;
+      // le cours dit « un produit de n facteurs égaux à a ».)
+      { code: "PRODUIT", valeur: nombre(a * n), message: `Tu as multiplié ${a} par ${n}. $${a}^{${n}}$, c'est un produit de ${n} facteurs égaux à ${a}.`, chasse: `Ce calcul multiplie ${a} par ${n}. $${a}^{${n}}$, c'est un produit de ${n} facteurs égaux à ${a}.` },
       { code: "INVERSE", valeur: nombre(n ** a), message: `Tu as calculé $${n}^{${a}}$ : la base et l'exposant sont échangés. La base est ${a}, l'exposant ${n}.`, chasse: `Ce calcul fait $${n}^{${a}}$ : la base et l'exposant sont échangés. La base est ${a}, l'exposant ${n}.` },
     ];
     if (a === 10) erreurs.push({ code: "ZERO", valeur: nombre(10 ** (n + 1)), message: `Un zéro de trop : $10^{${n}}$ s'écrit avec ${n} zéros.` });
@@ -514,6 +516,290 @@ const PROP_POURCENTAGE = {
   },
 };
 
+// =====================================================================================================
+// L'ENTRAÎNEMENT DE 4e, LOT 1 (23 décembre 2026, PROCHAINE-TRANCHE.md ; ENTRAINEMENT-4E-MATHS.md § 3 B
+// et H ; journal/2026-12-23-4e-puissances.md). Saul a commencé les puissances et fini Pythagore : cinq
+// gabarits de puissances, réglés sur son cours, et la réciproque de Pythagore pour le rappel. Ils ne
+// sont pas dans le programme « quatrieme » (il garde ses quatorze) : ce sont les chapitres de la 4e qui
+// les prennent (../seance/programmes.js, « 4e-puissances », « 4e-triangles »).
+// =====================================================================================================
+
+// Un exposant en LaTeX, avec le vrai moins : 10^{-6}.
+const exposant = (n) => `^{${n}}`;
+
+const PUI_BASE_NEGATIVE = {
+  id: "pui-base-negative", nom: "Une puissance d'un nombre négatif", notion: "notation-puissance", modes: ["saisie"],
+  libelles: { SIGNE: "le signe du résultat", PRODUIT: "la base multipliée par l'exposant", "SANS-PARENTHESES": "−a^n lu (−a)^n" },
+  /*
+    Deux écritures : « (−2)^5 », la base négative entre parenthèses (le signe suit la parité de
+    l'exposant), et « −3^4 », le moins devant une puissance (l'exposant pair seulement : c'est là que
+    −3⁴ = −81 et (−3)⁴ = 81 diffèrent ; impair, les deux écritures valent la même chose).
+  */
+  tirer(h) {
+    const parentheses = h.entier(0, 2) > 0;   // deux fois sur trois, les parenthèses
+    let a, n;
+    do { a = h.entier(2, 5); n = parentheses ? h.entier(2, 5) : h.choisir([2, 4]); } while ((a === 2 && n === 2) || a ** n > 1000);
+    return { a, n, parentheses };
+  },
+  demarches({ a, n, parentheses }) {
+    const juste = parentheses ? produitRepete(-a, n) : fois(nb(-1), produitRepete(a, n));
+    const d = { juste: { expression: enNombre(juste), pourquoi: parentheses ? `un produit de ${n} facteurs égaux à −${a} : le signe dépend de la parité de l'exposant.` : `l'exposant ne porte que sur ${a} : on calcule ${a}^${n}, puis on met le moins devant.` } };
+    if (parentheses) {
+      d.SIGNE = { expression: enNombre(n % 2 === 0 ? fois(nb(-1), produitRepete(a, n)) : produitRepete(a, n)), nom: "le signe du résultat changé." };
+    } else {
+      d["SANS-PARENTHESES"] = { expression: enNombre(produitRepete(-a, n)), nom: `−${a}^${n} lu comme (−${a})^${n}.` };
+    }
+    d.PRODUIT = { expression: enNombre(fois(nb(-a), nb(n))), nom: "la base multipliée par l'exposant." };
+    return d;
+  },
+  construire({ a, n, parentheses }) {
+    const v = parentheses ? (-a) ** n : -(a ** n);
+    const ecrit = parentheses ? `(-${a})${exposant(n)}` : `-${a}${exposant(n)}`;
+    const erreurs = [];
+    if (!parentheses) erreurs.push({ code: "SANS-PARENTHESES", valeur: nombre(a ** n), message: `Sans parenthèses, l'exposant ne porte que sur ${a} : $-${a}^{${n}} = -(${a}^{${n}}) = ${v}$. C'est $(-${a})^{${n}}$ qui vaut ${a ** n}.`, chasse: `Ce calcul lit $-${a}^{${n}}$ comme $(-${a})^{${n}}$. Sans parenthèses, l'exposant ne porte que sur ${a} : $-${a}^{${n}} = ${v}$.` });
+    erreurs.push({ code: "SIGNE", valeur: nombre(-v), message: parentheses ? `Le signe : $(-${a})^{${n}}$ est un produit de ${n} facteurs négatifs. ${n % 2 === 0 ? "Un nombre pair de facteurs négatifs donne un résultat positif." : "Un nombre impair de facteurs négatifs donne un résultat négatif."}` : `Le signe : le moins devant $${a}^{${n}}$ reste devant, $-${a}^{${n}} = ${v}$.` });
+    erreurs.push({ code: "PRODUIT", valeur: nombre(-a * n), message: `Tu as multiplié −${a} par ${n}. $${ecrit}$ n'est pas −${a} × ${n} : c'est un produit de ${n} facteurs.`, chasse: `Ce calcul multiplie −${a} par ${n}. $${ecrit}$ n'est pas −${a} × ${n} : c'est un produit de ${n} facteurs.` });
+    return { enonce: `Calcule $${ecrit}$.`, figure: null, attendu: resultat(nombre(v, entierLatex(v))), erreurs };
+  },
+};
+
+const PUI_PETITS_EXPOSANTS = {
+  id: "pui-petits-exposants", nom: "Les exposants 0, 1 et négatifs", notion: "exposants-negatifs", modes: ["saisie"],
+  libelles: { "ZERO-NUL": "a⁰ pris pour 0", "ZERO-BASE": "a⁰ pris pour a", "UN-UN": "a¹ pris pour 1", NEGATIF: "un exposant négatif lu comme un nombre négatif", "NEGATIF-PRODUIT": "a⁻ⁿ pris pour −a × n" },
+  // Trois sortes : a⁰ (a de 2 à 9), a¹, et a⁻ⁿ (a de 2 à 5, n de 1 à 3, pour tout a comme dans le cours).
+  tirer(h) {
+    const sorte = h.choisir(["zero", "un", "negatif", "negatif"]);
+    if (sorte === "negatif") return { sorte, a: h.entier(2, 5), n: h.entier(1, 3) };   // au plus 5³ = 125
+    return { sorte, a: h.entier(2, 9), n: sorte === "zero" ? 0 : 1 };
+  },
+  demarches({ sorte, a, n }) {
+    if (sorte === "zero") return {
+      juste: { expression: enNombre(sur(nb(a), nb(a))), pourquoi: `${a}⁰ = ${a}¹ ÷ ${a}¹ : un nombre non nul divisé par lui-même.` },
+      "ZERO-NUL": { expression: enNombre(fois(nb(a), nb(0))), nom: "la base multipliée par l'exposant 0." },
+      "ZERO-BASE": { expression: enNombre(nb(a)), nom: "la base recopiée." },
+    };
+    if (sorte === "un") return {
+      juste: { expression: enNombre(nb(a)), pourquoi: "un produit d'un seul facteur : la base elle-même." },
+      "UN-UN": { expression: enNombre(sur(nb(a), nb(a))), nom: `${a}¹ pris pour 1.` },
+    };
+    const d = {
+      juste: { expression: enNombre(sur(nb(1), produitRepete(a, n))), pourquoi: "un exposant négatif, c'est l'inverse de la puissance positive." },
+      NEGATIF: { expression: enNombre(fois(nb(-1), produitRepete(a, n))), nom: "le moins de l'exposant mis devant le nombre." },
+    };
+    if (a * n !== a ** n) d["NEGATIF-PRODUIT"] = { expression: enNombre(fois(nb(-a), nb(n))), nom: "la base multipliée par l'exposant." };
+    return d;
+  },
+  construire({ sorte, a, n }) {
+    if (sorte === "zero") return {
+      enonce: `Calcule $${a}^{0}$.`, figure: null, attendu: resultat(nombre(1)),
+      erreurs: [
+        { code: "ZERO-NUL", valeur: nombre(0), message: `Tout nombre non nul à la puissance 0 vaut 1 : $${a}^{0} = 1$, pas 0.` },
+        { code: "ZERO-BASE", valeur: nombre(a), message: `C'est $${a}^{1}$ qui vaut ${a}. À la puissance 0, tout nombre non nul vaut 1.` },
+      ],
+    };
+    if (sorte === "un") return {
+      enonce: `Calcule $${a}^{1}$.`, figure: null, attendu: resultat(nombre(a)),
+      erreurs: [{ code: "UN-UN", valeur: nombre(1), message: `$${a}^{1}$ est un produit d'un seul facteur égal à ${a} : il vaut ${a}. C'est $${a}^{0}$ qui vaut 1.` }],
+    };
+    const p = a ** n;
+    const erreurs = [{ code: "NEGATIF", valeur: nombre(-p), message: `Un exposant négatif ne rend pas le nombre négatif : $${a}^{-${n}} = \\frac{1}{${a}^{${n}}} = \\frac{1}{${p}}$.` }];
+    if (a * n !== p) erreurs.push({ code: "NEGATIF-PRODUIT", valeur: nombre(-a * n), message: `Tu as multiplié ${a} par −${n}. $${a}^{-${n}}$ est l'inverse de $${a}^{${n}}$ : $\\frac{1}{${p}}$.`, chasse: `Ce calcul multiplie ${a} par −${n}. $${a}^{-${n}}$ est l'inverse de $${a}^{${n}}$ : $\\frac{1}{${p}}$.` });
+    return { enonce: `Écris $${a}^{-${n}}$ sous la forme d'une fraction.`, figure: null, attendu: resultat(nombre(fraction(1, p))), erreurs };
+  },
+};
+
+const PUI_PUISSANCE = {
+  id: "pui-puissance", nom: "La puissance d'une puissance de 10", notion: "regles-puissances", modes: ["saisie"],
+  libelles: { AJOUT: "les exposants ajoutés", PUISSANCE: "un exposant élevé à la puissance de l'autre" },
+  // Jamais n = p = 2 : ajouter, multiplier et élever donneraient tous 4.
+  tirer(h) { let n, p; do { n = h.entier(2, 5); p = h.entier(2, 4); } while (n === 2 && p === 2); return { n, p }; },
+  demarches({ n, p }) {
+    return {
+      juste: { expression: enNombre(fois(nb(n), nb(p))), pourquoi: `${p} fois le facteur $10^{${n}}$ : on multiplie les exposants.` },
+      AJOUT: { expression: enNombre(plus(nb(n), nb(p))), nom: "les exposants ajoutés, comme pour un produit." },
+      PUISSANCE: { expression: enNombre(produitRepete(n, p)), nom: `${n} élevé à la puissance ${p}.` },
+    };
+  },
+  construire({ n, p }) {
+    const repete = Array.from({ length: p }, () => `10^{${n}}`).join(" \\times ");
+    return {
+      enonce: `Complète : $(10^{${n}})^{${p}} = 10^{\\ldots}$. Quel est l'exposant ?`,
+      figure: null,
+      attendu: resultat(nombre(n * p)),
+      erreurs: [
+        { code: "AJOUT", valeur: nombre(n + p), message: `Tu as ajouté les exposants. $(10^{${n}})^{${p}} = ${repete}$ : ${p} fois l'exposant ${n}, donc ${n} × ${p}.`, chasse: `Ce calcul ajoute les exposants. $(10^{${n}})^{${p}} = ${repete}$ : ${p} fois l'exposant ${n}, donc ${n} × ${p}.` },
+        { code: "PUISSANCE", valeur: nombre(n ** p), message: `Tu as élevé ${n} à la puissance ${p}. Les exposants se multiplient : ${n} × ${p}.`, chasse: `Ce calcul élève ${n} à la puissance ${p}. Les exposants se multiplient : ${n} × ${p}.` },
+      ],
+    };
+  },
+};
+
+// Les préfixes que le cours demande de connaître, de giga à nano : symbole, nom, exposant.
+export const PREFIXES = Object.freeze([
+  { symbole: "G", nom: "giga", e: 9 }, { symbole: "M", nom: "méga", e: 6 }, { symbole: "k", nom: "kilo", e: 3 },
+  { symbole: "h", nom: "hecto", e: 2 }, { symbole: "da", nom: "déca", e: 1 }, { symbole: "d", nom: "déci", e: -1 },
+  { symbole: "c", nom: "centi", e: -2 }, { symbole: "m", nom: "milli", e: -3 }, { symbole: "µ", nom: "micro", e: -6 },
+  { symbole: "n", nom: "nano", e: -9 },
+]);
+// Le préfixe voisin qu'on confond : celui d'à côté, vers l'unité (micro pour nano, milli pour micro,
+// kilo pour méga…) ; pour déca et déci, qui touchent l'unité, celui d'au-delà (hecto, centi).
+function voisin(i) {
+  const p = PREFIXES[i];
+  if (p.e === 1) return PREFIXES[i - 1];
+  if (p.e === -1) return PREFIXES[i + 1];
+  return p.e > 0 ? PREFIXES[i + 1] : PREFIXES[i - 1];
+}
+// Les conversions entre deux préfixes voisins de mille (là seulement, « deux rangs au lieu d'un » a un
+// sens : entre giga et méga, il n'y a qu'un rang de mille), avec leurs unités. Le micro et le nano n'y
+// entrent pas : leurs symboles ne s'écrivent pas dans une unité de la correction.
+const CONVERSIONS = Object.freeze([
+  { grand: "G", petit: "M", unites: ["o", "W"] }, { grand: "M", petit: "k", unites: ["o", "W"] },
+  { grand: "k", petit: "", unites: ["g", "m", "W"] }, { grand: "", petit: "m", unites: ["g", "m", "L"] },
+]);
+// Le nom d'un préfixe de conversion, avec son article : « le kilo », « l'unité ».
+const nommer = (s) => ({ G: "le giga", M: "le méga", k: "le kilo", "": "l'unité", m: "le milli" })[s];
+
+const PUI_PREFIXE = {
+  id: "pui-prefixe", nom: "Les préfixes et les puissances de 10", notion: "prefixes-unites", modes: ["saisie"], facons: ["trous"],
+  libelles: { SIGNE: "le signe de l'exposant", VOISIN: "le préfixe voisin", "DEUX-RANGS": "deux rangs de mille au lieu d'un", SENS: "multiplié au lieu de divisé, ou l'inverse" },
+  tirer(h) {
+    if (h.entier(0, 1) === 0) {
+      const i = h.entier(0, PREFIXES.length - 1);
+      const unite = PREFIXES[i].e <= -6 ? h.choisir(["m", "g", "s"]) : h.choisir(["m", "g", "L"]);
+      return { sorte: "exposant", i, unite };
+    }
+    const k = h.entier(0, CONVERSIONS.length - 1);
+    return { sorte: "conversion", k, unite: h.choisir(CONVERSIONS[k].unites), quantite: h.entier(2, 9), versLePetit: h.entier(0, 1) === 1 };
+  },
+  construire(c) {
+    if (c.sorte === "exposant") {
+      const p = PREFIXES[c.i], v = voisin(c.i);
+      return {
+        enonce: `Complète : 1 ${p.symbole}${c.unite} = $10^{\\ldots}$ ${c.unite}. Quel est l'exposant ?`,
+        figure: null,
+        attendu: resultat(nombre(p.e)),
+        erreurs: [
+          { code: "SIGNE", valeur: nombre(-p.e), message: p.e > 0 ? `Le ${p.nom} est plus grand que l'unité : son exposant est positif, 1 ${p.symbole}${c.unite} = $10^{${p.e}}$ ${c.unite}.` : `Le ${p.nom} est plus petit que l'unité : son exposant est négatif, 1 ${p.symbole}${c.unite} = $10^{${p.e}}$ ${c.unite}.` },
+          { code: "VOISIN", valeur: nombre(v.e), message: `C'est le ${v.nom} qui vaut $10^{${v.e}}$. Le ${p.nom} vaut $10^{${p.e}}$.` },
+        ],
+      };
+    }
+    const conv = CONVERSIONS[c.k], q = c.quantite;
+    const de = c.versLePetit ? conv.grand : conv.petit, vers = c.versLePetit ? conv.petit : conv.grand;
+    const juste = c.versLePetit ? q * 1000 : fraction(q, 1000);
+    const justeLatex = c.versLePetit ? entierLatex(q * 1000) : decimalLatex(q, 1000);
+    const sens = c.versLePetit ? fraction(q, 1000) : q * 1000;
+    const deux = c.versLePetit ? q * 1000000 : fraction(q, 1000000);
+    const pourquoi = c.versLePetit ? `1 ${conv.grand}${c.unite} = 1 000 ${conv.petit}${c.unite} : on multiplie par 1 000.` : `1 ${conv.grand}${c.unite} = 1 000 ${conv.petit}${c.unite} : on divise par 1 000.`;
+    return {
+      enonce: `Complète : ${q} ${de}${c.unite} = … ${vers}${c.unite}.`,
+      figure: null,
+      attendu: mesureSansNom(nombre(juste, justeLatex), vers + c.unite),
+      erreurs: [
+        { code: "SENS", valeur: nombre(sens), message: c.versLePetit ? `On passe à une unité plus petite : il en faut plus, on multiplie. ${pourquoi}` : `On passe à une unité plus grande : il en faut moins, on divise. ${pourquoi}` },
+        { code: "DEUX-RANGS", valeur: nombre(deux), message: `Entre ${nommer(conv.grand)} et ${nommer(conv.petit)}, il n'y a qu'un rang de mille : ${pourquoi}` },
+      ],
+    };
+  },
+};
+// Un nombre avec son unité, comme la physique (« ☐ Mo ») : l'unité est écrite après la case, pas tapée.
+const mesureSansNom = (reponse, unite) => ({ ...resultat(reponse), grandeur: null, unite });
+
+const PUI_SCI_ECRIRE = {
+  id: "pui-sci-ecrire", nom: "Écrire en écriture scientifique", notion: "ecriture-scientifique", modes: ["saisie"], facons: ["trous"],
+  libelles: { "TROP-GRAND": "égal, mais le premier nombre au-delà de 10", "TROP-PETIT": "égal, mais le premier nombre sous 1", SIGNE: "le signe de l'exposant", ENVERS: "la virgule compensée à l'envers" },
+  /*
+    Deux sortes : un nombre écrit en entier ou en décimal (45 000, 0,0032), et un nombre déjà écrit avec
+    une puissance de 10 mais pas scientifique (0,45 × 10³, 45 × 10²). La mantisse a deux chiffres, le
+    second non nul (4,5) ; l'exposant de la réponse va de −4 à 6, sans 0.
+    « La virgule compensée à l'envers » n'a de sens que pour la seconde sorte : pour 45 000, elle
+    donnerait la bonne réponse (choix de Jérôme, 23/12).
+  */
+  tirer(h) {
+    const mantisse = h.entier(1, 9) * 10 + h.entier(1, 9), e = h.choisir([-4, -3, -2, -1, 1, 2, 3, 4, 5, 6]);
+    // d : la virgule de l'écriture de départ, un rang à droite (45 × 10^…) ou à gauche (0,45 × 10^…) ;
+    // jamais un départ « × 10⁰ ».
+    let d = h.choisir([-1, 1]);
+    if (e - d === 0) d = -d;
+    return { mantisse, e, puissance: h.entier(0, 2) === 0, d };
+  },
+  construire({ mantisse, e, puissance, d }) {
+    const m = fraction(mantisse, 10), mEcrit = decimalLatex(mantisse, 10);
+    // La figure : « la virgule qui glisse » (../composants/VirguleQuiGlisse.svelte), sur le nombre à
+    // réécrire, en chiffres (« 45000 », « 0,0073 », « 0,45 ») ; elle n'écrit pas l'exposant.
+    const enChiffres = (latex) => latex.replace(/\\,/g, "").replace("{,}", ",");
+    const pasScientifique = "C'est bien égal, mais le premier nombre doit être entre 1 et 10, 10 exclu.";
+    const tropGrand = { code: "TROP-GRAND", valeur: scientifique(mantisse, e - 1), message: `${pasScientifique} ${mantisse} n'y est pas : $${mantisse} = ${mEcrit} \\times 10$, l'exposant monte donc de 1.` };
+    const tropPetit = { code: "TROP-PETIT", valeur: scientifique(fraction(mantisse, 100), e + 1), message: `${pasScientifique} ${decimalLatex(mantisse, 100).replace("{,}", ",")} n'y est pas : la virgule avance d'un rang, l'exposant baisse donc de 1.` };
+    if (!puissance) {
+      const ecrit = e - 1 >= 0 ? entierLatex(mantisse * 10 ** (e - 1)) : decimalLatex(mantisse, 10 ** (1 - e));
+      const erreurs = [tropGrand, tropPetit];
+      if (e < 0) erreurs.push({ code: "SIGNE", valeur: scientifique(m, -e), message: `Ce nombre est plus petit que 1 : l'exposant de 10 est négatif, $10^{${e}}$.` });
+      else erreurs.push({ code: "SIGNE", valeur: scientifique(m, -e), message: `Ce nombre est plus grand que 10 : l'exposant de 10 est positif, $10^{${e}}$.` });
+      return { enonce: `Écris $${ecrit}$ en écriture scientifique.`, figure: { sorte: "virgule", ecrit: enChiffres(ecrit) }, attendu: resultat(scientifique(m, e)), erreurs };
+    }
+    // Déjà une puissance de 10 : d = 1, « 45 × 10^(e−1) » ; d = −1, « 0,45 × 10^(e+1) ».
+    const k = e - d;
+    const ecrit = d === 1 ? `${mantisse} \\times 10^{${k}}` : `${decimalLatex(mantisse, 100)} \\times 10^{${k}}`;
+    const recopie = d === 1 ? tropGrand : tropPetit;   // la même écriture, recopiée : égale, pas scientifique
+    const envers = { code: "ENVERS", valeur: scientifique(m, k - d), message: d === 1
+      ? `La virgule recule d'un rang : le premier nombre est divisé par 10, l'exposant doit donc AUGMENTER de 1 : $10^{${k}}$ devient $10^{${e}}$.`
+      : `La virgule avance d'un rang : le premier nombre est multiplié par 10, l'exposant doit donc DIMINUER de 1 : $10^{${k}}$ devient $10^{${e}}$.` };
+    return { enonce: `Écris $${ecrit}$ en écriture scientifique.`, figure: { sorte: "virgule", ecrit: enChiffres(d === 1 ? String(mantisse) : decimalLatex(mantisse, 100)) }, attendu: resultat(scientifique(m, e)), erreurs: [recopie, envers] };
+  },
+};
+
+// Les triangles rectangles à côtés entiers, au plus 30 (les familles 3-4-5, 5-12-13, 8-15-17, 7-24-25,
+// 20-21-29 et leurs agrandissements).
+const RECTANGLES = Object.freeze([[3, 4, 5], [6, 8, 10], [9, 12, 15], [12, 16, 20], [15, 20, 25], [5, 12, 13], [10, 24, 26], [8, 15, 17], [7, 24, 25], [20, 21, 29]]);
+
+const PYTH_RECIPROQUE = {
+  id: "pyth-reciproque", nom: "Pythagore : le triangle est-il rectangle ?", notion: "theoreme-pythagore", modes: ["saisie"], facons: ["trous"],
+  libelles: { SOMME: "les longueurs ajoutées, pas leurs carrés", "GRAND-DANS-LA-SOMME": "le plus grand côté mis dans la somme" },
+  /*
+    Un triangle sur deux à peu près est rectangle (un triplet de RECTANGLES), l'autre non (trois côtés
+    entiers de 4 à 15 qui font un triangle, sans être un triplet). Les côtés sont donnés dans le
+    désordre, sur AB, AC et BC : il faut d'abord trouver le plus grand.
+  */
+  tirer(h) {
+    let cotes;
+    if (h.entier(0, 1) === 0) cotes = [...h.choisir(RECTANGLES)];
+    else {
+      let a, b, c;
+      do { [a, b, c] = [h.entier(4, 15), h.entier(4, 15), h.entier(4, 15)].sort((x, y) => x - y); } while (!(a + b > c) || a * a + b * b === c * c || c === b);
+      cotes = [a, b, c];
+    }
+    const [x, y, z] = h.melanger(cotes);
+    return { AB: x, AC: y, BC: z };
+  },
+  construire({ AB, AC, BC }) {
+    const cotes = [["AB", AB], ["AC", AC], ["BC", BC]];
+    const grand = [...cotes].sort((p, q) => q[1] - p[1])[0];
+    const autres = cotes.filter((p) => p !== grand);
+    const c2 = grand[1] ** 2, s = autres[0][1] ** 2 + autres[1][1] ** 2;
+    const sommet = { AB: "C", AC: "B", BC: "A" }[grand[0]];
+    const noms = [`${grand[0]}^2`, `${autres[0][0]}^2 + ${autres[1][0]}^2`];
+    // « Le plus grand dans la somme » : le premier côté de l'énoncé pris pour le plus grand (ou le deuxième).
+    const pris = cotes[0] === grand ? cotes[1] : cotes[0];
+    const restants = cotes.filter((p) => p !== pris);
+    return {
+      enonce: `Le triangle $ABC$ a pour côtés $AB = ${AB}$ cm, $AC = ${AC}$ cm et $BC = ${BC}$ cm. Calcule le carré du plus grand côté, puis la somme des carrés des deux autres.`,
+      figure: null,
+      attendu: resultat(membres(c2, s, noms)),
+      explication: c2 === s
+        ? `$${noms[0]} = ${c2}$ et $${noms[1]} = ${s}$ : égaux, donc le triangle est rectangle en $${sommet}$ (la réciproque de Pythagore).`
+        : `$${noms[0]} = ${c2}$ et $${noms[1]} = ${s}$ : différents, donc le triangle n'est pas rectangle.`,
+      erreurs: [
+        { code: "SOMME", valeur: membres(grand[1], autres[0][1] + autres[1][1], noms), message: "Tu as écrit les longueurs, pas leurs carrés. Pythagore compare les CARRÉS des côtés.", chasse: "Ce calcul prend les longueurs, pas leurs carrés. Pythagore compare les CARRÉS des côtés." },
+        { code: "GRAND-DANS-LA-SOMME", valeur: membres(pris[1] ** 2, restants[0][1] ** 2 + restants[1][1] ** 2, noms), message: `Le plus grand côté est $${grand[0]} = ${grand[1]}$ cm : c'est lui qu'on met au carré seul, et les deux autres dans la somme.` },
+      ],
+    };
+  },
+};
+
+// Les gabarits du lot 1, dans l'ordre du cours de Saul (les puissances), puis la réciproque.
+export const GABARITS_QUATRIEME_LOT_1 = [PUI_BASE_NEGATIVE, PUI_PETITS_EXPOSANTS, PUI_PUISSANCE, PUI_PREFIXE, PUI_SCI_ECRIRE, PYTH_RECIPROQUE];
+
 // Les quatorze gabarits, dans l'ordre où on les apprend.
 export const GABARITS_QUATRIEME = [
   PUI_VALEUR, PUI_DIX_NEGATIF, PUI_PRODUIT, PUI_QUOTIENT, PUI_SCIENTIFIQUE,
@@ -522,7 +808,8 @@ export const GABARITS_QUATRIEME = [
 ];
 
 // Un gabarit par son identifiant.
-export const GABARIT_QUATRIEME = Object.fromEntries(GABARITS_QUATRIEME.map((g) => [g.id, g]));
+// (Les gabarits du lot 1 y sont aussi, le 23/12/2026 : les chapitres de la 4e les trouvent ici.)
+export const GABARIT_QUATRIEME = Object.fromEntries([...GABARITS_QUATRIEME, ...GABARITS_QUATRIEME_LOT_1].map((g) => [g.id, g]));
 
 // Pour les essais : l'écriture des décimaux.
 export { decimalLatex, entierLatex };

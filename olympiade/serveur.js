@@ -30,6 +30,7 @@ import { neuveDepuis } from './client/js/adaptatif.js';
 import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
+import { lireLesChapitres } from '../commun/chapitres-du-moment.js';
 import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
 import { confirmationValable } from './client/js/repartir-de-zero.js';
@@ -819,6 +820,7 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       const enTete = p.enTeteDesCartes;   // lu avant que p soit remplacé
       const enPreparation = p.montrerEnPreparation;   // de même (17/12/2026)
       const aVoixHaute = p.lectureAVoixHaute;         // de même (21/12/2026)
+      const chapitres = lireLesChapitres(p.chapitresDuMoment);   // de même (23/12/2026)
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
@@ -830,6 +832,8 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       if (enPreparation === true) p.montrerEnPreparation = true;
       // De même, le réglage « lire les consignes à voix haute » (21/12/2026).
       if (aVoixHaute === true) p.lectureAVoixHaute = true;
+      // De même, le chapitre du moment (23/12/2026) : c'est ce que la classe étudie, pas une réponse.
+      if (Object.keys(chapitres).length > 0) p.chapitresDuMoment = chapitres;
       // La date d'une remise à neuf (outils/compte.js) suit la progression : sans
       // elle, un appareil resté sur une copie d'avant ramènerait ses anciennes
       // étapes dorées. Un compte qui n'en a pas n'en reçoit pas.
@@ -928,6 +932,33 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     p.modifieLe = date;
     ecrireAtomique(chemin, JSON.stringify(p, null, 2));
     res.json({ ok: true, lectureAVoixHaute: valeur, modifieLe: date });
+  });
+
+  /**
+   * Le chapitre du moment (23/12/2026, l'entraînement de 4e, PROCHAINE-TRANCHE.md partie A) : pour un
+   * élève de 4e, le chapitre que la classe étudie (« en-ce-moment », un seul) et ceux qu'elle a vus
+   * (« vu ») ; la séance du jeu en tire 7 exercices et 3 rappels. Même chemin que la lecture à voix
+   * haute : rangé dans la progression, clé `chapitresDuMoment`, relu par lireLesChapitres
+   * (commun/chapitres-du-moment.js : une clé ou un état inconnu est ignoré, un seul « en ce moment ») ;
+   * vide, la clé disparaît (la séance redevient celle d'avant). Daté pour que l'appareil de l'enfant
+   * reprenne la version du serveur, gardé par « tout réinitialiser ». 409 avant la première partie.
+   */
+  app.post('/api/parent/chapitres/:eleve', (req, res) => {
+    const valeur = req.body?.chapitresDuMoment;
+    if (!valeur || typeof valeur !== 'object' || Array.isArray(valeur)) return res.status(400).json({ erreur: 'Réglage inconnu.' });
+    const chemin = cheminProgression(req.params.eleve);
+    if (!fs.existsSync(chemin)) return res.status(409).json({ erreur: 'L’enfant doit d’abord avoir joué une fois.' });
+    let p;
+    try { p = JSON.parse(fs.readFileSync(chemin, 'utf8')); } catch { return res.status(500).json({ erreur: 'Progression illisible.' }); }
+    if (!p || typeof p !== 'object' || Array.isArray(p)) return res.status(500).json({ erreur: 'Progression illisible.' });
+    const chapitres = lireLesChapitres(valeur);
+    const ancien = typeof p.modifieLe === 'string' ? p.modifieLe : '';
+    let date = new Date().toISOString();
+    if (date <= ancien) date = new Date(Date.parse(ancien) + 1).toISOString();
+    if (Object.keys(chapitres).length > 0) p.chapitresDuMoment = chapitres; else delete p.chapitresDuMoment;
+    p.modifieLe = date;
+    ecrireAtomique(chemin, JSON.stringify(p, null, 2));
+    res.json({ ok: true, chapitresDuMoment: chapitres, modifieLe: date });
   });
 
   // L'élève lit ses propres devoirs (jamais ceux d'un autre : le chemin vient de la session).

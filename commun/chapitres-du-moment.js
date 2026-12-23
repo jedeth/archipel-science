@@ -1,0 +1,68 @@
+// commun/chapitres-du-moment.js — le chapitre que la classe étudie, réglé par le parent.
+//
+// (23 décembre 2026, l'entraînement de 4e, lot 1 : PROCHAINE-TRANCHE.md partie A ; ENTRAINEMENT-4E-MATHS.md
+// § 2.) Décidé par Jérôme : le chapitre du moment se choisit sur la page du parent, d'après la classe de
+// l'enfant. Pour un élève de 4e, chaque chapitre a trois états : PAS ENCORE (rien d'écrit), EN CE MOMENT
+// (un seul) et VU EN CLASSE. La séance de l'enfant prend alors 7 exercices du chapitre du moment et 3
+// rappels des chapitres vus (jeu-physique/src/seance/programmes.js, seanceDuChapitre).
+//
+// L'appli range ce réglage dans la progression de l'enfant, clé « chapitresDuMoment » :
+//     { "4e-puissances": "en-ce-moment", "4e-triangles": "vu" }
+// le jeu le lit chez son hôte (jeu-physique/src/lib/hote.js), avec le reste, et le garde pour les jours
+// sans réseau. Ce fichier est le seul endroit où les clés des chapitres et leurs états sont écrits : le
+// serveur, la page du parent et le jeu les lisent ici. On en ajoute ; on n'en renomme jamais (ils sont
+// dans des progressions).
+
+/** Les chapitres qu'on peut choisir, classe par classe, dans l'ordre de la page. */
+export const CHAPITRES_DU_MOMENT = Object.freeze([
+  Object.freeze({ cle: '4e-puissances', classe: '4e', nom: 'les puissances' }),
+  Object.freeze({ cle: '4e-litteral', classe: '4e', nom: 'le calcul littéral' }),
+  Object.freeze({ cle: '4e-equations', classe: '4e', nom: 'les équations' }),
+  Object.freeze({ cle: '4e-proportions', classe: '4e', nom: 'la proportionnalité' }),
+  Object.freeze({ cle: '4e-triangles', classe: '4e', nom: 'Pythagore' }),
+]);
+
+/** Les deux états qu'on écrit ; « pas encore » ne s'écrit pas (le chapitre est absent). */
+export const EN_CE_MOMENT = 'en-ce-moment';
+export const VU_EN_CLASSE = 'vu';
+export const ETATS_DES_CHAPITRES = Object.freeze([
+  Object.freeze({ valeur: '', libelle: 'pas encore' }),
+  Object.freeze({ valeur: EN_CE_MOMENT, libelle: 'en ce moment' }),
+  Object.freeze({ valeur: VU_EN_CLASSE, libelle: 'vu en classe' }),
+]);
+
+/** Les chapitres d'une classe (« 4e »), dans l'ordre ; [] pour une classe qui n'en a pas. */
+export function chapitresDeLaClasse(classe) {
+  return CHAPITRES_DU_MOMENT.filter((c) => c.classe === classe);
+}
+
+/**
+ * Lit un réglage avec méfiance.
+ * Reçoit : n'importe quoi.
+ * Renvoie : un objet { cle: « en-ce-moment » | « vu » }, rangé dans l'ordre des chapitres, où une clé
+ *           inconnue, ou un état inconnu, est ignorée (« pas encore »). Un seul chapitre « en ce
+ *           moment » : s'il y en avait plusieurs, le premier dans l'ordre des chapitres le reste, les
+ *           autres sont ignorés. {} pour tout ce qui n'est pas un objet.
+ */
+export function lireLesChapitres(valeur) {
+  if (!valeur || typeof valeur !== 'object' || Array.isArray(valeur)) return {};
+  const lus = {};
+  let unEnCeMoment = false;
+  for (const { cle } of CHAPITRES_DU_MOMENT) {
+    if (!Object.hasOwn(valeur, cle)) continue;
+    const etat = valeur[cle];
+    if (etat === EN_CE_MOMENT && !unEnCeMoment) { lus[cle] = EN_CE_MOMENT; unEnCeMoment = true; }
+    else if (etat === VU_EN_CLASSE) lus[cle] = VU_EN_CLASSE;
+  }
+  return lus;
+}
+
+/** Le chapitre du moment d'un réglage (sa clé), ou null s'il n'y en a pas. */
+export function chapitreEnCeMoment(chapitres) {
+  return Object.entries(lireLesChapitres(chapitres)).find(([, etat]) => etat === EN_CE_MOMENT)?.[0] ?? null;
+}
+
+/** Les chapitres vus en classe d'un réglage (leurs clés), dans l'ordre des chapitres. */
+export function chapitresVus(chapitres) {
+  return Object.entries(lireLesChapitres(chapitres)).filter(([, etat]) => etat === VU_EN_CLASSE).map(([cle]) => cle);
+}

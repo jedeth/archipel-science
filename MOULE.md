@@ -18,7 +18,7 @@ la souris, mais un pari, des gestes qu'on déclenche, trois défis et une carte 
 2. **Le pari.** Trois réponses. L'enfant en choisit une AVANT de savoir. Une des deux fausses
    est l'idée fausse la plus courante. Le jeu ne dit pas encore qui a raison.
 3. **Les gestes.** Un à trois boutons, l'un après l'autre (« Verser l'eau », « Regarder de
-   près »). Chaque geste montre un nouveau dessin et une phrase qui dit ce qu'on voit. C'est
+   près »). Quatre au plus, par exception (le 23/12/2026, boite6 : « Une fonction, deux visages »). Chaque geste montre un nouveau dessin et une phrase qui dit ce qu'on voit. C'est
    l'expérience, déroulée devant l'enfant.
 4. **La relecture du pari.** Une phrase qui répond à CE que l'enfant a parié. Elle ne se
    moque jamais : elle explique d'où vient l'erreur.
@@ -61,7 +61,7 @@ zero1: {
     bonne: "b",
     relectures: { a: "…", b: "…", c: "…" },                    // une par réponse
   },
-  gestes: [{ bouton: "Descendre d'un étage", figure: { … } ou null, texte: "…" }],  // 1 à 3, au moins un avec figure
+  gestes: [{ bouton: "Descendre d'un étage", figure: { … } ou null, texte: "…" }],  // 1 à 3 (4 au plus, par exception), au moins un avec figure
   aRefaire: "…",                                               // facultatif
   defis: [ {…}, {…}, {…} ],                                    // exactement 3, le troisième est le piège
   mots: [{ mot: "Nombre négatif", texte: "…" }],               // 2 ou 3

@@ -550,3 +550,20 @@ describe("le réglage « lire les consignes à voix haute »", () => {
     expect(derniereLecture(retouchee)).not.toHaveProperty("lectureAVoixHaute");
   });
 });
+
+// Le chapitre du moment (23 décembre 2026, l'entraînement de 4e) : le réglage du parent se lit, relu
+// avec méfiance (commun/chapitres-du-moment.js), et se garde dans le carnet pour les visites sans réseau.
+describe("le réglage « chapitre du moment »", () => {
+  it("se lit relu : clés et états inconnus ignorés, un seul « en ce moment », absent s'il est vide", () => {
+    expect(lire({ chapitresDuMoment: { "4e-puissances": "en-ce-moment", "4e-triangles": "vu" } }).chapitresDuMoment).toEqual({ "4e-puissances": "en-ce-moment", "4e-triangles": "vu" });
+    expect(lire({ chapitresDuMoment: { "4e-triangles": "en-ce-moment", "4e-puissances": "en-ce-moment", inconnu: "vu" } }).chapitresDuMoment).toEqual({ "4e-puissances": "en-ce-moment" });
+    for (const v of [{}, { inconnu: "vu" }, "vu", null, undefined, []]) expect(lire({ chapitresDuMoment: v })).not.toHaveProperty("chapitresDuMoment");
+  });
+  it("se garde dans le carnet et se relit (hors ligne) ; une note retouchée ne passe pas", () => {
+    const carnet = fauxCarnet({});
+    garderLaLecture(carnet, { ...lire({ chapitresDuMoment: { "4e-puissances": "en-ce-moment" } }) });
+    expect(derniereLecture(carnet).chapitresDuMoment).toEqual({ "4e-puissances": "en-ce-moment" });
+    const retouchee = fauxCarnet({ [CLE_DE_LA_LECTURE]: JSON.stringify({ version: 1, validees: [], comptes: {}, chapitresDuMoment: { "4e-puissances": "toujours" } }) });
+    expect(derniereLecture(retouchee)).not.toHaveProperty("chapitresDuMoment");
+  });
+});

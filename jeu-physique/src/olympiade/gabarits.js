@@ -64,6 +64,37 @@ export const nombre = (valeur, latex) => (latex === undefined ? { sorte: "nombre
 // pour la correction (deux cases, chacune jugée par Giac) ; seule l'écriture change à l'écran.
 export const affine = (a, b) => ({ ...couple(a, b), ecriture: "affine" });
 /*
+  Deux autres écritures d'un couple (23 décembre 2026, l'entraînement de 4e, lot 1) ; comme « affine »,
+  deux cases jugées chacune par Giac, seule l'écriture change à l'écran :
+    · scientifique(m, e) : « ☐ × 10^☐ », l'écriture scientifique (pui-sci-ecrire). Le premier nombre
+      se montre en décimal (4,5), jamais en fraction, même si sa valeur est écrite « 9/2 » ;
+    · membres(a, b, noms) : deux nombres, chacun nommé (Pythagore réciproque : le carré du plus grand
+      côté, puis la somme des carrés des deux autres). « noms » donne leur LaTeX pour la correction
+      (« BC^2 », « AB^2 + AC^2 ») ; les cases, elles, ne les montrent pas (elles diraient quel côté
+      est le plus grand) : SaisieMath écrit « le plus grand côté au carré », « la somme des deux autres ».
+*/
+export const scientifique = (m, e) => ({ ...couple(m, e), ecriture: "scientifique" });
+export const membres = (a, b, noms) => ({ ...couple(a, b), ecriture: "membres", noms: [...noms] });
+/*
+  Un nombre écrit comme les gabarits l'écrivent (« 9/2 », « -45 », « 4.5 »), en décimal à la française
+  pour LaTeX (« 4{,}5 », « -45 ») quand il tombe juste ; sinon null.
+*/
+export function decimalDuTexte(v) {
+  const m = String(v).match(/^(-?)(\d+)(?:\.(\d+))?(?:\/(\d+))?$/);
+  if (!m || (m[3] !== undefined && m[4] !== undefined)) return null;
+  const [, signe, ent, virgule, den] = m;
+  let num = BigInt(ent + (virgule ?? "")), d = BigInt(den ?? 1) * 10n ** BigInt((virgule ?? "").length);
+  if (d === 0n) return null;
+  const pgcdB = (a, b) => (b === 0n ? a : pgcdB(b, a % b));
+  const g = pgcdB(num, d) || 1n;
+  num /= g; d /= g;
+  let k = 0;
+  while ((10n ** BigInt(k)) % d !== 0n) { k++; if (k > 12) return null; }
+  const chiffres = String((num * 10n ** BigInt(k)) / d).padStart(k + 1, "0");
+  const entiere = chiffres.slice(0, chiffres.length - k), decimales = chiffres.slice(chiffres.length - k);
+  return (signe && chiffres.replace(/0/g, "") !== "" ? "-" : "") + entiere + (k > 0 ? "{,}" + decimales : "");
+}
+/*
   Une réponse qui doit être ÉCRITE COMME UN RÉSULTAT (la séance commune, 20 décembre 2026) : un
   nombre, entier, décimal ou fraction, sans opération. Giac calcule ce qu'on tape : sans cette
   garde, « 6 × 7 » passait pour juste à « Combien font 6 × 7 ? », et « 2^5 » à « Calcule 2⁵ ».
@@ -95,6 +126,8 @@ export function texteDe(reponse) {
 export function latexDe(reponse) {
   const l = (v) => String(v).replace(/^(-?)(\d+)\/(\d+)$/, "$1\\frac{$2}{$3}").replace(/sqrt\(([^)]+)\)/g, "\\sqrt{$1}").replace(/\*/g, "\\cdot ");
   if (reponse.sorte === "couple" && reponse.ecriture === "affine") return latexAffine(reponse.x, reponse.y, l);
+  if (reponse.sorte === "couple" && reponse.ecriture === "scientifique") return `${decimalDuTexte(reponse.x) ?? l(reponse.x)} \\times 10^{${reponse.y}}`;
+  if (reponse.sorte === "couple" && reponse.ecriture === "membres") return `${reponse.noms[0]} = ${l(reponse.x)}\\ ;\\ ${reponse.noms[1]} = ${l(reponse.y)}`;
   if (reponse.sorte === "couple") return `\\left(${l(reponse.x)}\\ ;\\ ${l(reponse.y)}\\right)`;
   // Une grandeur physique s'écrit avec son unité (« 19{,}6\ \mathrm{m} »).
   if (reponse.sorte === "nombre") return (reponse.latex ?? l(reponse.valeur)) + (reponse.unite ? `\\ \\mathrm{${reponse.unite}}` : "");

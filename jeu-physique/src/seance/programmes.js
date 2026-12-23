@@ -35,12 +35,16 @@ import { GABARIT_VECTEUR } from "../olympiade/vecteurs.js";
 import { GABARIT_QUATRIEME } from "../olympiade/quatrieme.js";
 import { GABARIT_CE2 } from "../olympiade/ce2.js";
 import { GABARIT_PHYSIQUE_SECONDE } from "../olympiade/physique-seconde.js";
+import { CHAPITRES_DU_MOMENT, chapitreEnCeMoment, chapitresVus } from "../../../commun/chapitres-du-moment.js";
 
 // Un programme figé : ni lui, ni ses listes ne peuvent changer, même par erreur.
 // « pave » : le jeu de touches de l'écran, « nombres-exacts » (√, a/b, aⁿ…) ou « chiffres » (le CE2).
 // « selonLesDecouvertes » : voir l'en-tête (faux par défaut).
-function programme(cle, nom, classes, competences, pave = "nombres-exacts", { selonLesDecouvertes = false } = {}) {
-  return Object.freeze({ cle, nom, classes: Object.freeze(classes), competences: Object.freeze(competences), pave, selonLesDecouvertes });
+function programme(cle, nom, classes, competences, pave = "nombres-exacts", { selonLesDecouvertes = false, chapitreDe = null, titreDuParcours = null } = {}) {
+  const p = { cle, nom, classes: Object.freeze(classes), competences: Object.freeze(competences), pave, selonLesDecouvertes };
+  // Un CHAPITRE (23/12/2026, voir plus bas) dit sa classe, et le titre de son chapitre dans le parcours.
+  if (chapitreDe !== null) Object.assign(p, { chapitreDe, titreDuParcours });
+  return Object.freeze(p);
 }
 
 // Les vecteurs de seconde : les neuf gabarits qui admettent la saisie, dans l'ordre du chapitre
@@ -79,9 +83,36 @@ export const PHYSIQUE_SECONDE = programme("physique-2nde", "la physique de 2nde"
   "phy-frequence", "phy-echo", "phy-snell", "phy-noeuds", "phy-mailles", "phy-ohm",
 ], "nombres-exacts", { selonLesDecouvertes: true });
 
+/*
+  LES CHAPITRES DE 4e (23 décembre 2026, l'entraînement de 4e, lot 1 : PROCHAINE-TRANCHE.md partie A ;
+  ENTRAINEMENT-4E-MATHS.md § 2). Mêler les quatorze compétences du calcul de 4e (puis bien plus) noie
+  l'élève : l'entraînement suit la classe, UN CHAPITRE À LA FOIS. Le parent dit, sur sa page, le chapitre
+  que la classe étudie « en ce moment » et ceux qu'elle a « vus » (commun/chapitres-du-moment.js, où sont
+  écrits les clés et les noms) ; la séance prend alors 7 exercices du chapitre et 3 rappels des chapitres
+  vus (seanceDuChapitre, plus bas). Sans chapitre en ce moment, rien ne change : la 4e garde « quatrieme ».
+  Un chapitre est un programme comme les autres (ses compétences sont rangées dans la même progression),
+  mais il ne sert sa classe que si le parent l'a choisi : programmesDeLaClasse ne le donne pas. Une
+  compétence peut donc être dans deux programmes (« pui-valeur » : « quatrieme » et « 4e-puissances »).
+  Le chapitre choisi est ouvert en entier (pas de pont découverte → entraînement : la classe l'a enseigné).
+*/
+const COMPETENCES_DES_CHAPITRES = {
+  "4e-puissances": ["pui-valeur", "pui-base-negative", "pui-petits-exposants", "pui-dix-negatif", "pui-produit", "pui-quotient", "pui-puissance", "pui-prefixe", "pui-scientifique", "pui-sci-ecrire"],
+  "4e-litteral": ["lit-valeur", "lit-reduire", "lit-developper"],
+  "4e-equations": ["eq-premier-degre", "eq-deux-membres"],
+  "4e-proportions": ["prop-quatrieme", "prop-pourcentage"],
+  "4e-triangles": ["pyth-hypotenuse", "pyth-cote", "pyth-reciproque"],
+};
+// Le titre du chapitre du parcours de 4e (../parcours/quatrieme-maths.js) que chacun suit : « Aujourd'hui »
+// y prend la découverte du jour, quand c'est le jour des maths.
+const TITRES_DU_PARCOURS = {
+  "4e-puissances": "Les puissances", "4e-litteral": "Le calcul littéral", "4e-equations": "Les équations",
+  "4e-proportions": "La proportionnalité", "4e-triangles": "Pythagore, Thalès et le cosinus",
+};
+export const CHAPITRES = Object.freeze(CHAPITRES_DU_MOMENT.map((c) => programme(c.cle, c.nom, [c.classe], COMPETENCES_DES_CHAPITRES[c.cle], "nombres-exacts", { chapitreDe: c.classe, titreDuParcours: TITRES_DU_PARCOURS[c.cle] ?? null })));
+
 // Tous les programmes. On en ajoute ; on n'en renomme jamais un. L'ordre compte : c'est celui des
-// programmes d'une classe (les vecteurs avant la physique, pour la 2nde).
-export const PROGRAMMES = Object.freeze([VECTEURS, QUATRIEME, CE2, PHYSIQUE_SECONDE]);
+// programmes d'une classe (les vecteurs avant la physique, pour la 2nde). Les chapitres viennent après.
+export const PROGRAMMES = Object.freeze([VECTEURS, QUATRIEME, CE2, PHYSIQUE_SECONDE, ...CHAPITRES]);
 
 // Les gabarits de tous les programmes, par identifiant.
 const TOUS_LES_GABARITS = { ...GABARIT_VECTEUR, ...GABARIT_QUATRIEME, ...GABARIT_CE2, ...GABARIT_PHYSIQUE_SECONDE };
@@ -89,8 +120,9 @@ export const GABARIT_DE_LA_SEANCE = Object.freeze(Object.fromEntries(
   PROGRAMMES.flatMap((p) => p.competences.map((id) => [id, TOUS_LES_GABARITS[id]])),
 ));
 
-// Toutes les compétences de la séance, programme après programme.
-export const TOUTES_LES_COMPETENCES = Object.freeze(PROGRAMMES.flatMap((p) => p.competences));
+// Toutes les compétences de la séance, programme après programme, chacune une seule fois (depuis le
+// 23/12/2026, une compétence peut être dans un programme et dans un chapitre).
+export const TOUTES_LES_COMPETENCES = Object.freeze([...new Set(PROGRAMMES.flatMap((p) => p.competences))]);
 
 // Les gestes de l'appli de la famille que des gabarits de la séance travaillent aussi (« gestes », dans
 // ../olympiade/physique-seconde.js : G_CARRE, G_UNITES) : une réponse y est rangée en plus.
@@ -108,7 +140,8 @@ const CLASSES_D_AVANT_LA_SECONDE = new Set(["CP", "CE1", "CE2", "CM1", "CM2", "6
             classe inconnue ou absente (on ne devine pas).
 */
 export function programmesDeLaClasse(classe) {
-  const siens = PROGRAMMES.filter((p) => p.classes.includes(classe));
+  // Les chapitres n'y sont pas : ils ne servent leur classe que choisis par le parent (seanceDuChapitre).
+  const siens = PROGRAMMES.filter((p) => p.classes.includes(classe) && p.chapitreDe === undefined);
   if (siens.length > 0) return siens;
   return CLASSES_D_AVANT_LA_SECONDE.has(classe) ? [] : [VECTEURS];
 }
@@ -163,7 +196,53 @@ export function gabaritsDuProgramme(p) {
   return p.competences.map((id) => GABARIT_DE_LA_SEANCE[id]);
 }
 
-// Le programme d'une compétence, ou null si elle n'est d'aucun programme.
+// Le programme d'une compétence, ou null si elle n'est d'aucun programme. Depuis le 23/12/2026, une
+// compétence peut être dans plusieurs (un programme et un chapitre) : c'est le PREMIER, dans l'ordre de
+// PROGRAMMES, celui d'avant les chapitres (« pui-valeur » : « quatrieme ») ; ceux qui lisent sa classe
+// (l'arcade, les titres du parent) voient donc la même chose qu'avant. Tous : programmesDuGabarit.
 export function programmeDuGabarit(id) {
   return PROGRAMMES.find((p) => p.competences.includes(id)) ?? null;
+}
+
+// Tous les programmes d'une compétence, dans l'ordre de PROGRAMMES ([] si elle n'est d'aucun).
+export function programmesDuGabarit(id) {
+  return PROGRAMMES.filter((p) => p.competences.includes(id));
+}
+
+// Une séance qui a des rappels : 7 exercices du chapitre, 3 rappels.
+export const EXERCICES_DU_CHAPITRE = 7;
+export const RAPPELS_PAR_SEANCE = 3;
+
+/*
+  LA SÉANCE D'UN CHAPITRE : 7 exercices du chapitre du moment, 3 rappels des chapitres vus en classe.
+  Reçoit : la classe de l'élève (« 4e ») ; le réglage du parent (chapitresDuMoment, lu par l'hôte :
+           { « 4e-puissances » : « en-ce-moment », « 4e-triangles » : « vu » }) ; le hasard de la séance
+           (../olympiade/hasard.js), ou null (les rappels tombent alors aux exercices 3, 6 et 9).
+  Renvoie : null s'il n'y a pas de chapitre en ce moment pour cette classe (la séance d'avant, sans
+            changement) ; sinon un programme de séance, figé, qui n'est pas dans PROGRAMMES :
+              cle, nom, pave   ceux du chapitre (c'est sa clé que le journal écrit au bilan) ;
+              competences      celles du chapitre, puis celles des rappels (chacune une fois) ;
+              chapitre         le chapitre ; rappels : les chapitres vus (sans le chapitre du moment) ;
+              plan             dix cases, « chapitre » ou « rappel », une par exercice : un rappel dans
+                               chaque tiers de la séance (aux exercices 2 à 4, 5 à 7, 8 à 10), jamais tous
+                               à la fin ; sans chapitre vu (ou sans compétence de rappel), dix « chapitre » ;
+              groupes          { chapitre: [ids], rappel: [ids] } : les compétences de chaque sorte.
+  L'engin choisit dans chaque groupe avec ses règles d'aujourd'hui (tirerUnItem, seance.js : poids,
+  espacement, nombres neufs).
+*/
+export function seanceDuChapitre(classe, chapitres, hasard = null) {
+  const cle = chapitreEnCeMoment(chapitres);
+  const chapitre = CHAPITRES.find((c) => c.cle === cle && c.chapitreDe === classe) ?? null;
+  if (chapitre === null) return null;
+  const rappels = chapitresVus(chapitres).map((v) => CHAPITRES.find((c) => c.cle === v && c.chapitreDe === classe)).filter((c) => c && c !== chapitre);
+  const deRappel = [...new Set(rappels.flatMap((c) => c.competences))].filter((id) => !chapitre.competences.includes(id));
+  // Un rappel par tiers : un exercice parmi 2 à 4, un parmi 5 à 7, un parmi 8 à 10 (rangs 1-3, 4-6, 7-9).
+  const places = deRappel.length === 0 ? [] : hasard === null ? [2, 5, 8] : [hasard.entier(1, 3), hasard.entier(4, 6), hasard.entier(7, 9)];
+  const plan = Array.from({ length: EXERCICES_DU_CHAPITRE + RAPPELS_PAR_SEANCE }, (_, rang) => (places.includes(rang) ? "rappel" : "chapitre"));
+  return Object.freeze({
+    cle: chapitre.cle, nom: chapitre.nom, classes: Object.freeze([]), pave: chapitre.pave, selonLesDecouvertes: false,
+    competences: Object.freeze([...chapitre.competences, ...deRappel]),
+    chapitre, rappels: Object.freeze(rappels), plan: Object.freeze(plan),
+    groupes: Object.freeze({ chapitre: chapitre.competences, rappel: Object.freeze(deRappel) }),
+  });
 }

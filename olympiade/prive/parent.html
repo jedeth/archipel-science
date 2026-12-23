@@ -52,6 +52,15 @@
       </p>
     </section>
 
+    <!-- LE CHAPITRE DU MOMENT (23/12/2026, l'entraînement de 4e) : pour un élève de 4e seulement. Sous le
+         tableau de bord, pas dans « Tout le détail » : le parent le change à chaque chapitre de la classe. -->
+    <form id="formulaire-chapitres" class="formulaire" hidden>
+      <p><strong>Le chapitre du moment</strong></p>
+      <div id="liste-chapitres" class="chapitres"></div>
+      <p class="note">Sa séance d'exercices suit sa classe : 7 exercices du chapitre « en ce moment », 3 rappels des chapitres « vus en classe ». Le chapitre choisi est ouvert en entier, même s'il n'a pas encore traversé les étapes du jeu. Sans chapitre en ce moment, sa séance reste celle du calcul de 4e.</p>
+      <p id="etat-chapitres" class="note" role="status"></p>
+    </form>
+
     <!-- L'INVENTAIRE : tout ce que la page montrait avant le tableau de bord, replié. -->
     <details id="inventaire" class="inventaire" hidden>
       <summary id="inventaire-titre">Tout le détail</summary>

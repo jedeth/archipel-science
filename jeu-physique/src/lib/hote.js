@@ -171,6 +171,8 @@ export function lireLaCreature(valeur) {
 // progression, clé « enTeteDesCartes ». Une valeur inconnue, ou pas de valeur : « classe ».
 // Les quatre valeurs sont écrites une fois, dans commun/en-tete-des-cartes.js.
 import { EN_TETES_DES_CARTES as REGLAGES, lireLEnTeteDesCartes } from "../../../commun/en-tete-des-cartes.js";
+// Le chapitre du moment (23/12/2026) : les clés et les états sont écrits une fois, dans commun/chapitres-du-moment.js.
+import { lireLesChapitres } from "../../../commun/chapitres-du-moment.js";
 export const EN_TETES_DES_CARTES = REGLAGES.map((e) => e.valeur);
 export const lireLEnTete = lireLEnTeteDesCartes;
 
@@ -220,13 +222,18 @@ export function lireLaReponse(corps) {
   ils valent true (une lecture sans eux est la même qu'avant).
     montrerEnPreparation  les étapes en préparation ouvertes à l'enfant (17 décembre 2026) ;
     lectureAVoixHaute     le 🔊 des consignes (21 décembre 2026, V2-J) : comme le reste de la
-                          lecture, il est gardé dans le carnet, et marche donc sans réseau.
+                          lecture, il est gardé dans le carnet, et marche donc sans réseau ;
+    chapitresDuMoment     le chapitre que la classe étudie et ceux qu'elle a vus (23 décembre 2026,
+                          l'entraînement de 4e) : { « 4e-puissances » : « en-ce-moment », … }, relu par
+                          lireLesChapitres (une clé ou un état inconnu est ignoré) ; présent seulement
+                          s'il n'est pas vide. Gardé dans le carnet comme le reste.
   Reçoit : la réponse de l'hôte, ou la note du carnet. Renvoie : un objet, vide ou avec ces drapeaux.
 */
 function reglagesDuParent(source) {
   return {
     ...(source.montrerEnPreparation === true ? { montrerEnPreparation: true } : {}),
     ...(source.lectureAVoixHaute === true ? { lectureAVoixHaute: true } : {}),
+    ...(Object.keys(lireLesChapitres(source.chapitresDuMoment)).length > 0 ? { chapitresDuMoment: lireLesChapitres(source.chapitresDuMoment) } : {}),
   };
 }
 

@@ -575,7 +575,9 @@ export function controlerLEtape(etape) {
 
   // Les gestes : un à trois, chacun avec son bouton et ce qu'il montre.
   const gestes = etape.gestes;
-  if (!Array.isArray(gestes) || gestes.length < 1 || gestes.length > 3) erreurs.push("gestes : de 1 à 3");
+  // Quatre au plus depuis le 23/12/2026 (boite6, « Une fonction, deux visages » : PROCHAINE-TRANCHE.md partie D) ;
+  // la règle de MOULE.md reste « un à trois » pour une fiche neuve.
+  if (!Array.isArray(gestes) || gestes.length < 1 || gestes.length > 4) erreurs.push("gestes : de 1 à 4");
   else {
     gestes.forEach((geste, rang) => {
       const dire = (texte) => erreurs.push("geste " + (rang + 1) + " : " + texte);

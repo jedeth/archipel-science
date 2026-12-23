@@ -144,7 +144,10 @@ export function itemNeuf(gabarit, p, hasard) {
            entrainables : les identifiants des gabarits qu'on peut proposer (un Set), ou null pour
                         tous. Le pont découverte → entraînement (22 décembre 2026, V2-E·a) : une
                         notion de physique de 2de ne s'entraîne qu'une fois découverte
-                        (gabaritsEntrainables, dans aujourdhui.js). S'il n'en reste aucun, tous.
+                        (gabaritsEntrainables, dans aujourdhui.js). S'il n'en reste aucun, tous ;
+           rang       : le numéro de l'exercice dans la séance (0 à 9), ou null. Il ne sert qu'à la
+                        séance d'un chapitre de 4e (23/12/2026) : son plan dit si cet exercice est
+                        tiré du chapitre du moment ou des rappels.
   Renvoie : l'item, tiré parmi les gabarits du programme. Quatre temps :
     1. on écarte les gestes joués dans les cinq derniers exercices, s'il en reste (la séance
        MÉLANGE les gestes au lieu d'en répéter un) ;
@@ -154,8 +157,13 @@ export function itemNeuf(gabarit, p, hasard) {
     4. l'engin choisit la façon d'y répondre (item.facon), et on prépare ses tuiles
        (item.tuiles) ou ses quatre démarches (item.propositions) (tranche E3).
 */
-export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS, entrainables = null) {
-  const tous = gabaritsDuProgramme(programme);
+export function tirerUnItem(p, hasard, maintenant, programme = VECTEURS, entrainables = null, rang = null) {
+  // LA SÉANCE D'UN CHAPITRE (23 décembre 2026, seanceDuChapitre dans programmes.js) : son plan dit, pour
+  // chaque exercice, s'il vient du chapitre du moment ou des rappels ; l'engin tire dans ce groupe-là,
+  // avec ses règles d'aujourd'hui. Sans plan, ou sans rang, tout le programme, comme avant.
+  const groupe = rang !== null ? programme.plan?.[rang] : undefined;
+  const ids = groupe !== undefined && programme.groupes?.[groupe]?.length > 0 ? programme.groupes[groupe] : programme.competences;
+  const tous = ids.map((id) => GABARIT_DE_LA_SEANCE[id]);
   const permis = entrainables === null ? tous : tous.filter((g) => entrainables.has(g.id));
   const candidats = gabaritsEspaces(permis.length > 0 ? permis : tous, p.historique);
   const gabarit = tirerPondere(hasard, candidats.map((g) => ({ valeur: g, poids: poidsCompetence(p, g.id, maintenant) })));

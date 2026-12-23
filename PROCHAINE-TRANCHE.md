@@ -1,66 +1,103 @@
-# PROCHAINE TRANCHE — Le tableau de valeurs interactif (monde des fonctions) + les finitions de l'arcade
+# PROCHAINE TRANCHE — L'entraînement de 4e, lot 1 : les puissances, et le chapitre du moment
 
-*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 23/12/2026. À lire à la racine du clone, puis « lis PROCHAINE-TRANCHE.md et fais-le ». Rien en ligne sans l'accord de Jérôme.*
+*La boîte aux lettres entre claude.ai (qui conçoit) et Claude Code (qui construit). Écrit par claude.ai le 23/12/2026, depuis `main` à `2968a60`. « Lis PROCHAINE-TRANCHE.md et fais-le ». Le plan d'ensemble est dans `ENTRAINEMENT-4E-MATHS.md`, à verser au dépôt avec cette branche. Rien en ligne sans l'accord de Jérôme.*
 
-*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `tableau-de-valeurs`. Le bilan, les écarts et les questions : `journal/2026-12-23-tableau-de-valeurs-et-arcade.md`. Écarts : le tableau est sous le repère partout aujourd'hui (il passe à côté quand l'atelier a 600 px, ce qu'aucune page ne donne) ; le réglage de la machine n'est offert par aucune étape portrait, le recalcul est donc vérifié en Node seulement, et l'étape qui manque est une question ; un morceau de l'arcade peut porter `coordonnee: "x" | "y"` (ajout au format `{ coef, lettre }`). La version précédente de ce fichier : `git show 62a163a:PROCHAINE-TRANCHE.md`.)*
+*(Posé dans le clone par Jérôme le 23/12, fait par Claude Code le même jour sur la branche `4e-puissances`, avec ses deux choix (« à l'envers » depuis une puissance de 10 seulement ; « deux rangs » entre voisins de mille seulement). Le bilan, les écarts et les questions : `journal/2026-12-23-4e-puissances.md`. Écarts : le bloc du parent est sous le tableau de bord ; boite6 a quatre gestes (le moule en permettait trois) et le geste n'offre que quatre fonctions, sans 2x + 1 (un réglage a quatre valeurs au plus). La version précédente de ce fichier : `git show 2968a60:PROCHAINE-TRANCHE.md`.)*
 
 ## Où on en est
 
-`main` à `62a163a` (PR #107 : l'île du courant validée par Jérôme ; PR #108 : la salle d'arcade V2-E·b·1, faites). Cette tranche est de l'**enrichissement et du peaufinage pour la 2nde de Côme**, en deux parties indépendantes. Le gros jalon structurel qui reste (E·c, dissoudre l'ancienne appli) attend le feu vert de Jérôme et viendra après.
+La PR #109 (le tableau de valeurs, les finitions de l'arcade) est fusionnée et relue : 875 essais relancés par claude.ai sur les dossiers touchés, tous verts. Les réponses à ses questions :
 
-Jérôme a tout validé (23/12) : A le tableau de valeurs interactif ; B les finitions de l'arcade (vecteurs, le message « 1x », la calculatrice).
+1. **Changer de fonction** : claude.ai avait écrit que ce réglage était « déjà là » ; il ne l'était dans aucune étape. C'est la partie D.
+2. **Le tableau dans les défis** : on le laisse. Une ligne n'apparaît que si l'élève a essayé ce x.
+3. **À côté du repère sur ordinateur** : pas maintenant ; à voir avec la mise en page des étapes.
+4. **Quatre décimales** avant de passer en fraction : on garde, on regardera avec Côme.
+5. **Milieu et centre de gravité dans l'arcade** : non. L'arcade reste aux entiers.
+6. L'arcade reste hors de la page du parent, et le record de l'ancienne appli n'est pas repris.
 
----
+Les réponses 2, 3, 4 et 6 sont des choix par défaut de claude.ai : Jérôme peut les changer.
 
-## PARTIE A — Le tableau de valeurs interactif, dans le monde des fonctions
+## Pourquoi maintenant
 
-### Le constat
+Saul a commencé **les puissances** en classe et vient de finir **Pythagore**. Son entraînement doit suivre sa classe : les puissances au centre, Pythagore en rappel. Le brief suit le cours de son professeur, que claude.ai a lu. **Le dépôt est public : ni le PDF du cours, ni le nom du professeur n'y entrent.**
 
-Le **monde des fonctions** existe déjà (`jeu-physique/src/ateliers/mondes/fonctions.js`). Son mode **`portrait`** est le repère : le curseur choisit x, le point (x ; f(x)) s'allume avec ses deux lectures en pointillés, chaque x lâché laisse son point, « courbe » relie tout. Les **fonctions de référence** y sont déjà (les six machines : 2x + 1, x², une machine connue seulement par sa table, 1/x, x³, √x). Ce qui manque, c'est un **tableau de valeurs visible, lié au graphe dans les deux sens**.
+**Décidé par Jérôme (23/12)** : le chapitre du moment se choisit sur la page du parent. Les réponses arrondies seront permises pour le cosinus seulement (pas dans ce lot).
 
-### Ce qu'on vise
+## PARTIE A — Le chapitre du moment
 
-Un **tableau de valeurs** à côté du repère, et une **interactivité à double sens** entre la courbe et le tableau, pour que Côme voie « la même fonction » des deux côtés. C'est l'esprit de l'atelier : un monde à curseur, sans moteur, où l'on manipule et où le dessin montre.
+**1. Cinq chapitres, bâtis d'abord avec les gabarits existants** (`seance/programmes.js`), pour la 4e seule :
 
-### Le travail
+| Clé | Nom | Compétences |
+|---|---|---|
+| `4e-puissances` | les puissances | les dix de la partie B, dans son ordre |
+| `4e-litteral` | le calcul littéral | `lit-valeur`, `lit-reduire`, `lit-developper` |
+| `4e-equations` | les équations | `eq-premier-degre`, `eq-deux-membres` |
+| `4e-proportions` | la proportionnalité | `prop-quatrieme`, `prop-pourcentage` |
+| `4e-triangles` | Pythagore | `pyth-hypotenuse`, `pyth-cote`, `pyth-reciproque` |
 
-1. **Le tableau à côté du repère.** Dans le mode `portrait`, afficher une table à deux colonnes — **x** et **f(x)** — alignée avec le repère. Les lignes sont les x déjà lâchés (les mêmes points que la courbe affiche), dans l'ordre. Sur un petit écran (390 px), la table se met sous le repère, pas à côté.
-2. **Du graphe vers le tableau.** Quand on lâche le curseur sur un x (ou qu'on pose un point), **sa ligne (x ; f(x)) s'allume** dans le tableau, en même temps que le point et ses pointillés. Le dernier posé est mis en avant des deux côtés.
-3. **Du tableau vers le graphe.** Quand on **touche une ligne du tableau**, le **point correspondant s'allume sur la courbe** (avec ses pointillés), et réciproquement. C'est le même geste des deux côtés : toucher ici éclaire là. (Un lecteur d'écran lit la ligne « x = 3, f(x) = 9 ».)
-4. **Giac donne les valeurs exactes.** La valeur écrite dans la colonne f(x) est **exacte** : pour √x en 2, « √2 » (pas 1,41…) ; pour 1/x en 3, « 1/3 ». Giac calcule la valeur exacte à afficher ; la **courbe**, elle, peut rester tracée numériquement comme aujourd'hui. C'est la règle du projet : la vérité passe par le CAS.
-5. **Les fonctions de référence.** Le réglage qui choisit la machine est déjà là (x², 1/x, √x, x³, l'affine) : le tableau se **recalcule** quand on change de fonction. Les cas sans image (1/x en 0, √x en négatif) laissent une case vide (« — »), pas un faux nombre.
+`quatrieme` garde sa clé et ses 14 compétences ; la 3e s'en sert comme avant. Une compétence est donc maintenant dans deux programmes : retirer les doublons de `TOUTES_LES_COMPETENCES`, et vérifier tout ce qui appelle `programmeDuGabarit`, qui ne rend que le premier.
 
-### Ce qu'on NE fait PAS
+**2. Le réglage du parent.** Pour un élève de 4e, chaque chapitre a trois états : **pas encore**, **en ce moment** (un seul), **vu en classe**. Le réglage suit le chemin de `lectureAVoixHaute` : `parent.html`, `parent.js`, une route dans `serveur.js`, la lecture de l'hôte (`lib/hote.js`), gardée pour le hors-ligne. Une valeur inconnue est ignorée.
 
-On **ne touche pas** au moteur des autres modes (machine, croisement, variations, course, miroir, signes, modele) ni aux autres mondes. On **n'ajoute pas** de fonction de référence nouvelle (on se sert des six machines en place). Pas de score, pas de verrou.
+**3. La séance : 7 exercices du chapitre, 3 rappels.** Les rappels viennent des chapitres « vus en classe ». L'engin choisit dans chaque groupe avec ses règles d'aujourd'hui (poids, espacement, nombres neufs). Les rappels sont répartis dans la séance, pas tous à la fin. Sans chapitre « vu », les dix viennent du chapitre du moment.
 
-### Questions probables (à mettre au journal)
+**4. Sans réglage, rien ne change** : la 4e garde le programme `quatrieme`.
 
-- Le tableau vit-il dans **`portrait`** (un affichage de plus, réglable), ou mérite-t-il un **sous-mode** à lui ? À toi de voir le plus simple.
-- Faut-il une **étape** dédiée aux fonctions de référence pour la 2nde (où ce tableau est la vedette), ou l'interactivité suffit-elle dans les étapes `portrait` existantes de « La boîte noire » ? Si une étape manque, dis-le, ne l'invente pas en dur.
+**5. Pas de porte à franchir.** Le chapitre choisi est ouvert en entier, même si Saul n'a pas traversé les étapes de l'océan : sa classe l'a enseigné. « Aujourd'hui » peut lui proposer comme découverte la prochaine étape de l'île « Géants et minuscules », sans l'imposer.
 
----
+## PARTIE B — Les puissances
 
-## PARTIE B — Les finitions de l'arcade
+Dix compétences, dans l'ordre du cours. Cinq existent ; cinq sont à écrire, au moule de `quatrieme.js` (tirage, erreurs nommées, messages, messages de chasse, libellés, démarches quand la réponse est un nombre).
 
-Trois retouches à la salle d'arcade (V2-E·b·1), toutes petites.
+| | Compétence | Exemple → réponse | Erreurs nommées |
+|---|---|---|---|
+| | `pui-valeur` | existe | |
+| **neuf** | `pui-base-negative` | (−2)⁵ → **−32** ; (−3)⁴ → **81** ; −3⁴ → **−81** | le signe ; la base multipliée par l'exposant (−10) ; −3⁴ lu (−3)⁴ |
+| **neuf** | `pui-petits-exposants` | 7⁰ → **1** ; 5¹ → **5** ; 2⁻³ → **1/8** | 7⁰ pris pour 0, ou pour 7 ; 5¹ pris pour 1 ; 2⁻³ pris pour −8, ou pour −6 |
+| | `pui-dix-negatif` | existe | |
+| | `pui-produit`, `pui-quotient` | existent | |
+| **neuf** | `pui-puissance` | (10²)³ = 10^☐ → **6** | exposants ajoutés : 5 ; 2 élevé à la puissance 3 : 8 |
+| **neuf** | `pui-prefixe` | 1 µg = 10^☐ g → **−6** ; 2 Go = ☐ Mo → **2 000** | le signe : 6 ; le préfixe voisin : −3 ; deux rangs de préfixe au lieu d'un : 2 000 000 |
+| | `pui-scientifique` | existe (l'exposant seul) | |
+| **neuf** | `pui-sci-ecrire` | 45 000 = ☐ × 10^☐ → **4,5 et 4** ; 0,45 × 10³ → **4,5 et 2** | égal, mais pas scientifique : 45 et 3, 0,45 et 5 ; la virgule compensée à l'envers : 4,5 et 4 |
 
-1. **Les vecteurs nourrissent l'arcade (pour Côme).** Ajoute le crochet `morceaux(c, reponse)` au gabarit des **vecteurs** (`jeu-physique/src/olympiade/vecteurs.js`), comme pour `lit-developper` / `lit-reduire`. Une réponse-vecteur donne **deux morceaux, ses deux coordonnées** (x puis y) ; les trous se lisent comme les deux coordonnées (l'énoncé les encadre, « u(□ ; □) »), pas comme deux nombres anonymes. Les **pièges** viennent des **erreurs connues** du gabarit des vecteurs (coordonnées échangées, signe inversé…), avec leur message. Résultat : Côme (2nde) a enfin de quoi jouer dans la salle. Si le format `{coef, lettre}` des morceaux rend mal la lecture « x / y », signale-le au journal et dis comment tu l'as traité (additif, on ne casse rien).
-2. **Le message « 1x » de `lit-reduire`.** Le gabarit écrit « 2x − 1x = 1x » quand le terme est −x : un coefficient de 1 (ou −1) doit s'écrire **« x »** (et « −x »), pas « 1x ». Corrige la **mise en forme d'un terme** de ce message dans le gabarit (`jeu-physique/src/olympiade/quatrieme.js`). Même phrase dans « Ma séance » : elle doit se corriger au même endroit. On ne touche à **aucun identifiant ni aucune valeur d'erreur**, seulement au texte affiché.
-3. **La calculatrice dans la salle ouverte depuis l'invitation.** Quand la salle s'ouvre par-dessus « Ma séance » (l'écran reste celui de la séance), la pastille de la calculatrice reste en bas à gauche. **Cache-la** tant que la salle d'arcade est ouverte, comme c'est déjà le cas quand on y entre depuis le monde (`App.svelte`).
+Précisions :
+
+- **`pui-puissance`** : ne pas tirer n = p = 2, où ajouter et multiplier donnent 4 tous les deux. Plus largement, aucune erreur ne doit valoir la bonne réponse.
+- **`pui-prefixe`** : de giga à nano seulement, ceux que le cours demande de connaître : giga, méga, kilo, hecto, déca, déci, centi, milli, micro, nano.
+- **`pui-sci-ecrire`** : deux cases, « ☐ × 10^☐ », donc une écriture de plus dans `SaisieMath` et `latexDe`, à côté de « affine ». La mantisse s'affiche en décimal (4,5), jamais en fraction (9/2). « 45 × 10³ » a la bonne valeur : le message le dit (« C'est bien égal, mais le premier nombre doit être entre 1 et 10, 10 exclu »).
+- **Les mots des messages** : `pui-valeur` dit « 2 multiplié par lui-même 5 fois ». Au sens strict, cela ferait six facteurs. Écrire « un produit de 5 facteurs égaux à 2 », le mot du cours. Seul le texte change.
+
+**La virgule qui glisse**, la figure interactive de `pui-sci-ecrire`. Le nombre est écrit en grands chiffres ; on tire la virgule du doigt ou aux flèches, et de petits arcs marquent chaque rang franchi. **Elle n'écrit pas l'exposant** : l'élève compte les arcs et choisit le signe. Elle reprend l'idée du mode `valise` (`ateliers/mondes/puissances.js`), dans un composant léger et réutilisable.
+
+**L'étape `geants6`, « Empiler les exposants »**, enseigne les règles de calcul que ce cours contient, mais le parcours de 4e ne la propose pas. L'ajouter au chapitre « Les puissances » de `quatrieme-maths.js`, avec la notion `regles-puissances`. Elle ne montre aujourd'hui que le produit : dire au journal s'il faut y ajouter le quotient et la puissance d'une puissance.
+
+## PARTIE C — Pythagore en rappel
+
+Un gabarit neuf, **`pyth-reciproque`** : un triangle de côtés 6, 8 et 11 ; écrire le carré du plus grand côté, puis la somme des carrés des deux autres → **121 et 100**. La correction conclut : « différents, donc le triangle n'est pas rectangle ». Tirer à peu près autant de triangles rectangles (7, 24, 25) que non rectangles. Erreurs : les longueurs ajoutées au lieu des carrés (11 et 14) ; le plus grand côté mis dans la somme.
+
+## PARTIE D — Changer de fonction dans le tableau de valeurs (Côme)
+
+Ajouter à **boite6** un quatrième geste, « **Une fonction, deux visages** » : le mode `portrait` avec la courbe, et le réglage `machine` offert à l'élève avec des noms : « 2x + 1 » (1), « x² » (2), « 1/x » (4), « x³ » (5), « √x » (6). Pas la machine 3, qui n'a pas de recette. Départ sur x². Le tableau se recalcule à chaque changement, par `garder`, qui existe déjà.
+
+Le texte du geste invite à comparer : lâcher −2, 0 et 2 sur x², puis passer à x³ et à 1/x, et lire dans le tableau ce qui change (le signe) et ce qui disparaît (l'image de 0). Le reste de boite6 ne bouge pas. Si les fenêtres des machines font perdre trop de points au passage, le dire au journal.
+
+## Ce qu'on ne fait pas
+
+Les autres gabarits du plan ; les figures de triangles ; l'arrondi du cosinus ; aucune modification d'un identifiant ou d'une réponse attendue existante.
 
 ## La vérification
 
-- **Partie A**, sur le vrai banc (le jeu compilé, Chrome 390 × 844, captures) : lâcher un x allume sa ligne dans le tableau **et** son point ; toucher une ligne du tableau allume le point sur la courbe **et** inversement ; changer de fonction de référence recalcule le tableau ; une valeur irrationnelle s'affiche **exacte** (√2, 1/3) via Giac ; 1/x en 0 et √x en négatif laissent une case vide.
-- **Partie B** : une partie d'arcade de **vecteurs** se joue pour Côme (deux coordonnées à attraper, un piège « coordonnées échangées » ou « signe » qui coûte une vie et nomme l'erreur), et **rien ne touche les fenêtres de maîtrise** (l'essai de progression gelée tient) ; le message de `lit-reduire` écrit « x » et « −x », dans l'arcade **et** dans « Ma séance » ; la calculatrice est cachée dans la salle ouverte depuis l'invitation.
-- `npm test` à la racine au vert (les essais de l'atelier des fonctions, de l'arcade et des gabarits compris).
+- Chaque gabarit neuf sur 600 tirages : attendu recalculé par un autre chemin, aucune erreur égale à la bonne réponse, messages présents. Puis Giac sur des tirages.
+- Le vrai serveur, données jetables : un élève de 4e **sans réglage** retrouve la séance d'aujourd'hui ; avec « les puissances en ce moment, Pythagore vu », une séance compte 7 et 3 ; le réglage tient hors ligne ; un élève de 3e et un de 2nde ne voient aucun changement.
+- Partie D, sur la vraie étape boite6, à 390 px : poser trois points sur x², changer de fonction, voir le tableau et la courbe suivre ; « — » pour 1/x en 0.
+- La progression déjà gagnée sur les cinq `pui-*` existants est gardée.
+- La virgule qui glisse au doigt et au clavier, à 390 px, avec captures. `npm test` vert.
 
 ## Les règles (rappel)
 
-- **Rien en ligne sans l'accord de Jérôme.**
-- **Clés, identifiants d'erreur, compétences : on ajoute, on ne renomme jamais.** Le crochet `morceaux` et le tableau de valeurs sont des ajouts ; aucun attendu ni aucune erreur existante n'est modifié (la Partie B.2 ne change qu'un **texte**).
-- Les fichiers fabriqués ne se modifient jamais à la main. Giac vérifie / calcule le fond. Le jeu marche hors ligne. Pas de score, de verrou, de chrono. Commentaires en français. Dater avec `git log`. Jamais les comptes des enfants. Testeur-élève au besoin. Une branche, un journal dans `journal/`, une PR.
+Clés, compétences et codes d'erreur : on ajoute, on ne renomme jamais. Giac vérifie. Pas de score, de verrou, de chrono. Hors ligne. Commentaires en français. Dater par `git log`. Jamais les comptes des enfants. Une branche, un journal, une PR.
 
 ## Le journal
 
-Dans `journal/2026-12-??-tableau-de-valeurs-et-arcade.md` : pour A, où le tableau s'accroche (mode `portrait` ou sous-mode), comment marche le double sens graphe ↔ tableau, comment Giac donne les valeurs exactes, et si une étape « fonctions de référence » manque pour la 2nde ; pour B, le crochet `morceaux` des vecteurs et comment les deux coordonnées se lisent, la correction du texte « 1x », la calculatrice cachée ; et **tes questions**.
+`journal/2026-12-??-4e-puissances.md` : où vit le réglage, comment se compose le 7 + 3, ce qui a changé autour de `programmeDuGabarit`, ce que devient le tableau quand on change de fonction, les écarts au brief, et tes questions.

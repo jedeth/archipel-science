@@ -43,6 +43,7 @@
   import { progression } from "../lib/progression.svelte.js";
   import { journal } from "../lib/journal.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
+  import { hote } from "../lib/hote.svelte.js";
   import { horsLigne } from "../hors-ligne/hors-ligne.svelte.js";
   import { carteDeLEtape } from "../ocean/ocean.js";
   import CarteDuJeu from "../composants/CarteDuJeu.svelte";
@@ -84,7 +85,8 @@
   // et la veille, elles, sont lues une fois : le même jour, la discipline reste la même (disciplineDuJour).
   const maintenant = new Date();
   const veille = lireLaVeille();
-  const journee = $derived(journeeDe({ classe }, {
+  // chapitres : le chapitre du moment réglé par le parent (23/12/2026), lu chez l'hôte et gardé hors ligne.
+  const journee = $derived(journeeDe({ classe, chapitres: hote.chapitresDuMoment }, {
     traverses: progression.traverses, faits: journal.faits, comptes: comptes ?? {}, maintenant, devoir,
     hier: veille, dernier: progression.dernier,
   }));

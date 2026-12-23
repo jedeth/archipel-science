@@ -29,7 +29,8 @@ describe("les programmes", () => {
   });
 
   it("une classe peut être servie par plusieurs programmes (V2-E·a, 22/12/2026) : seule la 2nde l'est, par les vecteurs puis la physique", () => {
-    const classes = PROGRAMMES.flatMap((p) => p.classes);
+    // (Les chapitres de 4e, du 23/12/2026, ne servent leur classe que choisis par le parent : à part.)
+    const classes = PROGRAMMES.filter((p) => p.chapitreDe === undefined).flatMap((p) => p.classes);
     const enDouble = [...new Set(classes.filter((c, i) => classes.indexOf(c) !== i))];
     expect(enDouble).toEqual(["2nde"]);
     expect(programmesDeLaClasse("2nde")).toEqual([VECTEURS, PHYSIQUE_SECONDE]);
