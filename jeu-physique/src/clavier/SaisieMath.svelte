@@ -51,9 +51,10 @@
                    ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
                    pavé est souvent le bas de l'écran ;
       rappel       le rappel d'une case vide (« Il reste une case vide… », rappelDeCaseVide), ou null.
-                   Il ne s'affiche pas dès la première case remplie (23/12/2026, réponse de claude.ai) :
-                   seulement quand l'élève quitte les cases en laissant l'une vide, ou touche Valider
-                   grisé. Passer d'une case à l'autre, ou toucher le pavé, ce n'est pas les quitter ;
+                   LE JEU NE JUGE QU'UNE RÉPONSE RENDUE (25/12/2026, « Les derniers fils de la V2 », § 2) :
+                   aucun message tant que l'élève n'a pas essayé de valider, en touchant Valider grisé ou
+                   par Entrée dans la dernière case. Ni la première case remplie (23/12), ni quitter les
+                   cases (toucher l'énoncé, lever les yeux), ni passer d'une case à l'autre ne le montrent ;
       touches      le jeu de touches : PAVE_NOMBRES_EXACTS, ou PAVE_CHIFFRES pour le CE2 (touches.js) ;
       ecriture     « affine » pour montrer un couple « ☐ x + ☐ » ; rien sinon ;
       grandeur     pour un nombre : le nom de la grandeur, en LaTeX, écrit devant la case (« v »,
@@ -67,20 +68,11 @@
     touches = PAVE_NOMBRES_EXACTS,
   } = $props();
 
-  // Le rappel a-t-il été demandé (l'élève a quitté les cases, ou touché Valider grisé) ? Il s'oublie dès
-  // qu'il n'y a plus rien à rappeler (les deux cases remplies, ou toutes deux vides : un autre exercice).
+  // Le rappel a-t-il été demandé (l'élève a essayé de valider : Valider grisé, ou Entrée dans la dernière
+  // case) ? Il s'oublie dès qu'il n'y a plus rien à rappeler (les deux cases remplies, ou toutes deux
+  // vides : un autre exercice). Depuis le 25/12/2026, quitter les cases ne le demande plus.
   let rappelDemande = $state(false);
   $effect(() => { if (rappel === null) rappelDemande = false; });
-  // Le focus quitte les cases pour autre chose qu'une autre case : c'est les quitter. Une case de
-  // MathLive ne dit pas toujours où va le focus (relatedTarget vide d'une case à l'autre) : on regarde,
-  // un instant après, si le focus est encore dans une case.
-  function quitterLesCases(evenement) {
-    const cases = evenement.currentTarget;
-    setTimeout(() => {
-      if (!cases.isConnected || cases.contains(document.activeElement)) return;
-      rappelDemande = true;
-    }, 60);
-  }
   // Ce que montre la ligne sous les cases : l'avertissement de l'écran d'abord, sinon le rappel demandé.
   let ligneSousLesCases = $derived(avertissement ?? (rappelDemande ? rappel : null));
 
@@ -145,6 +137,9 @@
   */
   function valider() {
     for (const champ of champs) champ?.relire();
+    // Une réponse rendue avec une case vide (Entrée dans la dernière case, 25/12/2026) : comme Valider grisé,
+    // le rappel dit pourquoi rien ne se passe. L'écran, lui, ne juge pas (peutValider est faux).
+    if (!peutValider && !occupe) rappelDemande = true;
     onvalider?.();
   }
 </script>
@@ -155,7 +150,7 @@
     <button type="button" class="bouton-principal" onclick={charger}>Réessayer</button>
     <button type="button" class="bouton-secondaire" onclick={() => location.reload()}>Recharger la page</button>
   {:else}
-    <div class="cases" onfocusout={quitterLesCases}>
+    <div class="cases">
       {#if sorte === "couple" && ecriture === "affine"}
         <span class="case">
           {#if etat === "pret"}
