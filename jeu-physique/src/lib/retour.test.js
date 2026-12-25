@@ -1,6 +1,21 @@
 // Les tests du retour vers l'appli qui a ouvert le jeu (src/lib/retour.js).
 import { describe, it, expect } from "vitest";
-import { adresseDeRetour, estUnCheminDuSite } from "./retour.js";
+import { adresseDeRetour, estUnCheminDuSite, estUnApercu, lienPourQuitterLeJeu } from "./retour.js";
+
+// L'aperçu du parent (25/12/2026) : il ouvre « Aujourd'hui », comme l'enfant, et garde « ← Ma page ».
+describe("estUnApercu", () => {
+  it("reconnaît « /apercu/come/ », et rien d'autre", () => {
+    expect(estUnApercu("/apercu/come/")).toBe(true);
+    expect(estUnApercu("/apercu/eleve_2/")).toBe(true);
+    for (const autre of [null, undefined, "", "/", "/parent", "/apercu/", "/apercu/come", "/apercu/Come/", "/apercu/come/x", "/apercu/../parent/"]) {
+      expect(estUnApercu(autre)).toBe(false);
+    }
+  });
+  it("lienPourQuitterLeJeu suit la même règle", () => {
+    expect(lienPourQuitterLeJeu("/apercu/come/")).toEqual({ texte: "← Ma page", adresse: "/parent" });
+    expect(lienPourQuitterLeJeu("/")).toBe(null);
+  });
+});
 
 describe("adresseDeRetour", () => {
   it("lit le chemin de retour donné par la page qui a ouvert le jeu", () => {

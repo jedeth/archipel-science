@@ -236,6 +236,7 @@ Le lot qui suit est celui du prochain chapitre de la classe. La règle n'est pas
 1. **Saul a fini Pythagore et commence les puissances.** Le lot 1 est donc les puissances, avec Pythagore en rappel. Le chapitre suivant n'est pas encore connu.
 2. **Le parent choisit le chapitre du moment**, sur la page du parent.
 3. **L'arrondi (R3) est accepté, pour le cosinus seulement.**
+4. **`G_CARRES` attend** (PROCHAINE-TRANCHE.md du 23/12, 23 h 45, § 4) : le geste de l'appli « connaître les carrés parfaits de 1 à 144 et leurs racines carrées » n'est rangé par aucun gabarit du jeu (`pui-valeur` calcule des puissances, pas des racines). Il viendra avec les prochains chapitres de 4e, par `rac-parfaite` et `rac-cote` (§ 3 C, lot 5) : ces deux gabarits rangeront aussi `G_CARRES`, en forme nue, comme Pythagore range `G_PYTHA_*` depuis le 23/12.
 
 Le cours du professeur sert à régler les gabarits. Le PDF et le nom du professeur n'entrent pas dans le dépôt, qui est public.
 

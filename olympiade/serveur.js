@@ -31,6 +31,7 @@ import { ENTETE_DU_COMPTE } from './client/js/compte-de-la-page.js';
 import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } from './outils/journal-du-jeu.js';
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
 import { lireLesChapitres, chapitreParCle } from '../commun/chapitres-du-moment.js';
+import { lesReglagesDe, remettreLesReglages } from './outils/reglages-du-parent.js';
 import { avancement, competencesAdmises, libelleDevoir } from './client/js/devoirs.js';
 import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
@@ -690,7 +691,12 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // journal), et son lien « ← Ma page » ramène le parent à sa page.
   app.get('/apercu/:eleve/', (req, res) => res.redirect(`/jeu-physique/?retour=/apercu/${req.params.eleve}/`));
   app.get('/apercu/:eleve/api/progression', (req, res) => envoyerLaProgression(res, req.params.eleve));
-  app.get('/apercu/:eleve/api/compte', (req, res) => res.json({ identifiant: req.session.identifiant, role: 'parent', nomAppProvisoire, apercu: req.params.eleve }));
+  // La classe de l'enfant aussi (25/12/2026) : le jeu choisit la séance d'après elle. Sans elle, le parent
+  // voyait la séance d'un élève sans classe (dix exercices de vecteurs) au lieu de celle de son enfant de 4e.
+  app.get('/apercu/:eleve/api/compte', (req, res) => {
+    const classe = lireComptes(cheminComptes).find((c) => c.identifiant === req.params.eleve)?.classe;
+    res.json({ identifiant: req.session.identifiant, role: 'parent', nomAppProvisoire, apercu: req.params.eleve, ...(classe ? { classe } : {}) });
+  });
   app.post('/apercu/:eleve/api/journal', (req, res) => res.status(403).json({ erreur: 'Seul un élève dépose son journal.' }));
 
   app.get('/api/parent/eleves', (req, res) => {
@@ -842,23 +848,16 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       // objet, vide sinon. Le serveur n'en lit pas le contenu.
       const validees = p.validees && typeof p.validees === 'object' && !Array.isArray(p.validees) ? p.validees : {};
       const remiseANeuf = neuveDepuis(p); // lue avant que p soit remplacé ; '' s'il n'y en a pas eu
-      const enTete = p.enTeteDesCartes;   // lu avant que p soit remplacé
-      const enPreparation = p.montrerEnPreparation;   // de même (17/12/2026)
-      const aVoixHaute = p.lectureAVoixHaute;         // de même (21/12/2026)
-      const chapitres = lireLesChapitres(p.chapitresDuMoment);   // de même (23/12/2026)
+      // Les réglages du parent (en-tête des cartes, étapes en préparation, lecture à voix haute, chapitre
+      // du moment), lus avant que p soit remplacé : ce ne sont pas des tentatives, ils restent. Leur liste
+      // est écrite une seule fois, dans outils/reglages-du-parent.js (25/12/2026).
+      const reglages = lesReglagesDe(p);
       p = {
         version: VERSION_PROGRESSION, modifieLe: null, nomApp: p.nomApp ?? null, serie: 0, competences: {}, historique: [], sessions: [],
         niveauxOuverts: p.niveauxOuverts ?? [1], creature: p.creature ?? { nom: null, stade: 0 }, defis: p.defis ?? { records: {}, parties: [] },
         physique: {}, routage_en_cours: null, validees,
       };
-      // L'en-tête des cartes est un réglage du parent, pas une tentative : il reste.
-      if (typeof enTete === 'string') p.enTeteDesCartes = enTete;
-      // De même, le réglage « montrer les étapes en préparation » (17/12/2026).
-      if (enPreparation === true) p.montrerEnPreparation = true;
-      // De même, le réglage « lire les consignes à voix haute » (21/12/2026).
-      if (aVoixHaute === true) p.lectureAVoixHaute = true;
-      // De même, le chapitre du moment (23/12/2026) : c'est ce que la classe étudie, pas une réponse.
-      if (Object.keys(chapitres).length > 0) p.chapitresDuMoment = chapitres;
+      remettreLesReglages(p, reglages);
       // La date d'une remise à neuf (outils/compte.js) suit la progression : sans
       // elle, un appareil resté sur une copie d'avant ramènerait ses anciennes
       // étapes dorées. Un compte qui n'en a pas n'en reçoit pas.
@@ -1125,12 +1124,23 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     // progression que le serveur regarde : il ne connaît pas le reste de la
     // structure, et c'est voulu.
     const chemin = cheminProgression(req.session.identifiant);
+    // Les réglages du parent que le serveur a déjà (25/12/2026, outils/reglages-du-parent.js) : aucun
+    // si l'élève n'a pas encore de progression, ou si son fichier est illisible.
+    let reglages = {};
     if (fs.existsSync(chemin)) {
       let actuelle = '';
-      try { actuelle = JSON.parse(fs.readFileSync(chemin, 'utf8')).modifieLe ?? ''; } catch { /* fichier illisible : on laisse écrire */ }
+      try {
+        const lue = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+        actuelle = lue?.modifieLe ?? '';
+        reglages = lesReglagesDe(lue);
+      } catch { /* fichier illisible : on laisse écrire */ }
       const base = req.get('X-Progression-Base') ?? '';
       if (actuelle !== base) return res.status(409).type('json').send(fs.readFileSync(chemin, 'utf8'));
     }
+    // Le serveur est maître des réglages du parent : ceux qui arrivent sont ignorés, ceux qu'il a sont
+    // remis. Une page restée sur une vieille version ne rallume ni n'éteint rien. C'est la seule
+    // exception à « le serveur écrit ce qu'il reçoit » ; le reste de la progression reste opaque.
+    remettreLesReglages(corps, reglages);
     ecrireAtomique(chemin, JSON.stringify(corps, null, 2));
     // Les devoirs sont recomptés à chaque dépôt (23/12/2026, « un devoir fini le reste ») : leur meilleur
     // compte est pris avant que les dépôts suivants ne coupent l'historique. Le serveur lit pour cela
@@ -1160,9 +1170,13 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     const locale = migrerProgression(req.body);
     const chemin = cheminProgression(req.session.identifiant);
     let serveur = null;
+    // Les réglages du parent que le serveur a déjà, lus sur le fichier tel qu'il est (25/12/2026) : aucun
+    // si l'élève n'a pas encore de progression, ou si son fichier est illisible.
+    let reglages = {};
     try {
       if (fs.existsSync(chemin)) {
         const lue = JSON.parse(fs.readFileSync(chemin, 'utf8'));
+        reglages = lesReglagesDe(lue);
         if (aLaFormeDUneProgression(lue)) serveur = migrerProgression(lue);
       }
     } catch { /* un fichier illisible : la copie le remplace, comme la page l'aurait fait */ }
@@ -1178,6 +1192,9 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
         gardee = serveur;
       }
     }
+    // Quelle que soit la copie gardée, les réglages du parent sont ceux du serveur (25/12/2026) : la copie
+    // de l'ancienne page, souvent plus récente, ne les connaissait pas, et les effaçait en gagnant.
+    remettreLesReglages(gardee, reglages);
     gardee.modifieLe = new Date().toISOString();
     ecrireAtomique(chemin, JSON.stringify(gardee, null, 2));
     try { tenirLesDevoirs(req.session.identifiant, gardee); } catch { /* recompté à la prochaine lecture */ }

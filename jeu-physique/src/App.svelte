@@ -87,7 +87,7 @@
   import AujourdHui from "./accueil/Aujourd-hui.svelte";
   // « MON ALBUM » (19 décembre 2026, V2-C, le troisième lieu) : toutes les cartes gagnées, île par île.
   import MonAlbum from "./album/MonAlbum.svelte";
-  import { adresseDeRetour } from "./lib/retour.js";
+  import { adresseDeRetour, estUnApercu } from "./lib/retour.js";
   import Chapitres from "./portes/Chapitres.svelte";
   import { defiDeLEtape } from "./carte/laboratoire.js";
   // L'ÎLE « LE POIDS DE L'AIR » (1er décembre 2026) : douze étapes sont dessinées sur la
@@ -198,7 +198,10 @@
   let accueilChoisi = $state(lireLAccueilChoisi());
   // (Développement) « #aujourd-hui-2nde » : la journée d'un élève de 2nde, quand aucun hôte ne dit la classe.
   const classeDeDeveloppement = demande[0] === "aujourd" ? (demande[2] ?? null) : null;
-  let accueilDuJour = $derived(vue === "aujourd-hui" || (vue === "auto" && hote.present && depot.vue.role !== "parent" && accueilChoisi !== "portes"));
+  // En aperçu (25 décembre 2026), le parent regarde l'écran de l'enfant : il arrive sur « Aujourd'hui », comme
+  // lui, avec la classe que l'hôte dit (« /apercu/come/api/compte ») ; son propre choix d'accueil ne compte pas.
+  const enApercu = estUnApercu(adresseDeRetour(window.location.search));
+  let accueilDuJour = $derived(vue === "aujourd-hui" || (vue === "auto" && hote.present && (enApercu || (depot.vue.role !== "parent" && accueilChoisi !== "portes"))));
   // La vue d'où l'on est parti vers les chapitres : leur bouton « revenir » y ramène.
   let vueAvantLesChapitres = $state("auto");
   // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
