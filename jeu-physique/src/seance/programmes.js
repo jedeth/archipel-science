@@ -322,3 +322,19 @@ export function seanceDuChapitre(classe, chapitres, hasard = null) {
     groupes: Object.freeze({ chapitre: chapitre.competences, rappel: Object.freeze(deRappel) }),
   });
 }
+
+/*
+  LE NOM DE « MA SÉANCE » OUVERTE SANS PROGRAMME DÉSIGNÉ (25 décembre 2026, réponse de Jérôme : la carte des
+  portes dit le programme de la classe, et plus « dix exercices de vecteurs » pour tous). C'est la règle de
+  Seance.svelte (commencer) : le chapitre du moment s'il y en a un pour cette classe, sinon les programmes de
+  la classe, mêlés.
+  Reçoit : la classe (« 4e »), ou null ; le réglage du parent (chapitresDuMoment), ou rien.
+  Renvoie : le nom (« les puissances », « le calcul de 4e », « les vecteurs et la physique de 2nde »), ou null
+            si la classe n'a pas de séance.
+*/
+export function nomDeLaSeance(classe, chapitres = {}) {
+  const duChapitre = seanceDuChapitre(classe, chapitres);
+  if (duChapitre !== null) return duChapitre.nom;
+  const programmes = programmesDeLaClasse(classe);
+  return programmes.length === 0 ? null : melangeDesProgrammes(programmes).nom;
+}
