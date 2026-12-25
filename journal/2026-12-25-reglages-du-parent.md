@@ -85,10 +85,14 @@ Regardé, rien à changer :
 Le serveur **et** le jeu ont changé (`App.svelte`, `Aujourd-hui.svelte`, `retour.js`) : depuis la route A, le
 build du jeu d'abord, puis le conteneur (`UN-SEUL-DEPOT.md` § 6). Rien en ligne.
 
-## Questions à Jérôme
+## Questions à Jérôme, et ses réponses (25/12)
 
-1. **La carte « Ma séance » des portes** dit toujours « Dix exercices de vecteurs », quelle que soit la classe.
-   Seuls la voient encore un enfant qui a choisi « Revenir à l'ancien accueil », et le parent en aperçu s'il
-   touche ce lien. La faire dire le programme de la classe (comme « Aujourd'hui »), ou laisser les portes
-   partir avec la bascule ?
-2. **La mise en ligne** : avec cette PR, quand tu le diras.
+1. **La carte « Ma séance » des portes** disait « Dix exercices de vecteurs », quelle que soit la classe.
+   **Jérôme : « programme de classe ! »** Fait, dans la même PR : `nomDeLaSeance` (`src/seance/programmes.js`)
+   donne le nom de la séance que les portes ouvrent, par la règle de `Seance.svelte` : le chapitre du moment
+   s'il y en a un, sinon les programmes de la classe, mêlés. La carte dit « Les puissances. Dix exercices
+   choisis pour toi : … » (4e avec ce chapitre), « La course aux maths. … » (CE2), « Les vecteurs et la
+   physique de 2nde. … » (2nde : les portes ouvrent les deux mêlés, là où « Aujourd'hui » prend le programme
+   du jour) ; sans nom, « Dix exercices choisis pour toi ». Essai dans `programmes.test.js` ; banc
+   `reglages.py` 22/22 (les portes des trois enfants), capture lue ; `retrait.py` 37/37 ; jeu 4 850.
+2. **La mise en ligne** : **pas tout de suite**, Jérôme a encore des modifications.

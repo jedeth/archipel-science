@@ -112,7 +112,7 @@
   import { estDuMoule } from "./episodes/moule/moule.js";
   import { gesteDeLEtape, etapeDuGeste } from "./carte/parentheses.js";
   import { etapeDuGesteDemande } from "./lib/retour.js";
-  import { programmeDeLEtape } from "./seance/programmes.js";
+  import { programmeDeLEtape, nomDeLaSeance } from "./seance/programmes.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   // LE DÉPÔT DU JOURNAL (4 décembre 2026) : le jeu confie le journal du joueur à l'appli
   // qui l'a ouvert, et lui demande une fois si l'appareil est le sien (voir lib/depot.js).
@@ -486,7 +486,7 @@
 {:else if vue === "album"}
   <MonAlbum auRevenir={revenirDeLAlbum} />
 {:else if vue === "portes" || vue === "auto"}
-  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} auAujourdhui={() => choisirLAccueil("aujourd-hui")} />
+  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} programme={nomDeLaSeance(depot.vue.classe, hote.chapitresDuMoment)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} auAujourdhui={() => choisirLAccueil("aujourd-hui")} />
 {:else if vue === "chapitres"}
   <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={revenirDesChapitres} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} filmAuDepart={demande[0] === "film"} classe={depot.vue.classe} />
 {:else if vue === "brique"}

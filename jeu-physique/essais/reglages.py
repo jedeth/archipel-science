@@ -10,7 +10,8 @@
 #   2. L'INVERSE : le parent éteint la lecture ; une vieille copie qui l'avait allumée est déposée ; elle reste
 #      éteinte.
 #   3. L'APERÇU CONNAÎT LA CLASSE : le parent ouvre l'écran de noe (CE2), leo (4e) et zoe (2nde) ; « Ma séance »
-#      y porte le même programme que sur l'écran de l'enfant, et l'aperçu n'écrit rien.
+#      y porte le même programme que sur l'écran de l'enfant, et l'aperçu n'écrit rien. Sur les portes de
+#      chaque enfant, la carte « Ma séance » dit le programme de sa classe (plus « dix exercices de vecteurs »).
 # Des données jetables (effacées à la fin), aucun compte d'enfant. AVANT : « npm run build ».
 #   py -3.12 essais/reglages.py
 # Les photos vont dans essais/captures/ (reglages-*.png), que git ignore.
@@ -143,6 +144,13 @@ try:
             ctx, pg = page_d_eleve(qui, mdp)
             pg.goto(ICI + "/"); oui_c_est_le_mien(pg)
             le_sien = programme_de_la_seance(pg)
+            # Les portes (l'ancien accueil) : la carte « Ma séance » dit le programme de la classe (25/12/2026).
+            pg.goto(ICI + "/jeu-physique/?retour=/#portes"); pg.reload(); pg.wait_for_timeout(2500)
+            carte = pg.locator(".porte.seance .sous")
+            texte = " ".join(carte.first.inner_text().split()) if carte.count() else ""
+            attendu = {"noe": "La course aux maths. Dix", "leo": "Les puissances. Dix", "zoe": "Les vecteurs et la physique de 2nde. Dix"}[qui]
+            note(texte.startswith(attendu) and "vecteurs" not in texte.replace("Les vecteurs et", ""), f"portes de {qui} : « {texte[:60]}… »")
+            pg.screenshot(path=str(CAPTURES / f"reglages-4-portes-{qui}.png"))
             ctx.close()
             avant = octets(qui)
             pp.goto(ICI + f"/apercu/{qui}/"); pp.wait_for_timeout(2500); oui_c_est_le_mien(pp)
