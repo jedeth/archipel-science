@@ -16,6 +16,7 @@ Ce que l'on vérifie, île par île :
   - le PDF a une page par feuille, au format A4 couché (842 × 595 points, lu par pdfinfo).
 """
 import re
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -73,9 +74,14 @@ try:
             pdf = f"{VUES}/cartes-{ile}.pdf"
             page.pdf(path=pdf, prefer_css_page_size=True, print_background=True)
             page.emulate_media(media="screen")
-            infos = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout
-            verifier(ile, f"le PDF a {2 * paquets} pages", re.search(rf"^Pages:\s+{2 * paquets}$", infos, re.M) is not None)
-            verifier(ile, "A4 couché", re.search(r"Page size:\s+84[12]\.\d+ x 59[45]\.\d+ pts \(A4\)", infos) is not None)
+            # pdfinfo (Poppler) lit le PDF. Il n'est pas installé partout (le PC de Windows, 25/12/2026) : sans
+            # lui, ces deux vérifications sont sautées, et le script le dit (elles ne comptent pas en faute).
+            if shutil.which("pdfinfo") is None:
+                print(f"  {ile} : pdfinfo absent, pages et format du PDF non vérifiés ({pdf})")
+            else:
+                infos = subprocess.run(["pdfinfo", pdf], capture_output=True, text=True).stdout
+                verifier(ile, f"le PDF a {2 * paquets} pages", re.search(rf"^Pages:\s+{2 * paquets}$", infos, re.M) is not None)
+                verifier(ile, "A4 couché", re.search(r"Page size:\s+84[12]\.\d+ x 59[45]\.\d+ pts \(A4\)", infos) is not None)
         verifier("page", "aucune erreur", erreurs == [])
         nav.close()
 finally:

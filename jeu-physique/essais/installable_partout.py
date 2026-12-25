@@ -184,7 +184,9 @@ try:
         ouvrir(pg, pg.url.split("#")[0][len(ICI):] + "#liste")
         e = la_copie_est_prete(pg, "le parent")
         note(e["portee"] == ICI + "/", f"le service worker a la portée « / », celle de l'adresse de départ du manifeste ({e['portee']})")
-        note(pg.get_by_role("link", name=RETOUR).count() == 1, "le jeu ouvert par « Jouer » a son bouton de retour")
+        # Depuis le retrait de l'ancienne appli (23/12/2026), « ← Revenir aux exercices » n'existe plus : seul le parent
+        # en aperçu a un lien qui quitte le jeu (« ← Ma page », src/lib/retour.js).
+        note(pg.get_by_role("link", name=RETOUR).count() == 0, "le jeu ouvert par « Jouer » n'a plus de lien vers les exercices (retirés le 23/12)")
         ce_que_chrome_en_pense(ctx, pg, "le parent")
         le_bouton(pg, "le parent")
         print("P. Le même téléphone, le jeu ouvert seul (sans adresse de retour)")
@@ -195,7 +197,7 @@ try:
         ce_que_chrome_en_pense(ctx, pg, "le jeu ouvert seul")
         le_bouton(pg, "le jeu ouvert seul", "installable-direct.png")
         # Sa page reçoit ses fichiers du réseau, jamais de la copie (estUnePageDeJeu, relecture de
-        # H1, point 5) : la vérification sans réseau, plus bas, part donc de la page des exercices.
+        # H1, point 5) : la vérification sans réseau, plus bas, part donc d'une page du jeu.
         ouvrir(pg, "/parent")
         pg.wait_for_timeout(1500)
         note(pg.title() == "Page parent", f"sa page, la copie prête, vient du serveur ({pg.title()})")
@@ -206,9 +208,12 @@ try:
           return r.filter((c) => c.startsWith('/parent'));
         }""")
         note(gardees == [], f"sa page n'est jamais dans la copie ({gardees})")
-        pg.goto(ICI + "/exercices")
+        # Une page du jeu, d'où partira la vérification sans réseau. Avant le retrait (23/12/2026), c'était
+        # « /exercices » ; pour un parent, cette adresse mène désormais à sa page, qui reçoit ses fichiers du
+        # réseau, jamais de la copie (voir plus haut) : on prend donc le jeu lui-même.
+        pg.goto(ICI + "/jeu-physique/?retour=/")
         pg.wait_for_timeout(1500)
-        note(etat_sw(pg)["controle"], "la page des exercices est contrôlée aussi (la portée couvre le site)")
+        note(etat_sw(pg)["controle"], "le jeu est contrôlé aussi (la portée couvre le site)")
         sans_reseau(pg, "le parent")
         ctx.close()
 
@@ -218,13 +223,13 @@ try:
         pg = la_page(ctx)
         pg.goto(ICI + "/")
         pg.wait_for_timeout(2500)
-        note("/jeu-physique/?retour=/exercices" in pg.url, f"« / » la mène au jeu, avec l'adresse de retour ({pg.url})")
+        note("/jeu-physique/?retour=/" in pg.url, f"« / » la mène au jeu, avec l'adresse de retour ({pg.url})")
         pg.get_by_role("button", name="Oui, c'est le mien").click()
         pg.wait_for_timeout(1000)
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         la_copie_est_prete(pg, "zoe")
         note(pg.evaluate("localStorage.getItem('jeu-physique:joueur:v1')") == "zoe", "l'appareil est rattaché à zoe, comme avant")
-        note(pg.get_by_role("link", name=RETOUR).count() == 1, "le bouton de retour vers l'exerciseur est là")
+        note(pg.get_by_role("link", name=RETOUR).count() == 0, "plus de lien vers l'exerciseur, retiré le 23/12")
         ce_que_chrome_en_pense(ctx, pg, "zoe")
         le_bouton(pg, "zoe", "installable-exerciseur.png")
         sans_reseau(pg, "zoe")
@@ -238,7 +243,7 @@ try:
         pg.wait_for_timeout(2500)
         pg.get_by_role("button", name="Non").click()
         pg.wait_for_timeout(1000)
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         la_copie_est_prete(pg, "leo")
         note(pg.evaluate("localStorage.getItem('jeu-physique:joueur:v1')") is None, "l'appareil reste sans propriétaire : la donnée suit toujours le rattachement")
         ce_que_chrome_en_pense(ctx, pg, "leo")

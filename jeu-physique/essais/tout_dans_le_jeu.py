@@ -9,8 +9,8 @@
 #   2. LES DEVOIRS : un ancien devoir (écrit avant le 23/12, sur le niveau 1, en retard) et un devoir neuf,
 #      posé par la page du parent sur le chapitre « le calcul littéral ». « Aujourd'hui » montre le premier ;
 #      « Faire le devoir » ouvre la séance ; une réponse en ligne, une hors ligne (le compte monte tout de
-#      suite) ; le réseau revenu, le compte remonte au serveur. L'ancienne appli montre les deux devoirs, le
-#      neuf « se fait dans le jeu de sciences ».
+#      suite) ; le réseau revenu, le compte remonte au serveur. (Jusqu'au 25/12, une dernière vérification
+#      ouvrait l'ancienne appli, « /exercices », retirée le 23/12 : elle est retirée de ce banc.)
 # Des données jetables (effacées à la fin), aucun compte d'enfant. AVANT : « npm run build ».
 #   py -3.12 essais/tout_dans_le_jeu.py
 # Les photos vont dans essais/captures/ (tout-dans-le-jeu-*.png), que git ignore.
@@ -27,7 +27,7 @@ NODE = shutil.which("node") or sys.exit("node est introuvable.")
 PORT = "4192"
 ICI = "http://127.0.0.1:" + PORT
 DATA = tempfile.mkdtemp(prefix="tout-dans-le-jeu-")
-JEU = ICI + "/jeu-physique/?retour=/exercices"
+JEU = ICI + "/jeu-physique/?retour=/"  # « / » depuis le retrait de l'ancienne appli (23/12/2026)
 
 # Les onze étapes : leur titre sur la carte, la compétence de l'ancienne appli qu'elles font avancer.
 ETAPES = [
@@ -229,12 +229,6 @@ try:
         attendu = sum(1 for t in progression()["historique"] if t["gabarit"].startswith("lit2-") and t["date"] >= neuf["creeLe"])
         note(neuf["avancement"]["fait"] == attendu, f"le devoir du chapitre : {neuf['avancement']['fait']} réponse(s) du calcul littéral de seconde, comme attendu ({attendu})")
 
-        # L'ancienne appli montre les deux devoirs ; celui du chapitre se fait dans le jeu.
-        pg.goto(ICI + "/exercices"); pg.wait_for_selector("#devoirs", state="attached", timeout=20000); pg.wait_for_timeout(2000)
-        devoirs = pg.inner_text("#devoirs")
-        note("Niveau 1 · 6 exercices" in devoirs and "Travailler ce devoir" in devoirs and "Ce devoir se fait dans le jeu de sciences." in devoirs and f"{n0 + 2} / 6" in devoirs, f"l'ancienne appli : « {' '.join(devoirs.split())[:160]} »")
-        pg.locator("#devoirs").scroll_into_view_if_needed()
-        pg.screenshot(path=str(CAPTURES / "tout-dans-le-jeu-7-ancienne-appli.png"))
         ctx.close(); par.close(); nav.close()
 finally:
     serveur.terminate()

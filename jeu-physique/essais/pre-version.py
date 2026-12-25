@@ -48,7 +48,8 @@ CAPTURES = ESSAIS / "captures"
 NODE = shutil.which("node") or sys.exit("node est introuvable.")
 PORT = "4179"
 ICI = "http://127.0.0.1:" + PORT
-LE_JEU = "/jeu-physique/?retour=/exercices"
+# Depuis le retrait de l'ancienne appli (23/12/2026), « / » mène au jeu avec « / » pour retour, plus « /exercices ».
+LE_JEU = "/jeu-physique/?retour=/"
 DATA = tempfile.mkdtemp(prefix="pre-version-")
 CLE_DU_JOURNAL = "jeu-physique:journal:v1"
 JOUR = 24 * 3600 * 1000
