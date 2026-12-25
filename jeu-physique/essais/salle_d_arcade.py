@@ -358,7 +358,7 @@ try:
         pg.locator("[data-invitation-arcade]").get_by_role("button", name="Jouer").click()
         pg.wait_for_selector("[data-salle-d-arcade][data-ecran='partie']", timeout=10000)
         note(not pg.locator(".seance").is_visible(), "« Jouer » ouvre la salle par-dessus la séance, la partie commence tout de suite")
-        note(pg.locator("[data-outil-calculatrice]").count() == 0, "la salle ouverte par-dessus la séance n'a pas la calculatrice (finition B.3)")
+        note(pg.locator("[data-outil-calculatrice]").count() == 0 and pg.locator("[data-calculatrice-du-pave]").count() == 0, "la salle ouverte par-dessus la séance n'a pas la calculatrice (finition B.3), ni flottante ni dans le pavé")
         pg.screenshot(path=str(CAPTURES / "salle-d-arcade-8-partie-en-seance.png"))
         for _ in range(3):
             _, b = manche(pg)
@@ -371,7 +371,8 @@ try:
         pg.wait_for_timeout(600)
         note(pg.locator(".seance").is_visible() and texte(pg, ".seance .compte") == rang_avant and pg.locator(".seance .verdict.bon").count() == 1 and pg.locator("[data-invitation-arcade]").count() == 0,
              f"« Revenir à ma séance » la retrouve où elle était ({rang_avant}, la correction affichée), sans nouvelle invitation")
-        note(pg.locator("[data-outil-calculatrice]").count() == 1, "la calculatrice revient avec la séance")
+        # Depuis le 25/12/2026, pendant une saisie au pavé, la calculatrice est un bouton posé au-dessus du pavé (sans pastille).
+        note(pg.locator("[data-outil-calculatrice]").count() + pg.locator("[data-calculatrice-du-pave]").count() == 1, "la calculatrice revient avec la séance (la pastille, ou le bouton du pavé)")
         pg.locator(".seance .reponse > button.bouton-principal").click()
         pg.wait_for_timeout(800)
         note(texte(pg, ".seance .compte").startswith("2 /"), "la séance continue : « Suivant » mène au deuxième exercice")

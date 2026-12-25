@@ -230,7 +230,7 @@
                  Valider. {#key item} : un exercice neuf a des cases neuves. -->
             {#key item}
               <SaisieMath sorte={item.attendu.sorte} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
-                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} rappel={verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null} />
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} rappel={verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null} raccourciCalculatrice />
             {/key}
           {/if}
 

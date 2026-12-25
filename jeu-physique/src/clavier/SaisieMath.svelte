@@ -30,12 +30,13 @@
   sur le LaTeX des cases qu'il reçoit par bind:x, bind:y, bind:n.
 -->
 <script>
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import ChampMath from "./ChampMath.svelte";
   import Pave from "./Pave.svelte";
   import { PAVE_NOMBRES_EXACTS, ouVaLaFleche } from "./touches.js";
   import { chargerMathLive } from "./mathlive.js";
   import Formule from "../composants/Formule.svelte";
+  import { outilCalculatrice, basculerLaCalculatrice } from "./outil-calculatrice.svelte.js";
 
   /*
     Ce que donne l'écran :
@@ -60,13 +61,24 @@
       grandeur     pour un nombre : le nom de la grandeur, en LaTeX, écrit devant la case (« v »,
                    « \sin i_2 ») ; null sinon (la physique de 2nde, 22 décembre 2026) ;
       unite        pour un nombre : l'unité écrite après la case (« m/s ») ; null sinon. Elle n'est pas
-                   tapée : l'énoncé l'impose.
+                   tapée : l'énoncé l'impose ;
+      raccourciCalculatrice  vrai pour poser le bouton de la calculatrice au-dessus du pavé (25/12/2026 :
+                   « Ma séance » et l'Olympiade). La pastille flottante se retire tant qu'il est là. Faux
+                   par défaut : la calculatrice elle-même tape dans une SaisieMath.
   */
   let {
     sorte, ecriture = null, grandeur = null, unite = null, x = $bindable(""), y = $bindable(""), n = $bindable(""),
     lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null, rappel = null,
-    touches = PAVE_NOMBRES_EXACTS,
+    touches = PAVE_NOMBRES_EXACTS, raccourciCalculatrice = false,
   } = $props();
+
+  // La saisie a posé son bouton de calculatrice : la pastille flottante se retire, le temps qu'elle est là.
+  // (untrack : l'effet ne dépend pas du compte qu'il change ; sinon il se relancerait sans fin.)
+  $effect(() => {
+    if (!raccourciCalculatrice) return;
+    untrack(() => { outilCalculatrice.places += 1; });
+    return () => untrack(() => { outilCalculatrice.places -= 1; });
+  });
 
   // Le rappel a-t-il été demandé (l'élève a essayé de valider : Valider grisé, ou Entrée dans la dernière
   // case) ? Il s'oublie dès qu'il n'y a plus rien à rappeler (les deux cases remplies, ou toutes deux
@@ -250,6 +262,20 @@
 
     {#if ligneSousLesCases}<p class="avertissement" role="alert">{ligneSousLesCases}</p>{/if}
 
+    <!-- La calculatrice, posée au-dessus du pavé plutôt que flottante (25/12/2026) : la pastille passait
+         sur les touches « 1 » et « 0 ». Seulement si l'écran le demande et que l'outil est sur l'écran. -->
+    {#if raccourciCalculatrice && outilCalculatrice.monte}
+      <button type="button" class="bouton-secondaire calculatrice-du-pave" data-calculatrice-du-pave aria-expanded={outilCalculatrice.ouvert} onclick={basculerLaCalculatrice}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="8" y="5.5" width="8" height="4" rx="1" fill="currentColor" />
+          <circle cx="9.5" cy="13.5" r="1.3" fill="currentColor" /><circle cx="14.5" cy="13.5" r="1.3" fill="currentColor" />
+          <circle cx="9.5" cy="18" r="1.3" fill="currentColor" /><circle cx="14.5" cy="18" r="1.3" fill="currentColor" />
+        </svg>
+        {outilCalculatrice.ouvert ? "Fermer la calculatrice" : "Calculatrice"}
+      </button>
+    {/if}
+
     {#if !lectureSeule}
       <!-- Seulement avec une souris : sur un téléphone, « ton clavier » ferait chercher celui du
            téléphone, qui reste fermé. Les touches suffisent. -->
@@ -277,4 +303,6 @@
     .aide-souris { display: block; }
   }
   .avertissement { margin: 0; padding: 8px 12px; border-radius: 10px; border-left: 4px solid #b8612a; background: #fbefe4; font-size: 15px; }
+  /* Le bouton de la calculatrice, au-dessus du pavé, à gauche : discret, mais assez grand pour un doigt. */
+  .calculatrice-du-pave { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 15px; }
 </style>

@@ -7,8 +7,9 @@
 # monté une fois par App.svelte (clavier/OutilCalculatrice.svelte). Ce banc vérifie qu'elle est à un
 # toucher partout où l'enfant résout quelque chose :
 #   1. pas sur les écrans de passage (« Ta séance », le monde) ;
-#   2. sur un exercice de « Ma séance » : la pastille est là, le tiroir s'ouvre, 1/3 + 1/6 = 1/2 (exact),
-#      puis 0,5 (décimal) ; le calcul reste quand on ferme et rouvre ;
+#   2. sur un exercice de « Ma séance » : depuis le 25/12/2026, le bouton est posé au-dessus du pavé et la
+#      pastille ne flotte pas (elle couvrait les touches « 1 » et « 0 ») ; le tiroir s'ouvre, 1/3 + 1/6 = 1/2
+#      (exact), puis 0,5 (décimal) ; le calcul reste quand on ferme et rouvre ; aucune touche n'est couverte ;
 #   3. sur une scène d'épisode (l'épisode 2) ;
 #   4. sur un atelier (les gestes de « Le nombre de la pente », pente3, avec son atelier) ;
 #   5. sur le défi « nombre » du moule : son raccourci « Calculatrice » ouvre LE MÊME tiroir ; le défi
@@ -99,10 +100,11 @@ def calculer_un_tiers_plus_un_sixieme(pg):
     pg.wait_for_selector(TIROIR + " [data-valeur], " + TIROIR + " .erreur", timeout=60000)
     return pg.locator(TIROIR + " .resultat").inner_text()
 
-def verifier_le_calcul(pg, ou):
-    """La pastille est là ; le tiroir s'ouvre ; 1/3 + 1/6 rend 1/2, puis 0,5 ; « Fermer » le referme."""
-    note(pastille(pg).count() == 1 and pastille(pg).is_visible(), f"{ou} : la pastille « Calculatrice » est là")
-    pastille(pg).click()
+def verifier_le_calcul(pg, ou, bouton=None):
+    """Le bouton (la pastille, ou celui du pavé) est là ; le tiroir s'ouvre ; 1/3 + 1/6 rend 1/2, puis 0,5."""
+    bouton = bouton or pastille(pg)
+    note(bouton.count() == 1 and bouton.is_visible(), f"{ou} : le bouton « Calculatrice » est là")
+    bouton.click()
     note(tiroir_ouvert(pg), f"{ou} : le tiroir s'ouvre")
     exacte = calculer_un_tiers_plus_un_sixieme(pg)
     note("1/2" in exacte, f"{ou} : 1/3 + 1/6 = 1/2, exact ({exacte.splitlines()[0] if exacte else ''})")
@@ -142,19 +144,30 @@ try:
         ouvrir(pg, LE_JEU + "#aujourd-hui", 2500)
         pg.get_by_role("button", name="Lancer ma séance").click()
         pg.wait_for_selector(".seance .enonce", timeout=30000)
+        pg.wait_for_selector(".seance .pave", timeout=30000)
         pg.wait_for_timeout(800)
-        decimale = verifier_le_calcul(pg, "« Ma séance »")
+        # Depuis le 25/12/2026 : pendant une saisie au pavé, la calculatrice est un bouton posé au-dessus du
+        # pavé, et la pastille ne flotte plus (elle passait sur les touches « 1 » et « 0 »).
+        du_pave = pg.locator("[data-calculatrice-du-pave]")
+        note(pastille(pg).count() == 0, "« Ma séance » : pas de pastille flottante pendant la saisie au pavé")
+        decimale = verifier_le_calcul(pg, "« Ma séance »", du_pave)
         pg.screenshot(path=str(CAPTURES / "calculatrice-partout-1-seance.png"))
         fermer(pg)
-        note(not tiroir_ouvert(pg) and pastille(pg).count() == 1, "« Fermer » referme le tiroir ; la pastille revient")
+        note(not tiroir_ouvert(pg) and du_pave.count() == 1 and pastille(pg).count() == 0, "« Fermer » referme le tiroir ; le bouton du pavé reste, sans pastille")
         note(pg.locator(".seance .enonce").is_visible(), "l'exercice est toujours là, intact")
-        pastille(pg).click()
+        du_pave.click()
         note(pg.locator(TIROIR + " [data-valeur]").inner_text() == decimale, "rouvert, le tiroir a gardé son calcul")
         fermer(pg)
-        # Le bas de la page a de la marge : la pastille ne cache pas le dernier bouton.
-        marge = pg.evaluate("() => getComputedStyle(document.getElementById('app')).paddingBottom")
-        note(marge == "76px", f"la page a de la marge en bas pour la pastille ({marge})")
-        pg.screenshot(path=str(CAPTURES / "calculatrice-partout-2-seance-pastille.png"))
+        # Aucune touche du pavé n'est couverte, la page défilée jusqu'aux touches du bas comme à mi-chemin.
+        for ou in ["center", "end"]:
+            pg.locator(".seance .pave button").last.evaluate(f"(b) => b.scrollIntoView({{ block: '{ou}' }})"); pg.wait_for_timeout(300)
+            couvertes = pg.evaluate("""() => [...document.querySelectorAll('.seance .pave button')].filter((b) => {
+                const r = b.getBoundingClientRect(); if (r.bottom <= 0 || r.top >= innerHeight) return false;
+                // Couverte : ce qui est au centre de la touche n'est pas dans le pavé (la zone posée sur Valider
+                // grisé, qui fait venir le rappel de la case vide, est du pavé : elle ne compte pas).
+                const e = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2); return !(e && b.closest('.pave').contains(e)); }).map((b) => b.textContent.trim())""")
+            note(couvertes == [], f"aucune touche du pavé n'est couverte (défilé « {ou} ») {couvertes}")
+        pg.screenshot(path=str(CAPTURES / "calculatrice-partout-2-seance-pave.png"))
 
         # ------------------------------------------------------------------------------------------
         print("3. UNE SCÈNE D'ÉPISODE")

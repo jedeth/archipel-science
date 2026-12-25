@@ -25,6 +25,11 @@
   restent légers tant qu'on n'en a pas besoin), puis elle est seulement cachée quand on ferme le
   tiroir : on retrouve son calcul en le rouvrant, même d'un exercice au suivant.
 
+  DANS LE PAVÉ (25 décembre 2026) : pendant une saisie au pavé (« Ma séance », l'Olympiade), la pastille
+  passait sur les touches « 1 » et « 0 » dès qu'on faisait défiler. La saisie pose alors son propre bouton
+  « Calculatrice » juste au-dessus du pavé (SaisieMath.svelte, raccourciCalculatrice), et la pastille se
+  retire tant qu'il est là (outilCalculatrice.places). Le tiroir est le même.
+
   LA PLACE EN BAS : tant que l'outil est là, la page gagne un peu de marge en bas (la classe
   « avec-calculatrice » du corps de la page, voir le style global plus bas) : la pastille ne cache
   jamais le dernier bouton d'un écran. Tiroir ouvert, la marge prend sa hauteur : l'enfant peut faire
@@ -44,9 +49,12 @@
   let hauteurDuTiroir = $state(0);
   $effect(() => {
     document.body.classList.add("avec-calculatrice");
+    // L'outil est sur cet écran : une saisie au pavé peut poser son bouton (25/12/2026).
+    outilCalculatrice.monte = true;
     return () => {
       document.body.classList.remove("avec-calculatrice");
       document.body.style.removeProperty("--marge-calculatrice");
+      outilCalculatrice.monte = false;
     };
   });
   $effect(() => {
@@ -66,7 +74,8 @@
 
 <svelte:window onkeydown={clavier} />
 
-{#if !outilCalculatrice.ouvert}
+<!-- La pastille flotte seulement quand aucune saisie n'a posé son bouton dans le pavé (25/12/2026). -->
+{#if !outilCalculatrice.ouvert && outilCalculatrice.places === 0}
   <button type="button" class="pastille" data-outil-calculatrice aria-label="Ouvrir la calculatrice" title="Calculatrice" aria-expanded="false" onclick={basculerLaCalculatrice}>
     <!-- Une calculatrice dessinée : un écran et quatre touches. -->
     <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
