@@ -148,8 +148,9 @@ try:
             pg.goto(ICI + "/jeu-physique/?retour=/#portes"); pg.reload(); pg.wait_for_timeout(2500)
             carte = pg.locator(".porte.seance .sous")
             texte = " ".join(carte.first.inner_text().split()) if carte.count() else ""
-            attendu = {"noe": "La course aux maths. Dix", "leo": "Les puissances. Dix", "zoe": "Les vecteurs et la physique de 2nde. Dix"}[qui]
-            note(texte.startswith(attendu) and "vecteurs" not in texte.replace("Les vecteurs et", ""), f"portes de {qui} : « {texte[:60]}… »")
+            # Le même programme qu'« Aujourd'hui » (une seule source, entrainementDuJour).
+            attendu = f"{le_sien}. Dix exercices choisis pour toi" if le_sien else "?"
+            note(texte.startswith(attendu), f"portes de {qui} : « {texte[:60]}… » (Aujourd'hui : « {le_sien} »)")
             pg.screenshot(path=str(CAPTURES / f"reglages-4-portes-{qui}.png"))
             ctx.close()
             avant = octets(qui)
@@ -169,6 +170,13 @@ try:
                     note(False, f"la séance de {qui} s'ouvre en aperçu")
             pp.wait_for_timeout(1000)
             note(octets(qui) == avant, f"l'aperçu de {qui} n'écrit rien")
+
+        # Sans classe connue : le parent qui joue pour lui arrive sur les portes ; la carte ne nomme aucun chapitre.
+        pp.goto(ICI + "/jeu-physique/?retour=/"); pp.wait_for_timeout(2500)
+        carte = pp.locator(".porte.seance .sous")
+        texte = " ".join(carte.first.inner_text().split()) if carte.count() else ""
+        note(texte.startswith("Dix exercices choisis pour toi"), f"portes sans classe (le parent) : « {texte[:60]}… »")
+        pp.screenshot(path=str(CAPTURES / "reglages-4-portes-sans-classe.png"))
         nav.close()
 finally:
     serveur.terminate()

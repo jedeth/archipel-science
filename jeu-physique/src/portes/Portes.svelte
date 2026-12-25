@@ -9,9 +9,9 @@
   exercices de vecteurs choisis par l'engin d'après ce que l'élève sait déjà (src/seance/).
   « seance » (vrai par défaut) dit si elle apparaît : pas pour une classe d'avant la 2nde
   (seanceConvient, dans src/seance/seance.js ; Saul est en 4e).
-  « programme » (25 décembre 2026) : le nom du programme de la séance de cette classe (nomDeLaSeance, dans
-  src/seance/programmes.js : « Les puissances », « le calcul de 4e »…), que la carte dit ; null : « Dix
-  exercices choisis pour toi », sans nom.
+  « programme » (25 décembre 2026) : le nom du programme de l'entraînement du jour, le même qu'« Aujourd'hui »
+  (entrainementDuJour, dans src/seance/aujourdhui.js : « les puissances », « la course aux maths »…), que la
+  carte dit ; null (classe inconnue) : « Dix exercices choisis pour toi », sans nom.
 
       <Portes auSeance={…} seance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} auAujourdhui={…} />
 

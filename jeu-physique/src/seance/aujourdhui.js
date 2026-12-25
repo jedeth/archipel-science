@@ -351,10 +351,33 @@ export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, ma
   }
   if (decouverte !== null) decouverte = { ...decouverte, faite: traverses.includes(decouverte.etape) };
 
-  // L'entraînement : « Ma séance » dans le programme du jour, parmi ceux de la classe, s'il y en a.
-  const seances = faitsDuParcours.filter((f) => f.fait === SEANCE_FINIE && typeof f.sur === "string");
-  const choisi = programmeDuJour(duChapitre !== null ? [duChapitre] : programmesDeLaClasse(classe), { comptes, seances, jour, traverses, classe });
-  const entrainement = choisi === null ? null : {
+  // L'entraînement : « Ma séance » dans le programme du jour (entrainementDuJour, juste en dessous).
+  const entrainement = entrainementDuJour(enfant, { traverses, faits: faitsDuParcours, comptes, maintenant });
+
+  const revisions = cartesDuJour(faits, cartesGagnees(traverses), maintenant).slice(0, REVISIONS_PAR_JOUR);
+  const revisionFaite = revisions.length === 0 && aujourdhui(faitsDuParcours, CARTE_REVISEE, jour);
+  return { decouverte, discipline, entrainement, revisions, revisionFaite, devoir };
+}
+
+/*
+  L'ENTRAÎNEMENT DU JOUR : « Ma séance » dans le programme du jour, parmi ceux de la classe (ou le chapitre
+  du moment, quand le parent en a choisi un). Sorti de journeeDe le 25/12/2026 (« Les derniers fils de la
+  V2 », § 1) : la carte « Ma séance » des portes le lit aussi, et dit donc ce qu'« Aujourd'hui » dit pour la
+  même classe. Une seule source pour les deux écrans.
+  Reçoit : enfant : { classe, chapitres }, comme journeeDe ; traverses, faits (le journal), comptes (ceux de
+           l'hôte), maintenant (une Date).
+  Renvoie : { sorte: "seance", programme, nomDuProgramme, competence, nom, faite }, ou null pour une classe
+            sans programme.
+*/
+export function entrainementDuJour(enfant, { traverses = [], faits = [], comptes = {}, maintenant } = {}) {
+  if (!(maintenant instanceof Date)) throw new TypeError("entrainementDuJour : il faut l'instant présent, une Date");
+  const classe = enfant?.classe ?? null;
+  const duChapitre = seanceDuChapitre(classe, enfant?.chapitres ?? null);
+  // Les séances finies, lues depuis le dernier effacement (comme dans journeeDe).
+  const lisibles = depuisLeDernierEffacement(faits.filter((f) => f && typeof f.quand === "string").sort(duPlusAncienAuPlusRecent));
+  const seances = lisibles.filter((f) => f.fait === SEANCE_FINIE && typeof f.sur === "string");
+  const choisi = programmeDuJour(duChapitre !== null ? [duChapitre] : programmesDeLaClasse(classe), { comptes, seances, jour: jourLocal(maintenant), traverses, classe });
+  return choisi === null ? null : {
     sorte: "seance",
     programme: choisi.programme.cle,
     nomDuProgramme: choisi.programme.nom,
@@ -362,10 +385,6 @@ export function journeeDe(enfant, { traverses = [], faits = [], comptes = {}, ma
     nom: choisi.nom,
     faite: choisi.faite,
   };
-
-  const revisions = cartesDuJour(faits, cartesGagnees(traverses), maintenant).slice(0, REVISIONS_PAR_JOUR);
-  const revisionFaite = revisions.length === 0 && aujourdhui(faitsDuParcours, CARTE_REVISEE, jour);
-  return { decouverte, discipline, entrainement, revisions, revisionFaite, devoir };
 }
 
 /*

@@ -6,25 +6,9 @@ import { NOTIONS } from "../notions/notions.js";
 import {
   PROGRAMMES, VECTEURS, QUATRIEME, CE2, PHYSIQUE_SECONDE, GABARIT_DE_LA_SEANCE, TOUTES_LES_COMPETENCES, GESTES_DE_L_APPLI,
   programmeDeLaClasse, programmesDeLaClasse, programmeParCle, melangeDesProgrammes, programmesDuFait,
-  gabaritsDuProgramme, programmeDuGabarit, nomDeLaSeance,
+  gabaritsDuProgramme, programmeDuGabarit,
 } from "./programmes.js";
 import { GABARIT_PHYSIQUE_SECONDE } from "../olympiade/physique-seconde.js";
-
-// La carte « Ma séance » des portes dit le programme de la classe (25/12/2026, réponse de Jérôme).
-describe("nomDeLaSeance", () => {
-  it("le chapitre du moment d'abord, sinon les programmes de la classe, mêlés ; null sans séance", () => {
-    expect(nomDeLaSeance("4e", { "4e-puissances": "en-ce-moment" })).toBe("les puissances");
-    expect(nomDeLaSeance("4e")).toBe(QUATRIEME.nom);
-    expect(nomDeLaSeance("4e", { "4e-puissances": "vu" })).toBe(QUATRIEME.nom);
-    expect(nomDeLaSeance("CE2")).toBe(CE2.nom);
-    expect(nomDeLaSeance("2nde")).toBe(melangeDesProgrammes(programmesDeLaClasse("2nde")).nom);
-    expect(nomDeLaSeance("2nde")).toContain(VECTEURS.nom);
-    expect(nomDeLaSeance(null)).toBe(VECTEURS.nom);
-    expect(nomDeLaSeance("6e")).toBe(null);
-    // Un chapitre d'une autre classe ne compte pas.
-    expect(nomDeLaSeance("2nde", { "4e-puissances": "en-ce-moment" })).toBe(nomDeLaSeance("2nde"));
-  });
-});
 
 describe("les programmes", () => {
   it("ont chacun une clé, un nom, des classes et des compétences, figés", () => {

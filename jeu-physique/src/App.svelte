@@ -112,7 +112,10 @@
   import { estDuMoule } from "./episodes/moule/moule.js";
   import { gesteDeLEtape, etapeDuGeste } from "./carte/parentheses.js";
   import { etapeDuGesteDemande } from "./lib/retour.js";
-  import { programmeDeLEtape, nomDeLaSeance } from "./seance/programmes.js";
+  import { programmeDeLEtape } from "./seance/programmes.js";
+  // La carte « Ma séance » des portes dit l'entraînement du jour, celui d'« Aujourd'hui » (25/12/2026).
+  import { entrainementDuJour } from "./seance/aujourdhui.js";
+  import { journal } from "./lib/journal.svelte.js";
   import { estEnConstruction } from "./carte/chantiers.js";
   // LE DÉPÔT DU JOURNAL (4 décembre 2026) : le jeu confie le journal du joueur à l'appli
   // qui l'a ouvert, et lui demande une fois si l'appareil est le sien (voir lib/depot.js).
@@ -201,6 +204,14 @@
   // En aperçu (25 décembre 2026), le parent regarde l'écran de l'enfant : il arrive sur « Aujourd'hui », comme
   // lui, avec la classe que l'hôte dit (« /apercu/come/api/compte ») ; son propre choix d'accueil ne compte pas.
   const enApercu = estUnApercu(adresseDeRetour(window.location.search));
+  // LA CARTE « MA SÉANCE » DES PORTES (25 décembre 2026, « Les derniers fils de la V2 », § 1) : elle dit, et
+  // ouvre, l'entraînement du jour, calculé comme pour « Aujourd'hui » (entrainementDuJour, une seule source).
+  // Sans classe connue (un parent qui joue pour lui), rien : la carte ne nomme aucun chapitre, et la séance
+  // garde sa règle d'avant.
+  const entrainementDesPortes = $derived(depot.vue.classe === null ? null : entrainementDuJour(
+    { classe: depot.vue.classe, chapitres: hote.chapitresDuMoment },
+    { traverses: progression.traverses, faits: journal.faits, comptes: hote.lecture?.comptes ?? {}, maintenant: new Date() },
+  ));
   let accueilDuJour = $derived(vue === "aujourd-hui" || (vue === "auto" && hote.present && (enApercu || (depot.vue.role !== "parent" && accueilChoisi !== "portes"))));
   // La vue d'où l'on est parti vers les chapitres : leur bouton « revenir » y ramène.
   let vueAvantLesChapitres = $state("auto");
@@ -486,7 +497,7 @@
 {:else if vue === "album"}
   <MonAlbum auRevenir={revenirDeLAlbum} />
 {:else if vue === "portes" || vue === "auto"}
-  <Portes auSeance={() => ouvrir("seance")} seance={seanceConvient(depot.vue.classe)} programme={nomDeLaSeance(depot.vue.classe, hote.chapitresDuMoment)} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} auAujourdhui={() => choisirLAccueil("aujourd-hui")} />
+  <Portes auSeance={() => ouvrirLaSeance(entrainementDesPortes?.programme ?? null)} seance={seanceConvient(depot.vue.classe)} programme={entrainementDesPortes?.nomDuProgramme ?? null} auExplorer={() => voirLaCarte()} auEntrainer={() => voirLesChapitres("entrainer")} auReviser={() => voirLesChapitres("reviser")} auOuvrir={ouvrir} dernier={progression.dernier} retour={adresseDeRetour(window.location.search)} auAujourdhui={() => choisirLAccueil("aujourd-hui")} />
 {:else if vue === "chapitres"}
   <Chapitres bind:chapitre={chapitreOuvert} {porte} auRevenir={revenirDesChapitres} auVoirLaCarte={voirLaCarte} auOuvrir={ouvrir} filmAuDepart={demande[0] === "film"} classe={depot.vue.classe} />
 {:else if vue === "brique"}
