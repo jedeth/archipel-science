@@ -57,7 +57,7 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/api/parent/*` | * | parent | 403 pour un élève |
 | `/apercu/:eleve/` | GET | parent | ouvre le jeu en aperçu : `/jeu-physique/?retour=/apercu/:eleve/` (depuis le 23/12/2026) ; son lien « ← Ma page » ramène à `/parent` |
 | `/apercu/:eleve/api/progression` | GET | parent | la progression de l'enfant, lue par le jeu (étapes dorées, dragon) |
-| `/apercu/:eleve/api/compte` | GET | parent | `{ identifiant, role: "parent", apercu }` : le jeu sait qu'il ne dépose rien |
+| `/apercu/:eleve/api/compte` | GET | parent | `{ identifiant, role: "parent", apercu, classe? }` : le jeu sait qu'il ne dépose rien ; la classe de l'enfant (25/12/2026) : le jeu montre sa journée et sa séance, « Aujourd'hui » |
 | `/apercu/:eleve/api/journal` | POST | parent | 403 : un parent ne dépose jamais de journal |
 | `/api/parent/eleves` | GET | parent | la liste des enfants (identifiant, classe) |
 | `/api/parent/appareils` | GET | parent | les appareils connus |
@@ -78,8 +78,8 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/jeu-physique/` | GET | connecté | sans `?retour`, renvoie sur `/jeu-physique/?retour=/` ; le `#…` survit |
 | `/jeu-physique/*` | GET | connecté | le jeu assemblé (`dist/` du projet du jeu, monté en lecture seule) |
 | `/api/compte` | GET | connecté | qui est connecté : identifiant, rôle, classe (élève), avertissement TOTP (parent) |
-| `/api/progression` | GET, PUT | connecté | la progression du compte connecté ; PUT exige `X-Progression-Compte` (400 sans), refuse un autre compte annoncé (403) et une base périmée (409) ; chaque dépôt recompte les devoirs (meilleur compte, date de fin) |
-| `/api/progression/copie-de-l-appli` | POST | élève | la copie que l'ancienne page des exercices a laissée en attente sur un appareil mis à jour (23/12/2026) : le serveur la réunit avec la sienne (la règle de l'ancien `stockage.js`) et rend la progression réunie. Exige `X-Progression-Compte` |
+| `/api/progression` | GET, PUT | connecté | la progression du compte connecté ; PUT exige `X-Progression-Compte` (400 sans), refuse un autre compte annoncé (403) et une base périmée (409) ; chaque dépôt recompte les devoirs (meilleur compte, date de fin) ; les réglages du parent qui arrivent sont ignorés, ceux du serveur remis (25/12/2026, `outils/reglages-du-parent.js`) |
+| `/api/progression/copie-de-l-appli` | POST | élève | la copie que l'ancienne page des exercices a laissée en attente sur un appareil mis à jour (23/12/2026) : le serveur la réunit avec la sienne (la règle de l'ancien `stockage.js`) et rend la progression réunie, avec les réglages du parent du serveur (25/12/2026). Exige `X-Progression-Compte` |
 | `/api/journal` | POST | élève | dépôt et réception du journal du jeu |
 
 ## Ce que le jeu demande à l'appli

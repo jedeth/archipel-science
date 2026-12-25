@@ -51,6 +51,10 @@
   import BoutonLire from "../composants/BoutonLire.svelte";
   import { texteALire } from "../lib/voix.js";
   import { devoirAMontrer, comptesGardes } from "../lib/devoirs.js";
+  import { adresseDeRetour, lienPourQuitterLeJeu } from "../lib/retour.js";
+
+  // « ← Ma page » quand le parent regarde l'écran de l'enfant (l'aperçu, 25/12/2026) ; null sinon.
+  const quitter = lienPourQuitterLeJeu(adresseDeRetour(window.location.search));
 
   let {
     classe = null,          // la classe de l'enfant (« 2nde », « 4e »…), ou null
@@ -249,6 +253,11 @@
       <p class="ancien"><button type="button" class="lien" onclick={auAncienAccueil}>Revenir à l'ancien accueil</button></p>
     {/if}
 
+    <!-- En aperçu (25 décembre 2026), le parent arrive ici, sur l'écran de l'enfant : un lien le ramène à sa page. -->
+    {#if quitter !== null}
+      <p class="ancien"><a class="lien quitter" href={quitter.adresse}>{quitter.texte}</a></p>
+    {/if}
+
     <!-- LE PIED : une nouvelle version prête, et où en est la synchro. Rien quand il n'y a rien à dire. -->
     {#if horsLigne.nouvelle !== null || depot.synchro !== null}
       <footer class="pied">
@@ -310,6 +319,7 @@
   .ancien { margin: 0; text-align: center; }
   .arcade { margin: 0; text-align: center; }
   .arcade .lien { color: var(--action); font-weight: 700; }
+  .lien.quitter { display: inline-block; color: var(--action); font-weight: 700; }
   .pied { display: grid; gap: 4px; margin: 0; text-align: center; font-size: 13px; line-height: 1.4; color: var(--encre-douce); }
   .pied p { margin: 0; }
   .lien { padding: 8px; border: none; background: none; color: var(--encre-douce); font: inherit; font-size: 14px; text-decoration: underline; cursor: pointer; }

@@ -63,7 +63,18 @@ export function estUnCheminDuSite(texte) {
   Renvoie : { texte: "← Ma page", adresse: "/parent" } en aperçu ; null sinon (pas de lien).
 */
 export function lienPourQuitterLeJeu(retour) {
-  return typeof retour === "string" && /^\/apercu\/[a-z0-9_-]{1,32}\/$/.test(retour) ? { texte: "← Ma page", adresse: "/parent" } : null;
+  return estUnApercu(retour) ? { texte: "← Ma page", adresse: "/parent" } : null;
+}
+
+/*
+  LE JEU OUVERT EN APERÇU (25 décembre 2026, PROCHAINE-TRANCHE.md du 23/12, 23 h 45, § 3). Le parent regarde
+  l'écran d'un enfant : l'adresse de retour est « /apercu/come/ ». Le jeu montre alors ce que l'enfant voit,
+  « Aujourd'hui » et sa séance, et non les portes, qui sont l'accueil d'un parent qui joue pour lui-même.
+  Reçoit : l'adresse de retour (adresseDeRetour), ou null.
+  Renvoie : true en aperçu ; false sinon.
+*/
+export function estUnApercu(retour) {
+  return typeof retour === "string" && /^\/apercu\/[a-z0-9_-]{1,32}\/$/.test(retour);
 }
 
 /*
