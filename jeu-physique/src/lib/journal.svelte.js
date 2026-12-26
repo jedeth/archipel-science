@@ -34,7 +34,7 @@
 import { untrack } from "svelte";
 import {
   lireLeJournal, ecrireLeJournal, identifiantDeLAppareil, lireLeJoueur, etapesTraversees,
-  cartesGagnees, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDUneSeance, faitsDUneRevision, faitsDeLaReprise, faitsDUnePartieDArcade,
+  cartesGagnees, cartesLues, faitsDUneCarteLue, faitsDUneTraversee, faitsDUneCarteGagnee, faitsDUneSerie, faitsDUneSeance, faitsDUneRevision, faitsDeLaReprise, faitsDUnePartieDArcade,
   faitsDUneEtapeEnConstruction, faitsDUnEffacement, faitsARecevoir, instantDUnNouveauFait, reunir,
 } from "./journal.js";
 import { lireLeParcours } from "./progression.js";
@@ -89,6 +89,9 @@ let etapes = $derived(etapesTraversees(faits));
 // Les cartes gagnées au laboratoire, recalculées de la même façon.
 let cartes = $derived(cartesGagnees(faits));
 
+// Les notions dont la carte a été lue (26 décembre 2026).
+let lues = $derived(cartesLues(faits));
+
 /*
   Ajoute des faits au journal.
     fabriquer : une fonction de journal.js, qui reçoit les faits du moment et le contexte
@@ -134,6 +137,16 @@ export const journal = {
   // Le joueur gagne une carte du Chimiodex.
   noterUneCarteGagnee(carte) {
     ajouter((dejaNotes, contexte) => faitsDUneCarteGagnee(dejaNotes, carte, contexte));
+  },
+
+  // Le joueur a lu la carte d'une notion qui n'a pas encore d'étape (26 décembre 2026).
+  noterUneCarteLue(notion) {
+    ajouter((dejaNotes, contexte) => faitsDUneCarteLue(dejaNotes, notion, contexte));
+  },
+
+  // Les notions dont la carte a été lue, depuis le dernier « Tout effacer ».
+  get lues() {
+    return lues;
   },
 
   // Le joueur finit une série de l'Olympiade (14 décembre 2026).

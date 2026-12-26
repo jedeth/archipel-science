@@ -261,7 +261,7 @@
         <button class="bouton-secondaire" onclick={() => (confirmation = false)}>Annuler</button>
       </div>
     {:else}
-      <button class="bouton-secondaire" onclick={() => (confirmation = true)} disabled={duJeu.length === 0 && progression.dernier === null && collection.length <= CARTES_DE_DEPART.length}>
+      <button class="bouton-secondaire" onclick={() => (confirmation = true)} disabled={duJeu.length === 0 && progression.dernier === null && collection.length <= CARTES_DE_DEPART.length && journal.lues.length === 0}>
         Effacer le parcours
       </button>
     {/if}
