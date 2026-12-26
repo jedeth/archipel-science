@@ -39,7 +39,7 @@ def construire(opts):
     atelier.eclairage(opts)
     atelier.camera(centre=(-0.35, 0.0, 1.12), largeur=4.5, hauteur=2.65, direction=(0.1, -1.0, 0.25))
 
-    verre = atelier.matiere("verre", "#e8f1f5", rugosite=0.05, alpha=0.24, ombre=False)
+    verre = atelier.matiere("verre", "#d5e4ec", rugosite=0.05, alpha=0.34, ombre=False)
     melange = atelier.matiere("melange", "#b06aa3", rugosite=0.1, alpha=0.7)
     distillat = atelier.matiere("distillat", "#cfe8f5", rugosite=0.1, alpha=0.6)
     eau = atelier.matiere("eau_froide", atelier.EAU, rugosite=0.1, alpha=0.32, ombre=False)
@@ -126,7 +126,7 @@ def construire(opts):
     atelier.legende("le ballon", (bx - 0.62, by, bz - 0.05))
     atelier.legende("le thermomètre", (bx - 0.45, by, haut_tete + 0.45))
     atelier.legende("le réfrigérant", geo.plus(milieu, (0.15, 0.0, 0.42)))
-    atelier.legende("l'eau froide entre", geo.plus(entree_bas, (0.55, -0.12, -0.3)))
+    atelier.legende("l'eau froide entre", geo.plus(entree_bas, (-0.55, -0.12, -0.3)))
     atelier.legende("et ressort", geo.plus(sortie_haut, (0.6, -0.12, 0.3)))
     atelier.legende("le bécher", (cx + 0.55, cy, 0.25))
     return atelier.Figure()

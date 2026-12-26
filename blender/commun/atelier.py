@@ -224,6 +224,66 @@ def matiere(nom, hexa, rugosite=0.5, metal=0.0, alpha=1.0, lumiere=0.0, ombre=Tr
     return mat
 
 
+def matiere_globe(nom, carte, rugosite=0.6, alpha=1.0):
+    """Une matière qui pose une carte plate (longitude en largeur, latitude en hauteur, voir
+    commun/terre.py) par les coordonnées de texture de l'objet : celles que globe() écrit.
+    L'exporteur glTF les comprend, le .glb garde donc les continents."""
+    mat = bpy.data.materials.new(nom)
+    _essayer(mat, "use_nodes", True)
+    arbre = mat.node_tree
+    if arbre is None:
+        return mat
+    arbre.nodes.clear()
+    aspect = arbre.nodes.new("ShaderNodeBsdfPrincipled")
+    sortie = arbre.nodes.new("ShaderNodeOutputMaterial")
+    texture = arbre.nodes.new("ShaderNodeTexImage")
+    try:
+        texture.image = bpy.data.images.load(os.path.abspath(carte), check_existing=True)
+    except (RuntimeError, AttributeError) as erreur:
+        print(f"Carte du globe non chargée ({carte}) : {erreur}")
+    _essayer(texture, "extension", "REPEAT")
+    arbre.links.new(texture.outputs["Color"], aspect.inputs["Base Color"])
+    arbre.links.new(aspect.outputs[0], sortie.inputs[0])
+    _entree(aspect, ["Roughness"], rugosite)
+    if alpha < 1:                                            # un globe qu'on voit à travers (figure 31)
+        _entree(aspect, ["Alpha"], alpha)
+        _essayer(mat, "surface_render_method", "DITHERED")
+        _essayer(mat, "blend_method", "HASHED")
+    return mat
+
+
+def globe(nom, rayon, mat, centre=(0.0, 0.0, 0.0), meridiens=128, paralleles=64):
+    """Une sphère qui porte une carte : chaque coin de face reçoit sa longitude et sa latitude
+    comme coordonnées de texture (u de 0 à 1 depuis −180°, v de 0 à 1 depuis le pôle sud).
+    Le nord est vers +z, Greenwich vers +x. L'origine de l'objet est au centre du globe."""
+    chose = objet(nom, geo.sphere(rayon, meridiens=meridiens, paralleles=paralleles), mat)
+    chose.location = centre
+    donnees = chose.data
+    try:
+        couche = donnees.uv_layers.new(name="carte")
+        sommets = [tuple(v.co) for v in donnees.vertices]
+        boucles = [l.vertex_index for l in donnees.loops]
+    except (AttributeError, TypeError):
+        return chose                                           # le faux Blender des essais
+    for face in donnees.polygons:
+        coins = []
+        for i in face.loop_indices:
+            x, y, z = sommets[boucles[i]]
+            u = (math.atan2(y, x) / (2 * math.pi)) + 0.5
+            v = math.asin(max(-1.0, min(1.0, z / rayon))) / math.pi + 0.5
+            coins.append([i, u, v])
+        # Une face à cheval sur −180° / +180° : ses u sautent de 1 à 0. On la recolle (la
+        # texture se répète au-delà de 1). Aux pôles, u est pris à la moyenne des autres coins.
+        us = [c[1] for c in coins]
+        if max(us) - min(us) > 0.5:
+            for c in coins:
+                if c[1] < 0.5:
+                    c[1] += 1.0
+        for c in coins:
+            couche.data[c[0]].uv = (c[1], c[2])
+    return chose
+
+
 # ---- Les objets ------------------------------------------------------------------------------------
 
 def _remplir(maillage_blender, maillage):

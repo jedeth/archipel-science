@@ -143,6 +143,34 @@ class AnneauOuvert(unittest.TestCase):
         self.assertAlmostEqual(geo.volume(forme), attendu, delta=attendu * 0.002)
 
 
+class LeConeQuiSeDeroule(unittest.TestCase):
+    def test_ni_l_arc_ni_l_aire_ne_changent(self):
+        r, h = 0.6, 1.2
+        longueur = math.hypot(r, h)
+        def mesures(p):
+            sommets, faces = geo.cone_deroule(r, h, p, ns=10, npsi=180)
+            bord = sommets[-181:]
+            arc = sum(geo.distance(a, b) for a, b in zip(bord, bord[1:]))
+            def triangle(i, j, k):
+                return geo.norme(geo.vectoriel(geo.moins(sommets[j], sommets[i]), geo.moins(sommets[k], sommets[i]))) / 2
+            aire = sum(triangle(f[0], f[1], f[2]) + triangle(f[0], f[2], f[3]) for f in faces)
+            return arc, aire
+        for p in (0.0, 0.3, 0.7, 1.0):
+            arc, aire = mesures(p)
+            self.assertAlmostEqual(arc, 2 * math.pi * r, delta=0.002)          # l'arc vaut le tour de la base
+            self.assertAlmostEqual(aire, math.pi * r * longueur, delta=0.01)   # l'aire latérale, π r L
+
+    def test_ferme_c_est_le_cone_a_plat_c_est_le_disque(self):
+        sommets, _ = geo.cone_deroule(0.6, 1.2, 0.0)
+        self.assertAlmostEqual(max(z for _, _, z in sommets), 1.2)
+        for x, y, z in sommets[-73:]:
+            self.assertAlmostEqual(math.hypot(x, y), 0.6, places=9)
+            self.assertAlmostEqual(z, 0.0, places=9)
+        sommets, _ = geo.cone_deroule(0.6, 1.2, 1.0)
+        for _, _, z in sommets:
+            self.assertAlmostEqual(z, 0.0, places=9)
+
+
 class Projeter(unittest.TestCase):
     """La place des légendes sur l'image (y compté depuis le haut, comme une page web)."""
 

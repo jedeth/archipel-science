@@ -34,7 +34,7 @@ DISTANCE_ECRAN = 2.1
 
 
 def construire(opts):
-    atelier.decor(fond=5.0)
+    atelier.decor(fond=5.0, sol=-0.08)                        # le sol au pied du banc
     atelier.eclairage(opts)
     atelier.camera(centre=(0.15, -0.35, 0.3), largeur=6.1, hauteur=2.9, direction=(0.05, -1.0, 1.05))
 

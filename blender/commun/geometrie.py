@@ -385,6 +385,33 @@ def tourne(maillage, axe, angle):
     return nouveaux, faces
 
 
+# ---- Le cône qui se déroule (figure 34) -----------------------------------------------------------
+
+def cone_deroule(rayon, hauteur, p, ns=12, npsi=72):
+    """La surface d'un cône (sommet en haut, base sur le plan z = 0, centrée sur l'axe z) qui se
+    déroule : p = 0, fermé ; p = 1, à plat. Le patron est une part de disque de rayon L (le côté
+    du cône) et d'angle 2πr / L. À chaque instant, cette même part est enroulée en un cône de
+    demi-angle beta : un point à la distance s du sommet et à l'angle psi dans la part va à
+    l'azimut psi / sin(beta). Aucune longueur ne change : c'est un vrai déroulement. La couture
+    est du côté +y ; la part s'ouvre vers −y. La dernière rangée de sommets est le bord (l'arc)."""
+    longueur = math.hypot(rayon, hauteur)
+    angle = 2 * math.pi * rayon / longueur
+    beta0 = math.asin(rayon / longueur)
+    beta = beta0 + (math.pi / 2 - beta0) * p
+    sb, cb = math.sin(beta), math.cos(beta)
+    sommets, faces = [], []
+    for i in range(ns + 1):
+        s = longueur * i / ns
+        for j in range(npsi + 1):
+            phi = -math.pi / 2 + angle * (j / npsi - 0.5) / sb
+            sommets.append((s * sb * math.cos(phi), s * sb * math.sin(phi), (longueur - s) * cb))
+    for i in range(ns):
+        for j in range(npsi):
+            a, b = i * (npsi + 1) + j, (i + 1) * (npsi + 1) + j
+            faces.append((a, b, b + 1, a + 1))
+    return sommets, faces
+
+
 # ---- Projeter sur l'image (la place des légendes) ------------------------------------------------
 
 def projeter(point, oeil, cible, focale, largeur, hauteur, capteur=36.0):

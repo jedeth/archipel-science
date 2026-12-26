@@ -294,6 +294,58 @@ class LePrisme(unittest.TestCase):
         self.assertLess(angles[410], angles[700])                 # plus tourné vers la base
 
 
+class LeCanonDeNewton(unittest.TestCase):
+    def test_a_la_bonne_vitesse_il_fait_le_tour_sans_monter_ni_descendre(self):
+        h = 1.1
+        tir = physique.tir_du_canon(h, physique.vitesse_en_orbite(h))
+        for _, x, z in tir[::50]:
+            self.assertAlmostEqual(math.hypot(x, z), h, places=6)
+        t_fin = tir[-1][0]
+        self.assertAlmostEqual(t_fin, 2 * math.pi * h ** 1.5, delta=0.01)    # la période d'une orbite circulaire
+
+    def test_trop_lent_il_retombe_et_l_energie_se_conserve(self):
+        h = 1.1
+        tir = physique.tir_du_canon(h, 0.6 * physique.vitesse_en_orbite(h))
+        _, x, z = tir[-1]
+        self.assertAlmostEqual(math.hypot(x, z), 1.0, delta=0.005)          # il a touché le sol
+        self.assertGreater(x, 0)                                            # devant le canon
+        # L'énergie (cinétique + potentielle) ne change pas le long du vol.
+        def energie(i):
+            t0, x0, z0 = tir[i]
+            t1, x1, z1 = tir[i + 1]
+            v2 = ((x1 - x0) ** 2 + (z1 - z0) ** 2) / (t1 - t0) ** 2
+            return v2 / 2 - 1.0 / math.hypot((x0 + x1) / 2, (z0 + z1) / 2)
+        self.assertAlmostEqual(energie(0), energie(len(tir) - 3), places=4)
+
+    def test_plus_vite_plus_loin(self):
+        h = 1.1
+        portees = [math.atan2(*physique.tir_du_canon(h, k * physique.vitesse_en_orbite(h))[-1][1:]) for k in (0.5, 0.7, 0.85)]
+        self.assertEqual(portees, sorted(portees))
+
+
+class LaFibreOptique(unittest.TestCase):
+    def test_l_angle_limite_du_verre(self):
+        self.assertAlmostEqual(math.degrees(physique.angle_limite(1.5)), 41.81, places=2)
+
+    def test_dans_le_coude_chaque_rebond_reste_au_dessus_de_l_angle_limite(self):
+        # La fibre de la figure 45 : 2 tout droit, un quart de cercle de rayon 1,2, 1 tout droit.
+        r, w = 1.2, 0.085
+        ligne = ([(-2.0 + 2.0 * i / 20, 0.0) for i in range(20)]
+                 + [(r * math.cos(a), r + r * math.sin(a)) for a in [-math.pi / 2 + math.pi / 2 * k / 40 for k in range(41)]]
+                 + [(r, r + 1.0 * i / 10) for i in range(1, 11)])
+        parois, _, _ = physique.parois_d_une_fibre(ligne, w)
+        points, angles = physique.rebonds_dans_une_fibre(parois, (-2.0, -0.02), (math.cos(math.radians(22)), math.sin(math.radians(22))))
+        self.assertGreaterEqual(len(angles), 10)
+        self.assertGreater(min(angles), physique.angle_limite(1.5))
+        self.assertGreater(points[-1][1], r)                    # il ressort par le bout, en haut
+
+    def test_une_reflexion_garde_l_angle(self):
+        parois = [((0.0, 1.0), (10.0, 1.0)), ((0.0, -1.0), (10.0, -1.0))]
+        _, angles = physique.rebonds_dans_une_fibre(parois, (0.0, 0.0), (1.0, 0.5), longueur_max=8)
+        for a in angles:
+            self.assertAlmostEqual(a, angles[0])
+
+
 class LesPoulies(unittest.TestCase):
     def test_la_longueur_de_la_corde_ne_change_pas(self):
         # Poulie mobile : la corde va du plafond (z = 3) à la poulie mobile (deux brins), puis de

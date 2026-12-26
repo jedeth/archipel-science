@@ -72,13 +72,16 @@ def construire(opts):
     # Les lignes de champ, au-dessus de la plaque, dans cinq plans autour de l'axe.
     lignes, fleches = [], []
     for phi in (40, 65, 90, 115, 140):
-        for theta in (32, 55, 85):
+        for theta in (45, 62, 80, 98):                          # plus ouvert, elles sortent du cadre
             t, f = math.radians(theta), math.radians(phi)
             depart = (X_POLE + 0.13 * math.cos(t), 0.13 * math.sin(t) * math.cos(f), z_axe + 0.13 * math.sin(t) * math.sin(f))
             points = physique.ligne_de_champ(depart, poles, pas=0.02, arret=0.13, longueur_max=7.0)
             points = points[::3] + ([points[-1]] if (len(points) - 1) % 3 else [])
             # Ce qui sort de la plaque ou de l'aimant n'est pas dessiné.
             if min(p[2] for p in points) < haut_plaque:
+                continue
+            # Ni trop haut ni trop loin : la figure doit tenir dans l'image.
+            if max(p[2] for p in points) > z_axe + 1.25 or max(abs(p[0]) for p in points) > PLAQUE[0] / 2:
                 continue
             lignes.append(geo.tube(points, 0.011, cotes=6, bouchons=True))
             milieu = len(points) // 2

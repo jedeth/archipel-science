@@ -16,6 +16,8 @@ CE QUI EST EXACT
 CE QUI EST ARRANGÉ
   Le tube est dessiné plus large qu'en vrai (environ 1 cm de diamètre) pour qu'on voie la
   colonne. Les flèches de l'air sont un dessin : l'air appuie partout, pas seulement là.
+  Le mercure est dessiné plus sombre qu'en vrai, pour qu'on le distingue du vide. Le tube
+  est tenu par une pince à la règle ; le pied qui porterait l'ensemble n'est pas dessiné.
 """
 import math
 import os
@@ -47,8 +49,10 @@ def construire(opts):
     atelier.camera(centre=(0.15, 0.0, haut_du_tube / 2 + 0.1), largeur=2.9, hauteur=haut_du_tube + 0.5,
                    direction=(0.25, -1.0, 0.22))
 
-    verre = atelier.matiere("verre", "#e8f0f4", rugosite=0.05, alpha=0.22, ombre=False)
-    mercure = atelier.matiere("mercure", "#c9ced6", rugosite=0.12, metal=1.0)
+    verre = atelier.matiere("verre", "#d5e4ec", rugosite=0.05, alpha=0.3, ombre=False)
+    # Un métal clair refléterait le ciel crème et sortirait blanc, comme le verre vide : un
+    # mercure plus sombre se détache du vide au-dessus de lui.
+    mercure = atelier.matiere("mercure", "#7b828c", rugosite=0.2, metal=1.0)
     porcelaine = atelier.matiere("cuve", "#f2ede2", rugosite=0.5)
     bois = atelier.matiere("regle", "#e3c897", rugosite=0.7)
     encre = atelier.matiere("graduations", atelier.ENCRE, rugosite=0.6)
@@ -82,11 +86,10 @@ def construire(opts):
     atelier.objet("repere_76", geo.fusion(
         geo.pave((x_r + 0.09, 0.02, sommet), (0.18, 0.015, 0.02)),
         geo.cylindre((R_DEHORS + 0.02, 0.0, sommet), (x_r, 0.02, sommet), 0.008, cotes=8)), dore)
-    atelier.objet("pied", geo.fusion(
-        geo.cylindre((-0.55, 0.45, 0.0), (-0.55, 0.45, haut_du_tube - 0.3), 0.035),
-        geo.cylindre((-0.55, 0.45, haut_du_tube - 0.55), (0.0, 0.0, haut_du_tube - 0.55), 0.02),
-        geo.cylindre((0.0, 0.0, haut_du_tube - 0.62), (0.0, 0.0, haut_du_tube - 0.48), R_DEHORS + 0.02),
-        geo.pave((-0.55, 0.45, 0.02), (0.5, 0.4, 0.04))), acier)
+    # Le tube est tenu par la règle (une pince) : un pied à côté ressemblait à un second tube.
+    atelier.objet("pince", geo.fusion(
+        geo.cylindre((0.0, 0.0, haut_du_tube - 0.62), (0.0, 0.0, haut_du_tube - 0.5), R_DEHORS + 0.02),
+        geo.cylindre((R_DEHORS + 0.02, 0.0, haut_du_tube - 0.56), (x_r, 0.04, haut_du_tube - 0.56), 0.02)), acier)
 
     # L'air appuie sur le mercure de la cuve.
     atelier.objet("air", geo.fusion(*(fleche((R_CUVE * 0.62 * math.cos(a), R_CUVE * 0.62 * math.sin(a), Z_BAIN), 0.5)

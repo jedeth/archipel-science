@@ -37,15 +37,15 @@ IMAGES = 72                    # un tour, 3 s
 
 
 def construire(opts):
-    atelier.decor(fond=5.0)
+    atelier.decor(fond=5.0, sol=-0.1)                         # le sol au pied du socle
     atelier.eclairage(opts)
-    atelier.camera(centre=(0.05, -0.35, 0.85), largeur=4.1, hauteur=2.5, direction=(0.55, -1.0, 0.55))
+    atelier.camera(centre=(0.05, -0.6, 0.72), largeur=4.1, hauteur=2.9, direction=(0.55, -1.0, 0.55))
 
     rouge = atelier.matiere("nord", atelier.ROUGE, rugosite=0.4)
     bleu = atelier.matiere("sud", atelier.BLEU, rugosite=0.4)
     cuivre = atelier.matiere("cuivre", "#c8774a", rugosite=0.3, metal=0.85)
     acier = atelier.matiere("acier", atelier.ACIER, rugosite=0.3, metal=1.0)
-    bois = atelier.matiere("bois", atelier.BOIS, rugosite=0.7)
+    bois = atelier.matiere("bois", "#d9b98c", rugosite=0.7)
     graphite = atelier.matiere("balais", "#33363c", rugosite=0.7)
     fil = atelier.matiere("fils", "#3a3f47", rugosite=0.6)
     pile = atelier.matiere("pile", "#2f6fb5", rugosite=0.45)
@@ -53,7 +53,7 @@ def construire(opts):
     isolant = atelier.matiere("isolant", "#e7d9bd", rugosite=0.8)
 
     # Le socle, les aimants, les paliers de l'axe.
-    atelier.objet("socle", geo.pave((0.0, -0.35, -0.05), (3.4, 2.6, 0.1)), bois)
+    atelier.objet("socle", geo.pave((0.0, -0.3, -0.05), (2.9, 2.2, 0.1)), bois)
     atelier.objet("aimant_nord", geo.pave((-A - 0.42, 0.0, Z), (0.45, 1.15, 1.0)), rouge)
     atelier.objet("aimant_sud", geo.pave((A + 0.42, 0.0, Z), (0.45, 1.15, 1.0)), bleu)
     atelier.objet("socles_des_aimants", geo.fusion(geo.pave((-A - 0.42, 0.0, (Z - 0.5) / 2), (0.45, 1.15, Z - 0.5)),

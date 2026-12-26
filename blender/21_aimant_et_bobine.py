@@ -44,7 +44,7 @@ def enroulement(x1, x2, rayon, tours, par_tour=36):
 
 
 def construire(opts):
-    atelier.decor(fond=5.0)
+    atelier.decor(fond=5.0, sol=-0.1)                         # le sol au pied du socle
     atelier.eclairage(opts)
     atelier.camera(centre=(0.5, 0.1, 0.55), largeur=5.0, hauteur=2.1, direction=(0.12, -1.0, 0.5))
 
@@ -55,7 +55,7 @@ def construire(opts):
     bleu = atelier.matiere("sud", atelier.BLEU, rugosite=0.4)
     gaine = atelier.matiere("fils", "#3a3f47", rugosite=0.6)
     culot = atelier.matiere("culot", atelier.ACIER, rugosite=0.3, metal=0.9)
-    verre = atelier.matiere("ampoule", "#fff4d0", rugosite=0.05, alpha=0.3, ombre=False, lumiere=0.001)
+    verre = atelier.matiere("ampoule", "#fff1c2", rugosite=0.05, alpha=0.18, ombre=False, lumiere=0.001)
     filament = atelier.matiere("filament", "#ffcc66", rugosite=0.5, lumiere=0.001)
     dore = atelier.matiere("vitesse", atelier.OR, rugosite=0.4, lumiere=0.5)
 
@@ -99,9 +99,9 @@ def construire(opts):
         x, v = physique.va_et_vient_sinus(AMPLITUDE, PERIODE, u * PERIODE)
         atelier.deplacer(aimant, (X0 + x, 0.0, Z))
         eclat = physique.eclat_de_la_lampe(v, v_max)
-        atelier.briller(filament, 40.0 * eclat)
-        atelier.briller(verre, 3.0 * eclat)
-        ampoule.data.energy = 60.0 * eclat
+        atelier.briller(filament, 60.0 * eclat)
+        atelier.briller(verre, 6.0 * eclat)
+        ampoule.data.energy = 90.0 * eclat
         # La flèche : posée au-dessus de l'aimant, sa longueur suit la vitesse.
         k = abs(v) / v_max
         atelier.montrer(fleche, k > 0.08)

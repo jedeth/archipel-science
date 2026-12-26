@@ -118,8 +118,8 @@ def construire(opts):
         geo.cylindre((-X_POTEAU + 0.1, cy, cz), (-X_POTEAU + 0.2, cy, cz), 0.04),
         geo.cylindre((X_POTEAU - 0.1, cy, cz), (X_POTEAU - 0.2, cy, cz), 0.04)), acier)
 
-    atelier.legende("une demi-sphère", (cx - R * 0.55, cy, cz - R - 0.28))
-    atelier.legende("l'autre demi-sphère", (cx + R * 0.55, cy, cz - R - 0.28))
+    atelier.legende("une demi-sphère", (cx - R - 0.35, cy, cz - R - 0.15))
+    atelier.legende("l'autre demi-sphère", (cx + R + 0.45, cy, cz - R - 0.15))
     atelier.legende("le robinet", geo.plus(pied, (-0.05, 0.0, 0.42)))
     atelier.legende("la corde tendue", ((bout_d[0] + crochet_d[0]) / 2, cy, cz + 0.22))
     return atelier.Figure()

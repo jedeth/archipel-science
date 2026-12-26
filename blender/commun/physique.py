@@ -242,6 +242,105 @@ def traverser_le_prisme(depart, direction, sommets, n):
     return entree, sortie, dehors
 
 
+# ---- Le canon de Newton (figure 27) --------------------------------------------------------------
+
+def tir_du_canon(hauteur_de_depart, vitesse, rayon=1.0, gm=1.0, pas=0.002, duree_max=20.0):
+    """Un boulet tiré à l'horizontale, à hauteur_de_depart du centre de la Terre (de rayon
+    « rayon »), dans le plan (x, z) : le départ est en (0, h), la vitesse vers +x. La seule
+    force est l'attraction de la Terre, en GM/r² (Runge-Kutta d'ordre 4). S'arrête quand il
+    touche le sol, ou après un tour complet. Rend la liste des (t, x, z)."""
+    def acc(x, z):
+        r3 = (x * x + z * z) ** 1.5
+        return -gm * x / r3, -gm * z / r3
+
+    t, x, z, vx, vz = 0.0, 0.0, hauteur_de_depart, vitesse, 0.0
+    points = [(t, x, z)]
+    angle_parcouru = 0.0
+    while t < duree_max:
+        def f(etat):
+            x_, z_, vx_, vz_ = etat
+            ax, az = acc(x_, z_)
+            return (vx_, vz_, ax, az)
+        e = (x, z, vx, vz)
+        k1 = f(e)
+        k2 = f(tuple(e[i] + pas / 2 * k1[i] for i in range(4)))
+        k3 = f(tuple(e[i] + pas / 2 * k2[i] for i in range(4)))
+        k4 = f(tuple(e[i] + pas * k3[i] for i in range(4)))
+        avant = math.atan2(x, z)
+        x, z, vx, vz = (e[i] + pas / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(4))
+        t += pas
+        angle_parcouru += (math.atan2(x, z) - avant + math.pi) % (2 * math.pi) - math.pi
+        points.append((t, x, z))
+        if x * x + z * z <= rayon * rayon or angle_parcouru >= 2 * math.pi:
+            break
+    return points
+
+
+def vitesse_en_orbite(r, gm=1.0):
+    """La vitesse d'une orbite circulaire de rayon r : √(GM / r). Au ras du sol, 7,9 km/s."""
+    return math.sqrt(gm / r)
+
+
+# ---- La lumière prisonnière d'une fibre (figure 45) ----------------------------------------------
+
+def angle_limite(n_dedans, n_dehors=1.0):
+    """Au-delà de cet angle d'incidence (en radians), plus aucun rayon ne sort : réflexion
+    totale. sin i = n_dehors / n_dedans ; 41,8° pour un verre d'indice 1,5."""
+    return math.asin(n_dehors / n_dedans)
+
+
+def rebonds_dans_une_fibre(parois, depart, direction, longueur_max=30.0):
+    """Un rayon qui avance dans le plan entre des parois (des segments ((x1, y1), (x2, y2)))
+    et s'y réfléchit. Rend (les points de son trajet, l'angle d'incidence à chaque rebond, en
+    radians). S'arrête quand il ne rencontre plus de paroi (il sort par le bout)."""
+    x, y = depart
+    dx, dy = direction
+    n = math.hypot(dx, dy)
+    dx, dy = dx / n, dy / n
+    points, angles = [(x, y)], []
+    parcouru = 0.0
+    while parcouru < longueur_max:
+        meilleur = None
+        for (ax, ay), (bx, by) in parois:
+            ex, ey = bx - ax, by - ay
+            det = -dx * ey + dy * ex
+            if abs(det) < 1e-12:
+                continue
+            rx, ry = ax - x, ay - y
+            t = (rx * (-ey) - ry * (-ex)) / det
+            s = (dx * ry - dy * rx) / det
+            if t > 1e-9 and -1e-9 <= s <= 1 + 1e-9 and (meilleur is None or t < meilleur[0]):
+                meilleur = (t, ex, ey)
+        if meilleur is None:
+            break
+        t, ex, ey = meilleur
+        x, y = x + t * dx, y + t * dy
+        parcouru += t
+        l = math.hypot(ex, ey)
+        nx, ny = -ey / l, ex / l                                   # la normale à la paroi
+        cos_i = abs(dx * nx + dy * ny)
+        angles.append(math.acos(min(1.0, cos_i)))
+        p = dx * nx + dy * ny
+        dx, dy = dx - 2 * p * nx, dy - 2 * p * ny                  # la réflexion
+        points.append((x, y))
+    points.append((x + dx * 0.3, y + dy * 0.3))
+    return points, angles
+
+
+def parois_d_une_fibre(ligne, demi_largeur):
+    """Les deux parois (des segments) d'une fibre qui suit la ligne de points donnée."""
+    gauche, droite = [], []
+    for i, (x, y) in enumerate(ligne):
+        a = ligne[max(0, i - 1)]
+        b = ligne[min(len(ligne) - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        l = math.hypot(tx, ty)
+        nx, ny = -ty / l, tx / l
+        gauche.append((x + demi_largeur * nx, y + demi_largeur * ny))
+        droite.append((x - demi_largeur * nx, y - demi_largeur * ny))
+    return list(zip(gauche, gauche[1:])) + list(zip(droite, droite[1:])), gauche, droite
+
+
 # ---- Les poulies (figure 23) ---------------------------------------------------------------------
 
 def montee_de_la_charge(corde_tiree, brins_qui_portent):

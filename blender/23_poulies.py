@@ -47,7 +47,7 @@ def arc(centre, rayon, a1, a2, n=16):
 def construire(opts):
     atelier.decor(fond=4.0)
     atelier.eclairage(opts)
-    atelier.camera(centre=(0.2, 0.0, 1.75), largeur=5.6, hauteur=3.4, direction=(0.1, -1.0, 0.18))
+    atelier.camera(centre=(0.45, 0.0, 1.75), largeur=5.9, hauteur=3.4, direction=(0.1, -1.0, 0.18))
 
     bois = atelier.matiere("bois", atelier.BOIS, rugosite=0.7)
     acier = atelier.matiere("acier", atelier.ACIER, rugosite=0.3, metal=1.0)
