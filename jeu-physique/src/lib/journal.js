@@ -33,7 +33,9 @@
     "carte-gagnee"     le joueur a gagné une carte du Chimiodex ;
     "parcours-efface"  le joueur a appuyé sur « Tout effacer » ;
     "carte-revisee"    le joueur a retourné une carte en révision et dit s'il savait
-                       (16 décembre 2026 ; ce fait porte en plus « resultat »).
+                       (16 décembre 2026 ; ce fait porte en plus « resultat ») ;
+    "carte-lue"        le joueur a lu la carte d'une notion qui n'a pas encore d'étape
+                       (26 décembre 2026 ; « sur » est la clé de la notion).
   Un fait d'une autre sorte, écrit par une version plus récente du jeu, est gardé tel quel.
 
   LA REPRISE. Personne ne repart de zéro : au démarrage, les étapes de l'ancien carnet et
@@ -70,7 +72,7 @@ export const VERSION_DU_JOURNAL = 1;
 */
 import {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE, FORME_D_UN_IDENTIFIANT,
-  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION,
+  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION, CARTE_LUE,
   estUnInstant, estUnFait, duPlusAncienAuPlusRecent, depuisLeDernierEffacement, jourLocal,
 } from "../../../commun/journal.js";
 
@@ -90,7 +92,7 @@ export const PARTIE_ARCADE = "partie-arcade";
 
 export {
   ETAPE_TRAVERSEE, CARTE_GAGNEE, PARCOURS_EFFACE,
-  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION,
+  CARTE_REVISEE, SU, A_MOITIE, OUBLIE, RESULTATS_D_UNE_REVISION, ETAPE_EN_CONSTRUCTION, CARTE_LUE,
   estUnInstant, estUnFait, depuisLeDernierEffacement, jourLocal,
 };
 
@@ -284,6 +286,14 @@ export function cartesGagnees(faits) {
   return sujetsDe(faits, CARTE_GAGNEE);
 }
 
+/**
+ * Les notions dont la carte a été lue (26 décembre 2026), d'après le journal.
+ * Reçoit : la liste des faits. Renvoie : la liste des clés de notion, sans doublon.
+ */
+export function cartesLues(faits) {
+  return sujetsDe(faits, CARTE_LUE);
+}
+
 // ---- Ce qu'il faut ajouter au journal ----------------------------------------------------
 // Ces trois fonctions ne modifient rien : elles rendent la liste des faits à AJOUTER, qui
 // peut être vide.
@@ -340,6 +350,19 @@ export function faitsDUnePartieDArcade(faits, sur, contexte) {
  */
 export function faitsDUneCarteGagnee(faits, carte, contexte) {
   return cartesGagnees(faits).includes(carte) ? [] : [nouveauFait(CARTE_GAGNEE, carte, contexte)];
+}
+
+/**
+ * Le joueur a lu la carte d'une notion (26 décembre 2026).
+ * Reçoit : le journal, la clé de la notion (« produit-cartesien »), le contexte.
+ * Renvoie : les faits à ajouter. Un seul par notion ET PAR JOUEUR, pour toujours (jusqu'à un « Tout
+ * effacer ») : sur un appareil partagé, le frère qui lit la même carte a son fait à lui.
+ */
+export function faitsDUneCarteLue(faits, notion, contexte) {
+  if (typeof notion !== "string" || notion === "") return [];
+  const joueur = contexte.qui ?? null;
+  const dejaNote = depuisLeDernierEffacement(faits).some((fait) => fait.fait === CARTE_LUE && fait.sur === notion && fait.qui === joueur);
+  return dejaNote ? [] : [nouveauFait(CARTE_LUE, notion, contexte)];
 }
 
 // jourLocal (le jour d'un instant, à l'heure de l'appareil) vient du dossier commun, comme les

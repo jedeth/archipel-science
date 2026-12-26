@@ -27,6 +27,8 @@
   import { rangeesDeLIle, ileToutEnBriques, briqueDeLaNotion, notionPrincipale, estUneBrique } from "./brique.js";
   import { progression } from "../lib/progression.svelte.js";
   import { peutEntrer } from "../monde/zoom.js";
+  // Les cartes des notions qui n'ont pas encore d'étape (26 décembre 2026) : lues, et à lire.
+  import { lectures } from "../album/lectures.svelte.js";
 
   let {
     cle,             // la clé de l'île ("parts")
@@ -62,7 +64,7 @@
   // les autres gardent leur grille. Une île mêlée montre la grille, puis les rangées.
   let toutesLesCartes = $derived(cartesDeLIle(cle));
   let ileEnBriques = $derived(ileToutEnBriques(toutesLesCartes));
-  let album = $derived(rangeesDeLIle(toutesLesCartes, traverses, etapes.filter((e) => e.construite).map((e) => e.nom)));
+  let album = $derived(rangeesDeLIle(toutesLesCartes, traverses, etapes.filter((e) => e.construite).map((e) => e.nom), lectures.lecture));
   let grille = $derived(cartes.filter((c) => !estUneBrique(c.carte)));
   // L'étape que l'enfant vient de traverser : sa brique descend sur sa rangée en arrivant ici.
   let derniere = $derived(progression.dernier);
@@ -87,13 +89,23 @@
   }
   function fermer() {
     ouverte = null;
+    notionOuverte = null;
+  }
+  // LA CARTE D'UNE NOTION (26 décembre 2026) : la même boîte. La refermer, c'est l'avoir lue : c'est
+  // BriqueQuiGlisse qui le dit (« auLire »), en disparaissant avec la boîte.
+  let notionOuverte = $state(null);   // la clé de la notion ouverte, ou null
+  let laNotion = $derived(notionOuverte === null ? null : briqueDeLaNotion(notionOuverte, traverses, lectures.lecture));
+  function ouvrirUneNotion(cle) {
+    ouverte = null;
+    notionOuverte = cle;
   }
 
   // Ouvre ou ferme la boîte quand « ouverte » change.
   $effect(() => {
     if (!boite) return;
-    if (ouverte !== null && !boite.open) boite.showModal();
-    if (ouverte === null && boite.open) boite.close();
+    const quelqueChose = ouverte !== null || notionOuverte !== null;
+    if (quelqueChose && !boite.open) boite.showModal();
+    if (!quelqueChose && boite.open) boite.close();
   });
 
   /**
@@ -195,7 +207,7 @@
       {#if album.rangees.length > 0}
         <div class="briques">
           {#if grille.length > 0}<p class="petit">Et {compter(album.rangees.reduce((n, r) => n + r.briques.length, 0), "brique")}, par lignée :</p>{/if}
-          <RangeesDeBriques rangees={album.rangees} {figures} {ileEnBriques} {derniere} auOuvrir={ouvrir} />
+          <RangeesDeBriques rangees={album.rangees} {figures} {ileEnBriques} {derniere} auOuvrir={ouvrir} auOuvrirUneNotion={ouvrirUneNotion} />
         </div>
       {/if}
     </section>
@@ -222,7 +234,7 @@
       {#if enGrand.gagnee && estUneBrique(enGrand.carte)}
         <!-- Une brique gagnée, en grand : elle se retourne, et ses tenons se touchent (la
              brique voisine glisse à sa place : on parcourt la lignée du doigt). -->
-        <BriqueQuiGlisse depart={briqueDeLaNotion(notionPrincipale(enGrand.carte.etape).cle, traverses)} {figures} traversees={traverses} retournable />
+        <BriqueQuiGlisse depart={briqueDeLaNotion(notionPrincipale(enGrand.carte.etape).cle, traverses)} {figures} traversees={traverses} lecture={lectures.lecture} auLire={lectures.noter} retournable />
       {:else if enGrand.gagnee}
         <CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} retournable bind:retournee />
       {:else}
@@ -232,6 +244,14 @@
           {#if enGrand.etape.construite}Cette étape se joue sur la carte.{:else}Cette étape est en construction.{/if}
         </p>
       {/if}
+    </div>
+  {:else if laNotion?.sorte === "notion"}
+    <div class="contenu" data-notion-ouverte={notionOuverte}>
+      <header class="tete-de-la-couche">
+        <h2 id="titre-de-la-carte-ouverte">{laNotion.carte.titre}</h2>
+        <button type="button" class="fermer" onclick={fermer}>Fermer</button>
+      </header>
+      <BriqueQuiGlisse depart={laNotion} {figures} traversees={traverses} lecture={lectures.lecture} auLire={lectures.noter} retournable />
     </div>
   {/if}
 </dialog>

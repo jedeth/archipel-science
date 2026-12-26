@@ -30,6 +30,7 @@ import { ETAPES } from "../notions/etapes.js";
 import { NOTIONS, avantTout, pontsDeLaNotion, etapesDeLaNotion } from "../notions/notions.js";
 import { natureDeLaNotion } from "../notions/sortes.js";
 import { FILIERES, filieresDeLaNotion } from "../notions/filieres.js";
+import { SANS_LECTURE, carteDeLaNotionALire, etatDUneNotion } from "./carte-de-notion.js";
 import { CYCLES } from "../notions/vocabulaire.js";
 import { CARTES } from "./cartes.js";
 import { PARCOURS, etapesDuParcours } from "../parcours/parcours.js";
@@ -58,6 +59,8 @@ export const NATURES_DE_LA_BRIQUE = {
 const ETOILES_DU_NIVEAU = { P: 1, C: 2, L: 3, X: 3, U: 4 };
 const NOM_DU_NIVEAU = { P: "Primaire", C: "Collège", L: "Lycée", X: "Lycée", U: "Après le bac" };
 export const ETOILES_AU_PLUS = 4;
+// Une carte de notion (carte-de-notion.js) n'écrit pas son niveau : il se déduit du cycle de sa notion.
+const NIVEAU_DU_CYCLE = { C2: "P", C3: "P", C4: "C", "2de": "L", "1re": "L", Tle: "L", TleX: "X", U1: "U", U2: "U", U3: "U" };
 
 // Les longueurs du moule, en signes (§ 3 et § 7). La règle : 330 pour une carte nouvelle ; une carte
 // écrite avant le moule peut aller jusqu'à 410 (« regleExistante », PROCHAINE-TRANCHE.md du 16/12,
@@ -231,7 +234,8 @@ function niveauEnMots(carte, notion, enTete = "classe") {
 
 /**
  * Tout ce qu'une brique porte, déduit d'une carte et de la carte des notions.
- * Reçoit : une carte de CARTES (src/ocean/cartes.js) ; ce que le parent veut en tête des cartes
+ * Reçoit : une carte de CARTES (src/ocean/cartes.js), ou une carte de notion (carte-de-notion.js), qui
+ *          dit elle-même sa notion ; ce que le parent veut en tête des cartes
  *          ("classe", par défaut, "cycle", "les-deux" ou "rien" : voir niveauEnMots).
  * Renvoie : {
  *   notion    : la notion principale de son étape, ou null ;
@@ -250,7 +254,8 @@ function niveauEnMots(carte, notion, enTete = "classe") {
  * }
  */
 export function briqueDeLaCarte(carte, enTete = "classe") {
-  const notion = notionPrincipale(carte.etape);
+  const notion = carte.notion ? NOTIONS[carte.notion] ?? null : notionPrincipale(carte.etape);
+  const niveau = carte.niveau ?? NIVEAU_DU_CYCLE[notion?.cycle] ?? "";
   const cleDeLaNature = notion ? natureDeLaNotion(notion.cle) : undefined;
   const nature = cleDeLaNature ? { cle: cleDeLaNature, ...NATURES_DE_LA_BRIQUE[cleDeLaNature] } : null;
   const pontDeLaCarte = carte.pont ?? (notion ? pontsDeLaNotion(notion.cle)[0]?.phrase : undefined) ?? null;
@@ -262,8 +267,8 @@ export function briqueDeLaCarte(carte, enTete = "classe") {
     lignee: notion ? avantTout(notion.cle).filter(aUneCarte) : [],
     filieres: notion ? filieresDeLaNotion(notion.cle).filter((cle) => FILIERES[cle]).map((cle) => ({ cle, nom: FILIERES[cle].nom })) : [],
     pont: pontDeLaCarte,
-    etoiles: ETOILES_DU_NIVEAU[String(carte.niveau ?? "")[0]] ?? 1,
-    niveau: niveauEnMots(carte, notion, enTete),
+    etoiles: ETOILES_DU_NIVEAU[String(niveau)[0]] ?? 1,
+    niveau: niveauEnMots({ ...carte, niveau }, notion, enTete),
     date: dateDeLaPastille(carte.pastille),
     resume: carte.resume ?? carte.competence ?? "",
     adresse: carte.adresse ?? null,
@@ -321,17 +326,23 @@ for (const carte of CARTES) {
 /**
  * La brique d'une notion, prête à être posée.
  * Reçoit : la clé de la notion ; les étapes que le joueur a traversées (pour dire si la
- *          brique est gagnée).
+ *          brique est gagnée) ; la lecture (carte-de-notion.js : les notions lues, et le droit de
+ *          voir les cartes en relecture ; sans elle, aucune carte de notion).
  * Renvoie : null si la clé est inconnue ; sinon
  *   { cle, sorte: "carte", carte, etat }  la notion a une carte : etat vaut "gagnee" si son
  *                                         étape est traversée, "a-gagner" sinon ;
+ *   { cle, sorte: "notion", carte, etat } elle n'a pas d'étape, mais une carte à lire : etat vaut
+ *                                         "lue" (la carte grise) ou "a-lire" ;
  *   { cle, sorte: "talon", talon }        elle n'en a pas : de quoi la dessiner en gris
  *                                         (ce que rend briqueDUnTalon).
  */
-export function briqueDeLaNotion(cle, traversees = []) {
+export function briqueDeLaNotion(cle, traversees = [], lecture = SANS_LECTURE) {
   if (!NOTIONS[cle]) return null;
-  const carte = CARTE_DE_LA_NOTION.get(cle);
-  if (carte) return { cle, sorte: "carte", carte, etat: traversees.includes(carte.etape) ? "gagnee" : "a-gagner" };
+  const carteDEtape = CARTE_DE_LA_NOTION.get(cle) ?? null;
+  const carteDeNotion = carteDeLaNotionALire(cle, lecture);
+  const etat = etatDUneNotion({ cle, carteDEtape, carteDeNotion, traversees, lues: lecture.lues });
+  if (carteDEtape) return { cle, sorte: "carte", carte: carteDEtape, etat };
+  if (carteDeNotion) return { cle, sorte: "notion", carte: carteDeNotion, etat };
   return { cle, sorte: "talon", talon: briqueDUnTalon(cle) };
 }
 
@@ -354,10 +365,10 @@ export function quiReclame(cle) {
  * Renvoie : la brique à faire entrer (voir briqueDeLaNotion), ou null s'il n'y en a pas
  *           (personne ne réclame encore cette brique : son tenon du haut ne mène nulle part).
  */
-export function voisine(sens, cle, traversees = []) {
-  if (sens === "bas") return briqueDeLaNotion(cle, traversees);
+export function voisine(sens, cle, traversees = [], lecture = SANS_LECTURE) {
+  if (sens === "bas") return briqueDeLaNotion(cle, traversees, lecture);
   const premiere = quiReclame(cle)[0];
-  return premiere === undefined ? null : briqueDeLaNotion(premiere, traversees);
+  return premiere === undefined ? null : briqueDeLaNotion(premiere, traversees, lecture);
 }
 
 // ---- Les tenons en relief (décision du 16 décembre 2026, 16 h 40, précisée à 17 h 45) ------
@@ -439,14 +450,17 @@ export function talonEnBoutDeRangee(cle, manque, gagnees) {
  * L'album d'une île : la grille des anciennes cartes, et les rangées des briques.
  * Reçoit : cartesDeLIle : les cartes de l'île (cartesDeLIle d'ocean.js) ;
  *          traversees   : les étapes que le joueur a traversées ;
- *          jouables     : les étapes qui se jouent (null : toutes).
- * Renvoie : { grille: [cartes à l'ancien moule], rangees: [{ tete, briques, manque, talon }] }
+ *          jouables     : les étapes qui se jouent (null : toutes) ;
+ *          lecture      : les notions lues et le droit de voir (carte-de-notion.js).
+ * Renvoie : { grille: [cartes à l'ancien moule], rangees: [{ tete, briques, manque, talon, lues }] }
  *   briques : [{ cle, carte, gagnee, etat }], de la plus récente (en haut) à la plus ancienne ;
- *   manque  : combien ne sont pas gagnées ; talon : voir talonEnBoutDeRangee.
+ *   manque  : combien ne sont pas gagnées ; talon : voir talonEnBoutDeRangee ;
+ *   lues    : les cartes grises posées au-dessus de la tête. LE TALON A UNE CARTE À LIRE ? Pas encore
+ *             lue : il porte « aLire: true », et se touche. Lue : la carte grise prend sa place.
  * Les rangées sont dans l'ordre des étapes de leur tête. Une brique qui est l'ancêtre de
  * plusieurs autres apparaît dans chacune de leurs rangées : c'est leur lignée commune.
  */
-export function rangeesDeLIle(cartesDeLIle, traversees = [], jouables = null) {
+export function rangeesDeLIle(cartesDeLIle, traversees = [], jouables = null, lecture = SANS_LECTURE) {
   const parNotion = new Map();
   for (const carte of cartesDeLIle.filter(estUneBrique)) {
     const cle = notionPrincipale(carte.etape)?.cle;
@@ -467,7 +481,12 @@ export function rangeesDeLIle(cartesDeLIle, traversees = [], jouables = null) {
       return { cle, carte, gagnee, etat: gagnee ? "gagnee" : jouable ? "a-gagner" : "silhouette" };
     });
     const manque = briques.filter((b) => !b.gagnee).length;
-    return { tete, briques, manque, talon: talonEnBoutDeRangee(tete, manque, briques.length - manque) };
+    const talon = talonEnBoutDeRangee(tete, manque, briques.length - manque);
+    const suite = talon === null ? null : briqueDeLaNotion(talon.cle, traversees, lecture);
+    if (suite?.sorte !== "notion") return { tete, briques, manque, talon, lues: [] };
+    return suite.etat === "lue"
+      ? { tete, briques, manque, talon: null, lues: [{ cle: suite.cle, carte: suite.carte }] }
+      : { tete, briques, manque, talon: { ...talon, aLire: true }, lues: [] };
   });
   rangees.sort((a, b) => a.briques[0].carte.numero - b.briques[0].carte.numero);
   return { grille: cartesDeLIle.filter((carte) => !estUneBrique(carte)), rangees };

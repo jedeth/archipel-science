@@ -44,15 +44,17 @@
   import { onMount } from "svelte";
   import { slide } from "svelte/transition";
   import CarteDuJeu from "./CarteDuJeu.svelte";
+  import Brique from "./Brique.svelte";
   import TrancheDeBrique from "./TrancheDeBrique.svelte";
   import { recouvrementDeLEmboitement, vibrerAuContact, seReplie, rangeesDeplieesAuDepart, basculerLaRangee } from "../ocean/brique.js";
 
   let {
-    rangees,                 // ce que rend rangeesDeLIle (brique.js) : [{ tete, briques, manque, talon }]
+    rangees,                 // ce que rend rangeesDeLIle (brique.js) : [{ tete, briques, manque, talon, lues }]
     figures = null,          // les dessins des cartes, ou null s'ils chargent encore
     ileEnBriques = false,    // toutes les cartes de l'île sont-elles au moule de la brique ?
     derniere = null,         // l'étape que l'enfant vient de traverser, ou null
     auOuvrir = null,         // (etape) => … : ouvrir une brique en grand
+    auOuvrirUneNotion = null, // (cle) => … : ouvrir la carte d'une notion (une silhouette à lire, une carte grise)
     auContact = null,        // appelée au contact de l'emboîtement, avec true si le téléphone a vibré (les essais)
     depliees = null,         // les têtes des rangées dépliées à l'ouverture ; null : celle de la brique fraîche
   } = $props();
@@ -118,9 +120,24 @@
       {/if}
       {#if rangee.talon}
         <div class="pose talon-de-bout" data-talon={rangee.talon.cle}>
-          <TrancheDeBrique etat="talon" talon={rangee.talon} ile={tete.carte.ile} />
+          {#if rangee.talon.aLire && auOuvrirUneNotion}
+            <!-- La silhouette d'une notion qui a une carte à lire : elle se touche (26 décembre 2026). -->
+            <button type="button" class="case" data-a-lire={rangee.talon.cle} aria-label={"« " + rangee.talon.titre + " » : lire sa carte"} onclick={() => auOuvrirUneNotion(rangee.talon.cle)}>
+              <TrancheDeBrique etat="talon" talon={rangee.talon} ile={tete.carte.ile} />
+            </button>
+          {:else}
+            <TrancheDeBrique etat="talon" talon={rangee.talon} ile={tete.carte.ile} />
+          {/if}
         </div>
       {/if}
+      <!-- Les cartes grises : lues, pas encore jouées. Elles prolongent la lignée, au-dessus de la tête. -->
+      {#each rangee.lues ?? [] as lue, i (lue.cle)}
+        <div class="pose" data-lue={lue.cle} style="z-index: {rangee.briques.length + 1 + rangee.lues.length - i};">
+          <button type="button" class="case" aria-label={"Carte « " + lue.carte.titre + " », lue, pas encore jouée : la relire"} onclick={() => auOuvrirUneNotion?.(lue.cle)}>
+            <Brique carte={lue.carte} etat="lue" taille="vignette" creuxOuverts />
+          </button>
+        </div>
+      {/each}
       {@render poser(rangee, tete, 0, ouverte, pliable)}
       {#if pliable && ouverte}
         <div class="dessous" transition:deplier>

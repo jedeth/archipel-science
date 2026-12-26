@@ -10,8 +10,8 @@ const lignees = (section) => section.rangees.map((rangee) => rangee.briques.map(
 
 describe("l'album vide", () => {
   it("aucune carte gagnée : rien à montrer", () => {
-    expect(monAlbum([])).toEqual({ gagnees: 0, ilesCommencees: 0, sections: [] });
-    expect(monAlbum()).toEqual({ gagnees: 0, ilesCommencees: 0, sections: [] });
+    expect(monAlbum([])).toEqual({ gagnees: 0, ilesCommencees: 0, lues: 0, sections: [] });
+    expect(monAlbum()).toEqual({ gagnees: 0, ilesCommencees: 0, lues: 0, sections: [] });
   });
 
   it("des étapes traversées qui n'ont pas de carte ne remplissent pas l'album", () => {

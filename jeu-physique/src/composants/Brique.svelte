@@ -18,6 +18,8 @@
       <Brique {carte} etat="a-gagner" />                (étoiles vides)
       <Brique {carte} etat="silhouette" />              (le titre seul)
       <Brique etat="talon" talon={briqueDUnTalon(cle, 3)} />
+      <Brique carte={carteDeNotion} etat="lue" />       (une notion sans étape, lue : grise, mais tout se lit ;
+                                                         "a-lire" : la même, pas encore lue)
       <Brique {carte} auTenon={(sens, cle) => …} />     (les noms des tenons sont des boutons)
 
   ELLE NE REMPLACE PAS CarteDeLOcean.svelte : le primaire et le collège gardent l'ancienne
@@ -101,7 +103,7 @@
     carte = null,                  // une carte de CARTES (src/ocean/cartes.js) ; null pour un talon
     figure = null,                 // l'intérieur de son dessin, ou null s'il n'est pas encore chargé
     taille = "grande",             // "grande" (A6), "petite" (70 × 98 mm), "vignette" (moins de 240 px) ou "auto"
-    etat = "gagnee",               // "gagnee", "a-gagner", "silhouette" ou "talon"
+    etat = "gagnee",               // "gagnee", "a-gagner", "silhouette", "talon", "lue" ou "a-lire"
     retournable = false,           // true : on peut la retourner, au doigt ou par son bouton
     retournee = $bindable(false),  // true : c'est le verso qu'on voit
     possedees = [],                // les clés des notions que le joueur possède déjà (leur creux reçoit un ✓)
@@ -113,6 +115,11 @@
 
   let estUnTalon = $derived(etat === "talon");
   let enSilhouette = $derived(etat === "silhouette");
+  // LA CARTE GRISE (26 décembre 2026, ocean/carte-de-notion.js) : une notion qu'on lit avant de pouvoir la
+  // jouer. Sans couleur, mais le papier, le trait plein et tout le texte : on ne la confond pas avec un
+  // talon (fond gris, pointillé, « ? »). Elle n'a pas de dessin : sa formule, ou le signe de sa nature.
+  let grise = $derived(etat === "lue" || etat === "a-lire");
+  let mentionDeLecture = $derived(etat === "lue" ? "lue, pas encore jouée" : "à lire");
   // La largeur à l'écran, mesurée : pour taille="auto", elle choisit entre la vignette et la petite.
   // Tant qu'elle n'est pas mesurée (0), on part de la vignette : c'est le cas le plus courant.
   let largeur = $state(0);
@@ -135,9 +142,9 @@
 
   // ---- Les couleurs -------------------------------------------------------------------
   // Un talon est gris ; une silhouette garde la couleur de son île, sans rien dire d'autre.
-  let k = $derived(estUnTalon || ile === null ? GRIS_DU_TALON.trait : ile.couleur);
+  let k = $derived(estUnTalon || grise || ile === null ? GRIS_DU_TALON.trait : ile.couleur);
   let fond = $derived(estUnTalon ? GRIS_DU_TALON.fond : PAPIER);
-  let kPale = $derived(estUnTalon ? "#dfe2e4" : meler(k, PAPIER, 0.14));
+  let kPale = $derived(estUnTalon ? "#dfe2e4" : grise ? GRIS_DU_TALON.fond : meler(k, PAPIER, 0.14));
   let kClair = $derived(meler(k, "#ffffff", 0.5));       // le dessus de la tranche et des tenons, en pleine lumière
   let kSombre = $derived(meler(k, ENCRE, 0.7));          // le côté de la tranche, à l'ombre
   let kTranslucide = $derived(meler(k, fond, 0.3));      // la tranche du bas, vue à travers
@@ -145,7 +152,7 @@
   let kTextePale = $derived(lisibleSur(k, kPale));       // la même, pour un texte sur le fond pâle
   let motDuHaut = $derived(encreSur(k));                 // « fournit », écrit sur le devant de la tranche
   let motDuBas = $derived(encreSur(kTranslucide));       // « réclame », sur la tranche translucide
-  let couleurDeNature = $derived(lisibleSur(nature?.couleur ?? GRIS_DU_TALON.trait, fond));
+  let couleurDeNature = $derived(lisibleSur(grise ? GRIS_DU_TALON.trait : nature?.couleur ?? GRIS_DU_TALON.trait, fond));
   let gris = $derived(lisibleSur("#6b6156", fond));      // le gris du pied
 
   let etoiles = $derived(brique?.etoiles ?? 0);
@@ -197,18 +204,67 @@
       corps -= 1;
       boite.style.setProperty("--corps", corps);
     }
+    // Une carte grise a parfois une formule plus LARGE que sa case (26 décembre 2026) : elle seule rapetisse.
+    // Les cartes d'étape gardent leur réglage d'avant.
+    const formule = grise ? boite.querySelector(".formule-du-verso") : null;
+    if (formule === null) return;
+    let part = 1.1;
+    formule.style.setProperty("--part", part);
+    while (part > 0.5 && (formule.scrollWidth > formule.clientWidth || boite.scrollWidth > boite.clientWidth)) {
+      part -= 0.05;
+      formule.style.setProperty("--part", part);
+    }
   }
+
+  // La formule du recto d'une carte grise : la plus grosse possible, réduite tant qu'elle déborde de son cadre.
+  let cadreDeLaFormule = $state();
+  $effect(() => {
+    const cadre = cadreDeLaFormule;
+    if (!cadre) return;
+    carte?.notion; vignette;
+    // Centrée, une formule trop large déborde des DEUX côtés, et scrollWidth ne voit que la droite : on compare
+    // la largeur de la formule elle-même à celle du cadre. (Pas getBoundingClientRect : une brique qui se
+    // retourne y est écrasée.)
+    const deborde = () => {
+      const dessin = cadre.querySelector(".katex-html, .inconnue");
+      if (dessin === null) return false;
+      const marge = 8;
+      return dessin.scrollWidth > cadre.clientWidth - marge || dessin.scrollHeight > cadre.clientHeight - marge
+        || dessin.offsetWidth > cadre.clientWidth - marge || dessin.offsetHeight > cadre.clientHeight - marge;
+    };
+    const ajuster = () => {
+      let corps = vignette ? 84 : 60;
+      cadre.style.setProperty("--corps-de-la-formule", corps);
+      while (corps > 16 && deborde()) {
+        corps -= 2;
+        cadre.style.setProperty("--corps-de-la-formule", corps);
+      }
+    };
+    ajuster();
+    const observateur = new ResizeObserver(ajuster);
+    observateur.observe(cadre);
+    // Les polices de KaTeX n'arrivent qu'à la première formule, APRÈS cette mesure : on mesure à nouveau.
+    document.fonts?.addEventListener?.("loadingdone", ajuster);
+    return () => {
+      observateur.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", ajuster);
+    };
+  });
 
   $effect(() => {
     const boite = boiteDuVerso;
     if (!boite) return;
-    carte?.etape; taille;   // lus pour que ce bloc se relance quand la carte ou la taille change
+    carte?.etape; carte?.notion; taille;   // lus pour que ce bloc se relance quand la carte ou la taille change
     const ajuster = () => { if (boite.clientHeight > 0) ajusterLeVerso(boite); };
     ajuster();
     const observateur = new ResizeObserver(ajuster);
     observateur.observe(boite);
     document.fonts?.ready.then(ajuster);
-    return () => observateur.disconnect();
+    if (grise) document.fonts?.addEventListener?.("loadingdone", ajuster);
+    return () => {
+      observateur.disconnect();
+      document.fonts?.removeEventListener?.("loadingdone", ajuster);
+    };
   });
 
   // Les mesures du relief, pour le dessin des tranches (voir RELIEF, brique.js, et le § 7 du moule).
@@ -286,6 +342,8 @@
   class:talon={estUnTalon}
   bind:clientWidth={largeur}
   class:silhouette={enSilhouette}
+  class:grise
+  data-etat={etat}
   style="--k: {k}; --k-pale: {kPale}; --k-clair: {kClair}; --k-sombre: {kSombre}; --k-translucide: {kTranslucide}; --k-texte: {kTexte}; --k-texte-pale: {kTextePale}; --mot-haut: {motDuHaut}; --mot-bas: {motDuBas}; --nature: {couleurDeNature}; --fond: {fond}; --gris: {gris};"
 >
   <!-- Les noms des tenons, quand ce sont des boutons, doivent rester lisibles par un lecteur
@@ -307,7 +365,9 @@
             {#if brique && !enSilhouette}
               {#if brique.niveau && !vignette}<span class="niveau">{brique.niveau}</span>{/if}
               <!-- Les étoiles disent le niveau. Pleines : la brique est gagnée ; vides : à gagner. -->
+              {#if grise}<span class="mention">{mentionDeLecture}</span>{:else}
               <span class="etoiles">{#each { length: ETOILES_AU_PLUS } as _, i}<span class:eteinte={i >= etoiles}>{etat === "gagnee" && i < etoiles ? "★" : "☆"}</span>{/each}</span>
+              {/if}
             {/if}
           </div>
 
@@ -321,6 +381,10 @@
                   <Molecule3D {modele} largeur={largeurDUneMolecule} invite={rang === 0 ? 0.5 : false} focusable={manipulable} enPause={montreLeVerso} />
                 </div>
               {/each}
+            </div>
+          {:else if grise}
+            <div class="cadre-de-la-formule" bind:this={cadreDeLaFormule}>
+              {#if carte.formule}<Formule latex={carte.formule} bloc />{:else}<span class="inconnue" aria-hidden="true">{nature?.icone ?? ""}</span>{/if}
             </div>
           {:else}
             <div class="dessin" aria-hidden="true">
@@ -346,7 +410,7 @@
           {#if brique && !enSilhouette && !vignette}
             <div class="pied">
               <span>{[nature?.nom, brique.date].filter(Boolean).join(" · ")}</span>
-              <span class="pied-droite">étape {carte.numero}</span>
+              <span class="pied-droite">{grise ? "son étape n'existe pas encore" : "étape " + carte.numero}</span>
             </div>
           {/if}
         </div>
@@ -363,15 +427,17 @@
             <!-- 1. La règle, et sa formule quand elle en a une. -->
             <div class="case">
               <div class="etiquette">La règle</div>
-              {#if carte.formule}<div class="formule"><Formule latex={carte.formule} bloc /></div>{/if}
+              {#if carte.formule}<div class="formule formule-du-verso"><Formule latex={carte.formule} bloc /></div>{/if}
               <div class="regle">{carte.regle}</div>
             </div>
 
             <!-- 2. La phrase, sur son fond jaune pâle, sous le nom de sa forme. -->
+            {#if forme}
             <div class="case phrase-du-verso">
               <div class="etiquette">{forme.rubrique}</div>
               <div class="phrase">{carte.phrase}</div>
             </div>
+            {/if}
 
             <!-- 3. La pastille : l'anecdote d'histoire, sa date en couleur de nature. -->
             {#if pastille}
@@ -628,6 +694,21 @@
     color: var(--k-texte-pale);
     opacity: 0.55;
   }
+  .cadre-de-la-formule {
+    flex: 1;
+    min-height: calc(180 * var(--u));
+    display: grid;
+    place-content: center;
+    padding: calc(12 * var(--u));
+    border-radius: calc(22 * var(--u));
+    background: var(--k-pale);
+    font-size: calc(var(--corps-de-la-formule, 60) * var(--u));
+    overflow: hidden;
+  }
+  .cadre-de-la-formule :global(.katex-display) { margin: 0; }
+  /* Ce qu'une carte grise dit à la place des étoiles. */
+  .mention { flex: none; padding: 0 calc(12 * var(--u)); border: max(1px, calc(2.5 * var(--u))) solid var(--gris); border-radius: 999px; font-weight: 700; color: var(--encre-brique); }
+  .vignette .mention { flex: 1; font-size: max(11px, calc(50 * var(--u))); line-height: 1.35; text-align: center; white-space: nowrap; }
   .texte { flex: none; display: flex; flex-direction: column; gap: calc(8 * var(--u)); }
   .cartouche {
     display: flex;
@@ -700,7 +781,7 @@
   .pont .etiquette { color: var(--k-texte-pale); }
   /* --corps : la taille du texte, choisie par ajusterLeVerso. */
   .regle { font-size: calc(var(--corps, 30) * var(--u)); font-weight: 600; line-height: 1.28; }
-  .formule { font-size: calc(var(--corps, 30) * 1.1 * var(--u)); }
+  .formule { font-size: calc(var(--corps, 30) * var(--part, 1.1) * var(--u)); }
   .phrase { font-size: calc(var(--corps, 30) * 0.96 * var(--u)); font-style: italic; line-height: 1.3; }
   .petit { font-size: calc(var(--corps, 30) * 0.86 * var(--u)); line-height: 1.26; }
   .date { font-family: "Bricolage Grotesque", Verdana, sans-serif; font-weight: 800; color: var(--nature); }

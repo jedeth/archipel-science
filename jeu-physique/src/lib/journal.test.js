@@ -8,6 +8,7 @@ import {
   instantDUnNouveauFait, depuisLeDernierEffacement, etapesTraversees, cartesGagnees,
   faitsDUneTraversee, faitsDUneCarteGagnee, faitsDeLaReprise, faitsDUnEffacement,
   faitsARecevoir, faitsDUneSerie, SERIE_OLYMPIADE, faitsDUneEtapeEnConstruction, ETAPE_EN_CONSTRUCTION,
+  CARTE_LUE, cartesLues, faitsDUneCarteLue,
 } from "./journal.js";
 import { CLE_DU_PROPRIETAIRE } from "../../../commun/appareil.js";
 
@@ -439,5 +440,35 @@ describe("une étape en construction touchée sur la carte (19 décembre 2026, V
   it("après « Tout effacer », le même jour, la même étape se note à nouveau", () => {
     const deja = [fait("a", LUNDI, ETAPE_EN_CONSTRUCTION, "air5"), fait("b", LUNDI, PARCOURS_EFFACE, null)];
     expect(faitsDUneEtapeEnConstruction(deja, "air5", contexte(LUNDI_SOIR))).toHaveLength(1);
+  });
+});
+
+describe("la carte d'une notion, lue (26 décembre 2026, V3)", () => {
+  it("écrit un fait bien formé, de la sorte « carte-lue », sur la clé de la notion", () => {
+    const [nouveau] = faitsDUneCarteLue([], "produit-cartesien", contexte(LUNDI));
+    expect(nouveau).toMatchObject({ fait: "carte-lue", sur: "produit-cartesien", quand: LUNDI });
+    expect(estUnFait(nouveau)).toBe(true);
+    expect(estUnFait({ ...nouveau, sur: null })).toBe(false);
+  });
+
+  it("un seul fait par notion et par joueur, même des jours après", () => {
+    const deja = [fait("a", LUNDI, CARTE_LUE, "barycentre")];
+    expect(faitsDUneCarteLue(deja, "barycentre", contexte(MARDI))).toEqual([]);
+    expect(faitsDUneCarteLue(deja, "grandissement", contexte(MARDI))).toHaveLength(1);
+    expect(faitsDUneCarteLue(deja, "barycentre", contexte(MARDI, compteur(), "lelio"))).toHaveLength(1);
+    expect(faitsDUneCarteLue([], null, contexte(LUNDI))).toEqual([]);
+  });
+
+  it("« Tout effacer » efface les cartes lues, qui peuvent se relire", () => {
+    const faits = [fait("a", LUNDI, CARTE_LUE, "barycentre")];
+    expect(cartesLues(faits)).toEqual(["barycentre"]);
+    const effaces = [...faits, fait("b", LUNDI_SOIR, PARCOURS_EFFACE, null)];
+    expect(cartesLues(effaces)).toEqual([]);
+    expect(faitsDUneCarteLue(effaces, "barycentre", contexte(MARDI))).toHaveLength(1);
+  });
+
+  it("elle ne compte ni comme une étape traversée, ni comme une carte gagnée", () => {
+    const faits = [fait("a", LUNDI, CARTE_LUE, "barycentre")];
+    expect([etapesTraversees(faits), cartesGagnees(faits)]).toEqual([[], []]);
   });
 });
