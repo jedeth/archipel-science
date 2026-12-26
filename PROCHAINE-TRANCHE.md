@@ -1,50 +1,86 @@
-# PROCHAINE TRANCHE — Les réglages du parent ne s'effacent plus (la dernière de la V2)
+# PROCHAINE TRANCHE — Les derniers fils de la V2
 
-*Écrit par claude.ai le 23/12/2026, 23 h 45, depuis `main` à `2f595f4`. « Lis PROCHAINE-TRANCHE.md et fais-le ». Rien en ligne sans l'accord de Jérôme. Une petite tranche, une PR.*
+*Écrit par claude.ai le 25/12/2026, 18 h, depuis `main` à `74bb4c2` (PR #118). « Lis PROCHAINE-TRANCHE.md et fais-le ». Rien en ligne sans l'accord de Jérôme. Une branche, un journal, une PR.*
+
+*Vérifie d'abord que ce fichier est le bon : son titre est « Les derniers fils de la V2 » et il part de `74bb4c2`.*
 
 ## Où on en est
 
-Les PR #115 (corrections) et #116 (retrait) sont fusionnées. claude.ai a relancé les essais sur `2f595f4` : 4 847 pour le jeu, 679 pour l'appli, 66 pour le commun, tous verts ; et le banc `retrait.py` : 37/37. Beau travail sur la transition : aucune réponse ne se perd.
+La PR #118 (les réglages du parent) est fusionnée. claude.ai l'a relue sur `74bb4c2` :
 
-Une correction du brief n'est pas dans la #115 : « Les réglages du parent ne s'effacent plus ». Elle avait été ajoutée vers 23 h, après ton départ. **La mise en ligne l'attend** : c'est justement au passage à la nouvelle version que le défaut se produit.
+| Quoi | Résultat |
+|---|---|
+| `npm test` à la racine | 66, 689 et 4 849, tous verts |
+| le défaut rejoué sur un vrai serveur, données jetables, par un scénario écrit à part | 27 sur 27 : les quatre réglages restent, dans les deux sens, par la copie et par `PUT` ; aucune réponse perdue |
+| `reglages.py` | 19/19 |
+| `retrait.py` | 37/37 |
+| `npm run build` | le jeu se construit, 239 fichiers hors ligne |
 
-## 1. Le défaut
+Beau travail sur la garde : l'essai qui lit les routes du parent et refuse une clé hors de la liste.
 
-Reproduit par claude.ai sur `2f595f4`, vrai serveur, données jetables, élève de 4e :
+Le site en ligne est encore à `2f595f4` : la correction n'y est pas. **Cette tranche est la dernière avant la mise en ligne qui clôt la V2.** Elle est petite, exprès.
 
-| Moment | Lecture à voix haute | Chapitre du moment |
-|---|---|---|
-| le parent règle les deux | allumée | 4e-puissances |
-| l'appareil dépose une copie de l'ancienne page, plus récente (`POST /api/progression/copie-de-l-appli`) | **disparue** | **disparu** |
+## 1. La carte « Ma séance » des portes dit le programme de la classe
 
-La copie la plus récente gagne, et elle ne connaît pas les réglages. `PUT /api/progression` a le même défaut par construction : il écrit ce qu'il reçoit.
+Ta question du 25/12. Réponse de claude.ai, à confirmer par Jérôme dans la PR : **on la corrige**, on ne retire pas les portes (elles restent en menu secondaire, décision J11 du 19/12).
 
-## 2. La règle
+- `src/portes/Portes.svelte`, ligne 39 : « Dix exercices de vecteurs, choisis pour toi… » est écrit en dur.
+- La carte dit désormais ce qu'« Aujourd'hui » dit pour la même classe : « Les puissances » en 4e, « Les vecteurs » en 2de, « La course aux maths » en CE2. Une seule source pour les deux écrans, pas une copie de la phrase.
+- Sans classe connue (un parent qui joue pour lui) : une phrase qui ne nomme aucun chapitre.
+- `reglages.py` ou `retrait.py` le vérifie pour trois classes.
 
-**Le serveur est maître des réglages du parent.** Seules les routes `/api/parent/…` les changent.
+## 2. Aucun message pendant que l'élève tape
 
-- Quand un élève dépose sa progression, par `PUT /api/progression` ou par `copie-de-l-appli`, le serveur remet les réglages **qu'il a déjà**, et ignore ceux qui arrivent : `lectureAVoixHaute`, `montrerEnPreparation`, `enTeteDesCartes`, `chapitresDuMoment`.
-- **Dans les deux sens** : un réglage éteint par le parent ne se rallume pas à cause d'une vieille copie.
-- **Un élève sans progression sur le serveur** : ses réglages reçus sont ignorés aussi.
-- **La liste est écrite une seule fois**, et sert aussi à « tout réinitialiser », qui garde déjà ces réglages un par un. Un essai échoue si une route du parent range un réglage qui n'y est pas.
-- Regarder si d'autres marques posées par le serveur courent le même risque (`effacements`, `neuveDepuis`), et le dire au journal.
+Ta question du 23/12 (`journal/2026-12-23-case-vide.md`) : dans une réponse à plusieurs cases, le message s'affiche dès que la première case est remplie, avant que l'élève ait atteint la seconde.
 
-## 3. L'aperçu connaît la classe
+- **Regarde d'abord si c'est encore vrai** sur `main`. Si une tranche l'a déjà réglé, dis-le au journal et passe.
+- Sinon, la règle : **le jeu ne juge qu'une réponse rendue.** Aucun message tant que l'élève n'a pas validé. Une case vide n'est toujours pas une faute.
+- Un banc joue le cas : deux cases, la première remplie, rien ne s'affiche ; validée, le message vient.
 
-Réponse à ta question : oui, à corriger ici. `/apercu/:eleve/api/compte` rend aussi la classe de l'enfant. Le parent voit alors la séance de 4e pour un élève de 4e, et plus « dix exercices de vecteurs ». L'aperçu n'écrit toujours rien.
+## 3. Les documents du 25/12
 
-## 4. Les deux autres questions
+Jérôme a dézippé à la racine `docs-depuis-la-pr-117.zip`. Seul `PROCHAINE-TRANCHE.md` en est entré dans le dépôt, avec la PR #118.
 
-- **`G_CARRES`** : pas maintenant. Le gabarit des carrés parfaits viendra avec les prochains chapitres de 4e. Le noter dans `ENTRAINEMENT-4E-MATHS.md`.
-- **Les souvenirs de l'ancienne appli sur la page du parent** (records, dragon, chute libre) : on n'y touche pas. Jérôme décidera avec la page d'administration.
+- Fais `git status`. Si ces fichiers sont là, non suivis, **ajoute-les tels quels dans cette PR** : `AUDIT-DEPUIS-LA-PR-117.md`, `V3-PLAN.md`, `V3-ARCHITECTURE.md`, `V3-VISION.md`, `CARTES-DE-NOTION-SECONDE-2026.md`, `TRANCHE-FIGURES-3D.md`, `CATALOGUE-IMAGES.md`, `audits/V3-CATALOGUE-DES-NOTIONS.md`, `audits/V4-OCEAN-DES-NOTIONS.md`, `audits/catalogue-v3-v4/`, `tranches-en-attente/`.
+- `V2-RESTE-A-FAIRE.md` : prends la version du 25/12 à 18 h, que Jérôme a posée avec ce brief.
+- S'ils n'y sont pas, dis-le à Jérôme et continue : ce n'est pas bloquant.
+- **Ne lance aucune des tranches de `tranches-en-attente/`** : elles sont de la V3.
+
+## 4. La recette de la V2
+
+Avant de clore, on rejoue tout.
+
+- Lance **tous les bancs** de `jeu-physique/essais/` (61 scripts), sur le jeu construit.
+- Au journal, un tableau : le banc, son bilan, et pour un échec la cause en une ligne.
+- Un banc qui échoue parce qu'il décrit un écran retiré depuis (l'ancienne appli, le dragon) : mets-le à jour ou retire-le, et dis lequel.
+- Un banc qui échoue pour une vraie régression : corrige si c'est petit, sinon arrête-toi et dis-le. **Rien ne se corrige en silence.**
+
+## 5. Les notes
+
+- `ETAT-DE-LA-PLATEFORME.md` : la branche, et l'état « V2 prête à être close ».
+- `V2-PLAN-DE-REFONTE.md` § 4 : l'état de chaque chantier, d'après `V2-RESTE-A-FAIRE.md`.
+- `ARCHITECTURE.md` si un rôle de fichier change.
+
+## Ce que la tranche ne fait pas
+
+- Rien de la V3 : ni le catalogue, ni les cartes de notion, ni le kit des îles.
+- Rien sur la page du parent. Les souvenirs de l'ancienne appli y restent (records, dragon, chute libre) ; un devoir fait en retard reste « fait » ; l'arcade n'y a pas de ligne.
+- Le record de l'ancienne appli n'est pas repris dans la salle d'arcade.
+- Rien en ligne.
 
 ## La vérification
 
-- Le tableau du § 1 rejoué : les deux réglages restent. Puis l'inverse : le parent éteint la lecture, une vieille copie qui l'avait allumée est déposée, elle reste éteinte.
-- Les mêmes cas par `PUT`, et une séance faite hors ligne pendant que le parent change un réglage.
-- L'aperçu d'un élève de CE2, de 4e et de 2nde montre sa vraie séance.
-- `retrait.py` toujours 37/37. `npm test` vert à la racine.
+- `npm test` vert à la racine ; `npm --prefix jeu-physique run build`.
+- La carte des portes, lue pour trois classes et sans classe.
+- Le tableau de la recette, complet.
+- Les captures de la carte des portes, à la largeur d'un téléphone.
 
-## Le journal
+## Le journal et la PR
 
-`journal/2026-12-??-reglages-du-parent.md`. Commentaires en français. Dater par `git log`. Jamais les comptes des enfants.
+`journal/2026-12-25-derniers-fils-de-la-v2.md`. Dans la PR, en tête : ce que Jérôme doit regarder (la carte des portes), et le bilan de la recette en une ligne.
+
+## Ensuite, pour mémoire
+
+1. Jérôme met en ligne (`MISE-EN-SERVICE.md` : le jeu d'abord, puis le conteneur) et vérifie `/api/etat`.
+2. Chaque garçon fait son essai (`V2-RESTE-A-FAIRE.md`, « L'essai de clôture »).
+3. Une dernière petite tranche, « La clôture » : ce que l'essai aura trouvé, `HISTOIRE.md` jusqu'à ce jour, et l'étiquette `v2.0` sur le commit en ligne.

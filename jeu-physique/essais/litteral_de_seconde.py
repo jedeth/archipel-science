@@ -4,7 +4,7 @@
 # =============================================================================
 # Sur le VRAI serveur de l'appli (données jetables), le jeu compilé, Chrome à la taille d'un téléphone :
 #   1. SANS RÉGLAGE, RIEN NE CHANGE : zoe (2nde) joue une séance : vecteurs et physique, aucun lit2-* ;
-#   2. LA PAGE DU PARENT : pour zoe, trois chapitres de 2nde ; « le calcul littéral » en ce moment, « les
+#   2. LA PAGE DU PARENT : pour zoe, quatre chapitres de 2nde ; « le calcul littéral » en ce moment, « les
 #      vecteurs » vus ;
 #   3. LA SÉANCE 7 + 3 : sept exercices de calcul littéral, trois de vecteurs ; une réponse juste à
 #      lit2-carre-plus, tapée au pavé, fait avancer IR_CARRE_PLUS (la compétence de l'ancienne appli), en
@@ -175,7 +175,7 @@ try:
         parent.goto(ICI + "/parent"); parent.wait_for_timeout(2000)
         parent.locator("#onglets-eleves button", has_text="zoe").click(); parent.wait_for_timeout(1200)
         selects = parent.locator("#liste-chapitres select")
-        note(parent.locator("#formulaire-chapitres").is_visible() and selects.count() == 3, "zoe (2nde) : le bloc « Le chapitre du moment », trois chapitres")
+        note(parent.locator("#formulaire-chapitres").is_visible() and selects.count() == 4, "zoe (2nde) : le bloc « Le chapitre du moment », quatre chapitres (« les fonctions affines » depuis la PR #114)")
         parent.locator("select[data-chapitre='2nde-vecteurs']").select_option("vu"); parent.wait_for_timeout(1200)
         parent.locator("select[data-chapitre='2nde-litteral']").select_option("en-ce-moment"); parent.wait_for_timeout(1200)
         note(lire("zoe").get("chapitresDuMoment") == {"2nde-litteral": "en-ce-moment", "2nde-vecteurs": "vu"}, f"le serveur range le réglage : {lire('zoe').get('chapitresDuMoment')}")
@@ -205,7 +205,7 @@ try:
         # factoriser : la séance espace les gestes, recharger sans répondre redonnerait les mêmes.
         ouvrir(zoe, LE_JEU + "#seance", 3000)
         essai = 0
-        for essai in range(60):
+        for essai in range(120):   # 120 tirages au plus (60 ne suffisaient pas toujours : recette du 25/12)
             if gabarit_affiche(zoe) == "lit2-factoriser-identite" and re.search(r"B = \d+x\^\{2\} - \d+\.$", en_latex(zoe, ".seance .enonce")):
                 trouve = True; break
             champs = zoe.locator(".seance math-field")
@@ -245,6 +245,10 @@ try:
         # une réponse à lit2-carre-plus, s'il en vient une, est juste.
         jugees, pannes, juste_hors_ligne = 0, 0, None
         for _ in range(12):
+            # La séance peut finir sans que « Voir le bilan » ait été vu (une dernière réponse restée à
+            # reprendre) : sans exercice à l'écran, on s'arrête (recette du 25/12).
+            zoe.wait_for_timeout(600)
+            if zoe.locator(".seance .gabarit").count() == 0: break
             g = gabarit_affiche(zoe)
             champs = zoe.locator(".seance math-field")
             zoe.wait_for_selector(".seance .pave, .seance .chasse, .seance .tuiles", timeout=15000)

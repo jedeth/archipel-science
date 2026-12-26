@@ -9,6 +9,9 @@
   exercices de vecteurs choisis par l'engin d'après ce que l'élève sait déjà (src/seance/).
   « seance » (vrai par défaut) dit si elle apparaît : pas pour une classe d'avant la 2nde
   (seanceConvient, dans src/seance/seance.js ; Saul est en 4e).
+  « programme » (25 décembre 2026) : le nom du programme de l'entraînement du jour, le même qu'« Aujourd'hui »
+  (entrainementDuJour, dans src/seance/aujourdhui.js : « les puissances », « la course aux maths »…), que la
+  carte dit ; null (classe inconnue) : « Dix exercices choisis pour toi », sans nom.
 
       <Portes auSeance={…} seance={…} auExplorer={…} auEntrainer={…} auReviser={…} auOuvrir={(ecran) => …} dernier={…} retour={…} auAujourdhui={…} />
 
@@ -22,8 +25,10 @@
   import { EPISODE } from "../carte/episodes.js";
   import { lienPourQuitterLeJeu } from "../lib/retour.js";
 
-  let { auSeance, seance = true, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null, auAujourdhui = null } = $props();
+  let { auSeance, seance = true, programme = null, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null, auAujourdhui = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
+  // Le programme de la séance, avec sa majuscule (« Les puissances », « Le calcul de 4e »), ou null.
+  let nomDuProgramme = $derived(typeof programme === "string" && programme !== "" ? programme.charAt(0).toUpperCase() + programme.slice(1) : null);
 </script>
 
 <div class="portes">
@@ -36,7 +41,8 @@
     {#if seance}
       <button type="button" class="porte seance" onclick={auSeance}>
         <span class="grand">Ma séance</span>
-        <span class="sous">Dix exercices de vecteurs, choisis pour toi : ce qui est fragile revient, ce qui est su se repose.</span>
+        <!-- Le programme de la classe (25/12/2026) : avant, « Dix exercices de vecteurs » pour tous. -->
+        <span class="sous">{nomDuProgramme !== null ? `${nomDuProgramme}. ` : ""}Dix exercices choisis pour toi : ce qui est fragile revient, ce qui est su se repose.</span>
       </button>
     {/if}
     <button type="button" class="porte explorer" onclick={auExplorer}>

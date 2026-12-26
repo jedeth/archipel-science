@@ -6,16 +6,16 @@
 # Le VRAI serveur de l'appli (essais/serveur_hors_ligne.mjs), sur des données jetables, avec une
 # élève d'essai ; le jeu compilé de ce dépôt ; Chrome. « Pas de réseau », c'est le serveur arrêté.
 #   1. connexion, « Oui, c'est le mien », « Prêt à jouer sans réseau. », une copie de tous les fichiers ;
-#   2. le serveur arrêté : le jeu, l'accueil, la page des exercices, une étape des parenthèses
-#      s'ouvrent ; une porte d'épisode jouée ; la connexion, la page du parent, l'API ne s'ouvrent pas ;
-#   3. (tranche H3) toujours sans réseau : « Ma séance » au nom de zoe, une réponse gardée ; la page
-#      des exercices au nom de zoe, des exercices faits ; « Se déconnecter » n'efface rien ;
-#   4. le serveur relancé : le fait joué sans réseau arrive dans journal/zoe.jsonl ; (H3) les
-#      exercices partent d'abord, à l'ouverture de leur page (le nom donné sans réseau est gardé),
-#      puis la réponse de la séance, au retour dans le jeu ;
-#   5. (H3) la session éteinte pendant l'absence de réseau : la page des exercices le dit, avec
-#      « Me connecter » ; « Se déconnecter » n'efface rien ; le jeu aussi ; après la connexion,
-#      tout part ;
+#   2. le serveur arrêté : le jeu et l'accueil s'ouvrent ; une porte d'épisode jouée ; la connexion, la
+#      page du parent, l'API ne s'ouvrent pas ;
+#   3. (tranche H3) toujours sans réseau : « Ma séance » au nom de zoe, une réponse gardée ;
+#   4. le serveur relancé : le fait joué sans réseau arrive dans journal/zoe.jsonl, et la réponse de la
+#      séance part, au retour dans le jeu ;
+#   5. (H3) la session éteinte pendant l'absence de réseau : le jeu le dit, avec « Me connecter » ; après
+#      la connexion, la réponse part ;
+#   (Recette de la V2, 25/12/2026 : la page des exercices est retirée depuis le 23/12. Ce banc ne la joue
+#    plus : ses vérifications propres (sa copie, son « Se déconnecter », son nom donné sans réseau) sont
+#    retirées ; celles du jeu restent, avec « ?retour=/ » pour adresse de retour.)
 #   6. une nouvelle version : elle attend (H3 : le jeu le dit), un rechargement ne l'ouvre pas,
 #      toutes les pages fermées elle s'ouvre, l'ancienne copie est effacée ;
 #   7. le service worker d'arrêt : les copies effacées, la page vient du réseau ;
@@ -131,36 +131,6 @@ def repondre_a_la_seance(pg):
     pg.locator("button:not([disabled])", has_text="Valider").first.click()
     pg.wait_for_timeout(2500)
 
-def nommer(pg):
-    """Les deux dialogues du premier lancement de la page des exercices, s'ils sont là."""
-    for champ, nom in [("#dialogue-nom-champ", "Archipel"), ("#dialogue-nom-creature-champ", "Pif")]:
-        if pg.locator(champ).is_visible():
-            pg.fill(champ, nom); pg.keyboard.press("Enter"); pg.wait_for_timeout(800)
-
-def repondre_aux_exercices(pg, combien):
-    """Répond à des exercices de la page des exercices, juste ou non."""
-    for _ in range(combien):
-        pg.wait_for_timeout(800)
-        if pg.locator("#bonus-plus-tard").is_visible():
-            pg.click("#bonus-plus-tard")
-        if not pg.locator("#valider").is_visible():
-            pg.screenshot(path=str(VUES / "hors-ligne-exercices-sans-valider.png"))
-            print("    (pas de bouton Valider à l'écran : voir vues/hors-ligne-exercices-sans-valider.png)")
-            return
-        champs = pg.locator("#saisie input:not([disabled])")
-        if champs.count() > 0:
-            for i in range(champs.count()): champs.nth(i).fill("1")
-        elif pg.locator("#saisie button:not([disabled])").count() > 0:
-            pg.locator("#saisie button:not([disabled])").first.click()
-        if pg.locator("#valider").is_visible() and pg.locator("#valider").is_enabled():
-            pg.click("#valider"); pg.wait_for_timeout(800)
-        if pg.locator("#suivant").is_visible():
-            pg.click("#suivant")
-
-def copie_des_exercices(pg, qui="zoe"):
-    lu = pg.evaluate(f"localStorage.getItem('algebre.progression.{qui}')")
-    return json.loads(lu) if lu else None
-
 def progression_du_serveur(qui="zoe"):
     fichier = os.path.join(DATA, "progression", qui + ".json")
     return json.load(open(fichier)) if os.path.exists(fichier) else {}
@@ -196,10 +166,10 @@ try:
 
         print("1. Connexion, rattachement, préparation")
         pg.goto(ICI + "/")
-        note(pg.url.endswith("/jeu-physique/?retour=/exercices"), "l'accueil mène au jeu : " + pg.url)
+        note(pg.url.endswith("/jeu-physique/?retour=/"), "l'accueil mène au jeu : " + pg.url)
         pg.get_by_text("Oui, c'est le mien").click()
         pg.wait_for_timeout(1000)
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         note(attendre_texte(pg, "Prêt à jouer sans réseau."), "« Prêt à jouer sans réseau. »")
         e = etat_sw(pg)
         nombre = nombre_de_la_liste()
@@ -211,26 +181,13 @@ try:
 
         print("2. Sans réseau (le serveur arrêté)")
         arreter()
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         note(attendre_texte(pg, "Pas de réseau", 20), "le jeu s'ouvre : « Pas de réseau… »")
         note("Prêt à jouer sans réseau." in texte(pg), "et dit « Prêt à jouer sans réseau. »")
         pg.goto(ICI + "/")
         pg.wait_for_timeout(1500)
-        note("/jeu-physique/?retour=/exercices" in pg.url, "l'accueil, sans réseau, mène au jeu : " + pg.url)
-        pg.goto(ICI + "/exercices")
-        pg.wait_for_timeout(3000)
-        onglet = pg.locator('.onglets button[data-ecran="sciences"]')
-        note(pg.locator("#nom-app").inner_text().strip() != "", "la page des exercices s'ouvre : « " + pg.locator("#nom-app").inner_text().strip() + " »")
-        note(onglet.is_visible(), "son onglet « Jeu de sciences » est là (la question HEAD a sa réponse)")
-        pg.screenshot(path=str(VUES / "hors-ligne-exercices.png"))
-        pg.goto(ICI + "/exercices?geste=DIST&retour=%2Fjeu-physique%2F%3Fretour%3D%2Fexercices")
-        pg.wait_for_timeout(3000)
-        note(len(texte(pg)) > 50, "une étape des parenthèses s'ouvre : " + texte(pg)[:90])
-        pg.screenshot(path=str(VUES / "hors-ligne-parentheses.png"))
-        pg.goto(ICI + "/?geste=DIST&retour=x")
-        pg.wait_for_timeout(1500)
-        note("/exercices?geste=DIST" in pg.url, "« /?geste=… », sans réseau, mène aux exercices : " + pg.url)
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#air1-porte")
+        note("/jeu-physique/?retour=/" in pg.url, "l'accueil, sans réseau, mène au jeu : " + pg.url)
+        ouvrir(pg, "/jeu-physique/?retour=/#air1-porte")
         pg.wait_for_timeout(3000)
         journal = pg.evaluate("localStorage.getItem('jeu-physique:journal:v1')") or ""
         note("air1" in journal, "une porte d'épisode jouée sans réseau : le fait est dans le carnet")
@@ -241,84 +198,43 @@ try:
             except Exception as err:
                 note("ERR_CONNECTION_REFUSED" in str(err), f"{adresse} sans réseau : pas de copie ({str(err).splitlines()[0][:70]})")
 
-        print("3. Toujours sans réseau : « Ma séance » et des exercices (tranche H3)")
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#seance", 3000)
+        print("3. Toujours sans réseau : « Ma séance » (tranche H3)")
+        ouvrir(pg, "/jeu-physique/?retour=/#seance", 3000)
         note(attendre_texte(pg, "Pas de réseau : tes réponses sont gardées sur cet appareil, au nom de zoe.", 20), "« Ma séance » s'ouvre, au nom de zoe : " + texte(pg)[:120])
         repondre_a_la_seance(pg)
         gardees = json.loads(pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:zoe')") or "[]")
         note(len(gardees) == 1, f"sa réponse est gardée sur l'appareil, à son nom ({len(gardees)})")
         pg.screenshot(path=str(VUES / "hors-ligne-seance.png"))
-        ouvrir(pg, "/exercices", 3000)
-        nommer(pg)
-        note("Connecté : zoe" in texte(pg), "la page des exercices est au nom de zoe, la propriétaire (pas « inconnu »)")
-        avant = len(dates(copie_des_exercices(pg)))
-        repondre_aux_exercices(pg, 2)
-        copie_ex = copie_des_exercices(pg)
-        note(len(dates(copie_ex)) > avant and pg.evaluate("localStorage.getItem('algebre.envoiEnAttente.zoe')") == "1",
-             f"des exercices faits : gardés sur l'appareil, en attente ({avant} → {len(dates(copie_ex))} réponses)")
-        dialogues = []
-        pg.once("dialog", lambda d: (dialogues.append(d.message), d.accept()))
-        pg.click("#deconnexion"); pg.wait_for_timeout(3000)
-        note(dialogues == ["Pas de réseau pour l'instant."] and copie_des_exercices(pg) is not None and pg.url.endswith("/exercices"),
-             f"« Se déconnecter » sans réseau le dit, et n'efface rien : {dialogues}")
 
         print("4. Le réseau revient, session ouverte")
         demarrer()
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         note(attendre_texte(pg, "Ton parcours est gardé dans le compte zoe", 20), "le dépôt reprend : « Ton parcours est gardé dans le compte zoe »")
         pg.wait_for_timeout(2000)
         fichier = os.path.join(DATA, "journal", "zoe.jsonl")
         contenu = open(fichier).read() if os.path.exists(fichier) else ""
         note("air1" in contenu, "le fait joué sans réseau est dans journal/zoe.jsonl")
         date_seance = gardees[0]["date"] if gardees else None
-        note(date_seance not in dates(progression_du_serveur()) and pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:zoe')") is not None,
-             "les exercices faits sans réseau partent d'abord : la réponse de la séance attend, gardée")
-        ouvrir(pg, "/exercices", 3000)
-        note(attendre(lambda: dates(copie_ex) <= dates(progression_du_serveur())), "à l'ouverture de la page des exercices, ses réponses partent")
-        note(progression_du_serveur().get("nomApp") == "Archipel", "et le nom donné sans réseau est gardé : " + str(progression_du_serveur().get("nomApp")))
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste", 3000)
-        note(attendre(lambda: date_seance in dates(progression_du_serveur())), "puis, de retour dans le jeu, la réponse de « Ma séance » part, sans rouvrir la séance")
-        note(pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:zoe')") is None, "et le carnet de la séance s'est vidé")
-        note(progression_du_serveur().get("nomApp") == "Archipel" and dates(copie_ex) <= dates(progression_du_serveur()), "rien de la page des exercices n'est perdu")
+        note(attendre(lambda: date_seance in dates(progression_du_serveur())), "de retour dans le jeu, la réponse de « Ma séance » part, sans rouvrir la séance")
+        note(attendre(lambda: pg.evaluate("localStorage.getItem('jeu-physique:seance:v1:zoe')") in (None, "[]")), "et le carnet de la séance s'est vidé")
 
         print("5. Le réseau revient, mais la session s'est éteinte (tranche H3)")
         arreter()
-        ouvrir(pg, "/exercices", 3000)
-        repondre_aux_exercices(pg, 1)
-        copie_ex = copie_des_exercices(pg)
-        autre = ctx.new_page(); autre.on("pageerror", lambda e: erreurs.append(str(e)))
-        ouvrir(autre, "/exercices", 3000)          # une deuxième page des exercices, pour « Se déconnecter »
         jeu = ctx.new_page(); jeu.on("pageerror", lambda e: erreurs.append(str(e)))
-        ouvrir(jeu, "/jeu-physique/?retour=/exercices#seance", 3000)
+        ouvrir(jeu, "/jeu-physique/?retour=/#seance", 3000)
         repondre_a_la_seance(jeu)
         gardees = json.loads(jeu.evaluate("localStorage.getItem('jeu-physique:seance:v1:zoe')") or "[]")
-        ouvrir(jeu, "/jeu-physique/?retour=/exercices#liste", 2000)
+        ouvrir(jeu, "/jeu-physique/?retour=/#liste", 2000)
         ctx.clear_cookies()                         # la session s'est éteinte
         demarrer()
-        pg.evaluate("window.dispatchEvent(new Event('online'))")
-        pg.wait_for_timeout(2500)
-        note(pg.locator("#session-terminee").is_visible() and pg.url.endswith("/exercices"),
-             "la page des exercices ne part pas : « Ta session est terminée : tes réponses restent sur cet appareil. »")
-        pg.screenshot(path=str(VUES / "hors-ligne-session-terminee.png"))
-        autre.evaluate("window.dispatchEvent(new Event('online'))")
-        autre.wait_for_timeout(1500)
-        autre.click("#deconnexion"); autre.wait_for_timeout(2500)
-        restee = copie_des_exercices(autre)
-        note(autre.url.endswith("/connexion?suite=/exercices") and restee is not None and dates(copie_ex) <= dates(restee),
-             "« Se déconnecter », la session éteinte : rien n'est effacé, la page mène à la connexion (relecture de H3, point 1) : " + autre.url)
-        autre.close()
         jeu.evaluate("window.dispatchEvent(new Event('online'))")
         note(attendre_texte(jeu, "Personne n'est connecté. Cet appareil est celui de zoe", 20), "le jeu : « Personne n'est connecté. Cet appareil est celui de zoe… »")
         jeu.get_by_role("button", name="Me connecter").click(); jeu.wait_for_timeout(2000)
         note(jeu.url.endswith("/connexion"), "« Me connecter » dans le jeu mène à la connexion : " + jeu.url)
-        pg.click("#me-connecter"); pg.wait_for_timeout(2000)
-        note(pg.url.endswith("/connexion?suite=/exercices"), "« Me connecter » dans les exercices mène à la connexion, et y reviendra : " + pg.url)
         connecter(ctx, "zoe", "zoe12345")
-        ouvrir(pg, "/exercices", 3000)
-        ouvrir(jeu, "/jeu-physique/?retour=/exercices#liste", 3000)
-        serveur_zoe = progression_du_serveur()
-        note(attendre(lambda: dates(copie_ex) <= dates(progression_du_serveur()) and (gardees[0]["date"] if gardees else "?") in dates(progression_du_serveur())),
-             f"après la connexion, tout part : les exercices et la réponse de la séance ({len(gardees)} gardée)")
+        ouvrir(jeu, "/jeu-physique/?retour=/#liste", 3000)
+        note(attendre(lambda: (gardees[0]["date"] if gardees else "?") in dates(progression_du_serveur())),
+             f"après la connexion, la réponse de la séance part ({len(gardees)} gardée)")
         jeu.close()
 
         print("6. Une nouvelle version")
@@ -326,7 +242,7 @@ try:
         original = index_original = open(index).read()
         open(index, "w").write(original.replace("</html>", "<!-- version-deux -->\n</html>"))
         fabriquer()
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         pg.wait_for_timeout(1500)
         note("version-deux" not in pg.content(), "en ligne, la page reste celle de la copie (la nouvelle n'est pas installée)")
         fin = time.time() + 60
@@ -336,11 +252,11 @@ try:
         note(attendre_texte(pg, "Une nouvelle version du jeu est prête : elle s'ouvrira au prochain lancement.", 10), "le jeu le dit : « Une nouvelle version du jeu est prête… » (H3)")
         pg.reload(); pg.wait_for_timeout(1500)
         note("version-deux" not in pg.content() and etat_sw(pg)["attend"], "un rechargement ne l'ouvre pas (jamais au milieu d'une partie)")
-        autre = ctx.new_page(); ouvrir(autre, "/exercices")
+        autre = ctx.new_page(); ouvrir(autre, "/jeu-physique/?retour=/#liste")
         autre.close()
         pg.close()
         pg = ctx.new_page(); pg.on("pageerror", lambda e: erreurs.append(str(e)))
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         pg.wait_for_timeout(2500)
         if "version-deux" not in pg.content():
             pg.reload(); pg.wait_for_timeout(2000)
@@ -351,21 +267,21 @@ try:
 
         print("7. Le service worker d'arrêt")
         fabriquer("--arret")
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         fin = time.time() + 30
         while time.time() < fin and etat_sw(pg)["copies"]: pg.wait_for_timeout(500)
         e = etat_sw(pg)
         note(e["copies"] == [], f"les copies sont effacées : {e}")
         pg.close()
         pg = ctx.new_page(); pg.on("pageerror", lambda e: erreurs.append(str(e)))
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         pg.wait_for_timeout(3000)
         e = etat_sw(pg)
         note(e["copies"] == [], f"une page neuve : toujours aucune copie : {e}")
         pg.wait_for_timeout(4000)
         note("Prêt à jouer" not in texte(pg) and "Préparation" not in texte(pg), "et le jeu ne dit ni « Prêt » ni « Préparation » (relecture, point 4)")
         fabriquer()
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         note(attendre_texte(pg, "Prêt à jouer sans réseau."), "le service worker normal remis : la copie se refait")
 
         print("R1. « Ce n'est pas mon appareil » puis « C'est mon appareil », dans la même page (relecture, point 1)")
@@ -380,28 +296,29 @@ try:
         pg.evaluate("""async () => {
           const nom = (await caches.keys()).find((n) => n.startsWith('archipel-copie-'));
           const copie = await caches.open(nom);
-          const gardee = await copie.match('/style.css');
-          const texte = (await gardee.text()) + '\\nbody { --marque-de-la-copie: oui; }';
-          await copie.put('/style.css', new Response(texte, { headers: gardee.headers }));
+          const gardee = await copie.match('/commun/journal.js');
+          const texte = (await gardee.text()) + '\\n// marque-de-la-copie\\n';
+          await copie.put('/commun/journal.js', new Response(texte, { headers: gardee.headers }));
         }""")
-        marque = "() => getComputedStyle(document.body).getPropertyValue('--marque-de-la-copie').trim()"
-        ouvrir(pg, "/exercices", 2500)
-        note(pg.evaluate(marque) == "oui", "la page des exercices reçoit /style.css de la copie")
+        # (Depuis le retrait du 23/12, /style.css n'est plus dans la copie : un module de /commun/ sert de témoin.)
+        marque = "async () => (await (await fetch('/commun/journal.js', { cache: 'no-store' })).text()).includes('marque-de-la-copie')"
+        ouvrir(pg, "/jeu-physique/?retour=/#liste", 2500)
+        note(pg.evaluate(marque), "une page du jeu reçoit /commun/journal.js de la copie")
         connecter_le_parent(ctx)
         ouvrir(pg, "/parent", 2500)
-        note(pg.url.endswith("/parent") and pg.evaluate(marque) == "", "la page du parent reçoit /style.css du réseau : " + pg.url)
+        note(pg.url.endswith("/parent") and not pg.evaluate(marque), "la page du parent reçoit /commun/journal.js du réseau : " + pg.url)
         ctx.request.post(ICI + "/api/deconnexion")
         print("R7. En ligne, sans session : une page de la copie ouverte directement mène à la connexion (relecture, point 7)")
-        for adresse in ["/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/?retour=/exercices", "/exercices"]:
+        for adresse in ["/jeu-physique/index.html", "/jeu-physique/imprimer-les-cartes.html", "/jeu-physique/?retour=/", "/exercices"]:
             ouvrir(pg, adresse, 1000)
             note(pg.url.endswith("/connexion"), f"{adresse} sans session → {pg.url}")
         connecter(ctx, "zoe", "zoe12345")
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         attendre_texte(pg, "Prêt à jouer sans réseau.", 20)
 
         print("R3. Lou, connectée sur l'appareil de zoe, perd le réseau pendant sa visite (relecture de H3, point 3)")
         connecter(ctx, "lou", "lou12345")
-        ouvrir(pg, "/jeu-physique/?retour=/exercices", 3000)
+        ouvrir(pg, "/jeu-physique/?retour=/", 3000)
         # Le bouton de la séance : « Lancer ma séance » sur « Aujourd'hui », l'accueil d'un enfant depuis
         # le 18/12 (V2-C), ou « Ma séance… » sur les portes (20/12/2026 : le banc n'attendait que le second).
         LA_SEANCE = re.compile("^Ma séance|^Lancer ma séance")
@@ -420,7 +337,7 @@ try:
         note(attendre(lambda: date_de_lou in dates(progression_du_serveur("lou"))) and date_de_lou not in dates(progression_du_serveur("zoe")),
              "au retour du réseau, elle part dans progression/lou.json, pas dans celle de zoe")
         connecter(ctx, "zoe", "zoe12345")
-        ouvrir(pg, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg, "/jeu-physique/?retour=/#liste")
         attendre_texte(pg, "Prêt à jouer sans réseau.", 20)
 
         # Depuis le 20/12/2026, la copie est pour tout appareil où le site sert le jeu : le
@@ -439,7 +356,7 @@ try:
         pg2 = ctx2.new_page()
         pg2.goto(ICI + "/")
         pg2.get_by_role("button", name="Non").click()
-        ouvrir(pg2, "/jeu-physique/?retour=/exercices#liste")
+        ouvrir(pg2, "/jeu-physique/?retour=/#liste")
         pret = attendre_texte(pg2, "Prêt à jouer sans réseau.", 60)
         e = etat_sw(pg2)
         detache = pg2.evaluate("localStorage.getItem('jeu-physique:joueur:v1')") is None

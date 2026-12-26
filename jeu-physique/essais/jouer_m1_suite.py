@@ -132,7 +132,7 @@ try:
         vue("8-carte"); bouton("Continuer")
         bouton("Avec son ombre"); t = texte(); print("9 porte :", "Ce sera l'épisode M2" in t, "| fin :", "Fin de l'épisode M1" in t); vue("9-porte")
         bouton("Rejouer l'épisode"); print("  rejouer :", "Larsa" in texte())
-        bouton("Accueil"); page.locator("header.barre button", has_text="Liste").click(); page.wait_for_timeout(300)   # l'accueil est la carte : on ouvre sa liste
+        bouton("Accueil"); page.goto("http://localhost:4174/#liste"); page.reload(); page.wait_for_timeout(800)   # l'accueil est désormais les portes (14/12) : on ouvre la liste par son adresse (recette du 25/12)
         print("  accueil :", page.locator("button.carte").count(), "cartes | carte M1 sans « première partie » :", page.locator("button.carte", has_text="Le carré de la diagonale").inner_text().count("première partie") == 0)
         print("erreurs de page :", erreurs or "aucune")
         nav.close()

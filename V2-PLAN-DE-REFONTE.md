@@ -104,6 +104,21 @@ Giac et le calcul exact ; l'origine des valeurs toujours dite ; la carte des not
 
 Ordre : **A, puis B et D en parallèle, puis C, puis F, E, H**, et G, I en continu. Une séance = une tranche en branche, essais verts, testeur-élève passé, relecture de Jérôme sur les rejets seulement.
 
+**L'état de chaque chantier, au 25/12/2026** (d'après `V2-RESTE-A-FAIRE.md` du 25/12, 18 h ; la V2 est prête à être close après la branche `derniers-fils-de-la-v2`, `journal/2026-12-25-derniers-fils-de-la-v2.md`) :
+
+| Chantier | État |
+|---|---|
+| V2-A La révision | fait |
+| V2-B Le moule de la brique | fait, l'album par rangées compris |
+| V2-C Aujourd'hui | fait, devoirs compris ; les portes restent en menu secondaire (décision J11) et leur carte « Ma séance » dit l'entraînement du jour, comme « Aujourd'hui » (25/12) |
+| V2-D Un seul monde | fait, sauf le prof de colle (au fil de l'eau) |
+| V2-E Une seule application | fait : l'ancienne appli est retirée (23/12) ; le repère neutre à la place du dragon passe en V3 |
+| V2-F Le parent | tableau de bord fait ; les réglages ne s'effacent plus (PR #118) ; la page d'administration et le rapport des testeurs, au fil de l'eau |
+| V2-G Les images | catalogue fait ; choix et intégration en V3 |
+| V2-H Hors ligne | fait |
+| V2-I La première | P1 à P5 faits ; P6, P7 au fil de l'eau (45 notions sans étape, parcours encore en préparation) |
+| V2-J La lecture à voix haute | faite ; ses finitions en V3 |
+
 ## 5. Les quinze jours : du 16 au 31 décembre
 
 Le principe : chaque jour, **Claude Code construit une tranche sur le PC** (l'usine), **Claude (ici) prépare la suivante** et tient `HISTOIRE.md`, **Jérôme lance, relit les rejets, tranche**. Jamais plus d'une décision par jour pour Jérôme. Les deux jours de fête sont libres.

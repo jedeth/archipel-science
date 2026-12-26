@@ -1,0 +1,30 @@
+# Les ponts du catalogue de la V3 et de la V4 : clé | clé | phrase (20 à 220 signes, deux domaines différents)
+barycentre | centre-de-gravite-et-basculement | Le centre de gravité d'un objet est le barycentre de ses masses : le même calcul de moyenne pondérée, en géométrie et à l'atelier.
+taux-d-accroissement | vitesse-positions | Une vitesse moyenne est un taux d'accroissement : la distance parcourue divisée par la durée, la pente entre deux points du graphique.
+faux-positifs-sensibilite | imagerie-medicale | Un examen médical a ses faux positifs et ses faux négatifs : sa sensibilité et sa spécificité se lisent dans un tableau croisé.
+modele-de-malthus | demi-vie | Une population qui croît et un noyau qui se désintègre suivent la même équation, y′ = ay : seul le signe de a change.
+fonction-reciproque | ph-logarithme | Le logarithme défait la puissance de dix : passer de la concentration au pH, puis du pH à la concentration, c'est utiliser une fonction et sa réciproque.
+topographie | triangulation-meridien | Le géomètre sur son chantier refait, en petit, la triangulation de Delambre et Méchain : un côté mesuré, des angles, et la trigonométrie fait le reste.
+vitesse-de-coupe | radian | La vitesse de coupe d'un outil est celle d'un point du cercle : le rayon multiplié par la vitesse angulaire, comptée en radians par seconde.
+glucides | photosynthese-bilan | Le glucose que la photosynthèse fabrique est le premier des glucides : l'énergie du Soleil, mise en réserve dans des liaisons chimiques.
+fermentations | catalyse-enzymes | La levure fermente grâce à ses enzymes : des catalyseurs que le vivant fabrique, et que trop de chaleur détruit.
+cristaux-liquides | polarisation | Un écran à cristaux liquides tourne la polarisation de la lumière entre deux filtres croisés : pixel par pixel, il laisse passer ou il éteint.
+accumulateurs | stockage-de-l-energie | Une batterie stocke l'énergie sous forme chimique, un barrage sous forme mécanique : le rendement de l'aller-retour les départage.
+coefficient-de-correlation | ajustement-d-un-modele | Ajuster une droite à des mesures, c'est la régression des statisticiens : le physicien y ajoute l'incertitude de chaque point.
+densite-de-probabilite | orbitales-atomiques | Le carré de la fonction d'onde est une densité de probabilité : une orbitale dit où l'électron a des chances d'être, pas où il est.
+marche-aleatoire | mouvement-brownien | Le grain de pollen de Brown fait une marche aléatoire : après n chocs, il s'est éloigné comme la racine carrée de n.
+loi-normale | distribution-de-maxwell | Chaque composante de la vitesse d'une molécule suit une loi normale : la distribution de Maxwell est une courbe en cloche à trois dimensions.
+divergence-et-rotationnel | equations-de-maxwell | Les quatre équations de Maxwell s'écrivent avec une divergence et un rotationnel : deux pour le champ électrique, deux pour le champ magnétique.
+transformee-de-laplace | fonction-de-transfert | La fonction de transfert d'un circuit est le rapport de deux transformées de Laplace : celle de la sortie, divisée par celle de l'entrée.
+edo-lineaire-d-ordre-2 | circuit-rlc | Un circuit RLC et une masse au bout d'un ressort obéissent à la même équation du second ordre : l'inductance joue la masse, la résistance le frottement.
+oscillateur-harmonique | liaison-ressort | Une liaison chimique vibre comme un ressort : sa raideur et les masses des deux atomes fixent la fréquence que l'infrarouge absorbe.
+potentiels-thermodynamiques | enthalpie-libre | L'enthalpie libre des chimistes est un potentiel thermodynamique : à température et pression fixées, c'est elle qui diminue jusqu'à l'équilibre.
+espaces-hermitiens | postulats-de-la-mecanique-quantique | En mécanique quantique, un état est un vecteur d'un espace hermitien, et une grandeur mesurable un opérateur dont les valeurs propres sont réelles.
+groupe | symetrie-moleculaire | Les symétries d'une molécule forment un groupe : l'eau en a quatre, l'ammoniac six, et ce groupe dit quelles vibrations l'infrarouge peut voir.
+fonction-de-partition | constante-d-equilibre | Une constante d'équilibre se calcule avec les fonctions de partition des molécules : la physique statistique explique la chimie.
+statistiques-quantiques | regles-de-remplissage | Deux électrons ne peuvent pas occuper le même état : le principe de Pauli, qui range les électrons en couches, fait aussi la statistique de Fermi-Dirac.
+diffraction-de-fraunhofer | diffraction-rayons-x | La figure de diffraction d'un cristal est la transformée de Fourier de son réseau : la même idée que pour une fente, à l'échelle des atomes.
+champ-cristallin | milieux-magnetiques | Le champ cristallin dit combien d'électrons restent célibataires dans un complexe : c'est ce nombre qui décide s'il est attiré par un aimant.
+corps-finis | codes-correcteurs | Les codes qui corrigent les erreurs d'un CD ou d'un QR code calculent dans un corps fini : ce sont les codes de Reed et Solomon, nés en 1960.
+transformee-de-fourier-rapide | analyse-spectrale | Un analyseur de spectre calcule une transformée de Fourier rapide : sans cet algorithme de 1965, ni le MP3 ni le Wi-Fi.
+geodesiques | relativite-generale-apercu | En relativité générale, un corps en chute libre suit une géodésique : la ligne la plus droite possible dans une géométrie que les masses ont courbée.

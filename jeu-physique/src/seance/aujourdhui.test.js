@@ -5,9 +5,9 @@ import { describe, it, expect, afterEach } from "vitest";
 import {
   journeeDe, jourLocal, disciplineDuJour, competenceLaPlusFragile, parcoursDeLaClasse, prochaineEtape, seJoueIci, cycleDeLaClasse, REVISIONS_PAR_JOUR,
   etapesDeLaSeance, aSaHauteur, cycleDeLEtape, SEANCE_FINIE,
-  programmeDuJour, gabaritsEntrainables, entrainablesDe, notionAcquise, SEUIL_FRAGILE,
+  programmeDuJour, gabaritsEntrainables, entrainablesDe, notionAcquise, SEUIL_FRAGILE, entrainementDuJour,
 } from "./aujourdhui.js";
-import { VECTEURS, QUATRIEME, PHYSIQUE_SECONDE, GABARIT_DE_LA_SEANCE } from "./programmes.js";
+import { VECTEURS, QUATRIEME, PHYSIQUE_SECONDE, GABARIT_DE_LA_SEANCE, CE2 } from "./programmes.js";
 import { etapesDuParcours, PARCOURS, PARCOURS_EN_PREPARATION } from "../parcours/parcours.js";
 import { masquerLesEtapesEnPreparation, ETAPES_EN_PREPARATION } from "../carte/chantiers.js";
 import { COMPETENCES_DE_LA_SEANCE } from "./seance.js";
@@ -18,6 +18,22 @@ const VENDREDI = new Date(2026, 11, 19, 10);
 const traversee = (etape) => ({ fait: "etape-traversee", sur: etape, quand: "2026-12-01T10:00:00.000Z" });
 
 afterEach(() => masquerLesEtapesEnPreparation(false));
+
+// L'entraînement du jour, une seule source pour « Aujourd'hui » et la carte des portes (25/12/2026).
+describe("entrainementDuJour", () => {
+  it("est celui de la journée, pour chaque classe ; le chapitre du moment d'abord ; null sans programme", () => {
+    const faits = [{ fait: SEANCE_FINIE, sur: "vecteurs:7/10", quand: "2026-12-17T10:00:00.000Z" }];
+    for (const enfant of [{ classe: "2nde" }, { classe: "4e" }, { classe: "CE2" }, { classe: "4e", chapitres: { "4e-puissances": "en-ce-moment" } }]) {
+      expect(entrainementDuJour(enfant, { faits, maintenant: JEUDI })).toEqual(journeeDe(enfant, { faits, maintenant: JEUDI }).entrainement);
+    }
+    expect(entrainementDuJour({ classe: "4e", chapitres: { "4e-puissances": "en-ce-moment" } }, { maintenant: JEUDI }).programme).toBe("4e-puissances");
+    expect(entrainementDuJour({ classe: "CE2" }, { maintenant: JEUDI }).nomDuProgramme).toBe(CE2.nom);
+    // En 2nde, un seul programme, celui du jour : la physique, si les vecteurs ont été travaillés la veille.
+    expect(entrainementDuJour({ classe: "2nde" }, { faits, maintenant: JEUDI }).programme).toBe(PHYSIQUE_SECONDE.cle);
+    expect(entrainementDuJour({ classe: "6e" }, { maintenant: JEUDI })).toBe(null);
+    expect(() => entrainementDuJour({ classe: "4e" }, {})).toThrow(TypeError);
+  });
+});
 
 describe("la découverte", () => {
   it("est la prochaine étape non traversée du parcours de la classe, dans l'ordre", () => {

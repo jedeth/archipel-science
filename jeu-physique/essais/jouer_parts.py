@@ -63,7 +63,8 @@ try:
                 print(f"  {numero} porte :", "Une porte s'ouvre" in t and suivante.lower() in t.lower() and f"Fin de l'étape {numero}." in t)
                 bouton("Étape suivante", 500)
             else:
-                print(f"  {numero} porte :", "La suite se joue au collège" in t and "Les restes du frigo" in t and "La moitié du tiers" in t and not present("Étape suivante"))
+                # Depuis que « Les restes du frigo » (parts6) se joue, la porte de l'étape 5 y mène, comme les autres.
+                print(f"  {numero} porte :", "Une porte s'ouvre" in t and "Les restes du frigo".lower() in t.lower() and f"Fin de l'étape {numero}." in t)
 
         # =========================================================================================
         # ÉTAPE 1 — LA DERNIÈRE PART

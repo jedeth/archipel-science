@@ -357,7 +357,7 @@
               <!-- Le pavé du programme : des chiffres seuls pour le CE2 (la séance commune, 20/12/2026). -->
               <SaisieMath sorte={item.attendu.sorte} ecriture={item.attendu.ecriture ?? null} grandeur={item.attendu.grandeur ?? null} unite={item.attendu.unite ?? null} bind:x={saisieX} bind:y={saisieY} bind:n={saisieN}
                 touches={item.attendu.sorte === "formule" ? paveDeFormule(item.attendu.lettres) : item.attendu.sorte === "expression" ? PAVE_EXPRESSIONS : programme?.pave === "chiffres" ? PAVE_CHIFFRES : PAVE_NOMBRES_EXACTS}
-                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} rappel={verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null} />
+                lectureSeule={verdict !== null} {peutValider} {occupe} onvalider={valider} {avertissement} rappel={verdict === null ? rappelDeCaseVide(item.attendu.sorte, saisieX, saisieY) : null} raccourciCalculatrice />
             {/if}
           {/key}
 

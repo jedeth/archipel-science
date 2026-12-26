@@ -30,12 +30,13 @@
   sur le LaTeX des cases qu'il reçoit par bind:x, bind:y, bind:n.
 -->
 <script>
-  import { onMount } from "svelte";
+  import { onMount, untrack } from "svelte";
   import ChampMath from "./ChampMath.svelte";
   import Pave from "./Pave.svelte";
   import { PAVE_NOMBRES_EXACTS, ouVaLaFleche } from "./touches.js";
   import { chargerMathLive } from "./mathlive.js";
   import Formule from "../composants/Formule.svelte";
+  import { outilCalculatrice, basculerLaCalculatrice } from "./outil-calculatrice.svelte.js";
 
   /*
     Ce que donne l'écran :
@@ -51,36 +52,39 @@
                    ou null. Sous les cases, et pas sous le pavé : sur un téléphone, le bas du
                    pavé est souvent le bas de l'écran ;
       rappel       le rappel d'une case vide (« Il reste une case vide… », rappelDeCaseVide), ou null.
-                   Il ne s'affiche pas dès la première case remplie (23/12/2026, réponse de claude.ai) :
-                   seulement quand l'élève quitte les cases en laissant l'une vide, ou touche Valider
-                   grisé. Passer d'une case à l'autre, ou toucher le pavé, ce n'est pas les quitter ;
+                   LE JEU NE JUGE QU'UNE RÉPONSE RENDUE (25/12/2026, « Les derniers fils de la V2 », § 2) :
+                   aucun message tant que l'élève n'a pas essayé de valider, en touchant Valider grisé ou
+                   par Entrée dans la dernière case. Ni la première case remplie (23/12), ni quitter les
+                   cases (toucher l'énoncé, lever les yeux), ni passer d'une case à l'autre ne le montrent ;
       touches      le jeu de touches : PAVE_NOMBRES_EXACTS, ou PAVE_CHIFFRES pour le CE2 (touches.js) ;
       ecriture     « affine » pour montrer un couple « ☐ x + ☐ » ; rien sinon ;
       grandeur     pour un nombre : le nom de la grandeur, en LaTeX, écrit devant la case (« v »,
                    « \sin i_2 ») ; null sinon (la physique de 2nde, 22 décembre 2026) ;
       unite        pour un nombre : l'unité écrite après la case (« m/s ») ; null sinon. Elle n'est pas
-                   tapée : l'énoncé l'impose.
+                   tapée : l'énoncé l'impose ;
+      raccourciCalculatrice  vrai pour poser le bouton de la calculatrice au-dessus du pavé (25/12/2026 :
+                   « Ma séance » et l'Olympiade). La pastille flottante se retire tant qu'il est là. Faux
+                   par défaut : la calculatrice elle-même tape dans une SaisieMath.
   */
   let {
     sorte, ecriture = null, grandeur = null, unite = null, x = $bindable(""), y = $bindable(""), n = $bindable(""),
     lectureSeule = false, peutValider = false, occupe = false, onvalider, avertissement = null, rappel = null,
-    touches = PAVE_NOMBRES_EXACTS,
+    touches = PAVE_NOMBRES_EXACTS, raccourciCalculatrice = false,
   } = $props();
 
-  // Le rappel a-t-il été demandé (l'élève a quitté les cases, ou touché Valider grisé) ? Il s'oublie dès
-  // qu'il n'y a plus rien à rappeler (les deux cases remplies, ou toutes deux vides : un autre exercice).
+  // La saisie a posé son bouton de calculatrice : la pastille flottante se retire, le temps qu'elle est là.
+  // (untrack : l'effet ne dépend pas du compte qu'il change ; sinon il se relancerait sans fin.)
+  $effect(() => {
+    if (!raccourciCalculatrice) return;
+    untrack(() => { outilCalculatrice.places += 1; });
+    return () => untrack(() => { outilCalculatrice.places -= 1; });
+  });
+
+  // Le rappel a-t-il été demandé (l'élève a essayé de valider : Valider grisé, ou Entrée dans la dernière
+  // case) ? Il s'oublie dès qu'il n'y a plus rien à rappeler (les deux cases remplies, ou toutes deux
+  // vides : un autre exercice). Depuis le 25/12/2026, quitter les cases ne le demande plus.
   let rappelDemande = $state(false);
   $effect(() => { if (rappel === null) rappelDemande = false; });
-  // Le focus quitte les cases pour autre chose qu'une autre case : c'est les quitter. Une case de
-  // MathLive ne dit pas toujours où va le focus (relatedTarget vide d'une case à l'autre) : on regarde,
-  // un instant après, si le focus est encore dans une case.
-  function quitterLesCases(evenement) {
-    const cases = evenement.currentTarget;
-    setTimeout(() => {
-      if (!cases.isConnected || cases.contains(document.activeElement)) return;
-      rappelDemande = true;
-    }, 60);
-  }
   // Ce que montre la ligne sous les cases : l'avertissement de l'écran d'abord, sinon le rappel demandé.
   let ligneSousLesCases = $derived(avertissement ?? (rappelDemande ? rappel : null));
 
@@ -145,6 +149,9 @@
   */
   function valider() {
     for (const champ of champs) champ?.relire();
+    // Une réponse rendue avec une case vide (Entrée dans la dernière case, 25/12/2026) : comme Valider grisé,
+    // le rappel dit pourquoi rien ne se passe. L'écran, lui, ne juge pas (peutValider est faux).
+    if (!peutValider && !occupe) rappelDemande = true;
     onvalider?.();
   }
 </script>
@@ -155,7 +162,7 @@
     <button type="button" class="bouton-principal" onclick={charger}>Réessayer</button>
     <button type="button" class="bouton-secondaire" onclick={() => location.reload()}>Recharger la page</button>
   {:else}
-    <div class="cases" onfocusout={quitterLesCases}>
+    <div class="cases">
       {#if sorte === "couple" && ecriture === "affine"}
         <span class="case">
           {#if etat === "pret"}
@@ -255,6 +262,20 @@
 
     {#if ligneSousLesCases}<p class="avertissement" role="alert">{ligneSousLesCases}</p>{/if}
 
+    <!-- La calculatrice, posée au-dessus du pavé plutôt que flottante (25/12/2026) : la pastille passait
+         sur les touches « 1 » et « 0 ». Seulement si l'écran le demande et que l'outil est sur l'écran. -->
+    {#if raccourciCalculatrice && outilCalculatrice.monte}
+      <button type="button" class="bouton-secondaire calculatrice-du-pave" data-calculatrice-du-pave aria-expanded={outilCalculatrice.ouvert} onclick={basculerLaCalculatrice}>
+        <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true">
+          <rect x="5" y="2.5" width="14" height="19" rx="2.5" fill="none" stroke="currentColor" stroke-width="2" />
+          <rect x="8" y="5.5" width="8" height="4" rx="1" fill="currentColor" />
+          <circle cx="9.5" cy="13.5" r="1.3" fill="currentColor" /><circle cx="14.5" cy="13.5" r="1.3" fill="currentColor" />
+          <circle cx="9.5" cy="18" r="1.3" fill="currentColor" /><circle cx="14.5" cy="18" r="1.3" fill="currentColor" />
+        </svg>
+        {outilCalculatrice.ouvert ? "Fermer la calculatrice" : "Calculatrice"}
+      </button>
+    {/if}
+
     {#if !lectureSeule}
       <!-- Seulement avec une souris : sur un téléphone, « ton clavier » ferait chercher celui du
            téléphone, qui reste fermé. Les touches suffisent. -->
@@ -282,4 +303,6 @@
     .aide-souris { display: block; }
   }
   .avertissement { margin: 0; padding: 8px 12px; border-radius: 10px; border-left: 4px solid #b8612a; background: #fbefe4; font-size: 15px; }
+  /* Le bouton de la calculatrice, au-dessus du pavé, à gauche : discret, mais assez grand pour un doigt. */
+  .calculatrice-du-pave { justify-self: start; display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 14px; font-size: 15px; }
 </style>
