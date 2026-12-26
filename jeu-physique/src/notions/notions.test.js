@@ -132,8 +132,10 @@ describe("les talons", () => {
     // (chute12, circuit14, tri13, carbone12) : 60 en physique, 36 en chimie, 146 en tout.
     // Le 16 décembre 2026, les deux audits du 15 (métiers : 44 ; sciences appliquées : 90, moins effet-de-serre
     // qui existait déjà) ajoutent 133 talons : 6 en maths, 94 en physique, 33 en chimie ; 278 en tout.
-    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([54, 150, 68]);   // cinq talons des métiers ont reçu leur étape sur « Le courant qui tourne », le 22 décembre 2026 ; loi-de-coulomb a reçu son étape, charges2, le 19 décembre 2026
-    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(272);   // 272 depuis « Le courant qui tourne » (22 décembre 2026) ; 277 depuis que loi-de-coulomb a son étape (charges2, 19 décembre 2026)
+    // Le 24 décembre 2026, le catalogue de la V3 et de la V4 (claude.ai, à la demande de Jérôme) ajoute 419 talons : 151 en maths,
+    // 179 en physique, 89 en chimie (V3-CATALOGUE-DES-NOTIONS.md, V4-OCEAN-DES-NOTIONS.md) ; 691 en tout.
+    expect([TALONS_MATHS.length, TALONS_PHYSIQUE.length, TALONS_CHIMIE.length]).toEqual([205, 329, 157]);   // cinq talons des métiers ont reçu leur étape sur « Le courant qui tourne », le 22 décembre 2026 ; loi-de-coulomb a reçu son étape, charges2, le 19 décembre 2026
+    expect(LISTE.filter((n) => n.talon === true)).toHaveLength(691);   // 691 avec le catalogue de la V3 et de la V4 (24 décembre 2026) ;   // 272 depuis « Le courant qui tourne » (22 décembre 2026) ; 277 depuis que loi-de-coulomb a son étape (charges2, 19 décembre 2026)
     expect(LISTE.filter((n) => n.talon === false)).toHaveLength(835);   // 835 avec les cinq notions du Courant qui tourne, qui ne sont plus des talons (22 décembre 2026) ; 830 avec loi-de-coulomb, qui n'est plus un talon (19 décembre 2026) ; 829 avec histogramme et ions-h-ho (15 décembre 2026) ; 827 avec identite (15 décembre 2026) ; 826 avec ressources-energie et signaux-information (15 décembre 2026) ; 824 avec rotation-revolution, proprietes-des-materiaux et pictogrammes-de-danger (15 décembre 2026) ; 821 avec fraction-quotient (15 décembre 2026) ; 820 avec eclipses, actions-contact-distance et sources-objets-diffusants ; 817 avec les trois de la géométrie de 5e ; 813 avec corps-pur-melange, qui n'est plus un talon (14 décembre 2026) ; 814 avec effet-de-serre, notion neuve la nuit même ; 817 avec parallelogramme, angles-paralleles et hauteurs-triangle
     expect(notion("tests-chimiques")).toMatchObject({ talon: false, discipline: "chimie", cycle: "C4" });
     expect(notion("incertitude-type")).toMatchObject({ talon: true, discipline: "physique", cycle: "1re", sorte: "objet" });
@@ -152,7 +154,10 @@ describe("les talons", () => {
   it("le domaine « mesure » de la physique porte les six notions de la mesure du lycée, et les sept instruments des métiers depuis le 16 décembre 2026", () => {
     expect(DOMAINES.physique.mesure).toMatch(/incertitude/);
     const METIERS = ["capteurs-industriels", "pont-de-wheatstone-jauge", "thermocouple-sonde-platine", "mesure-de-pression-niveau", "debitmetres", "thermographie-infrarouge", "controles-non-destructifs"];
-    expect(LISTE.filter((n) => n.domaine === "mesure").map((n) => n.cle).sort()).toEqual([...MESURE, ...METIERS].sort());
+    // Le catalogue de la V3 et de la V4 (24 décembre 2026) y ajoute six talons : trois des voies technologique et professionnelle, trois de la licence.
+    const CATALOGUE = ["systeme-international", "justesse-et-fidelite", "metrologie-dimensionnelle", "propagation-des-incertitudes", "analyse-dimensionnelle", "ajustement-d-un-modele"];
+    expect(LISTE.filter((n) => n.domaine === "mesure").map((n) => n.cle).sort()).toEqual([...MESURE, ...METIERS, ...CATALOGUE].sort());
+    for (const cle of CATALOGUE) expect(notion(cle)).toMatchObject({ discipline: "physique", talon: true });
     for (const cle of METIERS) expect(notion(cle)).toMatchObject({ discipline: "physique", talon: true });
     expect(DOMAINES.physique.materiaux).toMatch(/contrainte/);
     expect(DOMAINES.chimie.procedes).toMatch(/unitaires/);
