@@ -57,6 +57,11 @@ try:
         def texte():
             return " ".join(page.inner_text("body").split())
 
+        # « À lire » (26/12/2026, V3) : ses îles portent leur pastille, dont le « % » de « La même recette ». Le jeu
+        # ouvert seul montre les cartes en relecture ; un enfant ne voit rien tant qu'aucune n'est validée.
+        def sans_a_lire():
+            return page.evaluate("() => { const c = document.querySelector('.album').cloneNode(true); c.querySelector('.a-lire')?.remove(); return c.textContent; }")
+
         def photo(nom):
             page.screenshot(path=str(CAPTURES / ("mon-album-" + nom + ".png")), full_page=True)
 
@@ -79,7 +84,7 @@ try:
         verifier("le titre", page.locator(".album h1").inner_text() == "Mon album")
         bilan = page.locator(".bilan").inner_text() if page.locator(".bilan").count() else ""
         verifier("la ligne de bilan", " ".join(bilan.split()) == "Tu as gagné 6 cartes, sur 2 îles.", bilan)
-        verifier("ni pourcentage ni barre", "%" not in texte() and page.locator("progress, [role=progressbar]").count() == 0)
+        verifier("ni pourcentage ni barre", "%" not in sans_a_lire() and page.locator("progress, [role=progressbar]").count() == 0)
         ids = page.eval_on_selector_all("section.ile", "els => els.map(e => e.getAttribute('aria-labelledby'))")
         verifier("deux sections, dans l'ordre du catalogue", ids == ["ile-parts", "ile-boite"], ids)
         comptes = page.eval_on_selector_all("section.ile .compte", "els => els.map(e => e.textContent.trim())")
@@ -139,7 +144,7 @@ try:
         ouvrir_l_album()
         verifier("le mot de l'album vide", "Ton album est vide pour l'instant. Gagne ta première carte, et elle viendra s'y poser." in texte())
         verifier("pas de section, pas de bilan", page.locator("section.ile").count() == 0 and page.locator(".bilan").count() == 0)
-        verifier("pas de bouton qui pousse (seulement le retour)", page.locator(".album button").count() == 1)
+        verifier("pas de bouton qui pousse (seulement le retour)", page.locator(".album button:not(.a-lire button)").count() == 1)
         photo("5-vide")
 
         verifier("aucune erreur dans la page", erreurs == [], erreurs)

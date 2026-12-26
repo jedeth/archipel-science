@@ -62,6 +62,14 @@ export const RESULTATS_D_UNE_REVISION = [SU, A_MOITIE, OUBLIE];
 // Un fait au plus par étape, par jour et par joueur.
 export const ETAPE_EN_CONSTRUCTION = "etape-en-construction";
 
+// LA CARTE LUE (26 décembre 2026, V3). L'enfant a lu la carte d'une notion qui n'a pas encore
+// d'étape : elle entre dans son album en gris, « lue, pas encore jouée ». « sur » est la CLÉ DE LA
+// NOTION, jamais une étape :
+//   { …, fait: "carte-lue", sur: "produit-cartesien" }
+// Un seul fait par notion et par joueur : relire n'en ajoute pas. Ce n'est PAS un gain : la boîte
+// de révision (boite-a-cartes.js) ne prend jamais une carte lue.
+export const CARTE_LUE = "carte-lue";
+
 // ---- Reconnaître un fait bien écrit ------------------------------------------------------
 
 // Un identifiant (du fait, de l'appareil) : lettres, chiffres, tirets, 64 signes au plus.
@@ -96,6 +104,8 @@ export function aLaFormeDUnFait(valeur) {
     && typeof valeur.fait === "string" && FORME_D_UNE_SORTE.test(valeur.fait)
     && (valeur.sur === null || (typeof valeur.sur === "string" && valeur.sur !== ""))
     && (valeur.reprise === undefined || valeur.reprise === true)
+    // Une carte lue dit de quelle notion.
+    && (valeur.fait !== CARTE_LUE || valeur.sur !== null)
     // Une révision dit quelle carte, et ce que l'enfant a répondu : sans cela, elle ne dit rien.
     && (valeur.fait !== CARTE_REVISEE || (valeur.sur !== null && RESULTATS_D_UNE_REVISION.includes(valeur.resultat)));
 }
