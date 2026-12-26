@@ -28,22 +28,28 @@ class LesCoordonnees(unittest.TestCase):
 
 
 class LesContinents(unittest.TestCase):
+    """Sans Pillow : le Python de Blender ne l'a pas, la CI non plus."""
+
+    @classmethod
+    def setUpClass(cls):
+        cls.lignes = terre.dessiner_la_carte(largeur=720)
+
     def test_un_peu_moins_d_un_tiers_de_terres(self):
         # Les terres couvrent environ 29 % de la surface du globe.
-        with tempfile.TemporaryDirectory() as dossier:
-            chemin = terre.carte_plate(os.path.join(dossier, "terre.png"), largeur=720)
-            self.assertAlmostEqual(terre.part_des_terres(chemin), 0.29, delta=0.03)
+        self.assertAlmostEqual(terre.part_des_terres(self.lignes), 0.29, delta=0.03)
 
     def test_paris_est_sur_la_terre_ferme_et_le_milieu_de_l_atlantique_dans_l_eau(self):
-        from PIL import Image
+        def couleur(lon, lat):
+            i, j = int((lon + 180) / 360 * 720), int((90 - lat) / 180 * 360)
+            return tuple(self.lignes[j][3 * i:3 * i + 3])
+        self.assertEqual(couleur(2.35, 48.9), (0x6f, 0xae, 0x5a))
+        self.assertEqual(couleur(-35, 30), (0x3f, 0x7f, 0xc0))
+
+    def test_la_carte_s_ecrit_en_png(self):
+        import struct
         with tempfile.TemporaryDirectory() as dossier:
-            chemin = terre.carte_plate(os.path.join(dossier, "terre.png"), largeur=720)
-            image = Image.open(chemin).convert("RGB")
-            def couleur(lon, lat):
-                return image.getpixel((int((lon + 180) / 360 * 720), int((90 - lat) / 180 * 360)))
-            self.assertEqual(couleur(2.35, 48.9), (0x6f, 0xae, 0x5a))
-            self.assertEqual(couleur(-35, 30), (0x3f, 0x7f, 0xc0))
-
-
-if __name__ == "__main__":
-    unittest.main()
+            chemin = terre.carte_plate(os.path.join(dossier, "terre.png"), largeur=360)
+            with open(chemin, "rb") as f:
+                debut = f.read(24)
+        self.assertEqual(debut[:8], b"\x89PNG\r\n\x1a\n")
+        self.assertEqual(struct.unpack(">II", debut[16:24]), (360, 180))
