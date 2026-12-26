@@ -90,7 +90,7 @@ def construire(opts):
     x10, y10 = place_de_la_case(10)
     atelier.legende("1 grain", (x1, y1 - 0.35, 0.07))
     atelier.legende("128", (x8, y8 - 0.35, 0.07))
-    atelier.legende("512 grains", (x10, y10, 0.55))
+    atelier.legende("512 grains (dessinés gros)", (x10, y10, 0.55))
     atelier.legende("la dernière case : 2⁶³ grains", (3.5 * CASE, 3.5 * CASE, 0.25))
     return atelier.Figure()
 

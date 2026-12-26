@@ -93,7 +93,7 @@ def construire(opts):
 
     atelier.legende("le zinc", geo.plus(lame_zinc, (-0.35, -0.25, 0.25)))
     atelier.legende("le cuivre", geo.plus(lame_cuivre, (0.35, -0.25, 0.1)))
-    atelier.legende("les électrons", (0.15, -0.1, 1.6))
+    atelier.legende("les électrons (dessinés énormes)", (0.15, -0.1, 1.6))
     atelier.legende("le voltmètre", (vx, vy - 0.3, -0.05))
     return atelier.Figure()
 

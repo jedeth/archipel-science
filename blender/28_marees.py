@@ -63,9 +63,9 @@ def construire(opts):
     atelier.objet("axe", geo.cylindre(geo.plus(CENTRE, (0.0, 0.0, R * 0.9)), geo.plus(CENTRE, (0.0, 0.0, R * 1.25)), 0.02),
                   atelier.matiere("axe", atelier.ACIER, rugosite=0.3, metal=0.9))
 
-    atelier.legende("la Lune", (X_LUNE, 0.0, CENTRE[2] + R_LUNE + 0.3))
-    atelier.legende("une bosse d'eau face à la Lune", (CENTRE[0] + R * BOSSE + 0.1, -0.5, CENTRE[2]))
-    atelier.legende("une autre, à l'opposé", (CENTRE[0] - R * BOSSE - 0.1, -0.5, CENTRE[2]))
+    atelier.legende("la Lune (en vrai, trente fois plus loin)", (X_LUNE, 0.0, CENTRE[2] + R_LUNE + 0.3))
+    atelier.legende("une bosse d'eau face à la Lune (très exagérée)", (CENTRE[0] + R * BOSSE + 0.1, -0.5, CENTRE[2]))
+    atelier.legende("une autre, à l'opposé", (CENTRE[0] - R * BOSSE + 0.3, -0.5, CENTRE[2] - 0.55))
     atelier.legende("la Terre tourne dessous", (CENTRE[0] - 0.2, 0.75, CENTRE[2] + R * 1.25))
     return atelier.Figure()
 

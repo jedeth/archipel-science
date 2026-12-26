@@ -82,6 +82,7 @@ def construire(opts):
     atelier.objet("bouts_lumineux", geo.fusion(*bouts), lumiere)
 
     atelier.legende("les fibres optiques", (X_FIN - 0.15, -0.2, Z + 0.25))
+    atelier.legende("en vrai, fines comme un cheveu", (X_FIN - 0.4, -0.2, Z - 0.3))
     atelier.legende("le tube de gel", (1.6, -0.25, Z + 0.3))
     atelier.legende("le cuivre", (1.12, -0.3, Z + 0.35))
     atelier.legende("l'isolant", (0.65, -0.35, Z + 0.42))

@@ -97,10 +97,13 @@ def construire(opts):
     atelier.objet("aiguille_nord", geo.cone(dessus, geo.plus(dessus, geo.fois(horizontal, 0.13)), 0.028, cotes=12), rouge)
     atelier.objet("aiguille_sud", geo.cone(dessus, geo.plus(dessus, geo.fois(horizontal, -0.13)), 0.028, cotes=12), blanc)
 
+    # La droite de l'image, pour écarter les légendes du globe (la caméra regarde depuis VUE).
+    vue = terre.point(*VUE)
+    droite = geo.unitaire((-vue[1], vue[0], 0.0))
     atelier.legende("le pôle Nord géographique", geo.plus(CENTRE, (0.0, 0.0, R + 0.42)))
     atelier.legende("un pôle sud d'aimant", geo.plus(CENTRE, geo.fois(m, 0.55 * R + 0.05)))
-    atelier.legende("la boussole", geo.plus(ici, geo.fois(haut, 0.35)))
-    atelier.legende("une ligne de champ", geo.plus(CENTRE, (-1.75 * R, 0.0, 0.2)))
+    atelier.legende("la boussole (dessinée énorme)", geo.plus(ici, geo.fois(droite, 1.0)))
+    atelier.legende("une ligne de champ", geo.plus(CENTRE, geo.plus(geo.fois(droite, -1.75 * R), (0.0, 0.0, 0.2))))
     return atelier.Figure()
 
 

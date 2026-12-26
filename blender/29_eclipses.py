@@ -89,11 +89,12 @@ def construire(opts):
     atelier.objet("penombre_de_la_terre", cone_de(p, Z_BAS), penombre)
 
     atelier.legende("éclipse de Soleil", (X_SOLEIL, 0.0, Z_HAUT + R_SOLEIL + 0.28))
+    atelier.legende("tailles et distances pas à l'échelle", (0.0, 0.0, (Z_HAUT + Z_BAS) / 2))
     atelier.legende("éclipse de Lune", (X_SOLEIL, 0.0, Z_BAS + R_SOLEIL + 0.28))
     atelier.legende("la Lune", (x_lune, 0.0, Z_HAUT + 0.42))
     atelier.legende("la Terre", (x_terre, 0.0, Z_HAUT + R_TERRE + 0.22))
     atelier.legende("l'ombre", ((x_lune + pointe) / 2 + 0.1, 0.0, Z_HAUT - 0.28))
-    atelier.legende("la pénombre", ((x_lune + x_terre) / 2, 0.0, Z_HAUT + 0.45))
+    atelier.legende("la pénombre", ((x_lune + x_terre) / 2, 0.0, Z_HAUT + 0.75))
     atelier.legende("la Terre", (x_terre_b, 0.0, Z_BAS + R_TERRE + 0.22))
     atelier.legende("la Lune", (x_lune_b, 0.0, Z_BAS + 0.4))
     return atelier.Figure()

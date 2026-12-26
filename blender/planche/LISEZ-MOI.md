@@ -145,7 +145,7 @@ Chaque aperçu montre la figure sur le papier du jeu (à gauche) et sur un fond 
 
 - **Sorties** : image
 - **Ce qui est arrangé** : L'écart entre les couleurs est agrandi six fois : en vrai, le violet et le rouge ne s'écartent que d'un degré et demi environ, et l'éventail tiendrait dans un trait. Les rayons sont dessinés comme de petits tubes lumineux ; sept couleurs sont choisies dans un spectre continu.
-- **Mon avis** : Belle ; l'écart des couleurs est agrandi six fois : la carte devra le dire.
+- **Mon avis** : Belle ; l'écart des couleurs est agrandi six fois : une légende le dit.
 
 ## Vague 2 · le ciel et la Terre
 
@@ -175,7 +175,7 @@ Chaque aperçu montre la figure sur le papier du jeu (à gauche) et sur un fond 
 
 - **Sorties** : image
 - **Ce qui est arrangé** : La hauteur des bosses est énormément exagérée : en vrai, un demi-mètre sur 6 400 km de rayon. La Lune est beaucoup trop près et trop grosse (en vrai, à trente diamètres terrestres). Les continents freinent l'eau et décalent les marées : on ne le voit pas.
-- **Mon avis** : Les deux bourrelets se voient, la Lune est loin à droite ; le bourrelet est très exagéré : la carte devra le dire.
+- **Mon avis** : Les deux bourrelets se voient, la Lune est loin à droite ; le bourrelet est très exagéré : une légende le dit.
 
 ### 29 · « L'ombre de la Lune » (`ciel13`)
 

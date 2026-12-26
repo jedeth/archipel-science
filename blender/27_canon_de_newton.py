@@ -102,7 +102,7 @@ def construire(opts):
             atelier.montrer(boulets[k], True)
             atelier.deplacer(boulets[k], tir[n - 1][1])
 
-    atelier.legende("le canon", geo.plus(sommet, (-0.25, 0.0, 0.18)))
+    atelier.legende("le canon, sur une montagne de 640 km", geo.plus(sommet, (-0.25, 0.0, 0.18)))
     atelier.legende("trop lent : il retombe", geo.plus(tirs[0][-1][1], (0.15, 0.0, 0.18)))
     atelier.legende("plus vite : plus loin", geo.plus(tirs[1][-1][1], (0.3, 0.0, 0.0)))
     atelier.legende("8 km/s : il fait le tour", geo.plus(CENTRE, (0.0, 0.0, -H * R - 0.2)))

@@ -130,7 +130,7 @@ def construire(opts):
     atelier.objet("trait", geo.cylindre((0.7, 0.0, 0.0), (ORBITE - 0.5, 0.0, 0.0), 0.015), dore, parent=aiguille)
 
     atelier.legende("la Terre", (0.0, -1.0, 0.0))
-    atelier.legende("la Lune", place(0.125), (0.55, 0.45, 0.0))
+    atelier.legende("la Lune (en vrai, bien plus loin et plus petite)", place(0.125), (-0.2, -0.7, 0.0))
     atelier.legende("la lumière du Soleil", (4.5, 3.0, 0.0))
 
     def poser_l_aiguille(u):

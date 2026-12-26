@@ -149,7 +149,7 @@ def construire(opts):
 
     atelier.legende("la masse", (x_descente + 0.45, y_corde, Z_MASSE - DESCENTE * 0.6 - 0.25))
     atelier.legende("les palettes", (0.15, -0.95, 0.55))
-    atelier.legende("le thermomètre", (x_t - 0.35, y_t, 1.9))
+    atelier.legende("le thermomètre (sa montée est exagérée)", (x_t - 0.35, y_t, 1.9))
     atelier.legende("l'eau", (-0.75, -0.55, 1.05))
     instant = (ATTENTE + 0.6 * DESCEND) / duree
     return atelier.Figure(poser, images=IMAGES, instant=instant)

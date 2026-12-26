@@ -106,6 +106,7 @@ def construire(opts):
     atelier.legende("le prisme", (0.0, sommets[2][1] + 0.3, hauteur_prisme))
     atelier.legende("le rouge", sur_l_ecran(rouge, 0.12))
     atelier.legende("le violet", sur_l_ecran(violet, -0.12))
+    atelier.legende("l'écart des couleurs est agrandi six fois", (centre_ecran[0] - 0.3, centre_ecran[1] - 1.2, 0.0))
     return atelier.Figure()
 
 

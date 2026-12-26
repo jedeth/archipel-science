@@ -68,7 +68,7 @@ def construire(opts):
                                                   geo.plus(centre, geo.fois(axe, R_TERRE + 0.16)), 0.012, cotes=8), acier)
         atelier.legende(mois, (centre[0], centre[1], Z - R_TERRE - 0.3))       # sous chaque Terre
 
-    atelier.legende("le Soleil", (0.0, 0.0, Z + R_SOLEIL + 0.25))
+    atelier.legende("le Soleil (tailles et distances pas à l'échelle)", (0.0, 0.0, Z - R_SOLEIL - 0.25))
     return atelier.Figure()
 
 

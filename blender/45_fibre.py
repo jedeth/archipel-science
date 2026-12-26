@@ -74,7 +74,7 @@ def construire(opts):
     arc = [(p[0] + 0.12 * math.cos(a0 + ecart * i / 16), p[1] + 0.12 * math.sin(a0 + ecart * i / 16), Z + 0.002) for i in range(17)]
     atelier.objet("angle", geo.tube(arc, 0.007, cotes=6), dore)
 
-    atelier.legende("la fibre de verre", (-1.0, -0.35, Z))
+    atelier.legende("la fibre de verre (en vrai, fine comme un cheveu)", (-1.0, -0.35, Z))
     atelier.legende(f"{math.degrees(angles[k]):.0f}° : plus de 42°, elle ne sort pas", (p[0] - 0.1, p[1] + 0.42, Z))
     atelier.legende("la lumière rebondit", (R_COUDE + 0.5, R_COUDE - 0.2, Z))
     return atelier.Figure()
