@@ -7,7 +7,7 @@
 | Ordre | Pour la lancer | Ce qu'elle fait |
 |---|---|---|
 | 1 | « Lis PROCHAINE-TRANCHE.md et fais-le » (le brief est à la racine) | la dernière de la V2 : les réglages du parent ne s'effacent plus |
-| 2 | « Lis tranches-en-attente/TRANCHE-CATALOGUE-V3-V4.md et fais-le » | fait entrer 419 notions en talons, 21 filières, 29 ponts |
+| 2 | *faite le 26/12/2026* (`journal/2026-12-26-catalogue-v3-v4.md`), ses fichiers sont retirés | a fait entrer 419 notions en talons, 21 filières, 29 ponts |
 | 3 | « Lis tranches-en-attente/TRANCHE-CARTES-DE-NOTION.md et fais-le » | la carte de notion, la carte grise, et les 26 cartes de seconde |
 
 La tranche 3 a besoin de la 2. La 1 ne dépend de rien.
@@ -16,7 +16,6 @@ La tranche 3 a besoin de la 2. La 1 ne dépend de rien.
 
 | Fichier | Sert à | Vérifié le 25/12 sur `main` à `6993e55` |
 |---|---|---|
-| `catalogue-v3-v4.patch` | la tranche 2 : 8 fichiers de `jeu-physique/src/` | s'applique ; 66, 679 et 4 847 essais verts |
 | `cartes-de-notion-seconde-2026.json` | la tranche 3 : les 26 cartes | 26 notions de seconde, 26 formules acceptées par KaTeX |
 | `iles-3d-kit-v3.zip` | à part : le kit des îles en 3D du 22/12 (`ILES-3D-KIT.md`) | dézippé à la racine : 83 essais Blender passent, contre 63 sans lui |
 
