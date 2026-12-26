@@ -1,0 +1,102 @@
+<!doctype html>
+<!--
+  LE CONTRÔLE DES MODÈLES À TOURNER (TRANCHE-FIGURES-3D.md § 6)
+  Charge un modèle .glb de l'usine des figures avec Three.js 0.187 (la version du jeu), le cadre,
+  le fait tourner lentement. Hors du jeu. S'ouvre par un petit serveur local, la racine étant le
+  dossier blender/ :  controle/index.html?glb=rendus/30-tresor3/30_globe.glb
+  Avec ?essai, la page s'arrête sur un angle fixe et expose window.controle (pour controle_glb.py).
+  Three.js vient de jsdelivr : il faut le réseau.
+-->
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contrôle des modèles</title>
+  <link rel="icon" href="data:,">
+  <style>
+    :root { --creme: #fdf8ee; --encre: #3a3f47; }
+    html, body { margin: 0; height: 100%; overflow: hidden; background: var(--creme); color: var(--encre);
+                 font-family: system-ui, "Segoe UI", Roboto, sans-serif; }
+    canvas { display: block; }
+    #etat { position: fixed; left: 16px; bottom: 12px; font-size: 14px; opacity: 0.8; }
+  </style>
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.module.js",
+        "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/"
+      }
+    }
+  </script>
+</head>
+<body>
+  <div id="etat">Chargement…</div>
+  <script type="module">
+    import * as THREE from 'three';
+    import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    const reglages = new URLSearchParams(location.search);
+    const essai = reglages.has('essai');
+    const chemin = reglages.get('glb');
+    const etat = document.getElementById('etat');
+
+    const rendu = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: essai });
+    rendu.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    rendu.setSize(innerWidth, innerHeight);
+    rendu.setClearColor(0xfdf8ee);
+    document.body.appendChild(rendu.domElement);
+
+    const scene = new THREE.Scene();
+    scene.add(new THREE.HemisphereLight(0xfffaf0, 0x8a8f99, 1.4));
+    const soleil = new THREE.DirectionalLight(0xffffff, 2.2);
+    soleil.position.set(-3, 5, 4);
+    scene.add(soleil);
+    const camera = new THREE.PerspectiveCamera(40, innerWidth / innerHeight, 0.01, 200);
+    const commandes = new OrbitControls(camera, rendu.domElement);
+    commandes.enableDamping = true;
+    commandes.autoRotate = !essai;
+    commandes.autoRotateSpeed = 1.2;
+
+    window.controle = { pret: false };
+    new GLTFLoader().load(chemin, (gltf) => {
+      const modele = gltf.scene;
+      scene.add(modele);
+      // Le cadrage : la caméra recule jusqu'à voir toute la boîte du modèle.
+      const boite = new THREE.Box3().setFromObject(modele);
+      const centre = boite.getCenter(new THREE.Vector3());
+      const taille = boite.getSize(new THREE.Vector3());
+      const rayon = taille.length() / 2;
+      const recul = rayon / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * 0.8;
+      camera.position.copy(centre).add(new THREE.Vector3(0.55, 0.45, 1).normalize().multiplyScalar(recul));
+      commandes.target.copy(centre);
+      commandes.update();
+      let triangles = 0, maillages = 0;
+      const matieres = new Set(), textures = new Set();
+      modele.traverse((o) => {
+        if (!o.isMesh) return;
+        maillages++;
+        const g = o.geometry;
+        triangles += (g.index ? g.index.count : g.attributes.position.count) / 3;
+        for (const m of [].concat(o.material)) {
+          matieres.add(m.name);
+          if (m.map) textures.add(m.map.name || 'texture');
+        }
+      });
+      window.controle = { pret: true, maillages, triangles, matieres: [...matieres], textures: textures.size,
+                          taille: [taille.x, taille.y, taille.z].map((v) => +v.toFixed(3)) };
+      etat.textContent = `${maillages} objets · ${triangles} triangles · ${matieres.size} matières · ${textures.size} texture(s)`;
+    }, undefined, (erreur) => {
+      window.controle = { pret: true, erreur: String(erreur) };
+      etat.textContent = 'Modèle illisible : ' + erreur;
+    });
+
+    addEventListener('resize', () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      rendu.setSize(innerWidth, innerHeight);
+    });
+    rendu.setAnimationLoop(() => { commandes.update(); rendu.render(scene, camera); });
+  </script>
+</body>
+</html>

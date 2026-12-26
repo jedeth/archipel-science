@@ -44,7 +44,7 @@ def construire(opts):
     atelier.soleil("projecteur", (0.0, -1.0, 0.0), 2.6 * k, flou=0.8)
     atelier.soleil("dessus", (-0.3, -0.2, 1.0), 0.8 * k, ombre=False)
     atelier.ciel(0.35 * k)
-    atelier.camera(centre=(0.15, 0.2, Z0), largeur=4.5, hauteur=2.3, direction=(0.45, -1.0, 0.32))
+    atelier.camera(centre=(0.15, 0.2, Z0), largeur=4.5, hauteur=2.4, direction=(1.0, -0.8, 0.5))
 
     blanc = atelier.matiere("ecran", "#f1ede4", rugosite=0.9)
     dore = atelier.matiere("fleche", atelier.OR, rugosite=0.35, metal=0.6, lumiere=0.2)

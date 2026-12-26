@@ -53,7 +53,7 @@ def demi_sphere(rayon, centre, tranches=24, cotes=48, ouverture=math.pi):
 def construire(opts):
     atelier.decor(fond=5.0)
     atelier.eclairage(opts, vers_principale=(-0.4, -0.8, 0.6))
-    atelier.camera(centre=(-1.3, 0.0, Z), largeur=5.0, hauteur=2.7, direction=(-0.15, -1.0, 0.25))
+    atelier.camera(centre=(-1.6, 0.0, Z), largeur=6.0, hauteur=2.9, direction=(-0.15, -1.0, 0.25))
 
     blanc = atelier.matiere("sclerotique", "#f4f1ea", rugosite=0.6)
     retine = atelier.matiere("retine", "#e0705a", rugosite=0.7)

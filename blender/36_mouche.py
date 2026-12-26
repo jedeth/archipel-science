@@ -83,8 +83,8 @@ def construire(opts):
 
     # La mouche, en (3 ; 1 ; 2).
     m = ici(x, y, z)
-    corps = ([(m[0] + 1.6 * px, m[1] + py, m[2] + pz) for px, py, pz in geo.sphere(0.055)[0]], geo.sphere(0.055)[1])
-    atelier.objet("mouche", geo.fusion(corps, geo.sphere(0.04, geo.plus(m, (0.1, 0.0, 0.01)))), noir)
+    corps = ([(m[0] + 1.6 * px, m[1] + py, m[2] + pz) for px, py, pz in geo.sphere(0.085)[0]], geo.sphere(0.085)[1])
+    atelier.objet("mouche", geo.fusion(corps, geo.sphere(0.06, geo.plus(m, (0.15, 0.0, 0.01)))), noir)
     aile = ([(0.0, 0.0, 0.0), (-0.12, 0.13, 0.04), (-0.16, 0.05, 0.03)], [(0, 1, 2), (0, 2, 1)])
     atelier.objet("ailes", geo.fusion(geo.deplace(aile, geo.plus(m, (0.0, 0.03, 0.04))),
                                       geo.deplace(([(px, -py, pz) for px, py, pz in aile[0]], aile[1]), geo.plus(m, (0.0, -0.03, 0.04)))), ailes)

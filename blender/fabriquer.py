@@ -437,6 +437,8 @@ def ecrire_la_planche(file):
         lignes += [f"### {fig['numero']:02d} · {cartes}", "", f"![{fig['id']}](apercus/{fig['id']}.webp)", ""]
         if "boucle" in fig["sorties"] and os.path.exists(os.path.join(APERCUS, fig["id"] + "-boucle.webp")):
             lignes += [f"![{fig['id']}, la boucle en quatre instants](apercus/{fig['id']}-boucle.webp)", ""]
+        if "glb" in fig["sorties"] and os.path.exists(os.path.join(APERCUS, fig["id"] + "-glb.webp")):
+            lignes += [f"![{fig['id']}, le modèle à tourner, relu par Three.js](apercus/{fig['id']}-glb.webp)", ""]
         lignes.append("- **Sorties** : " + ", ".join(sorties_lisibles[s] for s in fig["sorties"]))
         arrange = ce_qui_est_arrange(fig["script"])
         if arrange:
@@ -494,6 +496,13 @@ def main():
         if etat == "faite":
             empreintes[fig["id"]] = e
         ecrire_json(EMPREINTES, empreintes)
+        # La file a pu changer pendant le rendu (un avis écrit à la main, des options réglées) :
+        # on la relit, et on n'y change que l'état et la note de cette figure.
+        a_jour = lire_json(FILE, file)
+        for autre in a_jour["figures"]:
+            if autre["id"] == fig["id"]:
+                autre["etat"], autre["note"] = etat, note
+        file = a_jour
         ecrire_la_file(file)
         # Trois plantages de suite pour la même raison : on s'arrête (§ 7).
         plantages = plantages + [note.split(":")[0]] if note.startswith(("Blender a planté", "délai")) else []

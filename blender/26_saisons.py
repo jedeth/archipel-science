@@ -37,7 +37,7 @@ PLACES = [(180, "juin"), (270, "septembre"), (0, "décembre"), (90, "mars")]
 
 
 def construire(opts):
-    atelier.eclairage(opts, principale=0.0, appoint=0.0, ambiance=0.12)
+    atelier.eclairage(opts, principale=0.0, appoint=0.0, ambiance=0.05)
     atelier.camera(centre=(0.0, -0.1, Z), largeur=6.9, hauteur=3.9, direction=(0.18, -1.0, 0.62))
 
     carte = os.path.join(atelier.DOSSIER, "rendus", "carte_de_la_terre.png")
@@ -45,12 +45,12 @@ def construire(opts):
     if not os.path.exists(carte):
         terre.carte_plate(carte, largeur=2048, mer="#4a86c5", terre="#7cb562", glace="#eef2f4")
     mat_terre = atelier.matiere_globe("terre", carte)
-    soleil = atelier.matiere("soleil", "#ffcf4a", rugosite=0.5, lumiere=6.0)
+    soleil = atelier.matiere("soleil", "#ffb52e", rugosite=0.5, lumiere=1.6, ombre=False)   # sa lampe est dedans
     acier = atelier.matiere("axes", atelier.ACIER, rugosite=0.3, metal=0.8, lumiere=0.15)
     trait = atelier.matiere("orbite", "#8a93a6", rugosite=0.5, lumiere=0.6)
 
     atelier.objet("soleil", geo.sphere(R_SOLEIL, (0.0, 0.0, Z), meridiens=48, paralleles=24), soleil)
-    lumiere = atelier.lampe_ponctuelle("lumiere_du_soleil", (0.0, 0.0, Z), 2500.0, couleur="#fff4dc", rayon=R_SOLEIL)
+    lumiere = atelier.lampe_ponctuelle("lumiere_du_soleil", (0.0, 0.0, Z), 3000.0, couleur="#fff4dc", rayon=R_SOLEIL)
     lumiere["hors_du_modele"] = True
     cercle = [(ORBITE * math.cos(2 * math.pi * k / 180), ORBITE * math.sin(2 * math.pi * k / 180), Z) for k in range(180)]
     atelier.objet("orbite", geo.tube(cercle, 0.008, cotes=5, ferme=True, normale=(0.0, 0.0, 1.0)), trait)
@@ -66,8 +66,7 @@ def construire(opts):
         globe.rotation_euler = (0.0, penche, math.radians(200 - angle))
         atelier.objet(f"axe_{mois}", geo.cylindre(geo.moins(centre, geo.fois(axe, R_TERRE + 0.16)),
                                                   geo.plus(centre, geo.fois(axe, R_TERRE + 0.16)), 0.012, cotes=8), acier)
-        etiquette = geo.plus(centre, geo.fois(geo.unitaire((centre[0], centre[1], 0.0)), 0.75))
-        atelier.legende(mois, (etiquette[0], etiquette[1], Z - 0.05))
+        atelier.legende(mois, (centre[0], centre[1], Z - R_TERRE - 0.3))       # sous chaque Terre
 
     atelier.legende("le Soleil", (0.0, 0.0, Z + R_SOLEIL + 0.25))
     return atelier.Figure()

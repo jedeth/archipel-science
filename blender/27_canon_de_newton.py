@@ -47,7 +47,10 @@ def construire(opts):
     if not os.path.exists(carte):
         terre.carte_plate(carte, largeur=2048, mer="#4a86c5", terre="#7cb562", glace="#eef2f4")
     globe = atelier.globe("terre", R, atelier.matiere_globe("terre", carte), CENTRE)
-    globe.rotation_euler = (math.radians(-62), 0.0, math.radians(-15))        # l'Afrique et l'Europe face à nous
+    # La longitude 15° E tournée vers nous (−y), puis l'Europe (45° N) amenée au sommet : la
+    # montagne est posée sur l'Europe, l'Afrique en dessous.
+    globe.rotation_mode = "ZYX"
+    globe.rotation_euler = (math.radians(-45), 0.0, math.radians(-105))
 
     roche = atelier.matiere("montagne", "#9b8f80", rugosite=0.9)
     neige = atelier.matiere("neige", "#f4f6f8", rugosite=0.7)

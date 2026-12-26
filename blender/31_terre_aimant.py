@@ -36,13 +36,13 @@ VUE = (-8.0, 22.0)
 
 def construire(opts):
     atelier.eclairage(opts)
-    atelier.camera(centre=CENTRE, largeur=4.6, hauteur=3.4, direction=terre.point(*VUE), focale=55.0)
+    atelier.camera(centre=CENTRE, largeur=5.9, hauteur=4.4, direction=terre.point(*VUE), focale=55.0)
 
     carte = os.path.join(atelier.DOSSIER, "rendus", "carte_de_la_terre.png")
     os.makedirs(os.path.dirname(carte), exist_ok=True)
     if not os.path.exists(carte):
         terre.carte_plate(carte, largeur=2048, mer="#4a86c5", terre="#7cb562", glace="#eef2f4")
-    atelier.globe("terre", R, atelier.matiere_globe("terre", carte, alpha=0.55), CENTRE)
+    atelier.globe("terre", R, atelier.matiere_globe("terre", carte, alpha=0.42), CENTRE)
     rouge = atelier.matiere("nord", atelier.ROUGE, rugosite=0.4)
     bleu = atelier.matiere("sud", atelier.BLEU, rugosite=0.4)
     dore = atelier.matiere("lignes", atelier.OR, rugosite=0.4, lumiere=0.5)
@@ -54,8 +54,8 @@ def construire(opts):
     sud = geo.plus(CENTRE, geo.fois(m, 0.42 * R))
     nord = geo.plus(CENTRE, geo.fois(m, -0.42 * R))
     poles = [(nord, 1), (sud, -1)]
-    atelier.objet("aimant_sud", geo.cylindre(CENTRE, geo.plus(CENTRE, geo.fois(m, 0.55 * R)), 0.09, cotes=24), bleu)
-    atelier.objet("aimant_nord", geo.cylindre(geo.plus(CENTRE, geo.fois(m, -0.55 * R)), CENTRE, 0.09, cotes=24), rouge)
+    atelier.objet("aimant_sud", geo.cylindre(CENTRE, geo.plus(CENTRE, geo.fois(m, 0.55 * R)), 0.13, cotes=24), bleu)
+    atelier.objet("aimant_nord", geo.cylindre(geo.plus(CENTRE, geo.fois(m, -0.55 * R)), CENTRE, 0.13, cotes=24), rouge)
     atelier.objet("axe_de_rotation", geo.cylindre(geo.plus(CENTRE, (0.0, 0.0, -R - 0.25)), geo.plus(CENTRE, (0.0, 0.0, R + 0.25)), 0.015), acier)
 
     # Les lignes de champ : parties du pôle nord de l'aimant (au sud), gardées seulement dehors.
@@ -67,7 +67,7 @@ def construire(opts):
             direction = geo.plus(geo.fois(w, math.cos(t)), geo.plus(geo.fois(u, math.sin(t) * math.cos(f)), geo.fois(v, math.sin(t) * math.sin(f))))
             depart = geo.plus(nord, geo.fois(direction, 0.12))
             points = physique.ligne_de_champ(depart, poles, pas=0.02, arret=0.12, longueur_max=12.0)
-            if max(geo.distance(p, CENTRE) for p in points) > 2.05 * R:
+            if max(geo.distance(p, CENTRE) for p in points) > 2.6 * R:
                 continue                                            # trop loin : hors de l'image
             dehors, courant = [], []
             for p in points[::2]:

@@ -39,7 +39,7 @@ def ligne_de_la_fibre():
 def construire(opts):
     atelier.decor(fond=4.0)
     atelier.eclairage(opts)
-    atelier.camera(centre=(-0.3, 0.95, Z), largeur=3.8, hauteur=2.9, direction=(0.0, -0.7, 1.0))
+    atelier.camera(centre=(-0.75, 0.95, Z), largeur=4.6, hauteur=3.0, direction=(0.0, -0.7, 1.0))
 
     verre = atelier.matiere("fibre", "#cfe6f0", rugosite=0.05, alpha=0.3, ombre=False)
     rayon = atelier.matiere("rayon", "#ff3b2f", rugosite=0.4, lumiere=5.0)

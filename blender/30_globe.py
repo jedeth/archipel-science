@@ -33,7 +33,7 @@ VUE = (28.0, 24.0)             # la longitude et la latitude d'où on regarde
 
 
 def construire(opts):
-    atelier.decor(fond=5.0)
+    # Pas d'attrape-ombre : sous ce gros globe, l'ombre floue s'étalait jusqu'au bord de l'image.
     atelier.eclairage(opts)
     direction = geo.moins(terre.point(*VUE), (0.0, 0.0, 0.0))
     atelier.camera(centre=CENTRE, largeur=3.3, hauteur=3.3, direction=direction, focale=60.0)

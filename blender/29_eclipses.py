@@ -28,7 +28,7 @@ from commun import atelier, geometrie as geo, terre
 
 R_SOLEIL, R_TERRE, R_LUNE = 0.75, 0.42, 0.12
 X_SOLEIL = -3.1
-Z_HAUT, Z_BAS = 1.55, -0.15    # les deux rangées
+Z_HAUT, Z_BAS = 2.0, -0.4      # les deux rangées
 
 
 def cones(x_source, r_source, x_corps, r_corps, longueur):
@@ -56,18 +56,18 @@ def cone_de(profil, z, cotes=48):
 
 def construire(opts):
     atelier.eclairage(opts, principale=0.0, appoint=0.0, ambiance=0.15)
-    atelier.camera(centre=(0.0, 0.0, (Z_HAUT + Z_BAS) / 2), largeur=7.0, hauteur=3.6, direction=(0.0, -1.0, 0.2))
+    atelier.camera(centre=(0.0, 0.0, (Z_HAUT + Z_BAS) / 2), largeur=7.0, hauteur=4.4, direction=(0.0, -1.0, 0.2))
 
     carte = os.path.join(atelier.DOSSIER, "rendus", "carte_de_la_terre.png")
     os.makedirs(os.path.dirname(carte), exist_ok=True)
     if not os.path.exists(carte):
         terre.carte_plate(carte, largeur=2048, mer="#4a86c5", terre="#7cb562", glace="#eef2f4")
     mat_terre = atelier.matiere_globe("terre", carte)
-    soleil = atelier.matiere("soleil", "#ffcf4a", rugosite=0.5, lumiere=6.0)
+    soleil = atelier.matiere("soleil", "#ffb52e", rugosite=0.5, lumiere=1.6, ombre=False)   # sa lampe est dedans
     lune = atelier.matiere("lune", "#b9b7b1", rugosite=0.9)
     lune_rouge = atelier.matiere("lune_rouge", "#b5553a", rugosite=0.9, lumiere=0.25)
-    ombre = atelier.matiere("ombre", "#1d2027", rugosite=0.9, alpha=0.55, ombre=False)
-    penombre = atelier.matiere("penombre", "#5a6070", rugosite=0.9, alpha=0.22, ombre=False)
+    ombre = atelier.matiere("ombre", "#1d2027", rugosite=0.9, alpha=0.75, ombre=False)
+    penombre = atelier.matiere("penombre", "#5a6070", rugosite=0.9, alpha=0.3, ombre=False)
 
     # En haut : Soleil, Lune, Terre. La pointe de l'ombre de la Lune touche à peine la Terre.
     x_lune, x_terre = 1.3, 2.45

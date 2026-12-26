@@ -64,7 +64,7 @@ def construire(opts):
         tour = atelier.vide(f"cote_{k}", (X_PYRAMIDE, 0.0, 0.012))
         tour.rotation_euler = (0.0, 0.0, k * math.pi / 2)
         charniere = atelier.vide(f"charniere_{k}", (0.0, -A, 0.0), parent=tour)
-        triangle = ([(-A, 0.0, 0.0), (A, 0.0, 0.0), (0.0, -hauteur_triangle, 0.0)], [(0, 2, 1), (0, 1, 2)])
+        triangle = ([(-A, 0.0, 0.0), (A, 0.0, 0.0), (0.0, -hauteur_triangle, 0.0)], [(0, 1, 2)])                         # une seule face : Blender la peint des deux côtés
         atelier.objet(f"triangle_{k}", triangle, carton, parent=charniere)
         charnieres.append(charniere)
 
@@ -91,7 +91,7 @@ def construire(opts):
     atelier.legende("l'arc : 2 × π × r", (X_CONE + 0.8, -1.45, 0.05))
     atelier.legende("la base", (X_CONE - 0.75, -(L + R) - 0.35, 0.05))
     atelier.legende("la pyramide dépliée", (X_PYRAMIDE, 1.1, 0.05))
-    return atelier.Figure(poser, images=IMAGES, instant=0.36)
+    return atelier.Figure(poser, images=IMAGES, instant=0.25)
 
 
 if __name__ == "__main__":

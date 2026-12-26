@@ -49,7 +49,7 @@ def construire(opts):
     pale = atelier.matiere("places", atelier.ROUGE, rugosite=0.5, alpha=0.35, ombre=False)
     mat_pale = atelier.matiere("mat_pale", atelier.BOIS, rugosite=0.6, alpha=0.3, ombre=False)
 
-    atelier.objet("mer", geo.pave((-0.3, 0.6, -0.05), (10.5, 2.6, 0.1)), eau)
+    atelier.objet("mer", geo.pave((-0.35, 0.6, -0.05), (6.2, 2.0, 0.1)), eau)
 
     # Le bateau, dessiné autour de son mât (l'origine est au pied du mât, sur le pont).
     bateau = atelier.vide("bateau")
