@@ -48,6 +48,10 @@ def construire(opts):
     unites = dix("unite_de_la_barre", unite, atelier.VERT)
     barres = dix("barre_de_la_plaque", barre, atelier.BLEU)
     plaques = dix("plaque_du_cube", plaque, atelier.ROUGE)
+    # Les légendes, au-dessus de chaque tas : 1, 10, 100, 1 000.
+    for texte, x, haut in (("1", X_UNITE, PAS), ("10", X_BARRE, 10 * PAS + 9 * ECART),
+                           ("100", X_PLAQUE, 10 * PAS + 0.25), ("1 000", X_CUBE, 10 * PAS + 0.7)):
+        atelier.legende(texte, (x, 0.0, haut + 0.35))
 
     def poser(u):
         referme = 1 - physique.douceur((u - 0.80) / 0.15)      # à la fin, tout se resserre

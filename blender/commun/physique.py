@@ -165,6 +165,207 @@ def chute_freinee(hauteur, g, vitesse_limite, t):
     return max(0.0, hauteur - vitesse_limite * (t - tau * (1 - math.exp(-t / tau))))
 
 
+# ---- Le plan incliné (figure 17) -----------------------------------------------------------------
+
+def acceleration_de_la_bille(angle, g=G_TERRE):
+    """Une bille pleine qui roule sans glisser sur une pente d'« angle » radians : a = 5/7 g sin θ.
+    Les 5/7 : une part de l'énergie part dans la rotation (moment d'inertie 2/5 m r²)."""
+    return 5.0 / 7.0 * g * math.sin(angle)
+
+
+def angle_pour_acceleration(a, g=G_TERRE):
+    """La pente qui donne à la bille l'accélération a (l'inverse de la loi ci-dessus)."""
+    return math.asin(7.0 * a / (5.0 * g))
+
+
+def distance_roulee(a, t):
+    """Départ à l'arrêt : d = ½ a t². À temps égaux, les distances depuis le départ font
+    1, 4, 9, 16… et les écarts entre deux marques 1, 3, 5, 7 (Galilée, 1638)."""
+    return 0.5 * a * t * t
+
+
+# ---- La lumière dans le prisme (figure 25) -------------------------------------------------------
+
+def indice_du_verre(longueur_d_onde_nm):
+    """L'indice d'un verre ordinaire (type BK7) selon la couleur, par la loi de Cauchy :
+    n = 1,5046 + 4 200 / λ² (λ en nm). 1,517 pour le jaune du sodium (589 nm) ; le violet
+    est plus dévié que le rouge parce que son indice est plus grand."""
+    return 1.5046 + 4200.0 / longueur_d_onde_nm ** 2
+
+
+def refracter(direction, normale, n1, n2):
+    """La loi de Snell-Descartes, sous forme de vecteurs, dans le plan : « direction » (unitaire)
+    arrive sur une surface de « normale » (unitaire, tournée vers le milieu d'où vient la
+    lumière). Rend la direction réfractée, ou None si la lumière est réfléchie en entier."""
+    cos_i = -(direction[0] * normale[0] + direction[1] * normale[1])
+    k = n1 / n2
+    sous = 1.0 - k * k * (1.0 - cos_i * cos_i)
+    if sous < 0:
+        return None
+    c = k * cos_i - math.sqrt(sous)
+    return (k * direction[0] + c * normale[0], k * direction[1] + c * normale[1])
+
+
+def traverser_le_prisme(depart, direction, sommets, n):
+    """Suit un rayon (dans le plan) qui entre dans le prisme de sommets donnés (un triangle,
+    sens inverse des aiguilles d'une montre) et en ressort. Rend (entrée, sortie, direction
+    à la sortie), ou None s'il le manque."""
+    def croise(p, d, a, b):
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        det = d[0] * (-ey) - d[1] * (-ex)
+        if abs(det) < 1e-12:
+            return None
+        rx, ry = a[0] - p[0], a[1] - p[1]
+        t = (rx * (-ey) - ry * (-ex)) / det
+        s = (d[0] * ry - d[1] * rx) / det
+        return (t, s) if t > 1e-9 and 0.0 <= s <= 1.0 else None
+
+    def normale_dehors(a, b):
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        l = math.hypot(ex, ey)
+        return (ey / l, -ex / l)                                # à droite d'un côté parcouru dans le sens direct
+
+    cotes = [(sommets[i], sommets[(i + 1) % 3]) for i in range(3)]
+    entrees = [(croise(depart, direction, a, b), a, b) for a, b in cotes]
+    entrees = [(c[0], a, b) for c, a, b in entrees if c]
+    if not entrees:
+        return None
+    t, a, b = min(entrees)
+    entree = (depart[0] + t * direction[0], depart[1] + t * direction[1])
+    dedans = refracter(direction, normale_dehors(a, b), 1.0, n)
+    sorties = [(croise(entree, dedans, a2, b2), a2, b2) for a2, b2 in cotes if (a2, b2) != (a, b)]
+    sorties = [(c[0], a2, b2) for c, a2, b2 in sorties if c]
+    t2, a2, b2 = min(sorties)
+    sortie = (entree[0] + t2 * dedans[0], entree[1] + t2 * dedans[1])
+    nd = normale_dehors(a2, b2)
+    dehors = refracter(dedans, (-nd[0], -nd[1]), n, 1.0)
+    return entree, sortie, dehors
+
+
+# ---- Le canon de Newton (figure 27) --------------------------------------------------------------
+
+def tir_du_canon(hauteur_de_depart, vitesse, rayon=1.0, gm=1.0, pas=0.002, duree_max=20.0):
+    """Un boulet tiré à l'horizontale, à hauteur_de_depart du centre de la Terre (de rayon
+    « rayon »), dans le plan (x, z) : le départ est en (0, h), la vitesse vers +x. La seule
+    force est l'attraction de la Terre, en GM/r² (Runge-Kutta d'ordre 4). S'arrête quand il
+    touche le sol, ou après un tour complet. Rend la liste des (t, x, z)."""
+    def acc(x, z):
+        r3 = (x * x + z * z) ** 1.5
+        return -gm * x / r3, -gm * z / r3
+
+    t, x, z, vx, vz = 0.0, 0.0, hauteur_de_depart, vitesse, 0.0
+    points = [(t, x, z)]
+    angle_parcouru = 0.0
+    while t < duree_max:
+        def f(etat):
+            x_, z_, vx_, vz_ = etat
+            ax, az = acc(x_, z_)
+            return (vx_, vz_, ax, az)
+        e = (x, z, vx, vz)
+        k1 = f(e)
+        k2 = f(tuple(e[i] + pas / 2 * k1[i] for i in range(4)))
+        k3 = f(tuple(e[i] + pas / 2 * k2[i] for i in range(4)))
+        k4 = f(tuple(e[i] + pas * k3[i] for i in range(4)))
+        avant = math.atan2(x, z)
+        x, z, vx, vz = (e[i] + pas / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(4))
+        t += pas
+        angle_parcouru += (math.atan2(x, z) - avant + math.pi) % (2 * math.pi) - math.pi
+        points.append((t, x, z))
+        if x * x + z * z <= rayon * rayon or angle_parcouru >= 2 * math.pi:
+            break
+    return points
+
+
+def vitesse_en_orbite(r, gm=1.0):
+    """La vitesse d'une orbite circulaire de rayon r : √(GM / r). Au ras du sol, 7,9 km/s."""
+    return math.sqrt(gm / r)
+
+
+# ---- La lumière prisonnière d'une fibre (figure 45) ----------------------------------------------
+
+def angle_limite(n_dedans, n_dehors=1.0):
+    """Au-delà de cet angle d'incidence (en radians), plus aucun rayon ne sort : réflexion
+    totale. sin i = n_dehors / n_dedans ; 41,8° pour un verre d'indice 1,5."""
+    return math.asin(n_dehors / n_dedans)
+
+
+def rebonds_dans_une_fibre(parois, depart, direction, longueur_max=30.0):
+    """Un rayon qui avance dans le plan entre des parois (des segments ((x1, y1), (x2, y2)))
+    et s'y réfléchit. Rend (les points de son trajet, l'angle d'incidence à chaque rebond, en
+    radians). S'arrête quand il ne rencontre plus de paroi (il sort par le bout)."""
+    x, y = depart
+    dx, dy = direction
+    n = math.hypot(dx, dy)
+    dx, dy = dx / n, dy / n
+    points, angles = [(x, y)], []
+    parcouru = 0.0
+    while parcouru < longueur_max:
+        meilleur = None
+        for (ax, ay), (bx, by) in parois:
+            ex, ey = bx - ax, by - ay
+            det = -dx * ey + dy * ex
+            if abs(det) < 1e-12:
+                continue
+            rx, ry = ax - x, ay - y
+            t = (rx * (-ey) - ry * (-ex)) / det
+            s = (dx * ry - dy * rx) / det
+            if t > 1e-9 and -1e-9 <= s <= 1 + 1e-9 and (meilleur is None or t < meilleur[0]):
+                meilleur = (t, ex, ey)
+        if meilleur is None:
+            break
+        t, ex, ey = meilleur
+        x, y = x + t * dx, y + t * dy
+        parcouru += t
+        l = math.hypot(ex, ey)
+        nx, ny = -ey / l, ex / l                                   # la normale à la paroi
+        cos_i = abs(dx * nx + dy * ny)
+        angles.append(math.acos(min(1.0, cos_i)))
+        p = dx * nx + dy * ny
+        dx, dy = dx - 2 * p * nx, dy - 2 * p * ny                  # la réflexion
+        points.append((x, y))
+    points.append((x + dx * 0.3, y + dy * 0.3))
+    return points, angles
+
+
+def parois_d_une_fibre(ligne, demi_largeur):
+    """Les deux parois (des segments) d'une fibre qui suit la ligne de points donnée."""
+    gauche, droite = [], []
+    for i, (x, y) in enumerate(ligne):
+        a = ligne[max(0, i - 1)]
+        b = ligne[min(len(ligne) - 1, i + 1)]
+        tx, ty = b[0] - a[0], b[1] - a[1]
+        l = math.hypot(tx, ty)
+        nx, ny = -ty / l, tx / l
+        gauche.append((x + demi_largeur * nx, y + demi_largeur * ny))
+        droite.append((x - demi_largeur * nx, y - demi_largeur * ny))
+    return list(zip(gauche, gauche[1:])) + list(zip(droite, droite[1:])), gauche, droite
+
+
+# ---- Les poulies (figure 23) ---------------------------------------------------------------------
+
+def montee_de_la_charge(corde_tiree, brins_qui_portent):
+    """La corde ne s'allonge pas : si « brins_qui_portent » brins tiennent la charge (1 avec une
+    poulie fixe seule, 2 avec une poulie mobile), elle monte de corde_tiree / brins. La force
+    est divisée d'autant : force × distance (le travail) ne change pas."""
+    return corde_tiree / brins_qui_portent
+
+
+# ---- L'aimant qui va et vient (figure 21) --------------------------------------------------------
+
+def va_et_vient_sinus(amplitude, periode, t):
+    """Un aller-retour régulier : x = A sin(2π t / T). Rend (x, v). La vitesse est la plus
+    grande au milieu de la course, nulle aux deux bouts."""
+    w = 2 * math.pi / periode
+    return amplitude * math.sin(w * t), amplitude * w * math.cos(w * t)
+
+
+def eclat_de_la_lampe(vitesse, vitesse_max):
+    """L'induction : la tension, donc le courant et l'éclat de la lampe, suit la vitesse de
+    l'aimant (la variation du champ dans la bobine), pas sa place. Rend un nombre de 0 à 1.
+    Le sens du courant change avec le sens de la vitesse ; l'éclat, lui, n'a pas de sens."""
+    return min(1.0, abs(vitesse) / vitesse_max)
+
+
 # ---- Les ondes à la surface de l'eau -------------------------------------------------------------
 
 def hauteur_de_l_eau(x, y, phase, sources, longueur_d_onde, amplitude):
@@ -260,3 +461,47 @@ def douceur(s):
     """Passe de 0 à 1 en démarrant et en s'arrêtant doucement (s va de 0 à 1)."""
     s = min(1.0, max(0.0, s))
     return 0.5 - 0.5 * math.cos(math.pi * s)
+
+
+# ---- Le champ d'un aimant (figures 22 et 31) -----------------------------------------------------
+
+def champ_des_poles(p, poles):
+    """Le champ magnétique en p, pour des pôles ponctuels : une liste de (place, charge), +1
+    pour un pôle nord, −1 pour un pôle sud. Chaque pôle donne un champ en 1/r², qui part du
+    nord et rentre au sud (le modèle des « masses magnétiques », juste hors de l'aimant).
+    L'unité est arbitraire : seule la direction sert à tracer les lignes."""
+    bx = by = bz = 0.0
+    for (x, y, z), q in poles:
+        dx, dy, dz = p[0] - x, p[1] - y, p[2] - z
+        r3 = (dx * dx + dy * dy + dz * dz) ** 1.5
+        if r3 < 1e-12:
+            continue
+        bx, by, bz = bx + q * dx / r3, by + q * dy / r3, bz + q * dz / r3
+    return bx, by, bz
+
+
+def ligne_de_champ(depart, poles, pas=0.02, arret=0.1, longueur_max=20.0):
+    """Suit le champ depuis « depart », dans son sens (du nord vers le sud), par la méthode de
+    Runge-Kutta d'ordre 4. S'arrête à moins de « arret » d'un pôle sud, ou après
+    « longueur_max ». Rend la liste des points."""
+    def sens(p):
+        b = champ_des_poles(p, poles)
+        n = math.sqrt(b[0] ** 2 + b[1] ** 2 + b[2] ** 2)
+        return (b[0] / n, b[1] / n, b[2] / n) if n > 0 else (0.0, 0.0, 0.0)
+
+    def plus(p, d, k):
+        return (p[0] + k * d[0], p[1] + k * d[1], p[2] + k * d[2])
+
+    points = [tuple(depart)]
+    p = tuple(depart)
+    suds = [place for place, q in poles if q < 0]
+    for _ in range(int(longueur_max / pas)):
+        k1 = sens(p)
+        k2 = sens(plus(p, k1, pas / 2))
+        k3 = sens(plus(p, k2, pas / 2))
+        k4 = sens(plus(p, k3, pas))
+        p = tuple(p[i] + pas / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(3))
+        points.append(p)
+        if any(math.dist(p, s) < arret for s in suds):
+            break
+    return points

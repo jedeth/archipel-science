@@ -74,6 +74,8 @@ def construire(opts):
         geo.sphere(0.09, (0.0, 0.0, haut)),
         geo.cylindre((0.0, 0.0, haut), (0.0, 0.0, haut - 0.25), 0.09)), acier)
     bec = haut - 0.25
+    atelier.legende("le cône", (RAYON + 0.35, 0.0, POINTE + 0.75 * HAUTEUR))
+    atelier.legende("le cylindre", (RAYON + 0.35, 0.0, 0.5 * HAUTEUR))
 
     eau_du_cone = atelier.objet("eau_du_cone", geo.cone((0.0, 0.0, POINTE + 1.0), (0.0, 0.0, POINTE), 0.5), eau)
     eau_du_cylindre = atelier.objet("eau_du_cylindre", geo.cylindre((0.0, 0.0, 0.0), (0.0, 0.0, 1.0), 0.5), eau)
@@ -145,6 +147,8 @@ def archimede(opts):
         atelier.objet(f"traits_{nom}", geo.fusion(*(un_anneau(2 * r * k / 3, r + 0.005, x + 0.95) for k in (1, 2, 3))), encre)
         niveau = atelier.objet(f"eau_{nom}", geo.cylindre((x + 0.95, 0.0, 0.0), (x + 0.95, 0.0, 1.0), SERRE * r), eau)
         niveaux.append((niveau, x + 0.95, (rang + 1) / 3))     # un tiers, deux tiers, trois tiers
+        atelier.legende({"cone": "le cône", "boule": "la boule", "cylindre": "le cylindre"}[nom],
+                        (x - 0.95, 0.0, 2 * r + 0.45))
 
     def poser(u):
         # Les trois verres se remplissent ensemble, à la même vitesse : le premier s'arrête

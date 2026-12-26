@@ -1,0 +1,10 @@
+{
+  "name": "archipel-figures-blender",
+  "private": true,
+  "description": "Les outils de l'usine des figures (hors du jeu) : les continents de Natural Earth pour les globes.",
+  "type": "module",
+  "dependencies": {
+    "topojson-client": "3.1.0",
+    "world-atlas": "2.0.2"
+  }
+}

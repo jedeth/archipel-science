@@ -1,3 +1,4 @@
 # Ce que fabriquent les scripts : tout se refait en les relançant.
 rendus/
-apercus/
+/apercus/
+# (la planche, elle, garde ses aperçus dans git : planche/apercus/, TRANCHE-FIGURES-3D.md § 5)

@@ -132,6 +132,26 @@ class LaChute(unittest.TestCase):
         self.assertAlmostEqual(v, 0.8, places=6)
 
 
+class LePlanIncline(unittest.TestCase):
+    def test_un_quatre_neuf_seize(self):
+        a = 0.8
+        d = [physique.distance_roulee(a, 0.5 * k) for k in range(5)]
+        self.assertEqual(d[0], 0.0)
+        for k in range(1, 5):
+            self.assertAlmostEqual(d[k] / d[1], k * k)          # 1, 4, 9, 16
+        ecarts = [d[k + 1] - d[k] for k in range(4)]
+        for k, e in enumerate(ecarts):
+            self.assertAlmostEqual(e / ecarts[0], 2 * k + 1)    # 1, 3, 5, 7
+
+    def test_la_pente_de_la_figure(self):
+        # 10 cm dans la première demi-seconde : a = 0,8 m/s², une pente de 6,56°.
+        angle = physique.angle_pour_acceleration(0.8)
+        self.assertAlmostEqual(math.degrees(angle), 6.556, places=3)
+        self.assertAlmostEqual(physique.acceleration_de_la_bille(angle), 0.8, places=12)
+        # Une bille qui roule va moins vite qu'un objet qui glisserait sans frotter : 5/7.
+        self.assertAlmostEqual(physique.acceleration_de_la_bille(angle) / (9.81 * math.sin(angle)), 5 / 7)
+
+
 class LesOndes(unittest.TestCase):
     def test_superposition(self):
         s1, s2 = (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0)
@@ -235,6 +255,156 @@ class Outils(unittest.TestCase):
         self.assertEqual(physique.douceur(-1), 0.0)
         self.assertAlmostEqual(physique.douceur(0.5), 0.5)
         self.assertEqual(physique.douceur(2), 1.0)
+
+
+class LePrisme(unittest.TestCase):
+    SOMMETS = [(-0.5, 0.0), (0.5, 0.0), (0.0, math.sqrt(3) / 2)]     # équilatéral, sens direct
+
+    def test_l_indice(self):
+        self.assertAlmostEqual(physique.indice_du_verre(589), 1.517, places=3)
+        self.assertGreater(physique.indice_du_verre(410), physique.indice_du_verre(700))
+
+    def test_snell_descartes(self):
+        i = math.radians(40)
+        d = physique.refracter((math.sin(i), -math.cos(i)), (0.0, 1.0), 1.0, 1.5)
+        self.assertAlmostEqual(math.sin(i), 1.5 * d[0])          # n1 sin i = n2 sin r
+        self.assertIsNone(physique.refracter((math.sin(math.radians(60)), -0.5), (0.0, 1.0), 1.5, 1.0))
+
+    def test_la_deviation_minimale(self):
+        # Au minimum de déviation, le rayon traverse parallèle à la base : D = 2 asin(n sin A/2) − A.
+        n, A = 1.517, math.radians(60)
+        i = math.asin(n * math.sin(A / 2))
+        # Le rayon arrive sur la face de gauche (normale à 150°), avec l'incidence i.
+        normale = math.radians(150)
+        direction = (math.cos(normale + math.pi + i), math.sin(normale + math.pi + i))
+        depart = (-0.25 - 2 * direction[0], 0.43 - 2 * direction[1])
+        entree, sortie, dehors = physique.traverser_le_prisme(depart, direction, self.SOMMETS, n)
+        self.assertAlmostEqual(entree[1], sortie[1], places=9)    # parallèle à la base
+        deviation = math.atan2(direction[1], direction[0]) - math.atan2(dehors[1], dehors[0])
+        self.assertAlmostEqual(deviation, 2 * math.asin(n * math.sin(A / 2)) - A, places=9)
+
+    def test_le_violet_plus_devie_que_le_rouge(self):
+        i, normale = math.radians(49), math.radians(150)
+        direction = (math.cos(normale + math.pi + i), math.sin(normale + math.pi + i))
+        depart = (-0.25 - 2 * direction[0], 0.43 - 2 * direction[1])
+        angles = {}
+        for nm in (410, 700):
+            _, _, dehors = physique.traverser_le_prisme(depart, direction, self.SOMMETS, physique.indice_du_verre(nm))
+            angles[nm] = math.atan2(dehors[1], dehors[0])
+        self.assertLess(angles[410], angles[700])                 # plus tourné vers la base
+
+
+class LeCanonDeNewton(unittest.TestCase):
+    def test_a_la_bonne_vitesse_il_fait_le_tour_sans_monter_ni_descendre(self):
+        h = 1.1
+        tir = physique.tir_du_canon(h, physique.vitesse_en_orbite(h))
+        for _, x, z in tir[::50]:
+            self.assertAlmostEqual(math.hypot(x, z), h, places=6)
+        t_fin = tir[-1][0]
+        self.assertAlmostEqual(t_fin, 2 * math.pi * h ** 1.5, delta=0.01)    # la période d'une orbite circulaire
+
+    def test_trop_lent_il_retombe_et_l_energie_se_conserve(self):
+        h = 1.1
+        tir = physique.tir_du_canon(h, 0.6 * physique.vitesse_en_orbite(h))
+        _, x, z = tir[-1]
+        self.assertAlmostEqual(math.hypot(x, z), 1.0, delta=0.005)          # il a touché le sol
+        self.assertGreater(x, 0)                                            # devant le canon
+        # L'énergie (cinétique + potentielle) ne change pas le long du vol.
+        def energie(i):
+            t0, x0, z0 = tir[i]
+            t1, x1, z1 = tir[i + 1]
+            v2 = ((x1 - x0) ** 2 + (z1 - z0) ** 2) / (t1 - t0) ** 2
+            return v2 / 2 - 1.0 / math.hypot((x0 + x1) / 2, (z0 + z1) / 2)
+        self.assertAlmostEqual(energie(0), energie(len(tir) - 3), places=4)
+
+    def test_plus_vite_plus_loin(self):
+        h = 1.1
+        portees = [math.atan2(*physique.tir_du_canon(h, k * physique.vitesse_en_orbite(h))[-1][1:]) for k in (0.5, 0.7, 0.85)]
+        self.assertEqual(portees, sorted(portees))
+
+
+class LaFibreOptique(unittest.TestCase):
+    def test_l_angle_limite_du_verre(self):
+        self.assertAlmostEqual(math.degrees(physique.angle_limite(1.5)), 41.81, places=2)
+
+    def test_dans_le_coude_chaque_rebond_reste_au_dessus_de_l_angle_limite(self):
+        # La fibre de la figure 45 : 2 tout droit, un quart de cercle de rayon 1,2, 1 tout droit.
+        r, w = 1.2, 0.085
+        ligne = ([(-2.0 + 2.0 * i / 20, 0.0) for i in range(20)]
+                 + [(r * math.cos(a), r + r * math.sin(a)) for a in [-math.pi / 2 + math.pi / 2 * k / 40 for k in range(41)]]
+                 + [(r, r + 1.0 * i / 10) for i in range(1, 11)])
+        parois, _, _ = physique.parois_d_une_fibre(ligne, w)
+        points, angles = physique.rebonds_dans_une_fibre(parois, (-2.0, -0.02), (math.cos(math.radians(22)), math.sin(math.radians(22))))
+        self.assertGreaterEqual(len(angles), 10)
+        self.assertGreater(min(angles), physique.angle_limite(1.5))
+        self.assertGreater(points[-1][1], r)                    # il ressort par le bout, en haut
+
+    def test_une_reflexion_garde_l_angle(self):
+        parois = [((0.0, 1.0), (10.0, 1.0)), ((0.0, -1.0), (10.0, -1.0))]
+        _, angles = physique.rebonds_dans_une_fibre(parois, (0.0, 0.0), (1.0, 0.5), longueur_max=8)
+        for a in angles:
+            self.assertAlmostEqual(a, angles[0])
+
+
+class LesPoulies(unittest.TestCase):
+    def test_la_longueur_de_la_corde_ne_change_pas(self):
+        # Poulie mobile : la corde va du plafond (z = 3) à la poulie mobile (deux brins), puis de
+        # la poulie fixe (z = 3) à la main. Longueur = 2 (3 − z_mobile) + (3 − z_main).
+        z_mobile, z_main = 1.9, 1.8
+        avant = 2 * (3 - z_mobile) + (3 - z_main)
+        tire = 1.0
+        apres = 2 * (3 - (z_mobile + physique.montee_de_la_charge(tire, 2))) + (3 - (z_main - tire))
+        self.assertAlmostEqual(avant, apres)
+        # Poulie fixe seule : un brin, la charge monte autant qu'on tire.
+        self.assertEqual(physique.montee_de_la_charge(1.0, 1), 1.0)
+
+    def test_le_travail_se_conserve(self):
+        poids, tire = 100.0, 1.0
+        force = poids / 2                                          # deux brins portent la charge
+        self.assertAlmostEqual(force * tire, poids * physique.montee_de_la_charge(tire, 2))
+
+
+class LAimantQuiVaEtVient(unittest.TestCase):
+    def test_la_vitesse_est_la_derivee(self):
+        for t in (0.0, 0.3, 0.77, 1.5):
+            x1, v = physique.va_et_vient_sinus(0.9, 2.0, t)
+            x2, _ = physique.va_et_vient_sinus(0.9, 2.0, t + 1e-6)
+            self.assertAlmostEqual((x2 - x1) / 1e-6, v, places=4)
+
+    def test_la_lampe_suit_la_vitesse_pas_la_place(self):
+        vmax = 0.9 * 2 * math.pi / 2.0
+        _, v_milieu = physique.va_et_vient_sinus(0.9, 2.0, 0.0)          # au milieu : x = 0
+        _, v_bout = physique.va_et_vient_sinus(0.9, 2.0, 0.5)            # au bout : x = A
+        self.assertAlmostEqual(physique.eclat_de_la_lampe(v_milieu, vmax), 1.0)
+        self.assertAlmostEqual(physique.eclat_de_la_lampe(v_bout, vmax), 0.0)
+        self.assertAlmostEqual(physique.eclat_de_la_lampe(-v_milieu, vmax), 1.0)   # à l'aller comme au retour
+
+
+class LeChampDUnAimant(unittest.TestCase):
+    POLES = [((0.85, 0.0, 0.0), 1), ((-0.85, 0.0, 0.0), -1)]      # nord à droite, sud à gauche
+
+    def test_le_champ_sort_du_nord_et_rentre_au_sud(self):
+        b = physique.champ_des_poles((1.2, 0.0, 0.0), self.POLES)
+        self.assertGreater(b[0], 0)                                # au-delà du nord : vers +x
+        b = physique.champ_des_poles((-1.2, 0.0, 0.0), self.POLES)
+        self.assertGreater(b[0], 0)                                # au-delà du sud : il rentre (vers +x)
+        b = physique.champ_des_poles((0.0, 0.0, 1.0), self.POLES)
+        self.assertLess(b[0], 0)                                   # au-dessus du milieu : du nord vers le sud
+        self.assertAlmostEqual(b[2], 0.0)
+
+    def test_une_ligne_va_du_nord_au_sud(self):
+        depart = (0.85 + 0.1 * math.cos(math.radians(60)), 0.0, 0.1 * math.sin(math.radians(60)))
+        ligne = physique.ligne_de_champ(depart, self.POLES)
+        self.assertLess(math.dist(ligne[-1], (-0.85, 0.0, 0.0)), 0.1 + 1e-9)
+        # Par symétrie, elle passe au-dessus du milieu à angle droit, et redescend en miroir.
+        haut = max(ligne, key=lambda p: p[2])
+        self.assertAlmostEqual(haut[0], 0.0, delta=0.03)
+        # Le long de la ligne, chaque pas suit le champ.
+        for a, b in zip(ligne[10:200:10], ligne[11:201:10]):
+            champ = physique.champ_des_poles(a, self.POLES)
+            n = math.sqrt(sum(c * c for c in champ))
+            pas = [b[i] - a[i] for i in range(3)]
+            self.assertGreater(sum(pas[i] * champ[i] for i in range(3)) / n / 0.02, 0.99)
 
 
 if __name__ == "__main__":
