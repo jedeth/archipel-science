@@ -132,6 +132,26 @@ class LaChute(unittest.TestCase):
         self.assertAlmostEqual(v, 0.8, places=6)
 
 
+class LePlanIncline(unittest.TestCase):
+    def test_un_quatre_neuf_seize(self):
+        a = 0.8
+        d = [physique.distance_roulee(a, 0.5 * k) for k in range(5)]
+        self.assertEqual(d[0], 0.0)
+        for k in range(1, 5):
+            self.assertAlmostEqual(d[k] / d[1], k * k)          # 1, 4, 9, 16
+        ecarts = [d[k + 1] - d[k] for k in range(4)]
+        for k, e in enumerate(ecarts):
+            self.assertAlmostEqual(e / ecarts[0], 2 * k + 1)    # 1, 3, 5, 7
+
+    def test_la_pente_de_la_figure(self):
+        # 10 cm dans la première demi-seconde : a = 0,8 m/s², une pente de 6,56°.
+        angle = physique.angle_pour_acceleration(0.8)
+        self.assertAlmostEqual(math.degrees(angle), 6.556, places=3)
+        self.assertAlmostEqual(physique.acceleration_de_la_bille(angle), 0.8, places=12)
+        # Une bille qui roule va moins vite qu'un objet qui glisserait sans frotter : 5/7.
+        self.assertAlmostEqual(physique.acceleration_de_la_bille(angle) / (9.81 * math.sin(angle)), 5 / 7)
+
+
 class LesOndes(unittest.TestCase):
     def test_superposition(self):
         s1, s2 = (-1.0, 0.0, 0.0), (1.0, 0.0, 0.0)
@@ -235,6 +255,33 @@ class Outils(unittest.TestCase):
         self.assertEqual(physique.douceur(-1), 0.0)
         self.assertAlmostEqual(physique.douceur(0.5), 0.5)
         self.assertEqual(physique.douceur(2), 1.0)
+
+
+class LeChampDUnAimant(unittest.TestCase):
+    POLES = [((0.85, 0.0, 0.0), 1), ((-0.85, 0.0, 0.0), -1)]      # nord à droite, sud à gauche
+
+    def test_le_champ_sort_du_nord_et_rentre_au_sud(self):
+        b = physique.champ_des_poles((1.2, 0.0, 0.0), self.POLES)
+        self.assertGreater(b[0], 0)                                # au-delà du nord : vers +x
+        b = physique.champ_des_poles((-1.2, 0.0, 0.0), self.POLES)
+        self.assertGreater(b[0], 0)                                # au-delà du sud : il rentre (vers +x)
+        b = physique.champ_des_poles((0.0, 0.0, 1.0), self.POLES)
+        self.assertLess(b[0], 0)                                   # au-dessus du milieu : du nord vers le sud
+        self.assertAlmostEqual(b[2], 0.0)
+
+    def test_une_ligne_va_du_nord_au_sud(self):
+        depart = (0.85 + 0.1 * math.cos(math.radians(60)), 0.0, 0.1 * math.sin(math.radians(60)))
+        ligne = physique.ligne_de_champ(depart, self.POLES)
+        self.assertLess(math.dist(ligne[-1], (-0.85, 0.0, 0.0)), 0.1 + 1e-9)
+        # Par symétrie, elle passe au-dessus du milieu à angle droit, et redescend en miroir.
+        haut = max(ligne, key=lambda p: p[2])
+        self.assertAlmostEqual(haut[0], 0.0, delta=0.03)
+        # Le long de la ligne, chaque pas suit le champ.
+        for a, b in zip(ligne[10:200:10], ligne[11:201:10]):
+            champ = physique.champ_des_poles(a, self.POLES)
+            n = math.sqrt(sum(c * c for c in champ))
+            pas = [b[i] - a[i] for i in range(3)]
+            self.assertGreater(sum(pas[i] * champ[i] for i in range(3)) / n / 0.02, 0.99)
 
 
 if __name__ == "__main__":

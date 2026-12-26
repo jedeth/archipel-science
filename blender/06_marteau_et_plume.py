@@ -78,8 +78,12 @@ def construire(opts):
 
     if astre == "lune":
         # Un sol gris jusqu'à l'horizon, un ciel noir, un soleil dur et bas : pas d'air,
-        # donc pas de lumière qui vient du ciel.
-        atelier.decor(fond=150.0, largeur=400.0, hauteur=0.5, rayon=0.4, couleur="#9a9690")
+        # donc pas de lumière qui vient du ciel. Au format du jeu (fond transparent), un
+        # socle de sol lunaire à la place de l'horizon : une maquette posée sur la page.
+        if getattr(opts, "jeu", False):
+            atelier.socle(rayon=1.55, epaisseur=0.25, couleur="#9a9690", centre=(0.0, 0.3))
+        else:
+            atelier.decor(fond=150.0, largeur=400.0, hauteur=0.5, rayon=0.4, couleur="#9a9690")
         # Le soleil vient de devant, un peu à gauche : les ombres partent vers le fond sans
         # tomber sur le jalon, où elles feraient croire à une bande manquante.
         atelier.soleil("soleil", (-0.3, -0.8, 0.45), 3.0 * k, flou=0.6)
@@ -115,6 +119,8 @@ def construire(opts):
     lame, rachis = la_plume()
     plume = atelier.objet("plume", lame, plumage)
     atelier.objet("rachis", rachis, corne, parent=plume)       # il suit la lame
+    atelier.legende("le marteau", marteau, (-0.55, 0.0, 0.0))
+    atelier.legende("la plume", plume, (0.75, 0.0, 0.0))
 
     def hauteur_du_marteau(t):
         return physique.chute_libre(HAUTEUR, g, t)

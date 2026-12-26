@@ -134,5 +134,42 @@ class Outils(unittest.TestCase):
         self.assertAlmostEqual(geo.distance(s[0], (1, 0, 0)), 0.0)
 
 
+class AnneauOuvert(unittest.TestCase):
+    def test_volume_et_sens(self):
+        # Trois quarts d'un tube de rayons 1 et 0,9, haut de 2 : ¾ × π (1 − 0,81) × 2.
+        forme = geo.anneau_ouvert(1.0, 0.9, 0.0, 2.0, 0.0, 1.5 * math.pi, pas_en_degres=1.0)
+        self.assertTrue(indices_valides(forme))
+        attendu = 0.75 * math.pi * (1.0 - 0.81) * 2.0
+        self.assertAlmostEqual(geo.volume(forme), attendu, delta=attendu * 0.002)
+
+
+class Projeter(unittest.TestCase):
+    """La place des légendes sur l'image (y compté depuis le haut, comme une page web)."""
+
+    def test_la_cible_tombe_au_centre(self):
+        for oeil in ((0, -10, 0), (3, -8, 4), (-2, -5, 1)):
+            x, y = geo.projeter((0.2, 0.1, 0.3), oeil, (0.2, 0.1, 0.3), 50, 1280, 800)
+            self.assertAlmostEqual(x, 0.5)
+            self.assertAlmostEqual(y, 0.5)
+
+    def test_droite_haut_et_valeur_exacte(self):
+        # Vue de face à 10 m, objectif de 50 mm, capteur de 36 mm : à 10 m, l'image fait
+        # 7,2 m de large et 4,5 m de haut. Un point à 1 m à droite tombe à 0,5 + 1/7,2.
+        x, y = geo.projeter((1, 0, 0), (0, -10, 0), (0, 0, 0), 50, 1280, 800)
+        self.assertAlmostEqual(x, 0.5 + 1 / 7.2)
+        self.assertAlmostEqual(y, 0.5)
+        x, y = geo.projeter((0, 0, 1), (0, -10, 0), (0, 0, 0), 50, 1280, 800)
+        self.assertAlmostEqual(x, 0.5)
+        self.assertAlmostEqual(y, 0.5 - 1 / 4.5)
+
+    def test_derriere_la_camera(self):
+        self.assertIsNone(geo.projeter((0, -20, 0), (0, -10, 0), (0, 0, 0), 50, 1280, 800))
+
+    def test_vue_d_en_haut(self):
+        x, y = geo.projeter((1, 1, 0), (0, 0, 10), (0, 0, 0), 50, 800, 800)
+        self.assertGreater(x, 0.5)
+        self.assertLess(y, 0.5)                               # +y est vers le haut de l'image
+
+
 if __name__ == "__main__":
     unittest.main()

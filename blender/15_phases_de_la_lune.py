@@ -129,6 +129,10 @@ def construire(opts):
     atelier.objet("anneau", geo.tube(anneau, 0.025, cotes=8, ferme=True, normale=(0.0, 0.0, 1.0)), dore, parent=aiguille)
     atelier.objet("trait", geo.cylindre((0.7, 0.0, 0.0), (ORBITE - 0.5, 0.0, 0.0), 0.015), dore, parent=aiguille)
 
+    atelier.legende("la Terre", (0.0, -1.0, 0.0))
+    atelier.legende("la Lune", place(0.125), (0.55, 0.45, 0.0))
+    atelier.legende("la lumière du Soleil", (4.5, 3.0, 0.0))
+
     def poser_l_aiguille(u):
         atelier.tourner(aiguille, 2 * math.pi * u)
 

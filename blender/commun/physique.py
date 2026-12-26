@@ -165,6 +165,25 @@ def chute_freinee(hauteur, g, vitesse_limite, t):
     return max(0.0, hauteur - vitesse_limite * (t - tau * (1 - math.exp(-t / tau))))
 
 
+# ---- Le plan incliné (figure 17) -----------------------------------------------------------------
+
+def acceleration_de_la_bille(angle, g=G_TERRE):
+    """Une bille pleine qui roule sans glisser sur une pente d'« angle » radians : a = 5/7 g sin θ.
+    Les 5/7 : une part de l'énergie part dans la rotation (moment d'inertie 2/5 m r²)."""
+    return 5.0 / 7.0 * g * math.sin(angle)
+
+
+def angle_pour_acceleration(a, g=G_TERRE):
+    """La pente qui donne à la bille l'accélération a (l'inverse de la loi ci-dessus)."""
+    return math.asin(7.0 * a / (5.0 * g))
+
+
+def distance_roulee(a, t):
+    """Départ à l'arrêt : d = ½ a t². À temps égaux, les distances depuis le départ font
+    1, 4, 9, 16… et les écarts entre deux marques 1, 3, 5, 7 (Galilée, 1638)."""
+    return 0.5 * a * t * t
+
+
 # ---- Les ondes à la surface de l'eau -------------------------------------------------------------
 
 def hauteur_de_l_eau(x, y, phase, sources, longueur_d_onde, amplitude):
@@ -260,3 +279,47 @@ def douceur(s):
     """Passe de 0 à 1 en démarrant et en s'arrêtant doucement (s va de 0 à 1)."""
     s = min(1.0, max(0.0, s))
     return 0.5 - 0.5 * math.cos(math.pi * s)
+
+
+# ---- Le champ d'un aimant (figures 22 et 31) -----------------------------------------------------
+
+def champ_des_poles(p, poles):
+    """Le champ magnétique en p, pour des pôles ponctuels : une liste de (place, charge), +1
+    pour un pôle nord, −1 pour un pôle sud. Chaque pôle donne un champ en 1/r², qui part du
+    nord et rentre au sud (le modèle des « masses magnétiques », juste hors de l'aimant).
+    L'unité est arbitraire : seule la direction sert à tracer les lignes."""
+    bx = by = bz = 0.0
+    for (x, y, z), q in poles:
+        dx, dy, dz = p[0] - x, p[1] - y, p[2] - z
+        r3 = (dx * dx + dy * dy + dz * dz) ** 1.5
+        if r3 < 1e-12:
+            continue
+        bx, by, bz = bx + q * dx / r3, by + q * dy / r3, bz + q * dz / r3
+    return bx, by, bz
+
+
+def ligne_de_champ(depart, poles, pas=0.02, arret=0.1, longueur_max=20.0):
+    """Suit le champ depuis « depart », dans son sens (du nord vers le sud), par la méthode de
+    Runge-Kutta d'ordre 4. S'arrête à moins de « arret » d'un pôle sud, ou après
+    « longueur_max ». Rend la liste des points."""
+    def sens(p):
+        b = champ_des_poles(p, poles)
+        n = math.sqrt(b[0] ** 2 + b[1] ** 2 + b[2] ** 2)
+        return (b[0] / n, b[1] / n, b[2] / n) if n > 0 else (0.0, 0.0, 0.0)
+
+    def plus(p, d, k):
+        return (p[0] + k * d[0], p[1] + k * d[1], p[2] + k * d[2])
+
+    points = [tuple(depart)]
+    p = tuple(depart)
+    suds = [place for place, q in poles if q < 0]
+    for _ in range(int(longueur_max / pas)):
+        k1 = sens(p)
+        k2 = sens(plus(p, k1, pas / 2))
+        k3 = sens(plus(p, k2, pas / 2))
+        k4 = sens(plus(p, k3, pas))
+        p = tuple(p[i] + pas / 6 * (k1[i] + 2 * k2[i] + 2 * k3[i] + k4[i]) for i in range(3))
+        points.append(p)
+        if any(math.dist(p, s) < arret for s in suds):
+            break
+    return points

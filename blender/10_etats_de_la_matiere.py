@@ -70,6 +70,7 @@ def construire(opts):
     for nom, x in BOITES.items():
         atelier.objet(f"verre_{nom}", geo.pave((x, 0.0, COTE / 2), (COTE, COTE, COTE)), verre)
         atelier.objet(f"aretes_{nom}", la_boite(x), encre)
+        atelier.legende(nom, (x, 0.0, COTE + 0.35))
 
     hasard = random.Random(7)                                  # toujours le même tirage
     modele = None

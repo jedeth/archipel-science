@@ -32,6 +32,20 @@ VARIANTES = {
 IMMOBILES = {("13_cone_coupe.py", ("--coupe", "hyperbole"))}
 
 
+def _images_fixes_de_la_file():
+    """Les figures neuves de l'usine (16 et suivantes) qui n'ont pas de boucle dans figures.json :
+    une image fixe, rien ne bouge."""
+    import json
+    with open(os.path.join(outils.DOSSIER, "figures.json"), "rb") as f:
+        file = json.loads(f.read().decode("utf-8"))["figures"]
+    avec_boucle = {fig["script"] for fig in file if "boucle" in fig["sorties"]}
+    return {(fig["script"], ()) for fig in file
+            if int(fig["script"][:2]) >= 16 and fig["script"] not in avec_boucle}
+
+
+IMMOBILES |= _images_fixes_de_la_file()
+
+
 def cas():
     """Toutes les paires (script, options) à essayer."""
     for script in outils.scripts():
@@ -87,7 +101,15 @@ class LesFiguresTournent(unittest.TestCase):
         self.addCleanup(self.dossier.cleanup)
 
     def test_il_y_a_bien_seize_scripts(self):
-        self.assertEqual([s[:2] for s in outils.scripts()], [f"{n:02d}" for n in range(16)])
+        # Les seize du kit (00 à 15), puis ceux de l'usine des figures (TRANCHE-FIGURES-3D.md),
+        # chacun inscrit dans la file figures.json.
+        numeros = [s[:2] for s in outils.scripts()]
+        self.assertEqual(numeros[:16], [f"{n:02d}" for n in range(16)])
+        import json
+        with open(os.path.join(outils.DOSSIER, "figures.json"), "rb") as f:
+            dans_la_file = {fig["script"] for fig in json.loads(f.read().decode("utf-8"))["figures"]}
+        for script in outils.scripts()[16:]:
+            self.assertIn(script, dans_la_file)
 
     def test_image_fixe(self):
         for script, variante in cas():
@@ -198,7 +220,7 @@ class ToutRendre(unittest.TestCase):
         choix = self.tout.choisir({"02"}, False)
         self.assertEqual([variante for _, variante in choix],
                          [[], ["--mode", "horloge"], ["--mode", "vague"]])
-        self.assertEqual(len(self.tout.choisir(None, True)), 16)
+        self.assertEqual(len(self.tout.choisir(None, True)), len(outils.scripts()))   # une image par script
         self.assertEqual(self.tout.choisir({"99"}, False), [])
 
     def test_une_figure_qui_plante_n_arrete_pas_les_autres(self):

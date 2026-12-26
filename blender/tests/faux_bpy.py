@@ -204,7 +204,10 @@ def installer(en_fenetre=False):
     bpy.photographier = photographier
     bpy.ops = types.SimpleNamespace(
         render=types.SimpleNamespace(render=render),
-        wm=types.SimpleNamespace(save_as_mainfile=lambda filepath: bpy.journal.append((filepath, 0, []))))
+        wm=types.SimpleNamespace(save_as_mainfile=lambda filepath: bpy.journal.append((filepath, 0, []))),
+        # Le modèle .glb des figures « à tourner » : retenu comme un rendu, avec ce qu'on voit.
+        export_scene=types.SimpleNamespace(
+            gltf=lambda filepath, **reglages: bpy.journal.append((filepath, scene.frame_current, photographier()))))
 
     mathutils = types.ModuleType("mathutils")
     mathutils.Vector = FauxVecteur

@@ -230,6 +230,29 @@ def secteur(rayon, z_bas, z_haut, angle_debut, angle_fin, pas_en_degres=3.0):
     return sommets, faces
 
 
+def anneau_ouvert(rayon_dehors, rayon_dedans, z_bas, z_haut, angle_debut, angle_fin, pas_en_degres=4.0):
+    """Le mur d'un récipient ouvert par une coupe : un cylindre creux d'axe vertical, entre deux
+    angles (en radians, depuis l'axe x). Sert aux écorchés : la cuve du fouet de Joule (16)."""
+    n = max(2, int(math.ceil(math.degrees(angle_fin - angle_debut) / pas_en_degres)))
+    sommets, faces = [], []
+    for i in range(n + 1):
+        t = angle_debut + (angle_fin - angle_debut) * i / n
+        c, s = math.cos(t), math.sin(t)
+        sommets += [(rayon_dehors * c, rayon_dehors * s, z_bas), (rayon_dehors * c, rayon_dehors * s, z_haut),
+                    (rayon_dedans * c, rayon_dedans * s, z_haut), (rayon_dedans * c, rayon_dedans * s, z_bas)]
+    for i in range(n):
+        db, dh, ih, ib = (4 * i + k for k in range(4))
+        db2, dh2, ih2, ib2 = (4 * (i + 1) + k for k in range(4))
+        faces += [(db, db2, dh2, dh),          # dehors : la face regarde loin de l'axe
+                  (dh, dh2, ih2, ih),          # le dessus
+                  (ib2, ib, ih, ih2),          # dedans : la face regarde vers l'axe
+                  (db2, db, ib, ib2)]          # le dessous
+    faces.append((0, 1, 2, 3))                                         # la coupe du début
+    d = 4 * n
+    faces.append((d + 3, d + 2, d + 1, d))                             # la coupe de la fin
+    return sommets, faces
+
+
 def tube(points, rayon, cotes=10, ferme=False, bouchons=True, normale=None):
     """Un tuyau qui suit une ligne de points : un fil, un ressort, une courbe.
 
@@ -360,6 +383,34 @@ def tourne(maillage, axe, angle):
     else:
         raise ValueError("l'axe est « x », « y » ou « z »")
     return nouveaux, faces
+
+
+# ---- Projeter sur l'image (la place des légendes) ------------------------------------------------
+
+def projeter(point, oeil, cible, focale, largeur, hauteur, capteur=36.0):
+    """La place d'un point de la scène sur l'image, pour une caméra posée en « oeil » qui vise
+    « cible », le haut de l'image tourné vers le ciel (+z), comme le fait atelier.camera().
+
+    Rend (x, y) entre 0 et 1 : x depuis le bord gauche, y depuis le bord HAUT (le sens d'une
+    page web, où le jeu posera les légendes). Rend None si le point est derrière la caméra.
+    Le capteur fait « capteur » mm dans la plus grande dimension de l'image (réglage AUTO de
+    Blender)."""
+    avant = unitaire(moins(cible, oeil))
+    droite = vectoriel(avant, (0.0, 0.0, 1.0))
+    if norme(droite) < 1e-9:                                  # la caméra regarde à la verticale
+        droite = (1.0, 0.0, 0.0)
+    droite = unitaire(droite)
+    haut = vectoriel(droite, avant)
+    d = moins(point, oeil)
+    profondeur = scalaire(d, avant)
+    if profondeur <= 1e-9:
+        return None
+    rapport = largeur / hauteur
+    demi = capteur / 2.0 / focale                             # demi-champ à 1 m, grande dimension
+    demi_l, demi_h = (demi, demi / rapport) if rapport >= 1 else (demi * rapport, demi)
+    x = 0.5 + scalaire(d, droite) / profondeur / (2.0 * demi_l)
+    y = 0.5 - scalaire(d, haut) / profondeur / (2.0 * demi_h)
+    return x, y
 
 
 # ---- Vérifier (sert aux essais) ----------------------------------------------------------------

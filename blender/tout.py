@@ -59,6 +59,11 @@ LISTE = [
     ("14_puissances_de_dix.py", []),
     ("15_phases_de_la_lune.py", []),
     ("15_phases_de_la_lune.py", ["--vue", "espace"]),
+    ("16_fouet_de_joule.py", []),
+    ("17_plan_incline.py", []),
+    ("18_hemispheres.py", []),
+    ("19_barometre.py", []),
+    ("22_lignes_de_champ.py", []),
 ]
 
 

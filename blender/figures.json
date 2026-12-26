@@ -1,0 +1,22 @@
+{
+ "_lisez_moi": "La file de l'usine des figures (TRANCHE-FIGURES-3D.md § 5). Une ligne par sortie à fabriquer. id : le nom des fichiers ; script et options : ce que Blender lance ; cartes : les cartes qu'elle illustre ; sorties : image, boucle, glb ; etat : a-faire, faite, a-revoir ; avis : la ligne « mon avis » de la planche ; note : pourquoi elle est à revoir. fabriquer.py tient etat et note ; avis s'écrit à la main, après avoir regardé l'image.",
+ "figures": [
+  {"id": "06-chute3", "vague": 0, "numero": 6, "script": "06_marteau_et_plume.py", "options": ["--instant", "0.48", "--recul", "1.12"], "cartes": ["chute3"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
+  {"id": "10-tri1", "vague": 0, "numero": 10, "script": "10_etats_de_la_matiere.py", "options": [], "cartes": ["tri1", "chaud7"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
+  {"id": "12-plein7", "vague": 0, "numero": 12, "script": "12_trois_pour_remplir.py", "options": ["--recul", "1.06"], "cartes": ["plein7"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
+  {"id": "12-plein8", "vague": 0, "numero": 12, "script": "12_trois_pour_remplir.py", "options": ["--mode", "archimede", "--recul", "1.1"], "cartes": ["plein8"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
+  {"id": "14-geants3", "vague": 0, "numero": 14, "script": "14_puissances_de_dix.py", "options": [], "cartes": ["geants3"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
+  {"id": "15-ciel2", "vague": 0, "numero": 15, "script": "15_phases_de_la_lune.py", "options": ["--vue", "espace"], "cartes": ["ciel2"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
+
+  {"id": "16-chaud9", "vague": 1, "numero": 16, "script": "16_fouet_de_joule.py", "options": [], "cartes": ["chaud9"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
+  {"id": "17-chute5", "vague": 1, "numero": 17, "script": "17_plan_incline.py", "options": [], "cartes": ["chute5"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
+  {"id": "18-air3", "vague": 1, "numero": 18, "script": "18_hemispheres.py", "options": [], "cartes": ["air3"], "sorties": ["image"], "etat": "a-faire", "avis": ""},
+  {"id": "19-air7", "vague": 1, "numero": 19, "script": "19_barometre.py", "options": [], "cartes": ["air7"], "sorties": ["image"], "etat": "a-faire", "avis": ""},
+  {"id": "20-aimant7", "vague": 1, "numero": 20, "script": "20_moteur.py", "options": [], "cartes": ["aimant7"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
+  {"id": "21-aimant8", "vague": 1, "numero": 21, "script": "21_aimant_et_bobine.py", "options": [], "cartes": ["aimant8"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
+  {"id": "22-aimant2", "vague": 1, "numero": 22, "script": "22_lignes_de_champ.py", "options": [], "cartes": ["aimant2"], "sorties": ["image"], "etat": "a-faire", "avis": ""},
+  {"id": "23-pousser8", "vague": 1, "numero": 23, "script": "23_poulies.py", "options": [], "cartes": ["pousser8"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
+  {"id": "24-tri7", "vague": 1, "numero": 24, "script": "24_distillation.py", "options": [], "cartes": ["tri7"], "sorties": ["image"], "etat": "a-faire", "avis": ""},
+  {"id": "25-rayon4", "vague": 1, "numero": 25, "script": "25_prisme.py", "options": [], "cartes": ["rayon4"], "sorties": ["image"], "etat": "a-faire", "avis": ""}
+ ]
+}

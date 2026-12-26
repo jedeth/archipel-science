@@ -92,7 +92,7 @@ def options(description="", ajouts=None):
                          help="brouillon rapide : image deux fois plus petite, une image sur quatre")
     lecteur.add_argument("--taille", default=None,
                          help="largeur x hauteur, en pixels (1200x900, sauf si la figure propose mieux)")
-    lecteur.add_argument("--moteur", choices=("eevee", "cycles"), default="eevee",
+    lecteur.add_argument("--moteur", choices=("eevee", "cycles"), default=None,
                          help="eevee : rapide ; cycles : plus lent, ombres et verre plus justes")
     lecteur.add_argument("--echantillons", type=int, default=0,
                          help="nombre de passes par image (plus il y en a, plus c'est lisse)")
@@ -109,18 +109,42 @@ def options(description="", ajouts=None):
                          help="le dossier où ranger les images")
     lecteur.add_argument("--blend", action="store_true",
                          help="enregistrer aussi la scène dans un fichier .blend")
+    lecteur.add_argument("--jeu", action="store_true",
+                         help="le format du jeu (TRANCHE-FIGURES-3D.md § 4) : 1280x800, fond "
+                              "transparent, marge de 6 %%, la place des légendes dans un .json")
+    lecteur.add_argument("--recul", type=float, default=1.0,
+                         help="éloigne la caméra (1.1 : 10 %% plus loin), pour une figure trop serrée")
+    lecteur.add_argument("--reprendre", action="store_true",
+                         help="boucle : ne pas refaire les images déjà écrites (après une coupure)")
+    lecteur.add_argument("--glb", action="store_true",
+                         help="exporter aussi la figure en modèle .glb (à l'instant de l'image fixe)")
     if ajouts:
         ajouts(lecteur)
     opts, inconnues = lecteur.parse_known_args(arguments)
     if inconnues:
         print("Options ignorées par cette figure :", " ".join(inconnues))
+    opts.moteur = opts.moteur or ("cycles" if opts.jeu else "eevee")   # le jeu : Cycles, pour l'attrape-ombre
+    if opts.jeu:
+        opts.transparent = True
+        opts.taille = opts.taille or FORMAT_DU_JEU
     opts.taille_choisie = opts.taille is not None             # voir cadre(), plus bas
     try:
         largeur, hauteur = (int(v) for v in (opts.taille or "1200x900").lower().split("x"))
     except ValueError:
         raise SystemExit("--taille s'écrit comme 1200x900")
     opts.largeur, opts.hauteur = largeur, hauteur
+    _ETAT["opts"] = opts
     return opts
+
+
+# Le format du jeu : celui du dessin des cartes (16 : 10). La marge laissée tout autour de la
+# figure, en part de l'image : la boîte donnée à camera() en occupe au plus 1 − 2 × 6 %.
+FORMAT_DU_JEU = "1280x800"
+MARGE_DU_JEU = 0.06
+
+# Ce que la figure en cours a déclaré : ses options, sa caméra, ses légendes. Remis à zéro par
+# vider(), car tout.py fait plusieurs figures dans le même Blender.
+_ETAT = {"opts": None, "camera": None, "legendes": []}
 
 
 # ---- Repartir d'une scène vide --------------------------------------------------------------------
@@ -137,6 +161,8 @@ def vider():
         for fonction in list(liste):
             if getattr(fonction, "__name__", "") == "_poser_la_figure":
                 liste.remove(fonction)
+    _ETAT["camera"] = None
+    _ETAT["legendes"] = []
     for chose in list(bpy.data.objects):
         bpy.data.objects.remove(chose, do_unlink=True)
     # Les maillages, matières et lampes restés sans objet ne servent plus à rien.
@@ -287,7 +313,16 @@ def decor(sol=0.0, fond=7.0, largeur=80.0, avant=40.0, hauteur=40.0, rayon=3.0, 
     mur  : False pour un sol seul, quand la figure est vue de haut et éclairée par-derrière.
            Sinon le mur, haut de 40, met toute la scène à l'ombre."""
     if getattr(scene().render, "film_transparent", False):
-        return None                                          # option --transparent : pas de décor
+        # Option --transparent : pas de décor. Avec Cycles, un sol invisible qui ne garde que
+        # les ombres (« attrape-ombre ») : la figure reste posée, même sur la carte.
+        if scene().render.engine == "CYCLES":
+            sommets = [(-largeur / 2, -avant, sol), (largeur / 2, -avant, sol),
+                       (largeur / 2, avant, sol), (-largeur / 2, avant, sol)]
+            sol_seul = objet("attrape_ombre", (sommets, [(0, 1, 2, 3)]), matiere("attrape_ombre", couleur))
+            _essayer(sol_seul, "is_shadow_catcher", True)
+            sol_seul["hors_du_modele"] = True                  # pas dans le .glb
+            return sol_seul
+        return None
     profil = [(-avant, sol), (fond - rayon, sol)]
     if mur:
         for i in range(1, 13):
@@ -302,6 +337,15 @@ def decor(sol=0.0, fond=7.0, largeur=80.0, avant=40.0, hauteur=40.0, rayon=3.0, 
     for k in range(len(profil) - 1):
         faces.append((2 * k, 2 * k + 1, 2 * k + 3, 2 * k + 2))
     return objet("decor", (sommets, faces), matiere("papier", couleur, rugosite=0.95))
+
+
+def socle(rayon, epaisseur=0.3, couleur=CREME, centre=(0.0, 0.0), sol=0.0, rugosite=0.95):
+    """Un socle rond, comme une maquette posée sur la page : son dessus est à la hauteur du
+    sol. Au format du jeu, il remplace le décor quand le sol fait partie de l'idée (le sol
+    gris de la Lune) : la figure garde son terrain sans emporter un horizon avec elle."""
+    x, y = centre
+    forme = geo.cylindre((x, y, sol - epaisseur), (x, y, sol), rayon, cotes=96)
+    return objet("socle", forme, matiere("socle", couleur, rugosite=rugosite))
 
 
 def _viser(chose, vers):
@@ -349,8 +393,16 @@ def eclairage(opts, principale=2.5, appoint=0.5, ambiance=0.25,
     ombres ; une lampe d'appoint à droite, sans ombre, qui éclaire le côté sombre ; et la
     lumière du ciel. L'option --lumiere multiplie le tout.
 
-    Repère pour régler : une surface blanche, face à un soleil de force 3,14, sort blanche."""
+    Repère pour régler : une surface blanche, face à un soleil de force 3,14, sort blanche.
+
+    Au format du jeu, avec Cycles, l'ombre portée sur l'attrape-ombre est la seule ombre que
+    l'on garde : un soleil plus large et un ciel plus fort la rendent légère et douce."""
     k = getattr(opts, "lumiere", 1.0)
+    if getattr(opts, "jeu", False) and scene().render.engine == "CYCLES":
+        cle = soleil("lampe_principale", vers_principale, principale * k * 0.8, flou=18.0)
+        soleil("lampe_d_appoint", vers_appoint, appoint * k, ombre=False)
+        ciel(max(ambiance, 0.7) * k)
+        return cle
     cle = soleil("lampe_principale", vers_principale, principale * k)
     soleil("lampe_d_appoint", vers_appoint, appoint * k, ombre=False)
     ciel(ambiance * k)
@@ -376,7 +428,14 @@ def camera(centre, largeur, hauteur, direction=(0.0, -1.0, 0.22), focale=50.0, m
     est une vue de face, un z positif fait regarder d'un peu plus haut.
 
     Rend (caméra, cible). La caméra vise la cible en permanence : déplacer l'une ou l'autre
-    suffit à changer le cadrage."""
+    suffit à changer le cadrage.
+
+    Au format du jeu (--jeu), la marge est d'au moins 6 % de chaque côté."""
+    opts = _ETAT["opts"]
+    if opts is not None and getattr(opts, "jeu", False):
+        marge = max(marge, 1.0 / (1.0 - 2.0 * MARGE_DU_JEU))
+    if opts is not None:
+        marge *= getattr(opts, "recul", 1.0)
     rendu = scene().render
     rapport = rendu.resolution_x / rendu.resolution_y
     # Le capteur fait 36 mm dans la plus grande dimension de l'image. La moitié du champ vu
@@ -399,7 +458,74 @@ def camera(centre, largeur, hauteur, direction=(0.0, -1.0, 0.22), focale=50.0, m
     contrainte.target = cible
     contrainte.track_axis = "TRACK_NEGATIVE_Z"                 # une caméra regarde vers son −Z
     contrainte.up_axis = "UP_Y"
+    _ETAT["camera"] = (appareil, cible, focale)
     return appareil, cible
+
+
+# ---- Les légendes -----------------------------------------------------------------------------------
+
+def legende(texte, ou, decalage=(0.0, 0.0, 0.0)):
+    """Déclare une légende : le jeu écrira « texte » à la place de ce point sur l'image.
+    Aucun texte n'est dessiné dans l'image (TRANCHE-FIGURES-3D.md § 4) : lisible,
+    traduisible et lu à voix haute, il reste au jeu.
+
+    ou       : un point (x, y, z), ou un objet (sa place à l'instant de l'image fixe) ;
+    decalage : ajouté au point, pour poser la légende à côté de l'objet plutôt que dessus."""
+    _ETAT["legendes"].append((texte, ou, tuple(decalage)))
+
+
+def places_des_legendes():
+    """La place de chaque légende sur l'image, de 0 à 1 (y depuis le haut), calculée depuis la
+    caméra telle qu'elle est maintenant. Une légende hors de l'image est signalée."""
+    if _ETAT["camera"] is None or not _ETAT["legendes"]:
+        return []
+    appareil, cible, focale = _ETAT["camera"]
+    rendu = scene().render
+    places = []
+    for texte, ou, decalage in _ETAT["legendes"]:
+        point = tuple(ou.location) if hasattr(ou, "location") else tuple(ou)
+        point = geo.plus(point, decalage)
+        place = geo.projeter(point, tuple(appareil.location), tuple(cible.location), focale,
+                             rendu.resolution_x, rendu.resolution_y)
+        if place is None:
+            print(f"Légende « {texte} » derrière la caméra : ignorée")
+            continue
+        x, y = place
+        if not (0.0 <= x <= 1.0 and 0.0 <= y <= 1.0):
+            print(f"Légende « {texte} » hors de l'image ({x:.2f} ; {y:.2f})")
+        places.append({"legende": texte, "x": round(x, 3), "y": round(y, 3)})
+    return places
+
+
+def _ecrire_les_legendes(dossier, nom):
+    import json
+    places = places_des_legendes()
+    if not places:
+        return
+    chemin = os.path.join(dossier, nom + ".legendes.json")
+    with open(chemin, "w", encoding="utf-8", newline="\n") as fichier:
+        json.dump(places, fichier, ensure_ascii=False, indent=1)
+        fichier.write("\n")
+    print(f"[{nom}] {len(places)} légende(s) : {chemin}")
+
+
+def _exporter_le_modele(dossier, nom):
+    """Le modèle .glb, pour les figures « à tourner » : tous les objets visibles, sans le
+    décor ni l'attrape-ombre. Les lampes et la caméra restent au jeu."""
+    for chose in bpy.data.objects:
+        garder = (getattr(chose, "type", "MESH") == "MESH" and not chose.hide_render
+                  and chose.name != "decor" and "hors_du_modele" not in chose.keys())
+        try:
+            chose.select_set(garder)
+        except (AttributeError, RuntimeError, TypeError):
+            pass
+    chemin = os.path.join(dossier, nom + ".glb")
+    try:
+        bpy.ops.export_scene.gltf(filepath=chemin, export_format="GLB", use_selection=True,
+                                  export_cameras=False, export_lights=False, export_apply=True)
+        print(f"[{nom}] modèle écrit : {chemin}")
+    except (AttributeError, RuntimeError, TypeError) as erreur:
+        print(f"[{nom}] modèle .glb non écrit : {erreur}")
 
 
 # ---- Le rendu --------------------------------------------------------------------------------------
@@ -432,6 +558,8 @@ def regler_rendu(opts):
         else:
             _essayer(cycles, "samples", passes)
             _essayer(cycles, "use_denoising", True)
+            if _carte_graphique():
+                _essayer(cycles, "device", "GPU")
     else:
         _essayer(s.eevee, "taa_render_samples", passes)
         _essayer(s.eevee, "use_gtao", True)                    # ombre légère dans les creux
@@ -444,6 +572,34 @@ def regler_rendu(opts):
         _essayer(s.view_settings, "view_transform", "Standard")
     _essayer(s.view_settings, "look", "None")
     _format_image(rendu, opts)
+
+
+def _carte_graphique():
+    """Branche Cycles sur la carte graphique, s'il en trouve une (sur le PC de Jérôme : une
+    Intel Arc, par oneAPI). Rend False s'il n'y en a pas : Cycles calcule alors sur le
+    processeur, plus lentement, mais la figure sort pareille.
+
+    FIGURES_SUR_LE_PROCESSEUR=1 l'en empêche : fabriquer.py s'en sert pour refaire une figure
+    quand le pilote de la carte lâche (« DEVICE_LOST », vu le 26/12 sur la figure 10)."""
+    if os.environ.get("FIGURES_SUR_LE_PROCESSEUR"):
+        return False
+    try:
+        reglages = bpy.context.preferences.addons["cycles"].preferences
+    except (AttributeError, KeyError, TypeError):
+        return False
+    for genre in ("OPTIX", "CUDA", "HIP", "ONEAPI", "METAL"):
+        try:
+            reglages.compute_device_type = genre
+            reglages.get_devices()
+        except (TypeError, AttributeError, RuntimeError):
+            continue
+        cartes = [d for d in reglages.devices if getattr(d, "type", "CPU") == genre]
+        if cartes:
+            for appareil in reglages.devices:
+                appareil.use = appareil in cartes
+            print("Cycles calcule sur", ", ".join(d.name for d in cartes))
+            return True
+    return False
 
 
 def _format_image(rendu, opts):
@@ -502,6 +658,11 @@ def lancer(nom, construire, description="", ajouts=None, opts=None):
 
     dossier = os.path.abspath(opts.sortie)
     os.makedirs(dossier, exist_ok=True)
+    # Les légendes et le modèle : à l'instant de l'image fixe, avant que la boucle ne bouge tout.
+    if bpy.app.background or veut_un_film_ou_jeu(opts):
+        _ecrire_les_legendes(dossier, nom)
+    if getattr(opts, "glb", False):
+        _exporter_le_modele(dossier, nom)
     if opts.blend:
         try:
             bpy.ops.wm.save_as_mainfile(filepath=os.path.join(dossier, nom + ".blend"))
@@ -523,6 +684,9 @@ def lancer(nom, construire, description="", ajouts=None, opts=None):
             s.frame_set(i + 1)
             poser(i / nombre)
             s.render.filepath = os.path.join(sous_dossier, f"{nom}_{i + 1:04d}.png")
+            if (getattr(opts, "reprendre", False) and os.path.exists(s.render.filepath)
+                    and os.path.getsize(s.render.filepath) > 0):
+                continue                                       # déjà rendue avant une coupure
             bpy.ops.render.render(write_still=True)
         print(f"[{nom}] {len(range(0, nombre, pas))} images dans {sous_dossier}")
     else:
@@ -531,6 +695,11 @@ def lancer(nom, construire, description="", ajouts=None, opts=None):
         print(f"[{nom}] image écrite : {s.render.filepath}")
     print(f"[{nom}] terminé en {time.time() - debut:.0f} s")
     return figure
+
+
+def veut_un_film_ou_jeu(opts):
+    """Dans la fenêtre de Blender, on n'écrit rien, sauf si l'on a demandé un rendu."""
+    return bool(opts.animation or opts.video or getattr(opts, "jeu", False))
 
 
 def _rendre_la_video(s, nom, dossier, opts):

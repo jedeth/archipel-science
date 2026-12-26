@@ -8,6 +8,10 @@ une image fixe, ou une petite boucle animée. Blender fait le dessin, le script 
 > et Windows, avec la lumière par défaut. Ce qui n'a pas encore été vu : les boucles animées
 > et leur durée de rendu. Sur une autre machine, commencer quand même par `00_essai.py`.
 
+> **Depuis le 26/12/2026 : l'usine des figures** (`TRANCHE-FIGURES-3D.md`). Les figures
+> neuves (16 et suivantes) et les figures du kit refaites au format du jeu passent par une
+> file, `figures.json`, que `fabriquer.py` fait tourner seule. Voir le § 8, à la fin.
+
 ## 1. Ce qu'il faut
 
 - **Blender**, version 4.2 ou plus récente (https://www.blender.org/download/). Les scripts
@@ -177,3 +181,58 @@ Les essais vérifient les calculs, que chaque script va jusqu'au bout dans toute
 et que la fin de chaque boucle retombe sur son début. L'aperçu demande Pillow
 (`pip install pillow`). Il montre le cadrage et les couleurs à plat : ni ombres, ni verre, ni
 reflets. Il sert à voir si la figure tient dans l'image, pas à juger si elle est belle.
+
+## 8. L'usine des figures (depuis le 26/12/2026)
+
+Le brief est `TRANCHE-FIGURES-3D.md`, à la racine du dépôt. L'idée : le PC fabrique seul,
+Jérôme trie ensuite sur son téléphone, dans la planche.
+
+### Le format du jeu : `--jeu`
+
+Toute figure du kit accepte `--jeu` : 1280 × 800 (le format du dessin des cartes), fond
+transparent, au moins 6 % de marge autour de la figure, et Cycles par défaut. Au lieu du décor
+crème, un sol invisible ne garde que les ombres (un « attrape-ombre ») : la figure reste posée
+sur la page. Au format du jeu, le soleil est plus large et le ciel plus fort, pour que cette
+ombre reste légère. Cycles calcule sur la carte graphique (Intel Arc, par oneAPI) ; si le
+pilote lâche (« DEVICE_LOST », vu sur les figures 10 et 12), `fabriquer.py` refait la figure
+sur le processeur (`FIGURES_SUR_LE_PROCESSEUR=1`).
+
+`--recul 1.1` éloigne la caméra de 10 % (une figure trop serrée) ; `--glb` exporte aussi le
+modèle, pour les figures « à tourner ». `atelier.socle()` pose un socle rond quand le sol fait
+partie de l'idée (le sol gris de la Lune, figure 06).
+
+### Les légendes
+
+**Aucun mot n'est dessiné dans l'image** : le jeu posera les légendes, lisibles, traduisibles,
+lues à voix haute. Le script dit où : `atelier.legende("la plume", plume, decalage)` (un point
+ou un objet). À l'instant de l'image fixe, l'atelier calcule leur place depuis la caméra
+(`geometrie.projeter`, vérifiée contre celle de Blender le 26/12) et l'écrit à côté de l'image :
+`<figure>.legendes.json`, `[{ "legende": "la plume", "x": 0.64, "y": 0.31 }]`, x depuis la
+gauche, y depuis le haut, de 0 à 1.
+
+### La file et la fabrique
+
+`figures.json` : une ligne par sortie (id, script, options, cartes, sorties, état, avis).
+`fabriquer.py`, lancé par le Python ordinaire :
+
+```powershell
+py -3.12 fabriquer.py                      # toute la file : seulement ce qui a changé
+py -3.12 fabriquer.py --vague 1            # une vague
+py -3.12 fabriquer.py --essai 17-chute5    # un brouillon à regarder (rien n'est noté)
+py -3.12 fabriquer.py --refaire 17-chute5  # refaire même si rien n'a changé
+py -3.12 fabriquer.py --planche            # réécrire seulement la planche
+```
+
+Un Blender par figure, avec un délai (20 min pour l'image, 90 pour la boucle) ; une figure
+dont le script et les options n'ont pas changé n'est pas refaite (`rendus/empreintes.json`) ;
+le WebP (Pillow pour l'image, ffmpeg pour la boucle) sous 120 Ko, 1 Mo pour une boucle,
+1,5 Mo pour un `.glb` ; le contrôle de la marge et des légendes ; une ligne par figure dans
+`rendus/file.log`. Le brouillon (`--essai`) écrit `rendus/essais/<id>/<id>-brouillon.png` :
+la figure sur crème et sur sombre, avec un point rouge à chaque légende.
+
+### La planche
+
+`planche/LISEZ-MOI.md`, réécrite à la fin de chaque passage : la page que Jérôme ouvre sur
+GitHub depuis son téléphone. Les aperçus (`planche/apercus/`, 800 px, 60 Ko au plus) sont
+dans git ; les rendus en pleine taille, les boucles et les modèles restent dans `rendus/`, hors
+de git, et se refabriquent.
