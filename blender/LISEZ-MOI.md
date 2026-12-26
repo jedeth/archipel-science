@@ -212,7 +212,8 @@ gauche, y depuis le haut, de 0 à 1.
 
 ### La file et la fabrique
 
-`figures.json` : une ligne par sortie (id, script, options, cartes, sorties, état, avis).
+`figures.json` : une ligne par sortie (id, script, options, cartes, sorties, état, avis, tri). L'« état » est
+celui de l'usine ; le « tri » est la décision de Jérôme (`garder`, `changer : …`, `jeter`), que l'usine ne touche pas.
 `fabriquer.py`, lancé par le Python ordinaire :
 
 ```powershell

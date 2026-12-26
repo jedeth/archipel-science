@@ -428,6 +428,10 @@ def ecrire_la_planche(file):
         f"{len(faites)} figure(s) sur {len(file['figures'])} dans la file.",
         "",
     ]
+    triees = [f for f in faites if f.get("tri")]
+    if triees:
+        gardees = sum(1 for f in triees if f["tri"] == "garder")
+        lignes += [f"**Tri de Jérôme** : {len(triees)} figure(s) triée(s), dont {gardees} gardée(s).", ""]
     vague = None
     for fig in faites:
         if fig.get("vague") != vague:
@@ -446,6 +450,8 @@ def ecrire_la_planche(file):
         if fig["etat"] == "a-revoir":
             lignes.append("- **À revoir** : " + (fig.get("note") or "?"))
         lignes.append("- **Mon avis** : " + (fig.get("avis") or "(pas encore)"))
+        if fig.get("tri"):
+            lignes.append("- **Tri de Jérôme** : " + fig["tri"])
         lignes.append("")
     os.makedirs(PLANCHE, exist_ok=True)
     with open(os.path.join(PLANCHE, "LISEZ-MOI.md"), "wb") as f:
