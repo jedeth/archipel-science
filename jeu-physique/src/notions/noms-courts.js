@@ -73,4 +73,8 @@ export const NOMS_COURTS = {
   // Le courant qui tourne (22/12/2026), la première île de l'océan des notions appliquées : alternatif3 et alternatif5.
   "puissance-active-reactive": "Puissances P, Q et S",
   "lineariser-combiner-sinusoides": "Deux sinusoïdes en une",
+  // Le catalogue de la V3 et de la V4 (24/12/2026) : les deux talons neufs qui peuvent se montrer en bout de rangée
+  // (La racine, Les chaînes de carbone) et dont le nom dépassait un tenon.
+  "partie-entiere-et-densite": "Partie entière, densité de ℚ",
+  "acides-et-bases-de-lewis": "Acides et bases de Lewis",
 };
