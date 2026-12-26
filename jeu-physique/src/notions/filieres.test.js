@@ -19,6 +19,6 @@ describe("les filières", () => {
     expect(filieresDeLaNotion("grafcet")).toContain("bts-cira");
     expect(notionsDeLaFiliere("bts-cira")).toContain("grafcet");
     expect(filieresDeLaNotion("entiers")).toEqual([]);
-    expect(Object.keys(FILIERES)).toHaveLength(13);
+    expect(Object.keys(FILIERES)).toHaveLength(34);   // 34 depuis le catalogue de la V3 (24 décembre 2026) : STL, ST2S, STD2A, STHR, STAV, CAP, groupements 4 et 5, treize familles de métiers ; 13 avant
   });
 });
