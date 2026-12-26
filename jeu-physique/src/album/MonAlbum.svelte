@@ -8,6 +8,9 @@
     - une section par île commencée : sa pastille, son nom, un petit « n / m » discret ; puis ses
       anciennes cartes gagnées en grille, et ses briques par lignée (RangeesDeBriques, réemployé tel
       quel : repli, dépli, emboîtement) ;
+    - « À lire » (26 décembre 2026, V3) : les cartes des notions de la classe qui n'ont pas encore d'étape,
+      par île d'accueil. Lue, une carte quitte cette liste et entre dans l'album, en gris. La section
+      n'existe que s'il reste une carte que ce joueur a le droit de voir (lectures.svelte.js) ;
     - l'album vide : un mot doux, sans bouton qui pousse.
 
       <MonAlbum auRevenir={…} />
@@ -25,6 +28,7 @@
   import { onMount } from "svelte";
   import "../polices/polices-brique.css";
   import CarteDuJeu from "../composants/CarteDuJeu.svelte";
+  import Brique from "../composants/Brique.svelte";
   import BriqueQuiGlisse from "../composants/BriqueQuiGlisse.svelte";
   import RangeesDeBriques from "../composants/RangeesDeBriques.svelte";
   import PastilleDIle from "../ocean/PastilleDIle.svelte";
@@ -36,7 +40,9 @@
   import { collectionAvec } from "../lib/chimiodex-collection.js";
   import { traversesAvecLeLabo } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
-  import { monAlbum } from "./album.js";
+  import { monAlbum, aLire } from "./album.js";
+  import { lectures } from "./lectures.svelte.js";
+  import { depot } from "../lib/depot.svelte.js";
 
   let {
     auRevenir,    // revient à l'accueil (« Aujourd'hui »)
@@ -45,7 +51,11 @@
   // ---- Ce que l'enfant a traversé : le même calcul que l'océan (Ocean.svelte) ----
   let collection = $derived(collectionAvec(journal.cartes));
   let traverses = $derived(traversesAvecLesParentheses(traversesAvecLeLabo(progression.traverses, collection), hote.lecture));
-  let album = $derived(monAlbum(traverses));
+  let album = $derived(monAlbum(traverses, lectures.lecture));
+  // « À lire » : les cartes de sa classe ; sans classe (un parent), toutes celles qu'il peut voir.
+  let lire = $derived(aLire(depot.vue.classe, lectures.lecture));
+  let combienALire = $derived(lire.reduce((n, ile) => n + ile.cartes.length, 0));
+  let sectionALire = $state();
 
   // ---- Les dessins des cartes, chargés après la page (comme dans l'océan) ----
   let figures = $state(null);
@@ -75,13 +85,23 @@
   }
   function fermer() {
     ouverte = null;
+    notionOuverte = null;
+  }
+  // LA CARTE D'UNE NOTION (26 décembre 2026) : la même boîte. La refermer, c'est l'avoir lue : c'est
+  // BriqueQuiGlisse qui le dit (« auLire »), en disparaissant avec la boîte.
+  let notionOuverte = $state(null);   // la clé de la notion ouverte, ou null
+  let laNotion = $derived(notionOuverte === null ? null : briqueDeLaNotion(notionOuverte, traverses, lectures.lecture));
+  function ouvrirUneNotion(cle) {
+    ouverte = null;
+    notionOuverte = cle;
   }
 
   // Ouvre ou ferme la boîte quand « ouverte » change.
   $effect(() => {
     if (!boite) return;
-    if (ouverte !== null && !boite.open) boite.showModal();
-    if (ouverte === null && boite.open) boite.close();
+    const quelqueChose = ouverte !== null || notionOuverte !== null;
+    if (quelqueChose && !boite.open) boite.showModal();
+    if (!quelqueChose && boite.open) boite.close();
   });
 
   // Un clic sur le fond sombre, commencé ET fini à côté de la boîte, la ferme (comme la fiche d'île).
@@ -105,6 +125,13 @@
     {#if album.gagnees > 0}
       <p class="bilan">Tu as gagné <strong>{album.gagnees}</strong> {album.gagnees > 1 ? "cartes" : "carte"}, sur <strong>{album.ilesCommencees}</strong> {album.ilesCommencees > 1 ? "îles" : "île"}.</p>
     {/if}
+    {#if album.lues > 0}
+      <p class="lues-en-tout"><strong>{album.lues}</strong> {album.lues > 1 ? "cartes lues, pas encore jouées" : "carte lue, pas encore jouée"}.</p>
+    {/if}
+    <!-- Le raccourci vers « À lire ». Dans un album vide, la section est déjà sous les yeux. -->
+    {#if combienALire > 0 && album.sections.length > 0}
+      <button type="button" class="retour vers-a-lire" onclick={() => sectionALire?.scrollIntoView({ block: "start" })}>À lire : {combienALire} {combienALire > 1 ? "cartes" : "carte"} ↓</button>
+    {/if}
   </header>
 
   {#if album.sections.length === 0}
@@ -115,7 +142,7 @@
         <h2 id={"ile-" + section.cle}>
           <PastilleDIle ile={ILE[section.cle]} taille={30} />
           <span class="nom">{section.nom}</span>
-          <span class="compte" aria-label={section.gagnees + " " + (section.gagnees > 1 ? "cartes gagnées" : "carte gagnée") + " sur " + section.total}>{section.gagnees} / {section.total}</span>
+          {#if section.gagnees > 0}<span class="compte" aria-label={section.gagnees + " " + (section.gagnees > 1 ? "cartes gagnées" : "carte gagnée") + " sur " + section.total}>{section.gagnees} / {section.total}</span>{/if}
         </h2>
         {#if section.grille.length > 0}
           <ul class="cartes">
@@ -129,10 +156,39 @@
           </ul>
         {/if}
         {#if section.rangees.length > 0}
-          <RangeesDeBriques rangees={section.rangees} {figures} ileEnBriques={section.ileEnBriques} auOuvrir={ouvrir} />
+          <RangeesDeBriques rangees={section.rangees} {figures} ileEnBriques={section.ileEnBriques} auOuvrir={ouvrir} auOuvrirUneNotion={ouvrirUneNotion} />
+        {/if}
+        {#if section.lues.length > 0}
+          <!-- Les cartes grises que rien, dans cette île, ne relie encore à une rangée. -->
+          <ul class="lues">
+            {#each section.lues as lue (lue.cle)}
+              <li>
+                <button type="button" class="case" data-lue={lue.cle} aria-label={"Carte « " + lue.carte.titre + " », lue, pas encore jouée : la relire"} onclick={() => ouvrirUneNotion(lue.cle)}>
+                  <Brique carte={lue.carte} etat="lue" taille="vignette" />
+                </button>
+              </li>
+            {/each}
+          </ul>
         {/if}
       </section>
     {/each}
+  {/if}
+
+  {#if combienALire > 0}
+    <section class="a-lire" bind:this={sectionALire} aria-labelledby="titre-a-lire">
+      <h2 id="titre-a-lire">À lire</h2>
+      <p class="mot-d-a-lire">Ces notions n'ont pas encore d'étape à jouer, mais leur carte se lit déjà. Une fois lue, elle entre dans ton album, en gris.</p>
+      {#each lire as ile (ile.cle)}
+        <div class="ile-a-lire" style:--k={ile.couleur}>
+          <h3><PastilleDIle ile={ILE[ile.cle]} taille={24} /> {ile.nom}</h3>
+          <ul>
+            {#each ile.cartes as carte (carte.notion)}
+              <li><button type="button" data-a-lire={carte.notion} onclick={() => ouvrirUneNotion(carte.notion)}>{carte.titre}{#if !carte.validee}<span class="en-relecture">en relecture</span>{/if}</button></li>
+            {/each}
+          </ul>
+        </div>
+      {/each}
+    </section>
   {/if}
 </div>
 
@@ -147,7 +203,7 @@
       </header>
       {#if enGrand.gagnee && estUneBrique(enGrand.carte)}
         <!-- Une brique gagnée, en grand : elle se retourne, et ses tenons mènent le long de sa lignée. -->
-        <BriqueQuiGlisse depart={briqueDeLaNotion(notionPrincipale(enGrand.carte.etape).cle, traverses)} {figures} traversees={traverses} retournable />
+        <BriqueQuiGlisse depart={briqueDeLaNotion(notionPrincipale(enGrand.carte.etape).cle, traverses)} {figures} traversees={traverses} lecture={lectures.lecture} auLire={lectures.noter} retournable />
       {:else if enGrand.gagnee}
         <CarteDuJeu carte={enGrand.carte} figure={figures?.[enGrand.carte.etape] ?? null} retournable bind:retournee />
       {:else}
@@ -157,6 +213,14 @@
           {#if enGrand.etape.construite}Cette étape se joue sur la carte.{:else}Cette étape est en construction.{/if}
         </p>
       {/if}
+    </div>
+  {:else if laNotion?.sorte === "notion"}
+    <div class="contenu" data-notion-ouverte={notionOuverte}>
+      <header class="tete-de-la-couche">
+        <h2 id="titre-de-la-carte-de-l-album">{laNotion.carte.titre}</h2>
+        <button type="button" class="fermer" onclick={fermer}>Fermer</button>
+      </header>
+      <BriqueQuiGlisse depart={laNotion} {figures} traversees={traverses} lecture={lectures.lecture} auLire={lectures.noter} retournable />
     </div>
   {/if}
 </dialog>
@@ -172,8 +236,8 @@
     color: var(--action); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 15px; font-weight: 700; cursor: pointer;
   }
   h1 { margin: 4px 0 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; font-size: 34px; line-height: 1.05; }
-  .bilan, .vide { margin: 0; font-size: 16px; line-height: 1.45; color: var(--encre-douce); }
-  .bilan strong { color: var(--encre); }
+  .bilan, .lues-en-tout, .mot-d-a-lire, .vide { margin: 0; font-size: 16px; line-height: 1.45; color: var(--encre-douce); }
+  .bilan strong, .lues-en-tout strong, .mot-d-a-lire strong { color: var(--encre); }
   .vide { padding: 16px; border: 2px dashed var(--trait); border-radius: 18px; }
 
   /* Une île : un bloc calme, liseré à sa couleur. */
@@ -185,6 +249,23 @@
   /* Les anciennes cartes gagnées : la grille de la fiche d'île. */
   .cartes { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(96px, 1fr)); gap: 12px 10px; }
   .case { display: block; width: 100%; padding: 0; border: 0; border-radius: 8px; background: none; cursor: pointer; }
+
+  /* Les cartes grises : la largeur d'une rangée de briques. */
+  .lues { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px 14px; }
+  .lues li { width: min(calc(50% - 7px), 230px); }
+
+  /* « À lire » : des noms à toucher, rangés par île d'accueil. */
+  .a-lire { display: grid; gap: 14px; min-width: 0; padding: 14px 14px 16px; border: 2px dashed var(--trait); border-radius: 18px; scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
+  .a-lire h2, .a-lire h3 { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; line-height: 1.15; }
+  .a-lire h2 { font-size: 24px; }
+  .a-lire h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .ile-a-lire { display: grid; gap: 8px; }
+  .a-lire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
+  .a-lire li button {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; min-height: 44px; padding: 6px 12px; border: 2px solid var(--trait); border-left: 6px solid var(--k);
+    border-radius: 12px; background: var(--carte); color: var(--encre); font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 15px; font-weight: 600; text-align: left; cursor: pointer;
+  }
+  .en-relecture { font-size: 12px; font-weight: 600; color: var(--encre-douce); }
 
   button:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
 

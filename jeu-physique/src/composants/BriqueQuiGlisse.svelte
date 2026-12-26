@@ -18,6 +18,7 @@
   « Revenir » ramène à la brique d'avant : on ne se perd pas dans la lignée.
 -->
 <script>
+  import { onDestroy } from "svelte";
   import Brique from "./Brique.svelte";
   import { voisine } from "../ocean/brique.js";
 
@@ -25,6 +26,8 @@
     depart,              // la première brique (ce que rend briqueDeLaNotion)
     figures = null,      // les dessins des cartes (FIGURES de figures.js), ou null s'ils chargent encore
     traversees = [],     // les étapes que le joueur a traversées
+    lecture = undefined, // les notions lues et le droit de voir leurs cartes (ocean/carte-de-notion.js)
+    auLire = null,       // (cle) => … : le joueur quitte une carte de notion qu'il avait sous les yeux : elle est lue
     taille = "grande",
     retournable = false, // true : la brique qu'on regarde se retourne aussi (l'album, M3)
   } = $props();
@@ -39,12 +42,20 @@
   const sansMouvement = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
   function titreDe(brique) {
-    return brique.sorte === "carte" ? brique.carte.titre : brique.talon.titre;
+    return brique.sorte === "talon" ? brique.talon.titre : brique.carte.titre;
   }
+
+  // UNE CARTE DE NOTION EST LUE QUAND ON LA QUITTE (26 décembre 2026) : on la referme (ce composant
+  // disparaît avec la boîte), ou on glisse vers une autre brique. Un seul geste, sans rien demander.
+  function quitter(brique) {
+    if (brique.sorte === "notion") auLire?.(brique.cle);
+  }
+  onDestroy(() => quitter(courante));
 
   // Fait entrer une brique par un bord. « retenir » : garder la brique d'avant pour « Revenir ».
   function faireEntrer(brique, sens, retenir = true) {
     if (entrante !== null) return;                       // un glissement à la fois
+    quitter(courante);
     if (retenir) historique = [...historique, courante];
     message = "";
     if (sansMouvement()) { arriver(brique); return; }
@@ -59,7 +70,7 @@
 
   // Le joueur touche le nom d'un tenon de la brique qu'il regarde.
   function toucher(sens, cle) {
-    const suivante = voisine(sens, cle, traversees);
+    const suivante = voisine(sens, cle, traversees, lecture);
     if (suivante === null) {
       message = "Aucune brique ne réclame encore celle-ci : rien au-dessus pour l'instant.";
       return;
@@ -80,11 +91,17 @@
 {#snippet poser(brique, active)}
   {#if brique.sorte === "carte"}
     <Brique carte={brique.carte} figure={figures?.[brique.carte.etape] ?? null} etat={brique.etat} {taille} auTenon={active ? toucher : null} retournable={retournable && active && brique.etat === "gagnee"} />
+  {:else if brique.sorte === "notion"}
+    <!-- Son état se relit à chaque passage : « Revenir » sur une carte qu'on vient de lire la montre lue. -->
+    <Brique carte={brique.carte} etat={lecture?.lues.includes(brique.cle) ? "lue" : "a-lire"} {taille} auTenon={active ? toucher : null} retournable={retournable && active} />
   {:else}
     <Brique etat="talon" talon={brique.talon} {taille} auTenon={active ? toucher : null} />
   {/if}
 {/snippet}
 
+{#if courante.sorte === "notion" && !courante.carte.validee}
+  <p class="relecture">En relecture</p>
+{/if}
 <div class="brique-qui-glisse" data-brique-courante={courante.cle} data-glisse={entrante?.sens ?? ""}>
   <div class="fenetre">
     <!-- La brique qu'on regarde. Pendant un glissement, elle sort par le bord opposé. -->
@@ -110,6 +127,8 @@
 </div>
 
 <style>
+  /* Une carte que Jérôme n'a pas encore relue. */
+  .relecture { margin: 0; padding: 3px 12px; border: 2px dashed #6b6f73; border-radius: 999px; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 14px; font-weight: 700; color: var(--encre); }
   .brique-qui-glisse { display: grid; gap: 8px; width: 100%; }
   /* La fenêtre : ce qui glisse ne dépasse pas d'elle. Une marge laisse voir l'ombre de la brique. */
   .fenetre { position: relative; overflow: hidden; padding: 4px 4px 12px; margin: -4px -4px -12px; }

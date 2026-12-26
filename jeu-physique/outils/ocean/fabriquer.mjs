@@ -12,6 +12,9 @@
     cartes.js    : le texte des cartes prêtes (titre, règle, phrase, niveau) ;
     figures.js   : le dessin de chaque carte, et les dégradés que ces dessins utilisent.
 
+  Et un quatrième depuis le 26 décembre 2026, qui ne vient pas de l'ébauche :
+    cartes-de-notion.js : les cartes des notions qu'on lit avant de pouvoir les jouer.
+
   POUR LE RELANCER (après une retouche dans « sources ») :
 
       cd jeu-physique
@@ -142,12 +145,37 @@ export function aLaFrancaise(texte) {
     .replace(/(\d)[  ](?=\d{3}(?!\d))/gu, "$1" + ESPACE_FINE);
 }
 
+/*
+  LES CARTES DE NOTION (26 décembre 2026, V3-ARCHITECTURE.md § 10). Une notion qui n'a pas encore d'étape
+  peut avoir sa carte de résumé, qu'on lit. Elle est attachée à la CLÉ DE LA NOTION : ni étape, ni numéro.
+  Ses sources sont des fichiers de données (JSON), pas des morceaux de l'ébauche.
+    - « validee » : false tant que Jérôme ne l'a pas relue ; un enfant ne la voit pas ;
+    - « illustration » : vide pour l'instant ; le recto montre la formule, ou le signe de la nature ;
+    - une pastille dont « verifiee » n'est pas true N'ENTRE PAS dans le jeu : personne ne peut la voir.
+  Le jour où une étape est construite pour la notion, on retire sa carte d'ici (carte-de-notion.test.js y oblige).
+*/
+const SOURCES_DES_CARTES_DE_NOTION = ["cartes-de-notion-seconde-2026.json"];
+/** Les cartes de notion telles que les sources les écrivent, avant la typographie. */
+export function cartesDeNotionDesSources() {
+  return SOURCES_DES_CARTES_DE_NOTION.flatMap((f) => JSON.parse(readFileSync(join(SOURCES, f), "utf8")).cartes);
+}
+/** Une carte de notion telle que le jeu la lit. Reçoit : la carte des sources. */
+export function fabriquerUneCarteDeNotion(c) {
+  const carte = { notion: c.notion, ileProposee: c.ileProposee };
+  for (const cle of ["titre", "competence", "regle", "resume", "adresse"]) carte[cle] = aLaFrancaise(c[cle]);
+  carte.formule = c.formule ?? null;
+  carte.illustration = c.illustration ?? null;
+  carte.pastille = c.pastille?.verifiee === true ? { texte: aLaFrancaise(c.pastille.texte), source: c.pastille.source } : null;
+  carte.validee = c.validee === true;
+  return carte;
+}
+
 // Écrit une valeur comme on l'écrirait dans un programme : JSON.stringify sait le faire.
 const ecrire = (valeur) => JSON.stringify(valeur);
 
 /*
-  Fabrique le contenu des trois fichiers.
-  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…" }
+  Fabrique le contenu des quatre fichiers.
+  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…", "cartes-de-notion.js": "…" }
 */
 export function fabriquer() {
   const e = lireLEbauche();
@@ -242,7 +270,12 @@ export function fabriquer() {
     "\n// Le dessin de chaque carte, rangé sous le nom de son étape.\n" +
     `export const FIGURES = {\n${figures.map(([k, f]) => `  ${k}: ${ecrire(f)},\n`).join("")}};\n`;
 
-  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins };
+  const deNotion =
+    "/*\n  LES CARTES DE NOTION : ce qu'on lit d'une notion avant de pouvoir la jouer.\n\n  FICHIER FABRIQUÉ : ne pas le retoucher à la main. Il est écrit par\n  outils/ocean/fabriquer.mjs à partir des fichiers cartes-de-notion-….json de outils/ocean/sources.\n  Pour changer quelque chose : corriger la source, puis relancer la fabrique.\n*/\n" +
+    "\n// Une carte par notion, sans étape ni numéro. « validee » : relue par Jérôme ; sinon elle est « en relecture ».\n" +
+    liste("CARTES_DE_NOTION", cartesDeNotionDesSources().map(fabriquerUneCarteDeNotion));
+
+  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins, "cartes-de-notion.js": deNotion };
 }
 
 // Lancé comme un programme (et non lu par le test) : on écrit les fichiers.
