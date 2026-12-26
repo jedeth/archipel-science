@@ -9,7 +9,7 @@
   {"id": "15-ciel2", "vague": 0, "numero": 15, "script": "15_phases_de_la_lune.py", "options": ["--vue", "espace"], "cartes": ["ciel2"], "sorties": ["image"], "etat": "faite", "avis": "", "note": ""},
 
   {"id": "16-chaud9", "vague": 1, "numero": 16, "script": "16_fouet_de_joule.py", "options": [], "cartes": ["chaud9"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
-  {"id": "17-chute5", "vague": 1, "numero": 17, "script": "17_plan_incline.py", "options": [], "cartes": ["chute5"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},
+  {"id": "17-chute5", "vague": 1, "numero": 17, "script": "17_plan_incline.py", "options": [], "cartes": ["chute5"], "sorties": ["image", "boucle"], "etat": "faite", "avis": "", "note": ""},
   {"id": "18-air3", "vague": 1, "numero": 18, "script": "18_hemispheres.py", "options": [], "cartes": ["air3"], "sorties": ["image"], "etat": "a-faire", "avis": ""},
   {"id": "19-air7", "vague": 1, "numero": 19, "script": "19_barometre.py", "options": [], "cartes": ["air7"], "sorties": ["image"], "etat": "a-faire", "avis": ""},
   {"id": "20-aimant7", "vague": 1, "numero": 20, "script": "20_moteur.py", "options": [], "cartes": ["aimant7"], "sorties": ["image", "boucle"], "etat": "a-faire", "avis": ""},

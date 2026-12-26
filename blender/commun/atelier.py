@@ -302,6 +302,18 @@ def montrer(chose, oui):
     chose.hide_viewport = not oui
 
 
+def briller(mat, force):
+    """Change l'éclat d'une matière faite par matiere(…, lumiere=…) : une lampe qui s'allume
+    plus ou moins d'une image à l'autre (figure 21). force = 0 : éteinte."""
+    mat["eclat"] = force                                       # lu par les essais
+    arbre = getattr(mat, "node_tree", None)
+    if arbre is None:
+        return
+    for noeud in arbre.nodes:
+        if getattr(noeud, "bl_idname", "") == "ShaderNodeBsdfPrincipled":
+            _entree(noeud, ["Emission Strength"], force)
+
+
 # ---- Le décor, la lumière, la caméra -----------------------------------------------------------------
 
 def decor(sol=0.0, fond=7.0, largeur=80.0, avant=40.0, hauteur=40.0, rayon=3.0, couleur=CREME,
@@ -366,6 +378,19 @@ def soleil(nom, vers_la_lampe, force, flou=8.0, ombre=True, couleur="#ffffff"):
     chose = bpy.data.objects.new(nom, lampe)
     chose.location = geo.fois(geo.unitaire(vers_la_lampe), 30.0)
     _viser(chose, vers_la_lampe)                               # un soleil éclaire vers son −Z
+    scene().collection.objects.link(chose)
+    return chose
+
+
+def lampe_ponctuelle(nom, place, puissance, couleur="#ffd98a", rayon=0.1):
+    """Une petite lampe qui éclaire tout autour d'elle (une ampoule). Sa puissance se change
+    d'une image à l'autre par chose.data.energy."""
+    lampe = bpy.data.lights.new(nom, "POINT")
+    lampe.energy = puissance
+    lampe.color = geo.couleur(couleur)[:3]
+    _essayer(lampe, "shadow_soft_size", rayon)
+    chose = bpy.data.objects.new(nom, lampe)
+    chose.location = place
     scene().collection.objects.link(chose)
     return chose
 

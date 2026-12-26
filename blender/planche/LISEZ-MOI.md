@@ -4,7 +4,7 @@
 
 Chaque aperçu montre la figure sur le papier du jeu (à gauche) et sur un fond sombre (à droite). Aucun mot n'est dessiné : les légendes seront posées par le jeu. Pour une boucle, la bande dessous montre quatre instants.
 
-6 figure(s) sur 16 dans la file.
+7 figure(s) sur 16 dans la file.
 
 ## Vague 0 · les figures qui existent, au format du jeu
 
@@ -53,4 +53,16 @@ Chaque aperçu montre la figure sur le papier du jeu (à gauche) et sur un fond 
 
 - **Sorties** : image
 - **Ce qui est arrangé** : Les tailles et les distances : en vrai, la Lune est à trente fois le diamètre de la Terre. Les ombres sont coupées : avec une orbite bien à plat comme ici, la Terre cacherait le Soleil à chaque pleine lune. En vrai l'orbite de la Lune est un peu penchée, et les éclipses sont rares. Les taches ne sont pas les vraies mers. Dans la vue de l'espace, une faible lueur bleutée éclaire le côté nuit, pour qu'on voie les boules entières sur le fond noir. En vrai ce côté est presque noir.
+- **Mon avis** : (pas encore)
+
+## Vague 1 · les machines
+
+### 17 · « La pente qui ralentit le temps » (`chute5`)
+
+![17-chute5](apercus/17-chute5.webp)
+
+![17-chute5, la boucle en quatre instants](apercus/17-chute5-boucle.webp)
+
+- **Sorties** : image, boucle
+- **Ce qui est arrangé** : La bille s'arrête net contre la butée, et la remontée, à la fin, sert seulement à refermer la boucle. Les billes pâles ne sont là que pour garder les places. La planche de Galilée mesurait une douzaine de coudées (environ 6 m) ; celle-ci fait 1,85 m.
 - **Mon avis** : (pas encore)

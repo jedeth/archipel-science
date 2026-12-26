@@ -257,6 +257,77 @@ class Outils(unittest.TestCase):
         self.assertEqual(physique.douceur(2), 1.0)
 
 
+class LePrisme(unittest.TestCase):
+    SOMMETS = [(-0.5, 0.0), (0.5, 0.0), (0.0, math.sqrt(3) / 2)]     # équilatéral, sens direct
+
+    def test_l_indice(self):
+        self.assertAlmostEqual(physique.indice_du_verre(589), 1.517, places=3)
+        self.assertGreater(physique.indice_du_verre(410), physique.indice_du_verre(700))
+
+    def test_snell_descartes(self):
+        i = math.radians(40)
+        d = physique.refracter((math.sin(i), -math.cos(i)), (0.0, 1.0), 1.0, 1.5)
+        self.assertAlmostEqual(math.sin(i), 1.5 * d[0])          # n1 sin i = n2 sin r
+        self.assertIsNone(physique.refracter((math.sin(math.radians(60)), -0.5), (0.0, 1.0), 1.5, 1.0))
+
+    def test_la_deviation_minimale(self):
+        # Au minimum de déviation, le rayon traverse parallèle à la base : D = 2 asin(n sin A/2) − A.
+        n, A = 1.517, math.radians(60)
+        i = math.asin(n * math.sin(A / 2))
+        # Le rayon arrive sur la face de gauche (normale à 150°), avec l'incidence i.
+        normale = math.radians(150)
+        direction = (math.cos(normale + math.pi + i), math.sin(normale + math.pi + i))
+        depart = (-0.25 - 2 * direction[0], 0.43 - 2 * direction[1])
+        entree, sortie, dehors = physique.traverser_le_prisme(depart, direction, self.SOMMETS, n)
+        self.assertAlmostEqual(entree[1], sortie[1], places=9)    # parallèle à la base
+        deviation = math.atan2(direction[1], direction[0]) - math.atan2(dehors[1], dehors[0])
+        self.assertAlmostEqual(deviation, 2 * math.asin(n * math.sin(A / 2)) - A, places=9)
+
+    def test_le_violet_plus_devie_que_le_rouge(self):
+        i, normale = math.radians(49), math.radians(150)
+        direction = (math.cos(normale + math.pi + i), math.sin(normale + math.pi + i))
+        depart = (-0.25 - 2 * direction[0], 0.43 - 2 * direction[1])
+        angles = {}
+        for nm in (410, 700):
+            _, _, dehors = physique.traverser_le_prisme(depart, direction, self.SOMMETS, physique.indice_du_verre(nm))
+            angles[nm] = math.atan2(dehors[1], dehors[0])
+        self.assertLess(angles[410], angles[700])                 # plus tourné vers la base
+
+
+class LesPoulies(unittest.TestCase):
+    def test_la_longueur_de_la_corde_ne_change_pas(self):
+        # Poulie mobile : la corde va du plafond (z = 3) à la poulie mobile (deux brins), puis de
+        # la poulie fixe (z = 3) à la main. Longueur = 2 (3 − z_mobile) + (3 − z_main).
+        z_mobile, z_main = 1.9, 1.8
+        avant = 2 * (3 - z_mobile) + (3 - z_main)
+        tire = 1.0
+        apres = 2 * (3 - (z_mobile + physique.montee_de_la_charge(tire, 2))) + (3 - (z_main - tire))
+        self.assertAlmostEqual(avant, apres)
+        # Poulie fixe seule : un brin, la charge monte autant qu'on tire.
+        self.assertEqual(physique.montee_de_la_charge(1.0, 1), 1.0)
+
+    def test_le_travail_se_conserve(self):
+        poids, tire = 100.0, 1.0
+        force = poids / 2                                          # deux brins portent la charge
+        self.assertAlmostEqual(force * tire, poids * physique.montee_de_la_charge(tire, 2))
+
+
+class LAimantQuiVaEtVient(unittest.TestCase):
+    def test_la_vitesse_est_la_derivee(self):
+        for t in (0.0, 0.3, 0.77, 1.5):
+            x1, v = physique.va_et_vient_sinus(0.9, 2.0, t)
+            x2, _ = physique.va_et_vient_sinus(0.9, 2.0, t + 1e-6)
+            self.assertAlmostEqual((x2 - x1) / 1e-6, v, places=4)
+
+    def test_la_lampe_suit_la_vitesse_pas_la_place(self):
+        vmax = 0.9 * 2 * math.pi / 2.0
+        _, v_milieu = physique.va_et_vient_sinus(0.9, 2.0, 0.0)          # au milieu : x = 0
+        _, v_bout = physique.va_et_vient_sinus(0.9, 2.0, 0.5)            # au bout : x = A
+        self.assertAlmostEqual(physique.eclat_de_la_lampe(v_milieu, vmax), 1.0)
+        self.assertAlmostEqual(physique.eclat_de_la_lampe(v_bout, vmax), 0.0)
+        self.assertAlmostEqual(physique.eclat_de_la_lampe(-v_milieu, vmax), 1.0)   # à l'aller comme au retour
+
+
 class LeChampDUnAimant(unittest.TestCase):
     POLES = [((0.85, 0.0, 0.0), 1), ((-0.85, 0.0, 0.0), -1)]      # nord à droite, sud à gauche
 

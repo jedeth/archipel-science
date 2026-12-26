@@ -184,6 +184,89 @@ def distance_roulee(a, t):
     return 0.5 * a * t * t
 
 
+# ---- La lumière dans le prisme (figure 25) -------------------------------------------------------
+
+def indice_du_verre(longueur_d_onde_nm):
+    """L'indice d'un verre ordinaire (type BK7) selon la couleur, par la loi de Cauchy :
+    n = 1,5046 + 4 200 / λ² (λ en nm). 1,517 pour le jaune du sodium (589 nm) ; le violet
+    est plus dévié que le rouge parce que son indice est plus grand."""
+    return 1.5046 + 4200.0 / longueur_d_onde_nm ** 2
+
+
+def refracter(direction, normale, n1, n2):
+    """La loi de Snell-Descartes, sous forme de vecteurs, dans le plan : « direction » (unitaire)
+    arrive sur une surface de « normale » (unitaire, tournée vers le milieu d'où vient la
+    lumière). Rend la direction réfractée, ou None si la lumière est réfléchie en entier."""
+    cos_i = -(direction[0] * normale[0] + direction[1] * normale[1])
+    k = n1 / n2
+    sous = 1.0 - k * k * (1.0 - cos_i * cos_i)
+    if sous < 0:
+        return None
+    c = k * cos_i - math.sqrt(sous)
+    return (k * direction[0] + c * normale[0], k * direction[1] + c * normale[1])
+
+
+def traverser_le_prisme(depart, direction, sommets, n):
+    """Suit un rayon (dans le plan) qui entre dans le prisme de sommets donnés (un triangle,
+    sens inverse des aiguilles d'une montre) et en ressort. Rend (entrée, sortie, direction
+    à la sortie), ou None s'il le manque."""
+    def croise(p, d, a, b):
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        det = d[0] * (-ey) - d[1] * (-ex)
+        if abs(det) < 1e-12:
+            return None
+        rx, ry = a[0] - p[0], a[1] - p[1]
+        t = (rx * (-ey) - ry * (-ex)) / det
+        s = (d[0] * ry - d[1] * rx) / det
+        return (t, s) if t > 1e-9 and 0.0 <= s <= 1.0 else None
+
+    def normale_dehors(a, b):
+        ex, ey = b[0] - a[0], b[1] - a[1]
+        l = math.hypot(ex, ey)
+        return (ey / l, -ex / l)                                # à droite d'un côté parcouru dans le sens direct
+
+    cotes = [(sommets[i], sommets[(i + 1) % 3]) for i in range(3)]
+    entrees = [(croise(depart, direction, a, b), a, b) for a, b in cotes]
+    entrees = [(c[0], a, b) for c, a, b in entrees if c]
+    if not entrees:
+        return None
+    t, a, b = min(entrees)
+    entree = (depart[0] + t * direction[0], depart[1] + t * direction[1])
+    dedans = refracter(direction, normale_dehors(a, b), 1.0, n)
+    sorties = [(croise(entree, dedans, a2, b2), a2, b2) for a2, b2 in cotes if (a2, b2) != (a, b)]
+    sorties = [(c[0], a2, b2) for c, a2, b2 in sorties if c]
+    t2, a2, b2 = min(sorties)
+    sortie = (entree[0] + t2 * dedans[0], entree[1] + t2 * dedans[1])
+    nd = normale_dehors(a2, b2)
+    dehors = refracter(dedans, (-nd[0], -nd[1]), n, 1.0)
+    return entree, sortie, dehors
+
+
+# ---- Les poulies (figure 23) ---------------------------------------------------------------------
+
+def montee_de_la_charge(corde_tiree, brins_qui_portent):
+    """La corde ne s'allonge pas : si « brins_qui_portent » brins tiennent la charge (1 avec une
+    poulie fixe seule, 2 avec une poulie mobile), elle monte de corde_tiree / brins. La force
+    est divisée d'autant : force × distance (le travail) ne change pas."""
+    return corde_tiree / brins_qui_portent
+
+
+# ---- L'aimant qui va et vient (figure 21) --------------------------------------------------------
+
+def va_et_vient_sinus(amplitude, periode, t):
+    """Un aller-retour régulier : x = A sin(2π t / T). Rend (x, v). La vitesse est la plus
+    grande au milieu de la course, nulle aux deux bouts."""
+    w = 2 * math.pi / periode
+    return amplitude * math.sin(w * t), amplitude * w * math.cos(w * t)
+
+
+def eclat_de_la_lampe(vitesse, vitesse_max):
+    """L'induction : la tension, donc le courant et l'éclat de la lampe, suit la vitesse de
+    l'aimant (la variation du champ dans la bobine), pas sa place. Rend un nombre de 0 à 1.
+    Le sens du courant change avec le sens de la vitesse ; l'éclat, lui, n'a pas de sens."""
+    return min(1.0, abs(vitesse) / vitesse_max)
+
+
 # ---- Les ondes à la surface de l'eau -------------------------------------------------------------
 
 def hauteur_de_l_eau(x, y, phase, sources, longueur_d_onde, amplitude):

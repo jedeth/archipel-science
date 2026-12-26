@@ -63,7 +63,12 @@ LISTE = [
     ("17_plan_incline.py", []),
     ("18_hemispheres.py", []),
     ("19_barometre.py", []),
+    ("20_moteur.py", []),
+    ("21_aimant_et_bobine.py", []),
     ("22_lignes_de_champ.py", []),
+    ("23_poulies.py", []),
+    ("24_distillation.py", []),
+    ("25_prisme.py", []),
 ]
 
 

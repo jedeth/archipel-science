@@ -9,13 +9,14 @@ L'USINE DES FIGURES : UNE FILE QUI TOURNE SEULE
     py -3.12 fabriquer.py --essai 17-chute5    un brouillon, pour regarder (rien n'est noté)
     py -3.12 fabriquer.py --refaire 17-chute5  refaire même si rien n'a changé
     py -3.12 fabriquer.py --planche            réécrire seulement la planche
+    py -3.12 fabriquer.py --sans-rendu 17      refaire la conversion depuis les rendus déjà là
 
 Pour chaque figure de figures.json :
   - un Blender à elle (si l'une plante, les autres continuent), avec un délai maximal :
     20 minutes pour l'image (et le modèle .glb), 90 pour la boucle ;
   - la reprise : une figure dont le script et les options n'ont pas changé (son empreinte)
     n'est pas refaite. Après une coupure, relancer la même commande suffit ;
-  - la conversion en WebP (Pillow pour l'image, ffmpeg pour la boucle) et le contrôle des
+  - la conversion en WebP (Pillow, l'image comme la boucle : voir images_figees) et le contrôle des
     tailles : 120 Ko pour une image, 1 Mo pour une boucle, 1,5 Mo pour un .glb. Au-dessus,
     on baisse la qualité, puis les images par seconde, puis on marque « a-revoir » ;
   - le contrôle de la marge (6 % autour de la figure, au format du jeu) ;
@@ -38,7 +39,7 @@ import subprocess
 import sys
 import time
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageChops, ImageDraw
 
 ICI = os.path.dirname(os.path.abspath(__file__))
 FILE = os.path.join(ICI, "figures.json")
@@ -50,7 +51,6 @@ JOURNAL = os.path.join(RENDUS, "file.log")
 CARTES = os.path.join(ICI, "..", "jeu-physique", "src", "ocean", "cartes.js")
 
 BLENDER = os.environ.get("BLENDER", r"C:\Program Files\Blender Foundation\Blender 5.1\blender.exe")
-FFMPEG = shutil.which("ffmpeg") or "ffmpeg"
 
 DELAI_IMAGE = 20 * 60                 # secondes
 DELAI_BOUCLE = 90 * 60
@@ -60,6 +60,7 @@ MAX_GLB = 1536 * 1024
 MAX_APERCU = 60 * 1024
 LARGEUR_APERCU = 800
 LARGEUR_BOUCLE = 800                  # la boucle WebP : 800 px de large (assez pour la carte agrandie)
+TAILLE_BOUCLE = "800x500"             # la taille du rendu de la boucle
 MARGE_VOULUE = 0.06
 SEUIL_DE_LA_FIGURE = 24               # alpha au-dessus duquel un pixel est « de la figure »
 CREME = (253, 248, 238)               # le papier du jeu (atelier.CREME)
@@ -258,19 +259,31 @@ def images_de_la_boucle(dossier):
     return sorted(glob.glob(os.path.join(max(sous, key=os.path.getmtime), "*.png")))
 
 
-def ffmpeg_boucle(images, chemin, fps, qualite):
-    """Un WebP animé qui boucle, à LARGEUR_BOUCLE de large, fond transparent gardé."""
-    motif = re.sub(r"_\d{4}\.png$", "_%04d.png", images[0])
-    pas = int(re.search(r"_(\d{4})\.png$", images[1]).group(1)) - int(re.search(r"_(\d{4})\.png$", images[0]).group(1)) if len(images) > 1 else 1
-    filtre = f"select='not(mod(n\\,{max(1, round(24 / fps / pas))}))',setpts=N/{fps}/TB," if fps < 24 // pas else ""
-    commande = [FFMPEG, "-y", "-loglevel", "error", "-framerate", str(24 // pas), "-start_number",
-                re.search(r"_(\d{4})\.png$", images[0]).group(1), "-i", motif,
-                "-vf", f"{filtre}scale={LARGEUR_BOUCLE}:-2:flags=lanczos,format=yuva420p",
-                "-c:v", "libwebp_anim", "-lossless", "0", "-quality", str(qualite),
-                "-loop", "0", "-r", str(min(fps, 24 // pas)), chemin]
-    fini = subprocess.run(commande, capture_output=True)
-    if fini.returncode != 0:
-        raise RuntimeError(fini.stderr.decode("utf-8", "replace")[-300:])
+def images_figees(images, seuil=6):
+    """Les images de la boucle, nettoyées, où chaque pixel qui ne bouge presque pas (6 sur 255
+    au plus) reprend la valeur de l'image d'avant. Le bruit du rendu fait varier un peu tous
+    les pixels d'une image à l'autre ; sans ce figeage, l'encodeur réécrit chaque image en
+    entier (figure 17 : 1,8 Mo, contre 120 Ko une fois figée)."""
+    sorties, avant = [], None
+    for chemin in images:
+        im = nettoyer(Image.open(chemin).convert("RGBA"))
+        if im.width != LARGEUR_BOUCLE:
+            im = im.resize((LARGEUR_BOUCLE, round(im.height * LARGEUR_BOUCLE / im.width)), Image.LANCZOS)
+        if avant is not None:
+            r, g, b, a = ImageChops.difference(im, avant).split()
+            bouge = ImageChops.lighter(ImageChops.lighter(r, g), ImageChops.lighter(b, a)).point(lambda v: 255 if v > seuil else 0)
+            im = Image.composite(im, avant, bouge)
+        sorties.append(im)
+        avant = im
+    return sorties
+
+
+def webp_anime(images, chemin, fps, qualite):
+    """Un WebP animé qui boucle (Pillow, qui ne garde d'une image à l'autre que ce qui change).
+    images : celles de images_figees(), à 24 images par seconde."""
+    choisies = images[::max(1, round(24 / fps))]
+    choisies[0].save(chemin, "WEBP", save_all=True, append_images=choisies[1:], duration=round(1000 / fps),
+                     loop=0, quality=qualite, alpha_quality=min(100, qualite + 10), method=4, minimize_size=True)
     return os.path.getsize(chemin)
 
 
@@ -295,8 +308,9 @@ def bande_de_quatre_instants(images, largeur=LARGEUR_APERCU):
 
 # ---- Une figure ----------------------------------------------------------------------------------------
 
-def fabriquer(fig, essai=False):
-    """Rend (etat, note, bilan) pour cette figure."""
+def fabriquer(fig, essai=False, sans_rendu=False):
+    """Rend (etat, note, bilan) pour cette figure. sans_rendu : reprendre les rendus déjà là
+    (seule la conversion est refaite)."""
     ident = fig["id"]
     dossier = os.path.join(RENDUS, "essais" if essai else "", ident)
     os.makedirs(APERCUS, exist_ok=True)
@@ -304,9 +318,12 @@ def fabriquer(fig, essai=False):
 
     # 1. L'image (et le modèle à tourner, dans le même Blender).
     en_plus = (["--essai"] if essai else []) + (["--glb"] if "glb" in fig["sorties"] and not essai else [])
-    for vieux in glob.glob(os.path.join(dossier, "*.png")):
-        os.remove(vieux)
-    ok, duree, message = lancer_blender(fig, dossier, DELAI_IMAGE, en_plus)
+    if sans_rendu and png_de_l_image(dossier):
+        ok, duree, message = True, 0.0, ""
+    else:
+        for vieux in glob.glob(os.path.join(dossier, "*.png")):
+            os.remove(vieux)
+        ok, duree, message = lancer_blender(fig, dossier, DELAI_IMAGE, en_plus)
     bilan.append(f"image {duree:.0f} s")
     if not ok:
         return "a-revoir", message, bilan
@@ -353,9 +370,15 @@ def fabriquer(fig, essai=False):
 
     # 2. La boucle, dans un Blender à elle.
     if "boucle" in fig["sorties"]:
-        for vieux in [d for d in glob.glob(os.path.join(dossier, "*")) if os.path.isdir(d)]:
-            shutil.rmtree(vieux)                                # les images d'une boucle d'avant
-        ok, duree, message = lancer_blender(fig, dossier, DELAI_BOUCLE, ["--animation"])
+        if sans_rendu and len(images_de_la_boucle(dossier)) >= 4:
+            ok, duree, message = True, 0.0, ""
+        else:
+            for vieux in [d for d in glob.glob(os.path.join(dossier, "*")) if os.path.isdir(d)]:
+                shutil.rmtree(vieux)                            # les images d'une boucle d'avant
+            # La boucle sort en 800 px de large : on la rend à cette taille (même cadrage, 16 : 10),
+            # avec 32 passes. En 1280 x 800, elle prenait une heure sur le processeur (figure 17).
+            ok, duree, message = lancer_blender(fig, dossier, DELAI_BOUCLE,
+                                                ["--animation", "--taille", TAILLE_BOUCLE, "--echantillons", "32"])
         bilan.append(f"boucle {duree / 60:.1f} min")
         if not ok:
             return "a-revoir", message, bilan
@@ -364,9 +387,10 @@ def fabriquer(fig, essai=False):
             return "a-revoir", "boucle : moins de quatre images", bilan
         chemin = os.path.join(dossier, ident + "-boucle.webp")
         reussi = False
+        figees = images_figees(images)
         for fps in (24, 12):
             for qualite in (80, 65, 50, 40):
-                t = ffmpeg_boucle(images, chemin, fps, qualite)
+                t = webp_anime(figees, chemin, fps, qualite)
                 if t <= MAX_BOUCLE:
                     reussi = True
                     break
@@ -437,6 +461,7 @@ def main():
     lecteur.add_argument("--essai", action="store_true", help="un brouillon à regarder, rien n'est noté")
     lecteur.add_argument("--refaire", action="store_true", help="refaire même si rien n'a changé")
     lecteur.add_argument("--planche", action="store_true", help="réécrire seulement la planche")
+    lecteur.add_argument("--sans-rendu", action="store_true", help="refaire la conversion depuis les rendus déjà là")
     args = lecteur.parse_args()
 
     file = lire_json(FILE, None)
@@ -453,14 +478,15 @@ def main():
             print(f"{fig['id']} : le script {fig['script']} n'existe pas encore, je passe")
             continue
         e = empreinte(fig)
-        if not args.essai and not args.refaire and empreintes.get(fig["id"]) == e and fig["etat"] == "faite":
+        if (not args.essai and not args.refaire and not args.sans_rendu
+                and empreintes.get(fig["id"]) == e and fig["etat"] == "faite"):
             print(f"{fig['id']} : rien n'a changé, je passe")
             continue
         if shutil.disk_usage(ICI).free < 10 * 1024 ** 3:
             noter("ARRÊT : moins de 10 Go libres sur le disque")
             break
         debut = time.time()
-        etat, note, bilan = fabriquer(fig, essai=args.essai)
+        etat, note, bilan = fabriquer(fig, essai=args.essai, sans_rendu=args.sans_rendu)
         noter(f"{fig['id']:14s} {etat:9s} {time.time() - debut:6.0f} s  {' · '.join(bilan)}" + (f"  — {note}" if note else ""))
         if args.essai:
             continue
