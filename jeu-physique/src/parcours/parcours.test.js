@@ -159,14 +159,17 @@ describe("les trous des parcours (les talons, 11/12/2026)", () => {
   // Un talon est une notion des programmes qui n'a pas encore d'étape (src/notions/talons.js).
   // Décision de Jérôme : la promesse « toute notion de seconde est jouée » excepte les talons,
   // qui sont listés à part comme trous à combler.
-  it("la seconde en maths : plus aucun trou depuis le 14 décembre 2026", () => {
-    // Six trous jusque-là : les six talons ont reçu leur étape (balance10, balance11, geants10, sondage10, robot13, tresor13).
-    expect(trousDuParcours(SECONDE_MATHS)).toEqual([]);
+  it("la seconde en maths : 23 trous, ceux du programme de 2026", () => {
+    // Plus aucun trou du 14 au 24 décembre 2026 (les six talons d'alors avaient reçu leur étape : balance10, balance11, geants10,
+    // sondage10, robot13, tresor13). Le 24, le catalogue de la V3 lit le programme de seconde paru le 2 avril 2026 (en vigueur à la
+    // rentrée 2026) : 23 notions de plus, qui attendent leur étape. Chaque étape construite en retirera une de cette liste.
+    expect(trousDuParcours(SECONDE_MATHS)).toEqual(["produit-cartesien", "encadrement-decimal", "developpement-decimal-periodique", "comparaison-additive-multiplicative", "inegalite-des-moyennes", "ensemble-de-definition", "equation-quotient", "fonction-valeur-absolue", "extremums", "taux-d-accroissement", "relation-de-chasles", "norme-d-un-vecteur", "positions-relatives-droites", "regions-du-plan", "barycentre", "aire-par-le-sinus", "concours-des-droites-du-triangle", "longueur-d-une-courbe", "boite-a-moustaches", "classes-et-frequences-cumulees", "tableau-croise", "loi-de-probabilite", "faux-positifs-sensibilite"]);
   });
 
-  it("la seconde en physique-chimie : plus aucun trou depuis le 14 décembre 2026", () => {
-    // Quatre trous jusque-là : les quatre talons ont reçu leur étape (chute12, circuit14, tri13, carbone12).
-    expect(trousDuParcours(SECONDE_PHYSIQUE_CHIMIE)).toEqual([]);
+  it("la seconde en physique-chimie : trois trous, relevés par le catalogue de la V3", () => {
+    // Plus aucun trou du 14 au 24 décembre 2026 (chute12, circuit14, tri13, carbone12). Le 24, la relecture du programme de 2019
+    // pour le catalogue de la V3 en relève trois, qui attendent leur étape.
+    expect(trousDuParcours(SECONDE_PHYSIQUE_CHIMIE)).toEqual(["grandissement", "composition-d-un-melange", "formule-d-un-solide-ionique"]);
   });
 
   it("un trou n'est jamais compté parmi les notions non couvertes", () => {
