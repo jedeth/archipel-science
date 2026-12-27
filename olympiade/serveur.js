@@ -32,6 +32,7 @@ import { ENTETE_DU_JOURNAL, erreurDeLEnvoi, deposer, lireDepuis, pourLeParent } 
 import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
 import { lireLesChapitres, chapitreParCle } from '../commun/chapitres-du-moment.js';
 import { lesReglagesDe, remettreLesReglages } from './outils/reglages-du-parent.js';
+import { comptesVisiblesPar, peutVoir } from './outils/familles.js';
 import { avancement, competencesAdmises, libelleDevoir } from './client/js/devoirs.js';
 import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
@@ -669,11 +670,16 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.get('/parent', (req, res) => (estParent(req) ? res.sendFile(path.join(PRIVE, 'parent.html')) : res.redirect('/')));
   app.get('/parent.html', (req, res) => res.redirect(`/parent${laQuestion(req)}`));
   app.use('/api/parent', (req, res, next) => (estParent(req) ? next() : res.status(403).json({ erreur: 'Réservé au parent.' })));
-  // L'élève visé : identifiant de forme sûre, compte existant, de rôle élève.
-  // Vaut pour toute route qui porte :eleve, donc jamais pour /api/devoirs.
+  // L'élève visé : identifiant de forme sûre, compte existant, de rôle élève, ET de la famille de
+  // celui qui demande (27/12/2026 : un parent ne voit que ses enfants ; le super admin, tous ;
+  // outils/familles.js). Vaut pour toute route qui porte :eleve, donc jamais pour /api/devoirs :
+  // c'est le seul point de passage des dix-sept routes qui nomment un élève.
+  // L'enfant d'une autre famille répond « inconnu », pas « interdit » : le parent d'à côté
+  // n'apprend même pas qu'il existe.
   app.param('eleve', (req, res, next, eleve) => {
-    const compte = IDENTIFIANT_VALIDE.test(eleve) ? lireComptes(cheminComptes).find((c) => c.identifiant === eleve && c.role === 'eleve') : null;
-    if (!compte) return res.status(404).json({ erreur: 'Élève inconnu.' });
+    const comptes = lireComptes(cheminComptes);
+    const compte = IDENTIFIANT_VALIDE.test(eleve) ? comptes.find((c) => c.identifiant === eleve && c.role === 'eleve') : null;
+    if (!compte || !peutVoir(comptes, req.session.identifiant, eleve)) return res.status(404).json({ erreur: 'Élève inconnu.' });
     next();
   });
 
@@ -700,23 +706,34 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   app.post('/apercu/:eleve/api/journal', (req, res) => res.status(403).json({ erreur: 'Seul un élève dépose son journal.' }));
 
   app.get('/api/parent/eleves', (req, res) => {
+    // Les enfants de sa famille seulement (le super admin : tous les élèves du serveur).
     // La classe aussi : l'aperçu montre au parent l'écran de l'enfant, onglets compris.
-    res.json(lireComptes(cheminComptes).filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant, ...(c.classe ? { classe: c.classe } : {}) })));
+    const visibles = comptesVisiblesPar(lireComptes(cheminComptes), req.session.identifiant);
+    res.json(visibles.filter((c) => c.role === 'eleve').map((c) => ({ identifiant: c.identifiant, ...(c.classe ? { classe: c.classe } : {}) })));
   });
 
+  // Les identifiants des comptes que celui qui demande a le droit de voir : lui-même et sa
+  // famille, ou tout le serveur s'il est super admin. Un Set : on y cherche un compte par appareil.
+  const comptesDeSaFamille = (req) => new Set(comptesVisiblesPar(lireComptes(cheminComptes), req.session.identifiant).map((c) => c.identifiant));
+
   // ── Les appareils de confiance (tranche sécurité) ──
-  // Tous les appareils, de tous les comptes, pour la page parent ; jamais un
-  // code (le serveur n'en a que le hachage). `courant` : l'appareil d'où le
-  // parent regarde, pour qu'il sache lequel ne pas retirer par mégarde.
+  // Les appareils des comptes de sa famille, pour la page parent (le super admin : tous) ; jamais
+  // un code (le serveur n'en a que le hachage). Le nom d'un appareil dit souvent le prénom de son
+  // propriétaire : la liste entière apprenait au parent d'à côté qui d'autre joue ici.
+  // `courant` : l'appareil d'où le parent regarde, pour qu'il sache lequel ne pas retirer par mégarde.
   app.get('/api/parent/appareils', (req, res) => {
     const fichier = lireAppareils(cheminAppareils);
+    const siens = comptesDeSaFamille(req);
     const courant = idAppareilPour(req, req.session.identifiant); // le cookie du parent, pas celui d'un enfant sur le même navigateur
-    res.json({ appareils: fichier.appareils.map((a) => ({ ...a, courant: a.id === courant && a.compte === req.session.identifiant })) });
+    res.json({ appareils: fichier.appareils.filter((a) => siens.has(a.compte)).map((a) => ({ ...a, courant: a.id === courant && a.compte === req.session.identifiant })) });
   });
   app.delete('/api/parent/appareils/:id', (req, res) => {
     const fichier = lireAppareils(cheminAppareils);
+    const siens = comptesDeSaFamille(req);
+    // L'appareil d'une autre famille est « inconnu » : les identifiants d'appareils sont lisibles
+    // dans la liste ci-dessus, un parent pouvait couper l'appareil de l'enfant d'à côté.
+    if (!fichier.appareils.some((a) => a.id === req.params.id && siens.has(a.compte))) return res.status(404).json({ erreur: 'Appareil inconnu.' });
     const reste = fichier.appareils.filter((a) => a.id !== req.params.id);
-    if (reste.length === fichier.appareils.length) return res.status(404).json({ erreur: 'Appareil inconnu.' });
     ecrireAppareils(cheminAppareils, { ...fichier, appareils: reste }, horloge());
     res.json({ ok: true });
   });
