@@ -1,6 +1,6 @@
 # Commenter en jouant — conception
 
-*Écrite le 29/12/2026 sur le serveur, par Claude Code, à la demande de Jérôme, pendant la séance qui a
+*Écrite et révisée le 29/12/2026 sur le serveur, par Claude Code, à la demande de Jérôme, pendant la séance qui a
 mis `familles` en ligne. Chantier demandé le 28/12, conçu le 29 au petit matin, Jérôme au téléphone par
 Termius. Les trois choix de forme ont été tranchés sur maquette :
 https://claude.ai/artifact/PdVoLAS5W8kfyWcWiht4BG*
@@ -122,11 +122,18 @@ pouvoir de parent. C'est un axe différent de celui des familles, donc **un modu
 - `compte.js lister` dit le droit, comme il dit la famille et le super admin.
 - **Un compte d'élève peut le porter**, parce que la relecture se fait en jouant. Le droit ne se déduit
   donc jamais du rôle, et seule la commande, nommant le compte, le pose.
-- **Mais pas `test`** (tranché après la relecture, qui l'a vu). Depuis le 27/12, `test` est l'enfant
-  unique de la famille `demo`, et c'est **le compte des démonstrations à des collègues et à des
-  parents** : lui donner le droit, ce serait afficher poignées et pastilles devant des visiteurs. Il
-  faut donc **un compte de relecture à lui seul** — proposition : `relecture`, élève, dans la famille
-  `demo`, à côté de `demo` et de `test`. C'est la question 1 du § 8.
+- **C'est `test`** — réponse de Jérôme le 29/12, la relecture lui ayant posé la question. Il garde donc
+  son compte habituel, celui avec lequel il joue déjà, et accepte le risque que la relecture a nommé :
+  `test` est aussi **le compte des démonstrations à des collègues et à des parents**, et les poignées
+  s'afficheraient sous leurs yeux.
+- **D'où un interrupteur dans le jeu, et non une commande sur le serveur** (ma décision, à dire si elle
+  ne convient pas). Éteindre le droit avant une démonstration demanderait
+  `compte.js relecteur test non` par `docker compose exec` : impraticable depuis un téléphone, cinq
+  minutes avant de montrer l'appli à quelqu'un. Le mode a donc **son propre interrupteur dans le jeu**,
+  retenu par appareil : le droit reste posé sur le compte, et Jérôme masque d'un geste tout le mobilier
+  de relecture — poignées, pastilles, bandeau. Rien ne s'efface, rien ne se dépose en moins ; seul
+  l'affichage se tait. C'est la différence entre « je n'ai pas le droit » et « je ne veux pas le voir
+  maintenant ».
 - **La relecture se fait en se connectant à ce compte, jamais par l'aperçu du parent.** Un parent
   n'ouvre le jeu que sous `/apercu/:eleve/`, où le dépôt du journal est un 403 délibéré et où le jeu
   lit son hôte à côté de l'adresse de retour. Ouvrir le mode là-bas demanderait une route de plus et
@@ -237,9 +244,14 @@ tenir est le moindre mal ; la frontière est le point de la conception qu'il ne 
 L'appli efface la note du jeu à chaque connexion et déconnexion (`note-du-jeu.js`), parce qu'un appareil
 est partagé. Si la file des commentaires était effacée de même, un commentaire écrit hors ligne serait
 perdu — l'anti-but n° 2. Elle survit donc, sous une clé qui nomme le compte de relecture, et
-`note-du-jeu.js` ne la touche pas. Ce qui rend ce choix tenable, c'est que **le compte de relecture
-n'est le compte d'aucun enfant** (§ 5.1) : aucun enfant ne se connecte dessus, donc aucun n'ouvre cette
-file. Elle se vide dès que le dépôt réussit.
+`note-du-jeu.js` ne la touche pas. Ce qui rend ce choix tenable, c'est que **`test` n'est le compte
+d'aucun enfant** : Côme, Saül, Lélio et Garance ont chacun le leur, et la consigne du dépôt est que
+Jérôme n'essaie jamais avec le compte d'un enfant. Aucun enfant ne se connecte donc sur `test`, et
+aucun n'ouvre cette file. Elle se vide dès que le dépôt réussit.
+
+Un corollaire à tenir, puisque `test` sert aussi aux démonstrations : **la file en attente ne doit rien
+montrer à l'écran quand l'interrupteur du § 5.1 est éteint.** Un commentaire qui attend le réseau reste
+en attente, muet, et part quand même.
 
 ### 5.5 La vie d'un commentaire
 
@@ -284,29 +296,88 @@ travail qui monte.
 Comme tout outil qui écrit dans `data/`, il honore `DATA` — le piège du 13/10, où `compte.js` a écrit
 des comptes de test en production, et que `REPRISE.md` dit de vérifier pour tout nouvel outil.
 
+**Et une section dans la page du parent** — réponse de Jérôme le 29/12, qui la veut dans le périmètre.
+« Les commentaires de relecture », à côté de « Les cartes du jeu », qui dit les fils ouverts : sur quel
+item, l'étiquette, la dernière ligne du fil, et depuis quand il attend. Elle sert à reprendre après une
+coupure sans avoir à repasser par chaque écran du jeu — c'est le pendant de la pastille, qui ne marque
+qu'un item qu'on a sous les yeux (§ 5.5).
+
+**Le droit se pose donc sur deux comptes, et il n'ouvre pas la même chose sur chacun** : `test`
+commente en jouant, `jerome` lit la liste dans sa page. C'est la conséquence de la réponse du § 8.1 :
+la page du parent n'est servie qu'au rôle `parent`, donc `test`, élève, ne la verra jamais, et sans le
+droit sur `jerome` la section n'aurait eu aucun lecteur. Dit autrement : **`relecteur` veut dire « prend
+part à la boucle de relecture »**, et ce qu'il ouvre dépend de l'écran où l'on se trouve. Il n'ouvre
+toujours aucune vue sur un autre compte, et ne donne aucun pouvoir de parent (§ 5.1).
+
+Deux gardes à ne pas oublier sur cette section, puisqu'elle vit dans une page que plusieurs parents
+atteignent depuis le 27/12 : elle n'apparaît **que pour un parent qui porte le droit**, et la route qui
+la nourrit répond 404 à tout autre. Rodolphe ne doit pas même apprendre qu'elle existe.
+
 ### 5.8 Ce qu'un enfant ne voit jamais
 
 Sans le droit : aucune poignée, aucune pastille, aucun bandeau, et les deux routes répondent 404. Le
 fichier des commentaires n'est lu par aucune route d'élève. Un essai le vérifie compte par compte, sur
 le modèle des vingt et un essais de `familles.test.js`, qui prennent les dix-sept routes une par une.
 
-## 6. La seconde tranche : la boucle courte
+## 6. Une preprod d'abord, la boucle courte ensuite
 
-Hors du périmètre de la première, décrite ici parce qu'elle commande des choix de la première (l'état
-d'un commentaire, § 5.5) et qu'elle est le vrai but de Jérôme.
+*Section récrite le 29/12 : à la question « en production ou en local ? », Jérôme a répondu ni l'un ni
+l'autre — « ce serait plus judicieux de penser cette démarche sur une preprod ». Il a raison, et cela
+remplace le serveur de développement que cette section décrivait.*
 
-Jérôme joue sur **un serveur de développement** (Vite, sur `localhost` du serveur, atteint par un
-tunnel SSH depuis Termius — jamais `--host`, règle de `MISE-EN-LIGNE-CONSIGNE.md` § 3). Une session de
-Claude Code tourne en même temps et regarde le fichier des commentaires s'allonger. Elle change la
-source, le jeu se recharge sous ses yeux, elle écrit une ligne `change`. Jérôme répond « C'est réglé »
-ou « Toujours pas » sans quitter l'écran.
+### 6.1 Pourquoi la preprod est le bon lieu, et pas seulement pour ce chantier
 
-Deux décisions prises d'avance :
+Les deux réponses que je proposais étaient mauvaises, chacune à sa façon. **La production** : relire en
+commentant veut dire se tromper, essayer, revenir en arrière — sur le serveur où jouent quatre enfants.
+**Le serveur de développement par tunnel SSH** : Jérôme travaille depuis son téléphone, par Termius, et
+un tunnel vers `localhost` y est hors de portée — on l'a vérifié le matin même, `gh auth login` n'a pas
+abouti depuis ce téléphone.
 
-- **Le serveur de développement pointe sur des données jetables et un compte d'essai**, jamais sur
-  `/opt/algebre/data`. Une boucle qui se trompe ne doit pas pouvoir toucher aux données des enfants.
-- **Ce qui est changé dans la boucle n'est pas en ligne pour autant.** La boucle produit des commits sur
-  une branche ; la mise en ligne reste le geste séparé qu'elle a toujours été, avec l'accord de Jérôme.
+Une preprod n'a ni l'un ni l'autre défaut : **un vrai site, atteint depuis le téléphone comme la
+production**, avec ses propres données jetables et ses propres comptes. C'est le seul lieu où la boucle
+courte du § 6.3 peut exister sans tunnel et sans risque.
+
+Elle sert bien au-delà de ce chantier : la visite guidée, les îles neuves, toute tranche qui touche à
+l'interface. C'est l'outil qui manquait à la plateforme, et ce chantier est l'occasion de le poser.
+
+### 6.2 Ce qu'elle demande — état des lieux au 29/12
+
+**Archipel science n'a pas de preprod** : vérifié ce jour, son `docker-compose.yml` ne déclare qu'un
+service, `algebre`, et qu'un domaine, `algebre.etabl-ia.fr`.
+
+Mais **le modèle existe sur ce même serveur** : Molina Factures a la sienne,
+`preprod-molina.etabl-ia.fr`, avec ses propres conteneurs et sa propre base. Il y a donc un précédent à
+recopier, pas une invention à faire.
+
+Ce qu'il faudra, et qui n'est pas dans la première tranche :
+
+- un second service dans le `docker-compose.yml`, avec son conteneur, son image et son dossier de
+  données à lui — **jamais `/opt/algebre/data`** ;
+- le domaine `preprod-algebre.etabl-ia.fr` derrière le Traefik en place ;
+- **un enregistrement DNS A explicite**, piège déjà rencontré et noté dans `olympiade/REPRISE.md` : le
+  joker d'`etabl-ia.fr` pointe ailleurs, et sans l'enregistrement explicite Let's Encrypt échoue ;
+- ses comptes : un parent et un élève d'essai, et le droit de relecture posé dessus ;
+- de quoi dire d'un coup d'œil qu'on est en preprod et non en production — sinon un commentaire sera un
+  jour écrit au mauvais endroit, ou pire, une donnée d'enfant touchée en croyant être en preprod.
+
+**C'est une tranche d'infrastructure à part entière, et elle vient avant la boucle courte.** Elle peut
+aussi venir avant la première tranche de ce chantier, si Jérôme préfère éprouver même le rail en
+preprod — c'est la question 1 du § 8, dans sa nouvelle forme.
+
+### 6.3 La boucle courte, une fois la preprod là
+
+Jérôme joue sur la preprod, depuis son téléphone. Une session de Claude Code tourne en même temps sur
+le serveur et regarde le fichier des commentaires de la preprod s'allonger. Elle change la source,
+reconstruit, écrit une ligne `change` ; Jérôme recharge, voit, et répond « C'est réglé » ou « Toujours
+pas » sans quitter l'écran.
+
+Deux décisions qui tiennent toujours :
+
+- **Rien de ce que la boucle change n'est en ligne pour autant.** Elle produit des commits sur une
+  branche ; la mise en ligne reste le geste séparé qu'elle a toujours été, avec l'accord de Jérôme et
+  selon `MISE-EN-SERVICE.md`.
+- **La preprod ne lit jamais les données de la production.** Pas de copie des journaux des enfants pour
+  « avoir des données réalistes » : des comptes d'essai, et rien d'autre.
 
 ## 7. Ce qui est laissé au bâtisseur
 
@@ -322,25 +393,32 @@ Deux décisions prises d'avance :
 - La forme exacte de `contexte` (§ 5.3) : les deux champs du gabarit et de la graine, nommés comme le
   jeu les nomme déjà.
 
-## 8. Questions à Jérôme
+## 8. Les réponses de Jérôme, et ce qui reste
 
-Trois, après la relecture. Les deux de la première version qui portaient sur la couche de nommage et
-sur l'ordre des chantiers sont tombées : § 5.2 les a réglées.
+Les trois questions de la relecture lui ont été posées le 29/12 ; voici ses réponses, déjà écrites dans
+les sections concernées.
 
-1. **Quel compte relit ?** `test` ne peut pas le faire : c'est ton compte de démonstration devant des
-   collègues et des parents, et il porterait poignées et pastilles sous leurs yeux (§ 5.1).
-   Proposition : **un compte `relecture`**, élève, dans la famille `demo`. Un mot de passe de plus à
-   taper, et une progression qui repart de zéro — c'est le prix, et il est volontaire : relire en
-   jouant veut dire jouer vraiment.
-2. **Où joues-tu pour l'éprouver — en production, ou en local ?** En production, la tranche ne vaut
-   rien tant qu'elle n'est pas en ligne : le plan doit alors prévoir le build du jeu, la reconstruction
-   du conteneur et le dossier `commentaires/` dans `/opt/algebre/data`. En local, elle s'achève sur une
-   PR et des captures, et tu ne commentes pas depuis ton téléphone. Proposition : **la production**,
-   parce que tout l'intérêt est que tu commentes en jouant pour de bon, au téléphone, hors ligne
-   compris.
-3. **Veux-tu la liste des commentaires dans `/parent` ?** Une section « Les commentaires de relecture »
-   qui dirait les fils ouverts. Utile pour reprendre après une coupure, inutile si tu ne relis qu'en
-   jouant. **Hors périmètre pour l'instant** ; dis-le si tu la veux dedans.
+| Question | Sa réponse | Où c'est écrit |
+|---|---|---|
+| Quel compte relit ? | **`test`**, son compte habituel, le risque des démonstrations accepté | § 5.1, avec l'interrupteur que j'en ai déduit |
+| Où l'éprouver ? | **Ni la production ni le local : une preprod** | § 6, récrit en entier |
+| La liste dans la page du parent ? | **Oui, dans le périmètre** | § 5.7 |
+
+Les deux questions de la première version — la couche de nommage, l'ordre avec la visite guidée — sont
+tombées : le § 5.2 les a réglées.
+
+**Ce qui reste à trancher, et qui naît de ses réponses :**
+
+1. **La preprod vient-elle avant la première tranche, ou entre les deux ?** C'est une tranche
+   d'infrastructure à part (§ 6.2), qui ne dépend pas de ce chantier et lui survivra. Avant : rien de
+   ce chantier ne touche jamais la production, mais il faut la poser d'abord et elle retarde le reste.
+   Entre les deux : le rail se construit et se vérifie par les essais et des captures, comme toute
+   tranche du dépôt depuis un an, et la preprod arrive pour la boucle courte, qui est la seule à en
+   avoir vraiment besoin. **Ma préférence : entre les deux** — mais c'est lui qui a eu l'idée de la
+   preprod, et il a peut-être une raison de la vouloir plus tôt.
+2. **L'interrupteur du § 5.1 lui convient-il ?** C'est ma décision, pas la sienne : je l'ai déduite de
+   son choix de garder `test`. Elle ajoute un geste à concevoir dans le jeu, et une place à lui
+   trouver.
 
 ## 9. Ce que la relecture a changé
 
