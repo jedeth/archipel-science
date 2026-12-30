@@ -118,3 +118,13 @@ test('libelleDeLItem : des titres incomplets ne font pas tomber le bandeau', () 
   assert.equal(libelleDeLItem('etape:ep1', {}), 'Étape · ep1');
   assert.equal(libelleDeLItem('etape:ep1', null), 'Étape · ep1');
 });
+
+test('les écrans du jeu que le filet de relecture peut nommer sont déclarés (30/12/2026)', () => {
+  // Le filet du § 4.1 : « on peut commenter n'importe où ». Un nom d'écran absent d'ici donne
+  // une ligne que le serveur refuse — le commentaire serait perdu en silence.
+  for (const nom of ['portes', 'aujourd-hui', 'ocean', 'album', 'chapitres', 'liste', 'arcade']) {
+    assert.ok(Object.hasOwn(ECRANS, nom), `l'écran « ${nom} » doit être déclaré`);
+    assert.equal(estUnNomDItem(`ecran:${nom}`), true);
+    assert.notEqual(libelleDeLItem(`ecran:${nom}`, {}), nom, `« ${nom} » doit avoir un libellé en clair`);
+  }
+});

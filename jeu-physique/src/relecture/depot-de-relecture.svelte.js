@@ -89,6 +89,8 @@ let droit = $state(false);        // le compte connecté porte-t-il « relecteur
 let montre = $state(true);        // le mobilier se montre-t-il ? (vrai par défaut)
 let fils = $state([]);            // les fils que l'hôte a rendus au dernier envoi
 let enAttente = $state(0);        // combien de lignes attendent de partir
+let ouvertSur = $state(null);     // l'item sur lequel le bandeau est ouvert, ou null
+let contexteOuvert = $state(null); // l'exercice de cet item, s'il y en a un
 let compte = null;                // le compte connecté, pour l'en-tête
 let enCours = null;               // la synchronisation en route, s'il y en a une
 
@@ -171,6 +173,25 @@ export const relecture = {
   get montre() { return montre; },
   get fils() { return fils; },
   get enAttente() { return enAttente; },
+  get ouvertSur() { return ouvertSur; },
+  get contexteOuvert() { return contexteOuvert; },
+
+  /**
+    Ouvre le bandeau sur un item. Sans le droit, rien ne s'ouvre : un enfant ne doit même
+    pas pouvoir faire paraître le mobilier.
+    Reçoit : le nom de l'item, et l'exercice en cours ({ gabarit, graine }) s'il y en a un.
+  */
+  ouvrir(sur, contexte = null) {
+    if (!droit) return;
+    ouvertSur = sur;
+    contexteOuvert = contexte;
+  },
+
+  /** Ferme le bandeau, sans rien envoyer. */
+  fermer() {
+    ouvertSur = null;
+    contexteOuvert = null;
+  },
 
   /** Montre ou cache le mobilier, et le retient sur l'appareil. */
   basculer() {
@@ -190,7 +211,13 @@ export const relecture = {
       sorte: "commentaire", sur, etiquette, texte, contexte,
       compte, appareil: appareil(), version: VERSION, ecran: ecran(),
     }));
+    // JÉRÔME RELIT EN JOUANT : le bandeau ne reste pas en travers de l'écran.
+    this.fermer();
     compter();
+    // ET LA LIGNE PART TOUT DE SUITE. Sans cela elle attendrait un changement d'écran : rien
+    // ne serait perdu (la file tient sur l'appareil), mais le tour de relecture s'allongerait,
+    // et une remarque écrite juste avant de fermer le jeu attendrait la prochaine ouverture.
+    return this.synchroniser();
   },
 
   /**
@@ -208,7 +235,9 @@ export const relecture = {
       sorte, sur: fil.sur, texte: sorte === REGLE ? "C’est réglé." : "Toujours pas.",
       repond_a: id, compte, appareil: appareil(), version: VERSION, ecran: ecran(),
     }));
+    this.fermer();
     compter();
+    return this.synchroniser();
   },
 
   /** Synchronise, une à la fois : deux qui se croiseraient s'écraseraient (règle 1). */

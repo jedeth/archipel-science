@@ -72,6 +72,12 @@ export const ECRANS = {
   'film': 'Le film',
   'aujourd-hui': 'Ma journée',
   'exercice': 'Un exercice',
+  // Les écrans de passage, ajoutés le 30/12/2026 pour le filet de relecture (§ 4.1) : partout
+  // où aucune poignée d'item n'est posée, on peut encore commenter l'écran où l'on est.
+  'album': 'Mon album',
+  'chapitres': 'Les chapitres',
+  'liste': 'La liste des épisodes',
+  'arcade': "La salle d'arcade",
 };
 
 /**

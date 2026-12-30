@@ -55,5 +55,10 @@ fs.writeFileSync(path.join(dossierData, "commentaires", "relecteur-essai.jsonl")
           texte: "Rien à faire.", repond_a: "f4" }),
 ].join("\n") + "\n", { mode: 0o600 });
 
-const app = creerApplication({ dossierData, secret: "essai-jetable", nomAppProvisoire: "Essai", delaiEchecMs: 0 });
+// Le jeu assemblé, servi sous /jeu-physique/ comme en production : le banc du mobilier de
+// relecture y entre avec une vraie session.
+const app = creerApplication({
+  dossierData, secret: "essai-jetable", nomAppProvisoire: "Essai", delaiEchecMs: 0,
+  dossierJeu: path.resolve(ICI, "../dist"),
+});
 app.listen(PORT, () => console.log(`Essai des commentaires sur http://127.0.0.1:${PORT}`));

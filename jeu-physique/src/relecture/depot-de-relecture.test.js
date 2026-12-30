@@ -122,6 +122,18 @@ describe("envoyer un commentaire", () => {
     expect(relecture.enAttente).toBe(0);
   });
 
+  it("part tout de suite, sans attendre un changement d'écran", async () => {
+    // Trouvé au banc : la ligne restait en file jusqu'à ce que Jérôme change d'écran. Rien
+    // n'était perdu, mais le tour de relecture s'allongeait d'autant — et s'il ferme le jeu
+    // après avoir commenté, sa remarque attend la prochaine ouverture.
+    const hote = fauxHote();
+    const relecture = await chargerLeDepot(hote);
+    await relecture.synchroniser();
+    await relecture.envoyer(BROUILLON);
+    expect(hote.lignes).toHaveLength(1);
+    expect(relecture.enAttente).toBe(0);
+  });
+
   it("le même commentaire n'est pas déposé deux fois", async () => {
     const hote = fauxHote();
     const relecture = await chargerLeDepot(hote);
@@ -204,6 +216,38 @@ describe("les fils à relire", () => {
     const relecture = await chargerLeDepot(hote);
     await relecture.synchroniser();
     expect(hote.appels.filter((a) => a.endsWith("/api/commentaires"))).toHaveLength(0);
+  });
+});
+
+describe("ouvrir et fermer le bandeau", () => {
+  it("est fermé au départ, s'ouvre sur un item, et se ferme", async () => {
+    const relecture = await chargerLeDepot(fauxHote());
+    await relecture.synchroniser();
+    expect(relecture.ouvertSur).toBe(null);
+    relecture.ouvrir("etape:ep1", { gabarit: "DOUBLE", graine: 42 });
+    expect(relecture.ouvertSur).toBe("etape:ep1");
+    expect(relecture.contexteOuvert).toEqual({ gabarit: "DOUBLE", graine: 42 });
+    relecture.fermer();
+    expect(relecture.ouvertSur).toBe(null);
+    expect(relecture.contexteOuvert).toBe(null);
+  });
+
+  it("ne s'ouvre pas sans le droit : rien ne doit paraître à un enfant", async () => {
+    const relecture = await chargerLeDepot(fauxHote({ compte: { identifiant: "come", role: "eleve" } }));
+    await relecture.synchroniser();
+    relecture.ouvrir("etape:ep1");
+    expect(relecture.ouvertSur).toBe(null);
+  });
+
+  it("l'envoi depuis le bandeau ferme le bandeau : on retourne au jeu", async () => {
+    // Jérôme relit EN JOUANT : le bandeau ne reste pas en travers de l'écran.
+    const hote = fauxHote();
+    const relecture = await chargerLeDepot(hote);
+    await relecture.synchroniser();
+    relecture.ouvrir("etape:ep1");
+    relecture.envoyer({ sur: "etape:ep1", etiquette: "ambigu", texte: "Ambiguë." });
+    expect(relecture.ouvertSur).toBe(null);
+    expect(relecture.enAttente).toBe(1);
   });
 });
 
