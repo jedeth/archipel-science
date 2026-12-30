@@ -26,6 +26,11 @@ export const PLAFOND_DES_ARRETS = 4;
 /**
  * Une entrée par fonctionnalité, pas par tranche : une tranche qui en apporte deux écrit deux
  * lignes. La plus récente en premier n'est pas une obligation — le tri se fait au calcul.
+ *
+ * « lien: null » EST OBLIGATOIRE, et ce n'est pas une formalité : le bandeau choisit entre
+ * « Suivant ▸ » et un lien par « arret.lien !== null ». Sans le champ, undefined passait pour un
+ * lien, et la visite des nouveautés affichait « Y aller ▸ » vers nulle part (trouvé le 30/12 par
+ * une capture du banc). Un essai de src/visite/visites.test.js le garde.
  */
 export const NOUVEAUTES = [
   {
@@ -34,6 +39,7 @@ export const NOUVEAUTES = [
     phrase: "Une poignée à côté de chaque item : tu commentes sans quitter le jeu, et la réponse revient dans le fil.",
     adresse: "#carte",
     cible: null,
+    lien: null,
   },
   {
     cle: "battement-de-la-relecture",
@@ -41,6 +47,7 @@ export const NOUVEAUTES = [
     phrase: "Les réponses à tes commentaires arrivent toutes seules, sans recharger la page.",
     adresse: "#carte",
     cible: null,
+    lien: null,
   },
   {
     cle: "visite-guidee",
@@ -48,6 +55,7 @@ export const NOUVEAUTES = [
     phrase: "Cette visite elle-même : un avis sur ta page, et un tour du propriétaire pour tes démonstrations.",
     adresse: "#portes",
     cible: null,
+    lien: null,
   },
 ];
 

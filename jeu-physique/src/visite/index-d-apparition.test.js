@@ -107,10 +107,17 @@ describe("l'index d'apparition, sur une vraie histoire", () => {
     // archive : le build ne doit jamais s'arrêter pour une planche.
     const sansGit = fs.mkdtempSync(path.join(os.tmpdir(), "index-sans-git-"));
     try {
-      expect(construireLIndex(sansGit)).toEqual({ versions: [], apparitions: {} });
+      expect(construireLIndex(sansGit)).toEqual({ versions: [], apparitions: {}, porteurs: {}, nomsDesIles: {} });
     } finally {
       fs.rmSync(sansGit, { recursive: true, force: true });
     }
+  });
+
+  it("il dit aussi quelle île porte quoi, pour la révision courante", () => {
+    // Relevé sur le disque, et non dans l'histoire : c'est la version que l'on assemble.
+    const { porteurs, nomsDesIles } = construireLIndex(racine);
+    expect(nomsDesIles).toEqual({});   // le dépôt d'essai n'écrit pas de « nom » dans ses îles
+    expect(porteurs).toEqual({});
   });
 
   it("l'écriture pose un seul fichier, lisible, et rien d'autre", () => {

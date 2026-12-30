@@ -32,6 +32,22 @@ describe("les arrêts mènent quelque part", () => {
     }
   });
 
+  it("un arrêt porte toujours un champ « lien », à NULL quand il ne sort pas du jeu", () => {
+    /*
+      LE DÉFAUT QUE CET ESSAI EMPÊCHE DE REVENIR (trouvé le 30/12 par une capture du banc, pas par
+      un essai). Le bandeau choisit entre « Suivant ▸ » et un lien par « arret.lien !== null ».
+      Les entrées de nouveautés n'avaient PAS de champ « lien » : undefined n'est pas null, et le
+      bandeau affichait donc « Y aller ▸ » — un lien vers nulle part — sur chaque arrêt de la
+      visite des nouveautés. Le champ est désormais toujours là, et le bandeau s'en défend aussi.
+    */
+    const tous = [...VISITES.flatMap((v) => v.arrets), ...NOUVEAUTES];
+    for (const arret of tous) {
+      expect(arret, JSON.stringify(arret)).toHaveProperty("lien");
+      expect(arret.lien === null || typeof arret.lien === "string").toBe(true);
+    }
+    for (const entree of NOUVEAUTES) expect(entree.lien, entree.cle).toBe(null);
+  });
+
   it("un arrêt porte toujours un champ « cible », vide dans cette version", () => {
     // Décision 8 : un arrêt POSE LE DÉCOR, il ne montre pas du doigt. La place du halo est
     // réservée dès maintenant pour qu'il s'ajoute un jour sans rien reprendre ailleurs.

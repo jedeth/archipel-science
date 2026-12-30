@@ -15,7 +15,7 @@
   qui est un défaut BEAUCOUP plus petit, et il est écrit ici pour qu'on le sache.
 */
 import { describe, it, expect } from "vitest";
-import { clesDUneRevision, SORTES_DE_CLE } from "./apparitions.js";
+import { clesDUneRevision, porteursDesCles, SORTES_DE_CLE } from "./apparitions.js";
 
 describe("relever les clés d'une révision, comme du texte", () => {
   it("relève les îles du catalogue, et PAS les mers ni les archipels", () => {
@@ -124,5 +124,83 @@ export const MATHS = [
     }
     expect(notions.length).toBeGreaterThan(800);
     expect(new Set(notions).size).toBe(notions.length, "aucune notion en double entre les quatre champs");
+  });
+});
+
+describe("quelle île porte quoi", () => {
+  /*
+    LA PLANCHE LIE CHAQUE NOM À L'ÎLE QUI LE PORTE, jamais à la chose elle-même (plan T6) : une
+    figure et une notion n'ont pas d'écran à elles, une île si. Ce lien se relève au moment de
+    l'assemblage, sur la RÉVISION COURANTE seulement — l'histoire ne sert qu'aux dates.
+
+    LE LIEN EXISTE DANS LES DONNÉES, il ne s'invente pas :
+      · une étape porte le nom de son île dans sa clé même ;
+      · une figure s'appelle « <île><n> » — « parts1 » est de l'île « parts » ;
+      · une carte de notion porte « ileProposee » ;
+      · une notion est portée par l'île de sa carte, quand elle en a une.
+    UNE NOTION QUE NULLE ÎLE NE PORTE EST NOMMÉE SANS ÊTRE CLIQUABLE : c'est le cas le plus
+    fréquent (835 notions, 26 cartes), et le plan le dit explicitement.
+  */
+  const TEXTES = {
+    catalogue: `export const ILES = [
+  {"cle":"parts","nom":"Les parts","etapes":[{"titre":"La dernière part"}]},
+  {"cle":"robot","nom":"Le robot","etapes":[]},
+];`,
+    cartes: `export const CARTES_DE_NOTION = [
+  {"notion":"produit-cartesien","ileProposee":"robot","titre":"Tous les couples"},
+  {"notion":"sans-ile","ileProposee":null,"titre":"Orpheline"},
+];`,
+    figures: `export const FIGURES = {
+  parts1: "<rect/>",
+  robot12: "<rect/>",
+  orpheline3: "<rect/>",
+};`,
+  };
+
+  it("nomme les îles, et chacune se porte elle-même", () => {
+    const { porteurs, nomsDesIles } = porteursDesCles(TEXTES);
+    expect(nomsDesIles).toEqual({ parts: "Les parts", robot: "Le robot" });
+    expect(porteurs["ile:parts"]).toBe("parts");
+  });
+
+  it("une étape et une figure appartiennent à leur île", () => {
+    const { porteurs } = porteursDesCles(TEXTES);
+    expect(porteurs["etape:parts/La dernière part"]).toBe("parts");
+    expect(porteurs["figure:parts1"]).toBe("parts");
+    expect(porteurs["figure:robot12"]).toBe("robot");
+  });
+
+  it("une figure dont le nom ne commence par aucune île n'a pas de porteur", () => {
+    // Plutôt que de deviner : un lien qui mène nulle part est pire qu'un nom sans lien.
+    const { porteurs } = porteursDesCles(TEXTES);
+    expect(porteurs["figure:orpheline3"]).toBe(undefined);
+  });
+
+  it("une carte, et la notion qu'elle porte, vont à l'île proposée", () => {
+    const { porteurs } = porteursDesCles(TEXTES);
+    expect(porteurs["carte:produit-cartesien"]).toBe("robot");
+    expect(porteurs["notion:produit-cartesien"]).toBe("robot");
+    expect(porteurs["carte:sans-ile"]).toBe(undefined);
+    expect(porteurs["notion:sans-ile"]).toBe(undefined);
+  });
+
+  it("sur les VRAIS fichiers : chaque porteur désigne une île qui existe", () => {
+    // L'essai qui empêche un lien mort de passer : un porteur inventé ferait un lien vers une
+    // île absente, et la visite « casserait en silence » — l'anti-but de la conception.
+    const lire = (chemin) => require("node:fs").readFileSync(new URL(chemin, import.meta.url), "utf8");
+    const { porteurs, nomsDesIles } = porteursDesCles({
+      catalogue: lire("../ocean/catalogue.js"),
+      cartes: lire("../ocean/cartes-de-notion.js"),
+      figures: lire("../ocean/figures.js"),
+    });
+    const iles = new Set(Object.keys(nomsDesIles));
+    expect(iles.size).toBeGreaterThan(40);
+    for (const [cle, porteur] of Object.entries(porteurs)) {
+      expect(iles.has(porteur), `${cle} → ${porteur}`).toBe(true);
+    }
+    // Et la plupart des notions n'ont PAS de porteur : c'est attendu, 835 contre 26 cartes.
+    const notionsPortees = Object.keys(porteurs).filter((c) => c.startsWith("notion:")).length;
+    expect(notionsPortees).toBeGreaterThan(0);
+    expect(notionsPortees).toBeLessThan(100);
   });
 });

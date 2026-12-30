@@ -36,13 +36,14 @@ import { comptesVisiblesPar, peutVoir } from './outils/familles.js';
 import { estRelecteur } from './outils/relecture.js';
 import { laVisiteAuChoixEstOuverte } from './outils/visite.js';
 import { repereParDefaut, repereLisible, marquerVues, avancerLaVersion } from './outils/repere-du-parent.js';
+import { laPlanche } from './outils/planche.js';
 import { NOUVEAUTES, visiteDesNouveautes } from '../commun/nouveautes.js';
 import {
   ENTETE_DES_COMMENTAIRES, erreurDeLEnvoi as erreurDunEnvoiDeCommentaires,
   deposer as deposerDesCommentaires, tousLesFils,
 } from './outils/fichier-des-commentaires.js';
 import { avancement, competencesAdmises, libelleDevoir } from './client/js/devoirs.js';
-import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
+import { lireLaVersionDuJeu, verifierLaCopie, lireLIndexDApparition } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
 import { confirmationValable } from './client/js/repartir-de-zero.js';
 import {
@@ -756,11 +757,32 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     const repere = lireLeRepere(req.session.identifiant);
     // Les nouveautés que le repère n'a pas marquées vues, la plus récente d'abord, quatre au plus.
     const visite = visiteDesNouveautes(NOUVEAUTES, repere.nouveautesVues);
+    // LA PLANCHE : ce qui est apparu dans le jeu depuis le repère. L'index est relu à chaque
+    // appel — c'est une page ouverte une fois par jour, et un index relu est un index à jour
+    // après une mise en ligne, sans redémarrer le serveur.
+    const index = lireLIndexDApparition(dossierJeu);
+    /*
+      L'AVIS SE TAIT SUR UNE COPIE EN ÉCART (plan T6, « mieux muet que menteur »).
+      verifierLaCopie compare la copie hors ligne du jeu aux fichiers de l'appli. En écart, le jeu
+      servi N'EST PAS celui qu'on vient d'assembler : il n'a pas été recompilé avec cette version.
+      Le repère, lui, parle de la version servie. Compter « depuis le repère » annoncerait alors
+      des nouveautés que personne ne peut voir, ou en cacherait qui sont là. Une planche fausse
+      est pire qu'une planche absente : elle se croit.
+      LES NOUVEAUTÉS, ELLES, RESTENT : elles ne se comptent pas, elles se nomment, et leurs clés
+      ne dépendent d'aucune version. Taire tout serait taire plus que nécessaire.
+    */
+    const copie = dossierJeu ? verifierLaCopie({ dossierJeu, client: CLIENT, commun: COMMUN }) : { etat: 'sans-copie' };
+    const planche = copie.etat === 'ecart'
+      ? { ...laPlanche(null, repere), raisonDuSilence: 'copie-en-ecart' }
+      : laPlanche(index, repere);
     res.json({
       vuJusquAuCommit: repere.vuJusquAuCommit,
       versionServie: lireLaVersionDuJeu(dossierJeu)?.commit ?? null,
       nouveautes: visite.arrets,
       restent: visite.restent,
+      // Les noms des îles et les porteurs voyagent AVEC la planche : la page lie chaque chose à
+      // l'île qui la porte, et n'a pas à connaître le catalogue du jeu pour cela.
+      planche: { ...planche, nomsDesIles: index?.nomsDesIles ?? {}, porteurs: index?.porteurs ?? {} },
     });
   });
 

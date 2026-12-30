@@ -67,6 +67,8 @@ function aMontrer(noms, graine) {
  *          repere : { vuJusquAuCommit, nouveautesVues }.
  * Renvoie : { muette, rien, depuis, sortes } où
  *   muette : on ne sait pas situer le repère — la page ne dit rien plutôt que n'importe quoi ;
+ *   raisonDuSilence : « sans-index », « repere-introuvable », ou null si elle parle. La page ne
+ *            dit pas la même phrase selon la raison, et un jour on saura laquelle arrive ;
  *   rien   : on sait, et il n'y a aucune nouveauté ;
  *   depuis : la version d'où l'on compte ;
  *   sortes : par sorte, { nombre, noms, autres }. Pour « ile », chaque nom est
@@ -75,14 +77,17 @@ function aMontrer(noms, graine) {
  * ELLE NE PORTE AUCUNE DONNÉE D'ENFANT : des clés publiques du jeu, et des nombres.
  */
 export function laPlanche(index, repere) {
-  const vide = { muette: true, rien: false, depuis: null, sortes: Object.fromEntries(SORTES.map((s) => [s, { nombre: 0, noms: [], autres: 0 }])) };
-  if (index === null || typeof index !== 'object') return vide;
+  const vide = (raisonDuSilence) => ({
+    muette: true, rien: false, depuis: null, raisonDuSilence,
+    sortes: Object.fromEntries(SORTES.map((s) => [s, { nombre: 0, noms: [], autres: 0 }])),
+  });
+  if (index === null || typeof index !== 'object') return vide('sans-index');
   const versions = Array.isArray(index.versions) ? index.versions : [];
   const apparitions = index.apparitions ?? {};
   const depuis = repere?.vuJusquAuCommit ?? null;
   const rang = versions.findIndex((v) => v.commit === depuis);
   // Repère introuvable dans l'ordre des versions : on ne sait pas ce qui est « après ».
-  if (rang === -1) return vide;
+  if (rang === -1) return vide('repere-introuvable');
 
   /** Le rang d'une version dans l'histoire, ou -1. Calculé une fois pour toutes. */
   const rangs = new Map(versions.map((v, n) => [v.commit, n]));
@@ -107,5 +112,5 @@ export function laPlanche(index, repere) {
     // La graine : le repère. Tant qu'il ne bouge pas, l'échantillon ne bouge pas.
     sortes[sorte] = { nombre: noms.length, ...aMontrer(noms, `${depuis}:${sorte}`) };
   }
-  return { muette: false, rien: SORTES.every((sorte) => sortes[sorte].nombre === 0), depuis, sortes };
+  return { muette: false, raisonDuSilence: null, rien: SORTES.every((sorte) => sortes[sorte].nombre === 0), depuis, sortes };
 }

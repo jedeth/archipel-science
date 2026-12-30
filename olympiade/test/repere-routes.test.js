@@ -24,6 +24,18 @@ let base;
 
 const VERSION_SERVIE = 'e4e121a';
 
+/** Un index d'apparition pour de faux, posé dans le dossier du jeu comme le build le ferait. */
+function poserUnIndex(contenu) {
+  fs.writeFileSync(path.join(dossierJeu, 'index-d-apparition.json'), JSON.stringify(contenu));
+}
+const INDEX = {
+  versions: [{ commit: 'aaaaaaa', instant: '2026-12-01T10:00:00Z' },
+             { commit: VERSION_SERVIE, instant: '2026-12-30T10:00:00Z' }],
+  apparitions: { 'ile:zero': VERSION_SERVIE, 'notion:entiers': 'aaaaaaa', 'carte:produit': VERSION_SERVIE },
+  porteurs: { 'ile:zero': 'zero', 'carte:produit': 'robot' },
+  nomsDesIles: { zero: 'Le zéro', robot: 'Le robot' },
+};
+
 const COMPTES = [
   { identifiant: 'chef', hachage: bcrypt.hashSync('papa1234', 4), role: 'parent', famille: 'une', superAdmin: true },
   { identifiant: 'voisin', hachage: bcrypt.hashSync('voisin1234', 4), role: 'parent', famille: 'deux' },
@@ -182,4 +194,63 @@ test('un repère abîmé sur le disque ne casse pas la page du parent', async ()
   const reponse = await lire(cookie);
   assert.equal(reponse.status, 200);
   assert.equal((await reponse.json()).vuJusquAuCommit, VERSION_SERVIE, 'on repart de la version servie');
+});
+
+test('la planche compte ce qui est apparu depuis le repère, et nomme les îles', async () => {
+  poserUnIndex(INDEX);
+  const cookie = await connexion('chef', 'papa1234');
+  fs.writeFileSync(path.join(dossier, 'parents', 'chef.json'),
+    JSON.stringify({ vuJusquAuCommit: 'aaaaaaa', nouveautesVues: [] }));
+  const corps = await (await lire(cookie)).json();
+  assert.equal(corps.planche.muette, false);
+  assert.equal(corps.planche.sortes.ile.nombre, 1);
+  assert.equal(corps.planche.sortes.carte.nombre, 1);
+  assert.equal(corps.planche.sortes.notion.nombre, 0, 'celle d’avant le repère ne compte pas');
+  // Les noms des îles voyagent avec la planche : la page lie chaque chose à l'île qui la porte.
+  assert.equal(corps.planche.nomsDesIles.zero, 'Le zéro');
+  assert.equal(corps.planche.porteurs['carte:produit'], 'robot');
+});
+
+test('sans index d’apparition, la planche est MUETTE — jamais menteuse', async () => {
+  // Le cas réel : un jeu reconstruit depuis une archive, sans dépôt git. Compter depuis le début
+  // du monde annoncerait 1 852 nouveautés à quelqu’un qui n’a rien manqué.
+  fs.rmSync(path.join(dossierJeu, 'index-d-apparition.json'), { force: true });
+  const cookie = await connexion('chef', 'papa1234');
+  const corps = await (await lire(cookie)).json();
+  assert.equal(corps.planche.muette, true);
+  assert.equal(corps.planche.sortes.ile.nombre, 0);
+});
+
+test('la réponse ne porte AUCUNE donnée d’enfant', async () => {
+  // L’anti-but de la conception, vérifié sur la réponse entière, telle qu’elle part sur le réseau.
+  poserUnIndex(INDEX);
+  const cookie = await connexion('chef', 'papa1234');
+  const texte = await (await lire(cookie)).text();
+  for (const interdit of ['enfant', 'progression', 'serie', 'reponses', 'hachage', 'totp']) {
+    assert.equal(texte.includes(interdit), false, interdit);
+  }
+});
+
+test('copie hors ligne en écart : l’avis se TAIT, plutôt que de compter faux', async () => {
+  /*
+    POURQUOI (plan T6, « mieux muet que menteur »). verifierLaCopie compare la copie hors ligne du
+    jeu aux fichiers de l’appli. En écart, le jeu servi N’EST PAS celui qu’on vient d’assembler :
+    il n’a pas été recompilé avec cette version. Le repère, lui, parle de la version servie.
+    Compter « depuis le repère » annoncerait alors des nouveautés que personne ne peut voir, ou
+    en cacherait qui sont là. Une planche fausse est pire qu’une planche absente : elle se croit.
+  */
+  poserUnIndex(INDEX);
+  // Une copie hors ligne qui réclame un fichier de l’appli avec une empreinte qui ne colle pas.
+  fs.writeFileSync(path.join(dossierJeu, 'sw.js'),
+    'const LISTE = [{"chemin":"/commun/adaptatif.js","empreinte":"pas-la-bonne-empreinte"}];');
+  const cookie = await connexion('chef', 'papa1234');
+  fs.writeFileSync(path.join(dossier, 'parents', 'chef.json'),
+    JSON.stringify({ vuJusquAuCommit: 'aaaaaaa', nouveautesVues: [] }));
+  const corps = await (await lire(cookie)).json();
+  assert.equal(corps.planche.muette, true, 'la planche se tait');
+  assert.equal(corps.planche.raisonDuSilence, 'copie-en-ecart');
+  // MAIS LES NOUVEAUTÉS, ELLES, RESTENT : elles ne se comptent pas, elles se nomment, et leurs
+  // clés ne dépendent d’aucune version. Taire tout serait taire plus que nécessaire.
+  assert.equal(corps.nouveautes.length > 0, true);
+  fs.rmSync(path.join(dossierJeu, 'sw.js'), { force: true });
 });

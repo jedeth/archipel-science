@@ -13,7 +13,7 @@
 # Lancement (le jeu doit être assemblé) :
 #   CHROME=/home/molina/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome python3 essais/visite_guidee.py
 
-import os, secrets, shutil, subprocess, sys, tempfile, time, urllib.request
+import json, os, pathlib, secrets, shutil, subprocess, sys, tempfile, time, urllib.request
 from playwright.sync_api import sync_playwright
 from commun import ESSAIS, ouvrir_le_navigateur
 
@@ -168,6 +168,70 @@ try:
         verifier("et l'arrêt le dit", "réservée au compte d’un parent" in page.inner_text("section.visite"),
                  " ".join(page.inner_text("section.visite").split())[:120])
         page.screenshot(path=str(CAPTURES / "visite-sans-page-parent.png"))
+        contexte.close()
+
+        print("8. L'AVIS SUR LA PAGE DU PARENT")
+        # L'avis ne paraît que s'il a quelque chose à dire. Le repère est posé à la version
+        # servie à la première ouverture : on le RECULE, comme une mise en ligne le ferait.
+        contexte, page = entrer("demo-essai")
+        page.goto(ADRESSE + "parent")
+        page.wait_for_timeout(1500)
+        repere = pathlib.Path(DONNEES) / "parents" / "demo-essai.json"
+        verifier("le repère a été posé à la première ouverture", repere.exists())
+        index = json.loads((ESSAIS.parent / "dist" / "index-d-apparition.json").read_text())
+        versions, apparitions = index["versions"], index["apparitions"]
+        verifier("l'index d'apparition est bien dans le dist servi", len(versions) > 100, len(versions))
+        # ON RECULE LE REPÈRE JUSTE AVANT LA DERNIÈRE APPARITION, et non d'un nombre de versions
+        # choisi au hasard : reculer de trente versions ne montrait RIEN, parce que les trente
+        # derniers commits n'avaient touché ni le catalogue, ni les figures, ni les notions.
+        # Un banc qui dépend du contenu des derniers commits se casse tout seul avec le temps.
+        rang = {v["commit"]: n for n, v in enumerate(versions)}
+        dernier = max(rang[c] for c in apparitions.values() if c in rang)
+        verifier("une apparition a bien été trouvée dans l'histoire", dernier > 0, dernier)
+        repere.write_text(json.dumps({"vuJusquAuCommit": versions[dernier - 1]["commit"], "nouveautesVues": []}))
+        page.reload()
+        page.wait_for_selector("#avis:not([hidden])")
+        planche = page.inner_text("#avis-planche")
+        verifier("la planche compte quelque chose", len(planche.strip()) > 0, " ".join(planche.split())[:90])
+        verifier("elle ne dit jamais « 0 »", "0 île" not in planche and "0 notion" not in planche, planche[:60])
+        # Chaque nom cliquable mène à une île, jamais à la chose elle-même.
+        liens = page.locator("#avis-planche a")
+        for rang in range(min(liens.count(), 5)):
+            href = liens.nth(rang).get_attribute("href")
+            verifier(f"le lien {rang + 1} mène à une île", "#ocean-ile-" in href, href)
+        page.screenshot(path=str(CAPTURES / "visite-avis.png"), full_page=True)
+
+        print("9. LE BOUTON EMMÈNE DANS LE JEU, ET « J'AI VU » AVANCE LE REPÈRE")
+        avant = json.loads(repere.read_text())
+        page.locator("#avis-visiter").click()
+        page.wait_for_selector("section.visite")
+        verifier("la visite des nouveautés se lance dans le jeu", page.locator("section.visite").count() == 1)
+        # LE DÉFAUT DU 30/12, ATTRAPÉ PAR UNE CAPTURE : les entrées de nouveautés n'avaient pas de
+        # champ « lien », et undefined n'est pas null — le bandeau affichait « Y aller ▸ » vers
+        # nulle part sur CHAQUE arrêt. Le banc le surveille maintenant.
+        verifier("aucun arrêt de nouveauté n'affiche un lien vers nulle part",
+                 page.locator("section.visite a.action").count() == 0)
+        verifier("le bouton dit « Suivant »", "Suivant" in page.inner_text("section.visite .action"),
+                 page.inner_text("section.visite .action"))
+        verifier("et la note a été PRISE (effacée) en chemin",
+                 page.evaluate("localStorage.getItem('jeu-physique:visite:v1')") is None)
+        page.screenshot(path=str(CAPTURES / "visite-nouveautes.png"))
+        # Un rechargement ne doit PAS relancer la visite : la note est consommée.
+        page.reload()
+        page.wait_for_timeout(1200)
+        verifier("un rechargement ne relance rien", page.locator("section.visite").count() == 0)
+
+        page.goto(ADRESSE + "parent")
+        page.wait_for_selector("#avis:not([hidden])")
+        page.locator("#avis-vu").click()
+        page.wait_for_timeout(800)
+        apres = json.loads(repere.read_text())
+        verifier("« j'ai vu » avance la version du repère",
+                 apres["vuJusquAuCommit"] != avant["vuJusquAuCommit"], (avant["vuJusquAuCommit"], apres["vuJusquAuCommit"]))
+        verifier("et marque les nouveautés vues", len(apres["nouveautesVues"]) > 0, apres["nouveautesVues"])
+        page.reload()
+        page.wait_for_timeout(1200)
+        verifier("l'avis a disparu : il n'a plus rien à dire", page.locator("#avis:not([hidden])").count() == 0)
         contexte.close()
 
         verifier("aucune erreur de page", erreurs == [], erreurs[:3])

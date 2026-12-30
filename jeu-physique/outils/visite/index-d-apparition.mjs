@@ -27,7 +27,7 @@
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
-import { clesDUneRevision, SORTES_DE_CLE } from "../../src/visite/apparitions.js";
+import { clesDUneRevision, porteursDesCles, SORTES_DE_CLE } from "../../src/visite/apparitions.js";
 
 /* Les quatre sources, et la sorte de clé que chacune apporte. Chemins depuis la racine du dépôt. */
 const SOURCES = [
@@ -70,7 +70,7 @@ export function construireLIndex(racine) {
     saurait rien compter. 922 commits à ce jour, huit octets chacun : le prix est négligeable.
   */
   const toute = git(racine, ["log", "--reverse", "--format=%h%x09%cI"]);
-  if (toute === null) return { versions: [], apparitions: {} };
+  if (toute === null) return { versions: [], apparitions: {}, porteurs: {}, nomsDesIles: {} };
   const versions = toute.trim().split("\n").filter((ligne) => ligne !== "").map((ligne) => {
     const [commit, instant] = ligne.split("\t");
     return { commit, instant };
@@ -79,7 +79,7 @@ export function construireLIndex(racine) {
   // Les commits qui ont touché une source : les seuls qu'il vaille la peine de relire.
   const fichiers = SOURCES.map((s) => s.fichier);
   const journal = git(racine, ["log", "--reverse", "--format=%h", "--", ...fichiers]);
-  if (journal === null) return { versions, apparitions: {} };
+  if (journal === null) return { versions, apparitions: {}, porteurs: {}, nomsDesIles: {} };
   const aRelire = journal.trim().split("\n").filter((ligne) => ligne !== "");
 
   const apparitions = {};
@@ -103,7 +103,21 @@ export function construireLIndex(racine) {
       }
     }
   }
-  return { versions, apparitions };
+  /*
+    ET L'ÎLE QUI PORTE CHAQUE CLÉ, relevée sur la RÉVISION COURANTE seulement : l'histoire ne
+    sert qu'aux dates. La planche s'en sert pour lier chaque nom à l'île qui le porte, jamais à
+    la chose elle-même — une figure et une notion n'ont pas d'écran à elles, une île si.
+    On lit les fichiers sur le disque, et non par git : c'est la version que l'on assemble.
+  */
+  const surLeDisque = (fichier) => {
+    try { return fs.readFileSync(path.join(racine, fichier), "utf8"); } catch { return ""; }
+  };
+  const { porteurs, nomsDesIles } = porteursDesCles({
+    catalogue: surLeDisque("jeu-physique/src/ocean/catalogue.js"),
+    cartes: surLeDisque("jeu-physique/src/ocean/cartes-de-notion.js"),
+    figures: surLeDisque("jeu-physique/src/ocean/figures.js"),
+  });
+  return { versions, apparitions, porteurs, nomsDesIles };
 }
 
 /** Lancé par le build : écrit l'index dans le dossier donné (dist). */

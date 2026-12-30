@@ -105,3 +105,77 @@ export function clesDUneRevision(source, texte) {
   }
   return releve;
 }
+
+/*
+  QUELLE ÎLE PORTE QUOI
+  =====================
+  La planche de la page du parent lie chaque nom À L'ÎLE QUI LE PORTE, jamais à la chose
+  elle-même (plan T6) : une figure et une notion n'ont pas d'écran à elles, une île si.
+
+  CE LIEN NE S'INVENTE PAS, il est dans les données :
+    · une étape porte le nom de son île dans sa clé même (« parts/La dernière part ») ;
+    · une figure s'appelle « <île><n> » — « parts1 » est de l'île « parts » ;
+    · une carte de notion porte « ileProposee » ;
+    · une notion est portée par l'île de sa carte, quand elle en a une.
+
+  UNE NOTION QUE NULLE ÎLE NE PORTE EST NOMMÉE SANS ÊTRE CLIQUABLE, et c'est le cas le plus
+  fréquent : 835 notions pour 26 cartes. Un lien qui mène nulle part serait pire qu'un nom seul —
+  ce serait « un arrêt qui casse en silence », l'anti-but de la conception.
+
+  ON NE RELÈVE QUE LA RÉVISION COURANTE : l'histoire ne sert qu'aux dates. Une île disparue ne
+  porte plus rien, et c'est bien ainsi.
+*/
+
+/** Une île du catalogue, avec son nom. */
+const UNE_ILE_NOMMEE = /\{"cle":"([^"]+)","nom":"((?:[^"\\]|\\.)*)"/g;
+/** Une carte de notion, avec l'île qu'elle propose (ou null). */
+const UNE_CARTE_ET_SON_ILE = /\{"notion":"([^"]+)","ileProposee":(?:"([^"]+)"|null)/g;
+
+/**
+ * Relève, pour la révision courante, l'île qui porte chaque clé.
+ * Reçoit : { catalogue, cartes, figures } — les textes des trois fichiers.
+ * Renvoie : { porteurs, nomsDesIles }
+ *   porteurs    : par clé préfixée (« figure:parts1 »), la clé de l'île qui la porte. Une clé
+ *                 sans porteur est ABSENTE de l'objet, plutôt que portée par null : la planche
+ *                 la nommera sans la rendre cliquable.
+ *   nomsDesIles : par clé d'île, son nom affichable.
+ * NE LÈVE JAMAIS.
+ */
+export function porteursDesCles({ catalogue = "", cartes = "", figures = "" } = {}) {
+  const porteurs = {};
+  const nomsDesIles = {};
+  try {
+    // 1. Les îles. On coupe d'abord à « export const ILES = [ » : mers et archipels portent
+    //    « cle » et « nom » exactement comme elles.
+    const debut = catalogue.search(DEBUT_DES_ILES);
+    if (debut !== -1) {
+      for (const prise of catalogue.slice(debut).matchAll(UNE_ILE_NOMMEE)) {
+        nomsDesIles[prise[1]] = prise[2];
+        porteurs[`ile:${prise[1]}`] = prise[1];
+      }
+    }
+    // 2. Les étapes : leur clé dit déjà leur île.
+    for (const cle of clesDUneRevision("catalogue", catalogue).etape) {
+      const ile = cle.slice(0, cle.indexOf("/"));
+      if (Object.hasOwn(nomsDesIles, ile)) porteurs[`etape:${cle}`] = ile;
+    }
+    // 3. Les figures : « parts1 » est de « parts ». On prend l'île dont le nom est le PLUS LONG
+    //    préfixe : « parts » et « partsbis » existeraient que « partsbis3 » irait à la bonne.
+    const ilesParLongueur = Object.keys(nomsDesIles).sort((a, b) => b.length - a.length);
+    for (const figure of clesDUneRevision("figures", figures).figure) {
+      const ile = ilesParLongueur.find((cle) => figure.startsWith(cle));
+      // Pas d'île en tête de nom : on ne devine pas. Un lien faux est pire qu'un nom seul.
+      if (ile !== undefined) porteurs[`figure:${figure}`] = ile;
+    }
+    // 4. Les cartes de notion, et les notions qu'elles portent.
+    for (const prise of cartes.matchAll(UNE_CARTE_ET_SON_ILE)) {
+      const [, notion, ile] = prise;
+      if (ile === undefined || !Object.hasOwn(nomsDesIles, ile)) continue;
+      porteurs[`carte:${notion}`] = ile;
+      porteurs[`notion:${notion}`] = ile;
+    }
+  } catch {
+    /* Une révision qui résiste ne vaut pas d'arrêter l'assemblage : moins de liens, c'est tout. */
+  }
+  return { porteurs, nomsDesIles };
+}

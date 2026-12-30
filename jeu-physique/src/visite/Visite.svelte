@@ -33,6 +33,10 @@
 
   let arret = $derived(arretCourant(visite));
   let dernier = $derived(cEstLeDernier(visite));
+  // CEINTURE ET BRETELLES : un arrêt sans champ « lien » ne doit pas passer pour un arrêt qui
+  // sort du jeu. undefined n'est pas null, et c'est exactement ce qui est arrivé le 30/12 aux
+  // arrêts de la visite des nouveautés — « Y aller ▸ » vers nulle part.
+  let lien = $derived(arret?.lien ?? null);
 
   // La hauteur du bandeau, mesurée sur l'élément lui-même : une hauteur écrite en dur mentirait
   // dès qu'une phrase passe sur trois lignes, et le jeu serait recouvert juste là où l'on regarde.
@@ -81,7 +85,7 @@
   <section class="visite" bind:this={bandeau} aria-label="Visite guidée">
     <p class="numero">{leNumero(visite)}</p>
     <p class="phrase">{arret.phrase}</p>
-    {#if arret.lien !== null && !estParent}
+    {#if lien !== null && !estParent}
       <p class="fermee">Cette page est réservée au compte d’un parent.</p>
     {/if}
     <div class="commandes">
@@ -89,10 +93,10 @@
       {#if visite.rang > 0}
         <button type="button" class="discret" onclick={precedent} aria-label="Arrêt précédent">◂</button>
       {/if}
-      {#if arret.lien !== null}
+      {#if lien !== null}
         <!-- L'arrêt qui sort du jeu : la page du parent. La visite s'arrête là, par un lien. -->
         {#if estParent}
-          <a class="action" href={arret.lien} onclick={auArreter}>Y aller ▸</a>
+          <a class="action" href={lien} onclick={auArreter}>Y aller ▸</a>
         {:else}
           <!-- Un lien se partage : un élève ne doit jamais voir une porte fermée sans explication.
                Sur sa propre ligne : coincé entre les boutons, le message tombait en colonne de

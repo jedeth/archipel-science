@@ -23,6 +23,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 - `prive/parent.html` — page parent, **hors du dossier servi** : seul le rôle `parent` la reçoit.
 - `serveur.js` — connexion, gardes (session, rôle), progression, devoirs, réinitialisation.
   Express 5 + cookie-session + bcryptjs. Il ne fait presque rien, c'est voulu. Ses routes : `docs/routes.md`.
+- `outils/visite.js` (30/12/2026, pur) — qui a droit à la porte « une visite au choix » : la **famille** `demo`, pas un rôle. `outils/repere-du-parent.js` (pur) — où chaque parent en est de ses nouveautés (`data/parents/<id>.json`, deux champs, **une seule route l'avance**). `outils/planche.js` (pur) — ce qui est apparu dans le jeu depuis le repère ; **mieux muet que menteur**. `client/js/avis.js` — ce que l'avis dit sur la page du parent.
 - `outils/compte.js` — créer un compte, changer un mot de passe, lister, ranger un compte dans une famille, remettre un élève à neuf, poser le droit `relecteur`. `outils/relecture.js` (30/12/2026, pur) — le droit de commenter en jouant, sans rapport avec le rôle. `outils/fichier-des-commentaires.js` — le fichier append-only des commentaires. `outils/commentaires.js` — l'outil de session : lire les fils, y répondre. `outils/familles.js` (27/12/2026, pur) — qui a le droit de voir qui : clé `famille` par compte, `superAdmin: true` pour Jérôme. `outils/sauvegarde.sh`.
 - `data/` — `comptes.json` (hors git), `progression/<compte>.json`, `devoirs/<compte>.json`, `journal/<compte>.jsonl` (le journal du jeu de sciences, une ligne par fait, 2 Mo au plus), `avant-remise-a-neuf/` (hors git).
 - `test/` — un fichier par module. `docs/` — brief, conceptions, plans, registres d'exécution.
@@ -133,6 +134,8 @@ elle devra activer la nouvelle version du jeu tout de suite — la copie hors li
 jusqu'à la fermeture des pages ; **en attente tant que Jérôme n'est pas sur son PC**), puis la
 boucle courte. Le droit `relecteur` est posé sur `test` et `jerome`. Retour arrière de cette mise
 en ligne : `43105a3`, image `algebre-algebre:avant-2026-12-30-commenter-en-jouant`.
+
+**La visite guidée (30/12/2026, branche `visite-guidee`, RIEN EN LIGNE)** : les six tranches, en TDD (`../journal/2026-12-30-visite-guidee.md`). Un **avis** sur la page du parent — ce qui a changé dans le jeu depuis son « vu » — et une **visite** dans le jeu qui **conduit le vrai écran**. Côté serveur : `data/parents/<id>.json`, `GET /api/parent/nouveautes` et `POST /api/parent/nouveautes/vu` (la seule qui avance le repère), le champ `visiteAuChoix` sur `/api/compte`, absent quand la porte est fermée. Côté jeu : le jeu **écoute enfin `hashchange`** (il ne lisait son adresse qu'au chargement), dix adresses reconnues, un bandeau en bas qui mesure sa hauteur pour ne pas recouvrir ce qu'il montre. À l'assemblage : un **index d'apparition** (923 versions, 1 852 clés, six secondes), écrit dans `dist/` et **hors de la copie hors ligne**. **Ce qui attend Jérôme** : valider les mots des quatre arrêts du tour, et l'arbitrage de la première ouverture (le comptage part de zéro, les nouveautés paraissent). Banc `../jeu-physique/essais/visite_guidee.py`, neuf pas.
 
 **Dernières tranches** : **E2 du recadrage**, en ligne depuis le 10/12 (PR #50). « Ma séance », dans le jeu, range
 ses réponses de vecteurs dans cette progression, et l'appli **réunit les réponses** de deux copies qui ont divergé

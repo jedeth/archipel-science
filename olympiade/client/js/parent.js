@@ -30,6 +30,10 @@ import { confirmationValable, CE_QUI_REPART, CE_QUI_RESTE } from './repartir-de-
 import { TITRES_DU_JEU } from '../../../commun/titres-du-jeu.js';
 // Les quatre réglages de l'en-tête des cartes du jeu (tranche M4b), écrits une fois dans commun/.
 import { EN_TETES_DES_CARTES, lireLEnTeteDesCartes } from '../../../commun/en-tete-des-cartes.js';
+// L'AVIS (30/12/2026, visite guidée T6). La note de visite est dans commun/ parce que les deux
+// bouts en ont besoin et qu'ils ne se parlent pas autrement : cette page POSE, le jeu PREND.
+import { poserLaNote } from '../../../commun/note-de-visite.js';
+import { lignesDeLaPlanche, lAvisAQuelqueChoseADire } from './avis.js';
 import { ETATS_DES_CHAPITRES, EN_CE_MOMENT, VU_EN_CLASSE, CHAPITRES_DU_MOMENT, chapitresDeLaClasse, lireLesChapitres } from '../../../commun/chapitres-du-moment.js';
 
 const $ = (id) => document.getElementById(id);
@@ -831,6 +835,87 @@ async function rendreCommentairesDeRelecture() {
   $('commentaires').hidden = false;
 }
 
+// ── L'avis : ce qui a changé dans le jeu depuis la dernière fois (30/12/2026) ─
+//
+// Il ne dépend d'aucun enfant choisi : il parle DU JEU, et on le dessine une fois, au démarrage.
+// Il ne paraît que s'il a quelque chose à dire (avis.js). Tout le calcul est ailleurs : ici, on
+// ne fait que poser des éléments.
+
+/** Un nom de la planche : un lien vers l'île qui le porte, ou du texte si nulle île ne le porte. */
+function nomDeLaPlanche({ texte, ile }) {
+  if (ile === null) {
+    // SANS PORTEUR, PAS DE LIEN. C'est le cas le plus fréquent (835 notions pour 26 cartes), et
+    // un lien qui mène nulle part serait pire qu'un nom seul.
+    const mot = document.createElement('span');
+    mot.textContent = texte;
+    return mot;
+  }
+  const lien = document.createElement('a');
+  // L'aperçu, et non le jeu nu : le parent voit l'île comme l'enfant la voit. « #ocean-ile-<clé> »
+  // est l'une des dix adresses que le jeu reconnaît (jeu-physique/src/visite/adresses.js).
+  lien.href = `/jeu-physique/?retour=/#ocean-ile-${encodeURIComponent(ile)}`;
+  lien.textContent = texte;
+  return lien;
+}
+
+async function rendreLAvis() {
+  // Si la route ne répond pas, le reste de la page s'affiche quand même, comme pour le journal.
+  const reponse = await api('/api/parent/nouveautes').catch(() => null);
+  if (reponse === null || !lAvisAQuelqueChoseADire(reponse)) return;
+
+  const planche = $('avis-planche');
+  planche.replaceChildren();
+  for (const ligne of lignesDeLaPlanche(reponse.planche)) {
+    const li = document.createElement('li');
+    const compte = document.createElement('strong');
+    compte.textContent = ligne.compte;
+    li.append(compte, document.createTextNode(' : '));
+    ligne.noms.forEach((nom, rang) => {
+      if (rang > 0) li.append(document.createTextNode(', '));
+      li.append(nomDeLaPlanche(nom));
+    });
+    if (ligne.autres !== null) li.append(document.createTextNode(` ${ligne.autres}`));
+    planche.append(li);
+  }
+
+  const nouveautes = reponse.nouveautes ?? [];
+  $('avis-nouveautes').hidden = nouveautes.length === 0;
+  const liste = $('avis-nouveautes-liste');
+  liste.replaceChildren();
+  for (const entree of nouveautes) {
+    const li = document.createElement('li');
+    li.textContent = entree.phrase;
+    liste.append(li);
+  }
+  $('avis-restent').hidden = !(reponse.restent > 0);
+  if (reponse.restent > 0) {
+    $('avis-restent').textContent = `Et ${reponse.restent} autre${reponse.restent > 1 ? 's' : ''} à voir la prochaine fois.`;
+  }
+
+  // LE BOUTON QUI EMMÈNE DANS LE JEU. Il POSE LA NOTE, puis part : le jeu la prendra au montage,
+  // et l'effacera en la prenant. C'est le seul chemin possible — le jeu ne connaît pas le repère,
+  // et ne le connaîtra jamais pour un compte élève.
+  $('avis-visiter').onclick = () => {
+    poserLaNote(window.localStorage, nouveautes.map((n) => n.cle));
+    window.location.href = '/jeu-physique/?retour=/';
+  };
+
+  // ET LE BOUTON « VU », LE SEUL GESTE QUI AVANCE LE REPÈRE. Les nouveautés au-delà du plafond ne
+  // sont PAS marquées vues : elles reviendront, et c'est voulu.
+  $('avis-vu').onclick = async () => {
+    $('avis-vu').disabled = true;
+    try {
+      await api('/api/parent/nouveautes/vu', { method: 'POST', body: JSON.stringify({ cles: nouveautes.map((n) => n.cle) }) });
+      $('avis').hidden = true;
+    } catch {
+      // Le réseau a manqué : on rend le bouton, rien n'est perdu — le repère n'a pas bougé.
+      $('avis-vu').disabled = false;
+    }
+  };
+
+  $('avis').hidden = false;
+}
+
 // ── Démarrage ────────────────────────────────────────────────────────────────
 
 async function demarrer() {
@@ -862,6 +947,7 @@ async function demarrer() {
   etat.eleves = await api('/api/parent/eleves');
   await rendreAppareils(); // avant tout : même sans enfant, le parent voit ses appareils
   await rendreCommentairesDeRelecture(); // ne fait rien sans le droit de relecture
+  await rendreLAvis();                   // ne paraît que s'il a quelque chose à dire
   if (etat.eleves.length === 0) { $('vide').hidden = false; return; }
   await choisirEleve(etat.eleves[0].identifiant);
 }
