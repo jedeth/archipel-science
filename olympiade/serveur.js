@@ -35,6 +35,8 @@ import { lesReglagesDe, remettreLesReglages } from './outils/reglages-du-parent.
 import { comptesVisiblesPar, peutVoir } from './outils/familles.js';
 import { estRelecteur } from './outils/relecture.js';
 import { laVisiteAuChoixEstOuverte } from './outils/visite.js';
+import { repereParDefaut, repereLisible, marquerVues, avancerLaVersion } from './outils/repere-du-parent.js';
+import { NOUVEAUTES, visiteDesNouveautes } from '../commun/nouveautes.js';
 import {
   ENTETE_DES_COMMENTAIRES, erreurDeLEnvoi as erreurDunEnvoiDeCommentaires,
   deposer as deposerDesCommentaires, tousLesFils,
@@ -231,6 +233,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   const dossierDevoirs = path.join(dossierData, 'devoirs');
   fs.mkdirSync(dossierDevoirs, { recursive: true, mode: 0o700 });
   const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
+  // LE REPÈRE DE CHAQUE PARENT (30/12/2026, visite guidée T4) : où il en est de ses nouveautés.
+  // Un fichier par parent, deux champs, écrit par DEUX routes et rien d'autre (outils/repere-du-parent.js).
+  const dossierReperes = path.join(dossierData, 'parents');
+  fs.mkdirSync(dossierReperes, { recursive: true, mode: 0o700 });
+  const cheminRepere = (parent) => path.join(dossierReperes, `${parent}.json`);
   // Le journal du jeu de sciences (chantier 3) : un fichier par enfant, une ligne par fait.
   const dossierJournal = path.join(dossierData, 'journal');
   fs.mkdirSync(dossierJournal, { recursive: true, mode: 0o700 });
@@ -717,6 +724,56 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     res.json({ identifiant: req.session.identifiant, role: 'parent', nomAppProvisoire, apercu: req.params.eleve, ...(classe ? { classe } : {}) });
   });
   app.post('/apercu/:eleve/api/journal', (req, res) => res.status(403).json({ erreur: 'Seul un élève dépose son journal.' }));
+
+  /*
+    LE REPÈRE DU PARENT (30/12/2026, visite guidée T4) : deux routes, et deux seulement.
+
+    GET lit, et POSE LE REPÈRE S'IL N'EN A PAS — à la version servie (décision 13 de la
+    conception). Oui, une lecture écrit, une fois : sans cela la première planche annoncerait
+    toutes les îles et 835 notions, et surtout le défaut serait à nouveau « la version du jour » à
+    chaque ouverture, si bien qu'aucune mise en ligne ne serait jamais comptée. Ce qui est écrit
+    ne contient aucune donnée d'enfant : une version et une liste vide.
+
+    POST /vu est LE SEUL geste qui avance la version. C'est la règle du 25/12/2026, « le serveur
+    est maître des réglages du parent », née d'un vrai dégât : une copie plus ancienne de la page
+    effaçait la lecture à voix haute et le chapitre du moment. Un repère que le dépôt d'une
+    progression ferait avancer ferait disparaître l'avis SANS QUE PERSONNE N'AIT RIEN VU.
+
+    La garde est celle, partagée, de /api/parent : un élève reçoit 403 avant d'arriver ici.
+  */
+  const lireLeRepere = (parent) => {
+    const chemin = cheminRepere(parent);
+    const version = lireLaVersionDuJeu(dossierJeu)?.commit ?? null;
+    if (!fs.existsSync(chemin)) {
+      const neuf = repereParDefaut(version);
+      ecrireAtomique(chemin, JSON.stringify(neuf));
+      return neuf;
+    }
+    return repereLisible(fs.readFileSync(chemin, 'utf8'), version);
+  };
+
+  app.get('/api/parent/nouveautes', (req, res) => {
+    const repere = lireLeRepere(req.session.identifiant);
+    // Les nouveautés que le repère n'a pas marquées vues, la plus récente d'abord, quatre au plus.
+    const visite = visiteDesNouveautes(NOUVEAUTES, repere.nouveautesVues);
+    res.json({
+      vuJusquAuCommit: repere.vuJusquAuCommit,
+      versionServie: lireLaVersionDuJeu(dossierJeu)?.commit ?? null,
+      nouveautes: visite.arrets,
+      restent: visite.restent,
+    });
+  });
+
+  app.post('/api/parent/nouveautes/vu', lirePetitCorps, (req, res) => {
+    // Les clés viennent du navigateur : marquerVues n'avale que des chaînes, et ignore le reste
+    // plutôt que de refuser — une nouveauté qu'on ne sait pas nommer n'a pas à faire échouer les
+    // autres. Rien d'étranger n'entre donc dans le fichier.
+    const repere = lireLeRepere(req.session.identifiant);
+    const version = lireLaVersionDuJeu(dossierJeu)?.commit ?? null;
+    const apres = avancerLaVersion(marquerVues(repere, req.body?.cles), version);
+    ecrireAtomique(cheminRepere(req.session.identifiant), JSON.stringify(apres));
+    res.json(apres);
+  });
 
   app.get('/api/parent/eleves', (req, res) => {
     // Les enfants de sa famille seulement (le super admin : tous les élèves du serveur).

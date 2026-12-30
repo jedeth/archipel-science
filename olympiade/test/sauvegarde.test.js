@@ -143,3 +143,32 @@ test('sauvegarde.sh : ranger les copies dans les données elles-mêmes est refus
     assert.deepEqual(fs.readdirSync(data).sort(), ['comptes.json', 'progression']);
   });
 });
+
+test('sauvegarde.sh : TOUS les dossiers de données sont copiés, pas seulement ceux qu’on a en tête', () => {
+  /*
+    POURQUOI CET ESSAI EXISTE (30/12/2026, visite guidée T4). Le script copie « $source/. », donc
+    tout — mais ce « tout » est une propriété de la façon dont il est écrit, et personne ne le
+    vérifiait. Deux dossiers arrivés depuis méritent de la vérifier :
+
+      · data/commentaires/ — les commentaires de relecture de Jérôme. C'est LA SEULE COPIE qui
+        existe : rien d'autre ne les garde, ni le dépôt, ni une progression ;
+      · data/parents/ — le repère de chaque parent.
+
+    Si un jour le script passe à une liste de dossiers nommés un à un, cet essai tombera, et c'est
+    exactement ce qu'on veut : un oubli silencieux coûterait des remarques et un repère.
+  */
+  dansUnDossierJetable((jetable) => {
+    const data = path.join(jetable, 'data');
+    const copies = path.join(jetable, 'copies');
+    fabriquerDesDonnees(data);
+    fs.mkdirSync(path.join(data, 'commentaires'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'commentaires', 'jerome.jsonl'), '{"sorte":"commentaire"}\n');
+    fs.mkdirSync(path.join(data, 'parents'), { recursive: true });
+    fs.writeFileSync(path.join(data, 'parents', 'jerome.json'), '{"vuJusquAuCommit":"e4e121a","nouveautesVues":[]}');
+    const r = lancer({ DATA: data, SAUVEGARDES: copies }, jetable);
+    assert.equal(r.code, 0, r.sortie);
+    const jour = leJourCopie(copies);
+    assert.equal(fs.readFileSync(path.join(jour, 'commentaires', 'jerome.jsonl'), 'utf8').trim(), '{"sorte":"commentaire"}');
+    assert.equal(fs.existsSync(path.join(jour, 'parents', 'jerome.json')), true);
+  });
+});
