@@ -36,6 +36,14 @@ import {
 /** L'en-tête qui dit de quel compte l'envoi vient (le serveur refuse celui d'un autre). */
 const ENTETE_DES_COMMENTAIRES = "X-Commentaires-Compte";
 
+/*
+  COMBIEN DE LIGNES PAR ENVOI. Le serveur refuse l'envoi ENTIER au-delà de ce nombre
+  (olympiade/outils/fichier-des-commentaires.js, LIGNES_PAR_ENVOI). Sans ce découpage, une
+  relecture longue hors ligne dépasserait le plafond, prendrait un 400 à chaque tour, et la
+  file ne partirait PLUS JAMAIS : tous les commentaires seraient perdus.
+*/
+const LIGNES_PAR_ENVOI = 50;
+
 /** Les deux sortes que Jérôme écrit depuis le jeu. « lu » et « change » sont à Claude Code. */
 const SORTES_DE_JEROME = [REGLE, TOUJOURS_PAS];
 
@@ -93,6 +101,7 @@ let ouvertSur = $state(null);     // l'item sur lequel le bandeau est ouvert, ou
 let contexteOuvert = $state(null); // l'exercice de cet item, s'il y en a un
 let compte = null;                // le compte connecté, pour l'en-tête
 let enCours = null;               // la synchronisation en route, s'il y en a une
+let demande = false;              // a-t-on déjà demandé « qui joue ? » depuis l'ouverture ?
 
 /** Relit la file et met à jour le compteur affiché. */
 function compter() {
@@ -115,15 +124,24 @@ async function unTour() {
   const ouSontLesCommentaires = adresseChezLHote(retour, "api/commentaires");
   if (ouEstLeCompte === null) return; // pas d'hôte : le jeu tourne seul
 
-  // 1. QUI JOUE, ET PORTE-T-IL LE DROIT ? Relu à chaque tour : un droit se retire.
-  try {
-    const reponse = await demander(fetch, ouEstLeCompte, { cache: "no-store", headers: { Accept: "application/json" } }, DELAI_DU_RESEAU_MS);
-    if (!reponse.ok) { droit = false; compte = null; return; }
-    compte = reponse.corps?.identifiant ?? null;
-    droit = reponse.corps?.relecteur === true;
-  } catch {
-    // Pas de réseau : on garde ce qu'on savait, et la file attend.
-    return;
+  // 1. QUI JOUE, ET PORTE-T-IL LE DROIT ? UNE SEULE FOIS PAR OUVERTURE DU JEU.
+  //
+  // La relecture se synchronise au même moment que le dépôt du journal, c'est-à-dire à CHAQUE
+  // changement d'écran. Redemander ici à chaque fois ferait payer à TOUS LES ENFANTS une
+  // requête de plus par écran, pour une fonction qu'ils ne voient jamais. Le serveur, lui,
+  // revérifie le droit à chaque requête : un droit retiré prend effet tout de suite côté
+  // serveur, et le prochain envoi reçoit un 404. Ce qu'on garde ici n'ouvre rien.
+  if (!demande) {
+    try {
+      const reponse = await demander(fetch, ouEstLeCompte, { cache: "no-store", headers: { Accept: "application/json" } }, DELAI_DU_RESEAU_MS);
+      if (!reponse.ok) { droit = false; compte = null; demande = true; return; }
+      compte = reponse.corps?.identifiant ?? null;
+      droit = reponse.corps?.relecteur === true;
+      demande = true;
+    } catch {
+      // Pas de réseau : on ne retient rien, et l'on redemandera au tour suivant.
+      return;
+    }
   }
   // SANS LE DROIT, ON N'ENVOIE RIEN (règle 3) : la file reste, intacte, pour le jour où.
   if (!droit || compte === null || ouSontLesCommentaires === null) return;
@@ -135,6 +153,7 @@ async function unTour() {
   if (lignes.length === 0) {
     try {
       const reponse = await demander(fetch, ouSontLesCommentaires, { cache: "no-store", headers: { Accept: "application/json" } }, DELAI_DU_RESEAU_MS);
+      if (reponse.status === 404) droit = false;  // le droit retiré : on range le mobilier
       if (reponse.ok && Array.isArray(reponse.corps?.fils)) fils = reponse.corps.fils;
     } catch {
       // Pas de réseau : on garde les fils du dernier tour.
@@ -142,20 +161,28 @@ async function unTour() {
     return;
   }
 
-  // 3. LA FILE PART. Une seule fois par tour : un échec n'enchaîne pas les essais.
+  // 3. LA FILE PART, par paquets d'au plus LIGNES_PAR_ENVOI. Un seul paquet par tour : un
+  // échec n'enchaîne pas les essais, et le reste suit au tour d'après.
+  const paquet = lignes.slice(0, LIGNES_PAR_ENVOI);
   try {
     const reponse = await demander(fetch, ouSontLesCommentaires, {
       method: "POST",
       cache: "no-store",
       headers: { Accept: "application/json", "Content-Type": "application/json", [ENTETE_DES_COMMENTAIRES]: compte },
-      body: JSON.stringify({ lignes }),
+      body: JSON.stringify({ lignes: paquet }),
     }, DELAI_DU_RESEAU_MS);
-    if (!reponse.ok) return; // 404, 403, 400 : la ligne reste, et le jeu se tait
+    if (!reponse.ok) {
+      // UN 404 EST LE SIGNAL QUE LE DROIT A ÉTÉ RETIRÉ. C'est la route elle-même qui le dit,
+      // et c'est plus sûr que de redemander /api/compte : le serveur revérifie le droit à
+      // chaque requête. On range le mobilier ; la ligne, elle, RESTE dans la file.
+      if (reponse.status === 404) droit = false;
+      return; // 403, 400 : la ligne reste aussi, et le jeu se tait
+    }
     // RIEN NE SE PERD AVANT D'ÊTRE REÇU (règle 4) : on ne retire que ce que l'hôte a pris.
     // Une ligne refusée reste, et sera retirée le jour où sa forme sera comprise — mais si
     // l'hôte a tout refusé, la garder tournerait en rond : on la retire aussi.
     const pris = (reponse.corps?.recus ?? 0) + (reponse.corps?.connus ?? 0) + (reponse.corps?.refuses ?? 0);
-    if (pris > 0) retirerDeLaFile(stockage(), lignes.slice(0, pris).map((l) => l.id));
+    if (pris > 0) retirerDeLaFile(stockage(), paquet.slice(0, pris).map((l) => l.id));
     if (Array.isArray(reponse.corps?.fils)) fils = reponse.corps.fils;
   } catch {
     // Pas de réseau : la file attend le prochain tour.

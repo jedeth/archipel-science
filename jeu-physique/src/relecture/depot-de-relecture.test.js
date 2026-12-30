@@ -52,6 +52,8 @@ function fauxHote({ compte = { identifiant: "test", role: "eleve", relecteur: tr
     if ((options.method ?? "GET") === "GET") return reponse(200, { fils: hote.fils, plein: false });
     if (options.headers?.[ENTETE] !== hote.compte.identifiant) return reponse(403, { erreur: "autre-compte" });
     const { lignes } = JSON.parse(options.body);
+    // Comme le vrai serveur (LIGNES_PAR_ENVOI) : au-delà de 50, l'envoi entier est refusé.
+    if (lignes.length > 50) return reponse(400, { erreur: "Pas plus de 50 lignes par envoi." });
     const connus = new Set(hote.lignes.map((l) => l.id));
     let recus = 0, dejaLa = 0;
     for (const ligne of lignes) {
@@ -87,6 +89,21 @@ describe("le droit de relecture", () => {
     expect(relecture.droit).toBe(false);
     await relecture.synchroniser();
     expect(relecture.droit).toBe(false);
+  });
+
+  it("ne redemande pas « qui joue ? » à chaque écran : un enfant ne paie pas la relecture", async () => {
+    // La relecture se synchronise au même moment que le dépôt du journal, c'est-à-dire à
+    // CHAQUE changement d'écran. Si elle redemandait /api/compte à chaque fois, tous les
+    // enfants paieraient une requête de plus par écran pour une fonction qu'ils ne voient
+    // jamais. On demande UNE FOIS par ouverture du jeu ; le serveur, lui, revérifie le droit
+    // à chaque requête — un droit retiré prend effet tout de suite côté serveur.
+    const hote = fauxHote({ compte: { identifiant: "come", role: "eleve" } });
+    const relecture = await chargerLeDepot(hote);
+    await relecture.synchroniser();
+    await relecture.synchroniser();
+    await relecture.synchroniser();
+    expect(hote.appels.filter((a) => a.endsWith("/api/compte"))).toHaveLength(1);
+    expect(hote.appels.filter((a) => a.endsWith("/api/commentaires"))).toHaveLength(0);
   });
 
   it("est vrai pour un compte qui le porte", async () => {
@@ -145,6 +162,27 @@ describe("envoyer un commentaire", () => {
     expect(hote.lignes).toHaveLength(1);
   });
 
+  it("une longue file part par paquets, sans jamais se bloquer", async () => {
+    // LE BLOCAGE QUE CELA ÉVITE : le serveur refuse plus de 50 lignes par envoi (400). Si la
+    // file partait d'un bloc, une relecture longue hors ligne dépasserait 50, prendrait un 400
+    // à chaque tour, et ne partirait PLUS JAMAIS. Tous les commentaires seraient perdus.
+    const hote = fauxHote();
+    const relecture = await chargerLeDepot(hote);
+    await relecture.synchroniser();
+    hote.panne = "reseau";
+    for (let i = 0; i < 60; i += 1) {
+      await relecture.envoyer({ ...BROUILLON, texte: `Remarque ${i}.` });
+    }
+    expect(relecture.enAttente).toBe(60);
+    hote.panne = null;
+    await relecture.synchroniser();
+    expect(hote.lignes.length).toBeLessThanOrEqual(50, "un envoi reste sous le plafond du serveur");
+    expect(hote.lignes.length).toBeGreaterThan(0, "et il part, au lieu d’être refusé");
+    await relecture.synchroniser();
+    expect(relecture.enAttente).toBe(0, "le reste suit au tour d’après");
+    expect(hote.lignes).toHaveLength(60);
+  });
+
   it("hors ligne : la ligne attend, et part au retour du réseau", async () => {
     const hote = fauxHote();
     const relecture = await chargerLeDepot(hote);
@@ -169,14 +207,16 @@ describe("envoyer un commentaire", () => {
     const hote = fauxHote();
     const relecture = await chargerLeDepot(hote);
     await relecture.synchroniser();
-    relecture.envoyer(BROUILLON);
-    hote.compte = { identifiant: "test", role: "eleve" }; // le droit retiré
-    await relecture.synchroniser();
-    expect(relecture.enAttente).toBe(1);
-    expect(relecture.droit).toBe(false);
+    // Le droit est retiré CÔTÉ SERVEUR. Le jeu ne le sait pas encore : il croit l'avoir, et
+    // c'est bien ce cas qu'il faut éprouver — celui où l'envoi part et se fait refuser.
+    hote.compte = { identifiant: "test", role: "eleve" };
+    await relecture.envoyer(BROUILLON);
+    expect(relecture.enAttente).toBe(1, "la ligne reste : Jérôme ne perd pas ce qu'il a écrit");
+    expect(hote.lignes).toHaveLength(0);
+    expect(relecture.droit).toBe(false, "le 404 de la route a rangé le mobilier");
     const avant = hote.appels.length;
     await relecture.synchroniser();
-    // Sans le droit, on ne redemande que « qui joue ? » : la file ne repart pas.
+    // Sans le droit, plus rien ne part : chaque écran ne rejoue pas l'échec.
     expect(hote.appels.slice(avant).filter((a) => a.endsWith("/api/commentaires"))).toHaveLength(0);
   });
 
