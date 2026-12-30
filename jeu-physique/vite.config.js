@@ -26,16 +26,29 @@ import { fileURLToPath } from "node:url";
   moment de l'assemblage. Le jeu l'écrit en bas de sa liste (« Version du jeu : 15/12, 54552c7 ») :
   on voit ainsi si un appareil qui joue sans réseau a la dernière version. Sans git : null, et le
   jeu écrit « inconnue ».
+
+  LE TROISIÈME CHAMP, « instant » (audit du 30/12/2026) : la date du commit à la seconde. Ni le sha
+  ni « date » (« 30/12 », sans année ni heure) ne disent laquelle de deux versions est la plus
+  récente — nos trois mises en ligne du 30/12 tombent toutes le même jour. C'est lui qui permet à
+  phraseDeLaVersion (src/relecture/mobilier.js) de ne plus dire « pas encore celle-là » d'un
+  changement déjà joué. On passe par %ct (des secondes depuis 1970) plutôt que par %cI : il rend
+  exactement la forme que commun/commentaires.js attend, à la milliseconde et en temps universel.
 */
 function versionDuJeu() {
   try {
-    const sortie = execFileSync("git", ["log", "-1", "--format=%h %cd", "--date=format:%d/%m"], {
+    const sortie = execFileSync("git", ["log", "-1", "--format=%h %cd %ct", "--date=format:%d/%m"], {
       cwd: fileURLToPath(new URL(".", import.meta.url)),
       encoding: "utf8",
       stdio: ["ignore", "pipe", "ignore"],
     }).trim();
-    const [commit, date] = sortie.split(" ");
-    return commit && date ? { date, commit } : null;
+    const [commit, date, secondes] = sortie.split(" ");
+    if (!commit || !date) return null;
+    const instant = Number(secondes);
+    // Sans l'instant (un git qui ne le donnerait pas), la version reste à deux champs : le jeu
+    // l'affiche comme avant, et l'avertissement de version se tait — il ne ment pas.
+    return Number.isFinite(instant) && instant > 0
+      ? { date, commit, instant: new Date(instant * 1000).toISOString() }
+      : { date, commit };
   } catch {
     return null;
   }

@@ -142,10 +142,14 @@ try:
         chemin = pathlib.Path(DONNEES) / "commentaires" / "parent-essai.jsonl"
         lignes = [l for l in chemin.read_text(encoding="utf-8").splitlines() if l.strip()]
         premier = json.loads(lignes[0])
+        # La version du changement porte un INSTANT (audit du 30/12/2026), et il est très postérieur
+        # à l'assemblage du jeu qu'on fait tourner : c'est ce qui doit déclencher l'avertissement.
+        # Sans instant, phraseDeLaVersion se tait — deux commits ne s'ordonnent pas (étape 7 bis).
         lignes.append(json.dumps({**premier, "id": "reponse01", "quand": "2026-12-31T10:00:00.000Z",
                                   "recu": "2026-12-31T10:00:01.000Z", "sorte": "change", "etiquette": None,
                                   "texte": "Marge du bas portée à 24 px.", "repond_a": premier["id"],
-                                  "contexte": {"version": {"date": "30/12", "commit": "abc1234"}}}))
+                                  "contexte": {"version": {"date": "31/12", "commit": "abc1234",
+                                                           "instant": "2099-01-01T00:00:00.000Z"}}}))
         chemin.write_text("\n".join(lignes) + "\n", encoding="utf-8")
         contexte, page = entrer()
         verifier("le filet est de retour", page.locator("button.filet").count() == 1)
@@ -164,10 +168,28 @@ try:
         page.locator("button.filet").click()
         page.wait_for_selector(".bandeau")
         avertissement = page.locator(".bandeau .version")
-        verifier("le bandeau dit que le changement n'est pas dans la version jouée",
+        verifier("le bandeau dit que le changement n'est pas ENCORE dans la version jouée",
                  avertissement.count() == 1 and "abc1234" in avertissement.inner_text(),
                  avertissement.inner_text() if avertissement.count() else "absent")
         page.screenshot(path=str(CAPTURES / "relecture-version.png"))
+        contexte.close()
+
+        # LE DÉFAUT CORRIGÉ LE 30/12 (audit de claude.ai) : la comparaison se faisait par égalité
+        # des commits, donc l'avertissement MENTAIT dès la mise en ligne suivante — il disait
+        # « pas encore celle-là » d'un changement que Jérôme avait pourtant sous les yeux, et
+        # l'envoyait chercher un défaut déjà réparé. On le mesure dans les deux sens : ici, un
+        # changement ENTRÉ AVANT l'assemblage du jeu, qui ne doit RIEN dire.
+        ancien = json.loads(lignes[-1])
+        ancien["contexte"] = {"version": {"date": "01/01", "commit": "0000001",
+                                          "instant": "2000-01-01T00:00:00.000Z"}}
+        lignes[-1] = json.dumps(ancien)
+        chemin.write_text("\n".join(lignes) + "\n", encoding="utf-8")
+        contexte, page = entrer()
+        page.locator("button.filet").click()
+        page.wait_for_selector(".bandeau")
+        muet = page.locator(".bandeau .version")
+        verifier("il ne dit RIEN d'un changement déjà joué (le mensonge d'avant)",
+                 muet.count() == 0, muet.inner_text() if muet.count() else "")
         contexte.close()
 
         print("7 bis. L'INTERRUPTEUR SUR L'ÉCRAN D'ACCUEIL")

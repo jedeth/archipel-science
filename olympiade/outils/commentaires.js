@@ -23,7 +23,7 @@ import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { TITRES_DU_JEU } from '../../commun/titres-du-jeu.js';
 import { libelleDeLItem } from '../../commun/items.js';
-import { LIBELLES_DES_ETIQUETTES, SIGNES_DU_TEXTE } from '../../commun/commentaires.js';
+import { LIBELLES_DES_ETIQUETTES, SIGNES_DU_TEXTE, SORTES_D_UNE_LIGNE } from '../../commun/commentaires.js';
 import { tousLesFils, deposer } from './fichier-des-commentaires.js';
 
 /** Les sortes que cet outil sait écrire. Les deux autres appartiennent à Jérôme. */
@@ -33,7 +33,10 @@ const SORTES_DE_L_OUTIL = ['lu', 'change'];
 const APPAREIL_DE_L_OUTIL = 'serveur';
 
 /**
- * La version où le changement entre : le dernier commit du dépôt, { date, commit }.
+ * La version où le changement entre : le dernier commit du dépôt, { date, commit, instant }.
+ * « instant » (la date du commit, à la seconde) est ce qui permet de ranger deux versions dans
+ * l'ordre : un sha n'en a pas, et « date » s'écrit « 30/12 », sans année ni heure. Voir
+ * phraseDeLaVersion (jeu-physique/src/relecture/mobilier.js) et l'audit du 30/12/2026.
  * Même forme que __VERSION_DU_JEU__ (jeu-physique/vite.config.js), pour que le bandeau du jeu
  * puisse comparer « changé dans X » à la version qui tourne — sans quoi Jérôme vérifie sur une
  * copie hors ligne pas encore remplacée et répond « toujours pas » à tort.
@@ -42,13 +45,17 @@ const APPAREIL_DE_L_OUTIL = 'serveur';
  */
 function versionDuDepot() {
   try {
-    const sortie = execFileSync('git', ['log', '-1', '--format=%h %cd', '--date=format:%d/%m'], {
+    const sortie = execFileSync('git', ['log', '-1', '--format=%h %cd %ct', '--date=format:%d/%m'], {
       cwd: path.dirname(fileURLToPath(import.meta.url)),
       encoding: 'utf8',
       stdio: ['ignore', 'pipe', 'ignore'],
     }).trim();
-    const [commit, date] = sortie.split(' ');
-    return commit && date ? { date, commit } : null;
+    const [commit, date, secondes] = sortie.split(' ');
+    if (!commit || !date) return null;
+    const instant = Number(secondes);
+    return Number.isFinite(instant) && instant > 0
+      ? { date, commit, instant: new Date(instant * 1000).toISOString() }
+      : { date, commit };
   } catch {
     return null;
   }
@@ -189,7 +196,10 @@ function repondre(id, sorte, texte, env = process.env, maintenant = Date.now()) 
       contexte: sorte === 'change' ? laVersion && { version: laVersion } : null,
       repond_a: id,
     };
-    const depot = deposer(avant, [ligne], compte, new Date(maintenant).toISOString());
+    // L'outil ANNONCE ses sortes : « lu » et « change » sont les siennes, et deposer les refuse
+    // par défaut (la garde posée pour les pages, audit du 30/12/2026). Sans cette annonce, la
+    // boucle de relecture serait muette — c'est le piège de cette correction.
+    const depot = deposer(avant, [ligne], compte, new Date(maintenant).toISOString(), SORTES_D_UNE_LIGNE);
     if (depot.ajout === '') throw new Error(`La ligne n’a pas pu être rangée (refusées : ${depot.refuses}${depot.plein ? ', fichier plein' : ''}).`);
     fs.appendFileSync(chemin, depot.ajout, { mode: 0o600 });
     console.log(`${sorte} ajouté au fil ${id} (${compte}).`);

@@ -277,3 +277,71 @@ test('le fichier des commentaires est rangé à part, dans data/commentaires/', 
   assert.ok(fs.existsSync(fichier), 'data/commentaires/<compte>.jsonl');
   assert.ok(fs.readFileSync(fichier, 'utf8').includes('f1'));
 });
+
+// ---- Une page n'écrit pas les mots de Claude Code (audit du 30/12/2026) -----------------------
+//
+// Rejoué sur un vrai serveur par l'audit : POST /api/commentaires acceptait « lu » et « change »,
+// réservés à l'outil de session. Deux conséquences, et la seconde est la pire :
+//   - le compte qui commente est AUSSI celui des démonstrations (`test`) : une page pouvait
+//     fabriquer une réponse signée Claude Code ;
+//   - un « change » fait passer le fil à « attend-jerome », donc le SORT de « lister --ouverts ».
+//     Un vrai commentaire aurait pu disparaître de la liste sans que personne l'ait traité.
+// La ligne est refusée SEULE, comme toute ligne refusée : l'envoi ne tombe pas en bloc (400), et
+// une page honnête qui envoie un paquet garde ses autres lignes.
+
+const uneReponse = (id, sorte, repond_a) => ({
+  id, quand: '2026-12-30T09:00:00.000Z', qui: null, appareil: 'a1', sorte,
+  sur: 'etape:ep1', etiquette: null, texte: 'Vu, je m’en occupe.', contexte: null, repond_a,
+});
+
+test('une page ne peut écrire ni « lu » ni « change », même avec le droit', async () => {
+  const cookie = await connexion('essai', 'secret123');
+  for (const sorte of ['lu', 'change']) {
+    const corps = await (await deposer(cookie, 'essai', [uneReponse(`s-${sorte}`, sorte, null)])).json();
+    assert.equal(corps.recus, 0, `« ${sorte} » n’est pas rangé`);
+    assert.equal(corps.refuses, 1, `« ${sorte} » est refusé`);
+  }
+  const fichier = fs.readFileSync(path.join(dossier, 'commentaires', 'essai.jsonl'), 'utf8');
+  assert.equal(fichier.includes('"sorte":"lu"'), false, 'rien de « lu » dans le fichier');
+  assert.equal(fichier.includes('"sorte":"change"'), false, 'rien de « change » dans le fichier');
+});
+
+test('une page ne peut pas faire sortir un fil de « lister --ouverts »', async () => {
+  const cookie = await connexion('essai', 'secret123');
+  await deposer(cookie, 'essai', [unCommentaire('ouvert1')]);
+  // Le « change » tenterait de clore le fil : il doit rester ouvert, donc visible.
+  await deposer(cookie, 'essai', [uneReponse('faux-change', 'change', 'ouvert1')]);
+  const { fils } = await (await fetch(`${base}/api/commentaires`, { headers: { cookie } })).json();
+  const le = fils.find((f) => f.id === 'ouvert1');
+  assert.ok(le, 'le fil est toujours là');
+  assert.equal(le.etat, 'ouvert', 'le fil attend toujours Claude Code');
+});
+
+test('une page garde ses lignes honnêtes quand l’une est d’une sorte réservée', async () => {
+  const cookie = await connexion('essai', 'secret123');
+  const corps = await (await deposer(cookie, 'essai', [
+    uneReponse('melange-lu', 'lu', null),
+    unCommentaire('melange-vrai'),
+  ])).json();
+  assert.equal(corps.recus, 1, 'le commentaire honnête est rangé');
+  assert.equal(corps.refuses, 1, 'la sorte réservée est refusée');
+});
+
+// ---- Le jeu instanté parle encore à ce serveur (audit du 30/12/2026) --------------------------
+//
+// CE QUI LIE LES DEUX MOITIÉS DE LA CORRECTION 2. Depuis l'audit, la version du jeu porte un
+// troisième champ (« instant »), sans quoi deux versions ne s'ordonnent pas. Or estUneVersion
+// (commun/commentaires.js) exigeait EXACTEMENT deux champs : un jeu assemblé avec l'instant,
+// parlant à un serveur d'avant, aurait vu TOUS ses commentaires refusés pour « forme ».
+// Cet essai est le garde-fou de bout en bout : c'est la vraie forme que la page envoie.
+
+test('un commentaire dont la version porte son instant est accepté', async () => {
+  const cookie = await connexion('essai', 'secret123');
+  const ligne = {
+    ...unCommentaire('i1'),
+    contexte: { largeur: 384, hauteur: 694, version: { date: '30/12', commit: '3a89ce1', instant: '2026-12-30T04:32:00.000Z' } },
+  };
+  const corps = await (await deposer(cookie, 'essai', [ligne])).json();
+  assert.equal(corps.recus, 1, 'la ligne du jeu instanté est rangée');
+  assert.equal(corps.refuses, 0);
+});

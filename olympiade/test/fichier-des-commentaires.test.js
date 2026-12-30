@@ -16,6 +16,7 @@ import {
   ENTETE_DES_COMMENTAIRES, LIGNES_PAR_ENVOI, OCTETS_PAR_FICHIER, SIGNES_PAR_LIGNE, CHAMPS_PAR_LIGNE,
   raisonDuRefus, erreurDeLEnvoi, lireLeFichier, deposer, tousLesFils,
 } from '../outils/fichier-des-commentaires.js';
+import { SORTES_D_UNE_LIGNE } from '../../commun/commentaires.js';
 
 const RECU = '2026-12-30T08:00:05.000Z';
 const PLUS_TARD = '2026-12-30T09:00:00.000Z';
@@ -170,7 +171,9 @@ test('deposer : « recu » est toujours celui du serveur, jamais celui de la pag
 test('deposer : un fichier qui ne finit pas par un retour à la ligne est refermé d’abord', () => {
   // Une écriture coupée net : la ligne coupée restera abîmée, la nôtre sera lisible.
   const coupe = `${JSON.stringify(LIGNE)}\n{"id":"c2","sorte":"com`;
-  const depot = deposer(coupe, [reponse('c3', 'lu', PLUS_TARD)], 'test', RECU);
+  // Ici c'est l'outil de session qui dépose (un « lu ») : il annonce ses sortes. L'essai porte
+  // sur le retour à la ligne, pas sur le droit d'écrire cette sorte-là.
+  const depot = deposer(coupe, [reponse('c3', 'lu', PLUS_TARD)], 'test', RECU, SORTES_D_UNE_LIGNE);
   assert.ok(depot.ajout.startsWith('\n'));
   const lignes = lireLeFichier(coupe + depot.ajout);
   assert.equal(lignes.length, 3);
@@ -234,4 +237,63 @@ test('tousLesFils : les lignes abîmées sont comptées, pas cachées', () => {
 test('tousLesFils : « plein » prévient avant que le fichier ne refuse tout', () => {
   assert.equal(tousLesFils('').plein, false);
   assert.equal(tousLesFils('x'.repeat(OCTETS_PAR_FICHIER - 10)).plein, true);
+});
+
+// ---- Les sortes qu'une page a le droit d'écrire (audit du 30/12/2026) ----------------------
+//
+// « lu » et « change » sont les mots de Claude Code : ils disent « vu, je m'en occupe » et « voilà
+// ce qui a changé ». Une page qui pourrait les écrire fabriquerait une réponse de Claude Code —
+// et le compte qui commente est AUSSI celui des démonstrations (`test`). Pire : un « change »
+// fait sortir le fil de « lister --ouverts », donc le travail réel disparaîtrait de la liste.
+//
+// La garde ne peut pas vivre dans aLaFormeDUnCommentaire : ce prédicat relit aussi les lignes de
+// l'outil de session, qui portent ces deux sortes à bon droit. Elle vit ici, du côté de la porte.
+
+test('raisonDuRefus : une page ne peut pas écrire « lu » ni « change »', () => {
+  assert.equal(raisonDuRefus(reponse('r1', 'lu', PLUS_TARD), 'test'), 'sorte');
+  assert.equal(raisonDuRefus(reponse('r2', 'change', PLUS_TARD), 'test'), 'sorte');
+});
+
+test('raisonDuRefus : les trois sortes de Jérôme passent depuis une page', () => {
+  assert.equal(raisonDuRefus(LIGNE, 'test'), null, 'commentaire');
+  assert.equal(raisonDuRefus(reponse('r3', 'regle', PLUS_TARD), 'test'), null, 'regle');
+  assert.equal(raisonDuRefus(reponse('r4', 'toujours-pas', PLUS_TARD), 'test'), null, 'toujours-pas');
+});
+
+test('raisonDuRefus : l’outil de session, lui, écrit bien « lu » et « change »', () => {
+  // C'est le piège de cette correction : l'outil passe par le même deposer. S'il n'annonce pas
+  // ses sortes, la garde le bâillonnerait lui aussi et la boucle de relecture serait muette.
+  assert.equal(raisonDuRefus(reponse('r5', 'lu', PLUS_TARD), 'test', SORTES_D_UNE_LIGNE), null);
+  assert.equal(raisonDuRefus(reponse('r6', 'change', PLUS_TARD), 'test', SORTES_D_UNE_LIGNE), null);
+});
+
+test('deposer : la ligne d’une sorte réservée est refusée seule, les autres passent', () => {
+  const depot = deposer('', [reponse('r7', 'lu', PLUS_TARD), reponse('r8', 'regle', PLUS_TARD)], 'test', RECU);
+  assert.equal(depot.recus, 1);
+  assert.equal(depot.refuses, 1);
+  assert.match(depot.ajout, /"sorte":"regle"/);
+  assert.doesNotMatch(depot.ajout, /"sorte":"lu"/);
+});
+
+// ---- La version porte un instant (audit du 30/12/2026) ------------------------------------
+//
+// Le troisième champ sert à ORDONNER deux versions : ni le sha ni « date » (« 30/12 ») ne le
+// peuvent. Le serveur doit donc l'accepter — sans quoi le jeu enverrait des commentaires que la
+// route refuserait pour « forme » — mais ne rien gober : un instant qui n'en est pas un, ou un
+// champ inventé, rendent le contexte faux, comme pour les cinq autres champs.
+
+const avecVersion = (version) => ({ ...LIGNE, id: 'v1', contexte: { largeur: 384, hauteur: 694, version } });
+
+test('raisonDuRefus : une version qui porte son instant est acceptée', () => {
+  assert.equal(raisonDuRefus(avecVersion({ date: '30/12', commit: '3a89ce1', instant: '2026-12-30T04:32:00.000Z' }), 'test'), null);
+});
+
+test('raisonDuRefus : une version sans instant reste acceptée (les lignes déjà rangées)', () => {
+  assert.equal(raisonDuRefus(avecVersion({ date: '30/12', commit: '3a89ce1' }), 'test'), null);
+});
+
+test('raisonDuRefus : un instant qui n’en est pas un, ou un champ inventé, sont refusés', () => {
+  assert.equal(raisonDuRefus(avecVersion({ date: '30/12', commit: '3a89ce1', instant: 'hier' }), 'test'), 'forme');
+  assert.equal(raisonDuRefus(avecVersion({ date: '30/12', commit: '3a89ce1', instant: 1767068000 }), 'test'), 'forme');
+  assert.equal(raisonDuRefus(avecVersion({ date: '30/12', commit: '3a89ce1', branche: 'main' }), 'test'), 'forme');
 });
