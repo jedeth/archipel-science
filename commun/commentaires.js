@@ -42,6 +42,22 @@ export const TOUJOURS_PAS = 'toujours-pas';
 /** Les cinq, dans l'ordre de la conception. On ajoute, on ne renomme jamais. */
 export const SORTES_D_UNE_LIGNE = [COMMENTAIRE, LU, CHANGE, REGLE, TOUJOURS_PAS];
 
+/*
+  LES TROIS QU'UNE PAGE A LE DROIT D'ÉCRIRE (audit du 30/12/2026).
+
+  « lu » et « change » sont les mots de Claude Code, et il les écrit en session, à même le
+  fichier : AUCUNE page n'a de raison de les envoyer. Tant que la route les acceptait, le compte
+  relecteur — qui est aussi celui des démonstrations — pouvait fabriquer une réponse signée
+  Claude Code, et surtout faire passer un fil à « attend-jerome », donc le SORTIR de
+  « commentaires.js lister --ouverts » : un vrai commentaire disparaissait de la liste sans que
+  personne l'ait traité.
+
+  Pourquoi la garde n'est pas dans aLaFormeDUnCommentaire : ce prédicat relit AUSSI les lignes de
+  l'outil de session, qui portent ces deux sortes à bon droit. La forme d'une ligne et le droit
+  de l'écrire sont deux questions différentes ; celle-ci se tranche à la porte.
+*/
+export const SORTES_D_UNE_PAGE = [COMMENTAIRE, REGLE, TOUJOURS_PAS];
+
 // ---- Les étiquettes -----------------------------------------------------------------------
 
 /**
@@ -96,11 +112,24 @@ function estUnInstant(texte) {
 /** Les seuls champs qu'un contexte peut porter. Tout autre nom le rend faux. */
 const CHAMPS_DU_CONTEXTE = ['gabarit', 'graine', 'largeur', 'hauteur', 'version'];
 
-/** Vrai si la valeur est une version du jeu : { date, commit }, telle que __VERSION_DU_JEU__. */
+/*
+  Vrai si la valeur est une version du jeu, telle que __VERSION_DU_JEU__ : { date, commit }, et
+  depuis l'audit du 30/12/2026 un « instant » facultatif — la date du commit, à la seconde.
+
+  POURQUOI CE TROISIÈME CHAMP : ni le sha ni « date » (« 30/12 », sans année ni heure) ne
+  permettent de dire laquelle de deux versions est la plus récente. Nos trois mises en ligne du
+  30/12 tombent toutes le même jour. Sans instant, phraseDeLaVersion (jeu-physique) ne pouvait
+  que comparer par égalité, et mentait dès la mise en ligne suivante.
+
+  Il est FACULTATIF, et c'est voulu : les lignes déjà rangées dans data/commentaires/ n'en ont
+  pas, et doivent rester des lignes valides. On se tait plutôt que de les déclarer abîmées.
+*/
 function estUneVersion(valeur) {
   if (!estUnObjet(valeur)) return false;
-  return Object.keys(valeur).length === 2
-    && typeof valeur.date === 'string' && valeur.date !== ''
+  const champs = Object.keys(valeur);
+  if (champs.some((champ) => !['date', 'commit', 'instant'].includes(champ))) return false;
+  if ('instant' in valeur && !estUnInstant(valeur.instant)) return false;
+  return typeof valeur.date === 'string' && valeur.date !== ''
     && typeof valeur.commit === 'string' && valeur.commit !== '';
 }
 

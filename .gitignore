@@ -37,3 +37,9 @@ __pycache__/
 
 # Espace de travail des plans (superpowers) : du brouillon, jamais commité.
 .superpowers/
+
+# Le cache et les rapports de Vitest. Un « output.json » y a été commité par mégarde le
+# 30/12/2026 (relevé par l'audit du même jour) : c'était le compte rendu d'une exécution où un
+# essai échouait encore, figé dans l'histoire du dépôt. Rien de secret, mais rien d'utile non
+# plus — il se refabrique à chaque « npm test ».
+.vitest/

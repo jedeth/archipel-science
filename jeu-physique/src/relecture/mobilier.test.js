@@ -129,29 +129,53 @@ describe("l'item de l'écran où l'on est (le filet du § 4.1)", () => {
 });
 
 describe("où le changement est entré (le point que claude.ai a soulevé le 30/12)", () => {
-  const QUI_TOURNE = { date: "31/12", commit: "def5678" };
+  /*
+    DEUX COMMITS NE S'ORDONNENT PAS. Un sha n'a pas d'ordre, et « date » s'écrit « 30/12 » : ni
+    année, ni heure. Nos trois mises en ligne du 30/12 tombent toutes le même jour. La version
+    porte donc un troisième champ, « instant » — la date du commit, à la seconde (audit du
+    30/12/2026). C'est lui, et lui seul, qui dit laquelle des deux est la plus récente.
+  */
+  const QUI_TOURNE = { date: "31/12", commit: "def5678", instant: "2026-12-31T10:00:00.000Z" };
+  const AVANT = { date: "30/12", commit: "abc1234", instant: "2026-12-30T04:00:00.000Z" };
+  const APRES = { date: "31/12", commit: "9999999", instant: "2026-12-31T23:00:00.000Z" };
   const change = (version) => ({ id: "l2", sorte: "change", texte: "Récrit.", contexte: version ? { version } : null });
 
-  it("avertit quand le changement n'est PAS dans la version qu'on joue", () => {
+  it("avertit quand le changement n'est PAS ENCORE dans la version qu'on joue", () => {
     // LE DÉFAUT QUE CELA ÉVITE : la copie hors ligne garde l'ancienne version jusqu'à la
     // fermeture de toutes les pages (hors-ligne.svelte.js). Sans cet avertissement, Jérôme
     // vérifie sur l'ancienne, ne voit rien changer, et répond « toujours pas » à tort.
-    const phrase = phraseDeLaVersion(change({ date: "30/12", commit: "abc1234" }), QUI_TOURNE);
-    expect(phrase).toContain("abc1234");
+    const phrase = phraseDeLaVersion(change(APRES), QUI_TOURNE);
+    expect(phrase).toContain("9999999");
     expect(phrase).toContain("def5678");
     expect(phrase).toMatch(/tu joues|pas encore/i);
   });
 
-  it("ne dit rien quand on joue déjà la version où le changement est entré", () => {
+  it("ne dit rien quand on joue une version PLUS RÉCENTE que le changement", () => {
+    // LE DÉFAUT CORRIGÉ (audit du 30/12) : la comparaison se faisait par égalité des commits.
+    // Dès la mise en ligne suivante, l'avertissement devenait un mensonge — il disait « pas
+    // encore celle-là » d'un changement que Jérôme avait pourtant sous les yeux. Un faux
+    // avertissement est pire que pas d'avertissement : il envoie chercher un défaut réparé.
+    expect(phraseDeLaVersion(change(AVANT), QUI_TOURNE)).toBe("");
+  });
+
+  it("ne dit rien quand on joue exactement la version où le changement est entré", () => {
     expect(phraseDeLaVersion(change(QUI_TOURNE), QUI_TOURNE)).toBe("");
   });
 
+  it("se tait quand les instants manquent : on ne sait pas ordonner", () => {
+    // Les lignes écrites avant cette correction n'ont que { date, commit }. On ne peut pas les
+    // ordonner, donc on se tait — la règle de la fonction depuis le premier jour.
+    const sansInstant = { date: "30/12", commit: "abc1234" };
+    expect(phraseDeLaVersion(change(sansInstant), QUI_TOURNE)).toBe("");
+    expect(phraseDeLaVersion(change(APRES), { date: "31/12", commit: "def5678" })).toBe("");
+  });
+
   it("ne dit rien sur une ligne qui n'est pas un « change », ni sans version", () => {
-    expect(phraseDeLaVersion({ sorte: "commentaire", contexte: { version: { date: "30/12", commit: "abc1234" } } }, QUI_TOURNE)).toBe("");
+    expect(phraseDeLaVersion({ sorte: "commentaire", contexte: { version: APRES } }, QUI_TOURNE)).toBe("");
     expect(phraseDeLaVersion(change(null), QUI_TOURNE)).toBe("");
   });
 
   it("ne dit rien quand on ne sait pas quelle version tourne : mieux vaut se taire", () => {
-    expect(phraseDeLaVersion(change({ date: "30/12", commit: "abc1234" }), null)).toBe("");
+    expect(phraseDeLaVersion(change(APRES), null)).toBe("");
   });
 });

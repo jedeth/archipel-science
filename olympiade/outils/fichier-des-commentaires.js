@@ -18,7 +18,7 @@
 // On n'écrit QU'À LA FIN du fichier : une ligne rangée n'est plus ni corrigée ni retirée.
 // Changer l'état d'un commentaire, c'est ajouter une ligne qui désigne la première.
 
-import { aLaFormeDUnCommentaire, filsDesLignes } from '../../commun/commentaires.js';
+import { aLaFormeDUnCommentaire, filsDesLignes, SORTES_D_UNE_PAGE } from '../../commun/commentaires.js';
 
 /** L'en-tête où la page dit pour quel compte elle dépose (voir serveur.js). */
 export const ENTETE_DES_COMMENTAIRES = 'X-Commentaires-Compte';
@@ -57,20 +57,27 @@ function octets(texte) {
 /**
  * Dit pourquoi une ligne envoyée par une page ne peut pas être rangée.
  * Reçoit : valeur : ce que la page a envoyé (n'importe quoi) ;
- *          compte : l'identifiant du compte connecté.
+ *          compte : l'identifiant du compte connecté ;
+ *          sortes : les sortes que celui qui dépose a le droit d'écrire. Par défaut LES TROIS
+ *                   D'UNE PAGE — le défaut ferme, jamais l'inverse : une route qu'on ajouterait
+ *                   demain sans y penser refuserait quand même les mots de Claude Code.
+ *                   L'outil de session, lui, annonce SORTES_D_UNE_LIGNE (voir outils/commentaires.js).
  * Renvoie : null si la ligne peut être rangée ; sinon un mot, le même vocabulaire que
  *           journal-du-jeu.js :
  *   'forme'  : ce n'est pas une ligne de commentaire ;
+ *   'sorte'  : la sorte existe, mais pas pour celui qui dépose (« lu » et « change » depuis une
+ *              page : voir SORTES_D_UNE_PAGE, commun/commentaires.js) ;
  *   'autre'  : elle porte le nom d'un autre que le compte connecté ;
  *   'champs' : trop de champs, ou un nom de champ qui n'en est pas un ;
  *   'poids'  : elle pèse plus de SIGNES_PAR_LIGNE signes.
  * Une ligne SANS nom (« qui » vaut null) est acceptée : elle sera rangée au nom du compte.
  */
-export function raisonDuRefus(valeur, compte) {
+export function raisonDuRefus(valeur, compte, sortes = SORTES_D_UNE_PAGE) {
   if (!estUnObjet(valeur)) return 'forme';
   const champs = Object.keys(valeur);
   if (champs.length > CHAMPS_PAR_LIGNE || !champs.every((champ) => FORME_D_UN_CHAMP.test(champ))) return 'champs';
   if (!aLaFormeDUnCommentaire(valeur)) return 'forme';
+  if (!sortes.includes(valeur.sorte)) return 'sorte';
   if (valeur.qui !== null && valeur.qui !== compte) return 'autre';
   if (JSON.stringify(valeur).length > SIGNES_PAR_LIGNE) return 'poids';
   return null;
@@ -116,7 +123,9 @@ export function lireLeFichier(texte) {
  * Reçoit : texte  : le texte actuel du fichier ('' s'il n'existe pas) ;
  *          lignes : la liste envoyée (déjà passée par erreurDeLEnvoi) ;
  *          compte : l'identifiant du compte à qui ce fichier appartient ;
- *          recu   : l'heure du serveur, « 2026-12-30T08:00:05.000Z ».
+ *          recu   : l'heure du serveur, « 2026-12-30T08:00:05.000Z » ;
+ *          sortes : les sortes permises à celui qui dépose (voir raisonDuRefus). Par défaut
+ *                   celles d'une page.
  * Renvoie : { ajout, recus, connus, refuses, plein }
  *   ajout   : le texte à écrire À LA FIN du fichier ('' s'il n'y a rien de neuf) ;
  *   recus   : combien de lignes sont neuves, donc rangées ;
@@ -127,7 +136,7 @@ export function lireLeFichier(texte) {
  * Chaque ligne ajoutée reçoit deux retouches : « qui » devient le compte, et « recu » l'heure
  * d'arrivée — c'est toujours celle du serveur, jamais celle que la page annonce.
  */
-export function deposer(texte, lignes, compte, recu) {
+export function deposer(texte, lignes, compte, recu, sortes = SORTES_D_UNE_PAGE) {
   const dejaRangees = new Set(lireLeFichier(texte).filter((l) => l !== null).map((l) => l.id));
   const ajoutees = [];
   let connus = 0;
@@ -138,7 +147,7 @@ export function deposer(texte, lignes, compte, recu) {
   const fermeture = texte !== '' && !texte.endsWith('\n') ? '\n' : '';
   let place = OCTETS_PAR_FICHIER - octets(texte) - octets(fermeture);
   for (const ligne of lignes) {
-    if (raisonDuRefus(ligne, compte) !== null) { refuses += 1; continue; }
+    if (raisonDuRefus(ligne, compte, sortes) !== null) { refuses += 1; continue; }
     if (dejaRangees.has(ligne.id)) { connus += 1; continue; }
     // « recu » est retiré puis reposé : il vient en dernier, et c'est toujours le nôtre.
     const { recu: _annonce, ...reste } = ligne;

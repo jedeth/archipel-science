@@ -133,12 +133,27 @@ export function itemDeLEcran({ ecran, dansUnEpisode, vue, accueilDuJour = false 
   un tour de relecture perdu, et Claude Code qui cherche un défaut qui n'existe plus. Point
   soulevé par claude.ai le 30/12/2026.
 
-  On se tait dans tous les cas douteux : une ligne sans version (écrite là où git manque), ou
-  une version courante inconnue (en développement). Un avertissement faux serait pire que rien.
+  DEUX COMMITS NE S'ORDONNENT PAS (audit du 30/12/2026). Comparer les shas par égalité suffisait
+  le premier soir, mais mentait dès la mise en ligne suivante : en jouant une version PLUS RÉCENTE
+  que le changement, Jérôme lisait encore « pas encore celle-là » — et repartait chercher un
+  défaut déjà réparé. La version porte donc un « instant » (la date du commit, à la seconde, voir
+  vite.config.js), et c'est LUI qui ordonne. « date » ne peut pas : elle s'écrit « 30/12 », sans
+  année ni heure, et nos trois mises en ligne du 30/12 tombent le même jour.
+
+  On se tait dans tous les cas douteux : une ligne sans version (écrite là où git manque), une
+  version courante inconnue (en développement), ou DEUX VERSIONS QU'ON NE SAIT PAS ORDONNER —
+  les lignes rangées avant cette correction n'ont pas d'instant. Un avertissement faux serait
+  pire que rien : c'est exactement le défaut qu'on corrige ici.
 */
 export function phraseDeLaVersion(ligne, versionQuiTourne) {
   const entree = ligne?.sorte === "change" ? ligne?.contexte?.version : null;
   if (!entree || !versionQuiTourne) return "";
   if (entree.commit === versionQuiTourne.commit) return "";
+  // Sans les deux instants, on ne sait pas laquelle est la plus récente : on se tait.
+  const quandLeChangementEstEntre = Date.parse(entree.instant);
+  const quandLeJeuAEteAssemble = Date.parse(versionQuiTourne.instant);
+  if (Number.isNaN(quandLeChangementEstEntre) || Number.isNaN(quandLeJeuAEteAssemble)) return "";
+  // Le jeu qu'on joue a été assemblé APRÈS le changement : il l'a donc dedans. Rien à dire.
+  if (quandLeJeuAEteAssemble >= quandLeChangementEstEntre) return "";
   return `Entré dans la version ${entree.commit} (${entree.date}) — tu joues ${versionQuiTourne.commit}, pas encore celle-là.`;
 }
