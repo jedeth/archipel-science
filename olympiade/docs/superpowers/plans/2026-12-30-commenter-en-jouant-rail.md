@@ -75,7 +75,7 @@ reçu son essai dans la tâche qui tient le code concerné.
 
 ---
 
-### Tâche 1 : nommer un item (`commun/items.js`)
+### Task 1 : nommer un item (`commun/items.js`)
 
 Le module le plus bas : aucune dépendance, aucun import. Il dit ce qu'est un nom d'item, et comment on
 l'écrit en clair dans le bandeau. **Nommer n'est pas naviguer** (§ 5.2) : rien ici ne construit
@@ -161,7 +161,7 @@ git commit -m "feat(items): nommer un item du parcours, sans l'adresser"
 
 ---
 
-### Tâche 2 : la forme d'un commentaire et la vie d'un fil (`commun/commentaires.js`)
+### Task 2 : la forme d'un commentaire et la vie d'un fil (`commun/commentaires.js`)
 
 Écrit sur le modèle de `commun/journal.js`, **sans rien lui emprunter** : son prédicat garde la porte
 de ce qu'un appareil d'enfant écrit dans un journal d'enfant, et cette porte ne s'élargit pas (§ 5.3).
@@ -260,7 +260,7 @@ git commit -m "feat(commentaires): la forme d'un commentaire, et la vie d'un fil
 
 ---
 
-### Tâche 3 : le droit de relecture (`outils/relecture.js` et `compte.js`)
+### Task 3 : le droit de relecture (`outils/relecture.js` et `compte.js`)
 
 Un axe différent de celui des familles, donc **un module pur à part** (§ 5.1) : ni une fonction de
 plus dans `familles.js`, ni une déduction depuis le rôle.
@@ -334,7 +334,7 @@ git commit -m "feat(relecture): le droit de relecture, et sa commande"
 
 ---
 
-### Tâche 4 : le fichier des commentaires (`outils/fichier-des-commentaires.js`)
+### Task 4 : le fichier des commentaires (`outils/fichier-des-commentaires.js`)
 
 Le pendant de `journal-du-jeu.js`, **bien plus simple** : ni rattachement d'appareil, ni négociation de
 curseur (§ 5.4). On n'écrit qu'à la fin du fichier ; changer d'état, c'est ajouter une ligne (§ 5.5).
@@ -417,7 +417,7 @@ git commit -m "feat(commentaires): le fichier des commentaires, à part du journ
 
 ---
 
-### Tâche 5 : les routes, et les 404 (`serveur.js`)
+### Task 5 : les routes, et les 404 (`serveur.js`)
 
 Trois routes et un champ. La garde est la même partout : **404, jamais 403** (§ 5.4).
 
@@ -501,7 +501,7 @@ git commit -m "feat(commentaires): les routes, fermées à 404 sans le droit"
 
 ---
 
-### Tâche 6 : l'outil de session (`outils/commentaires.js`)
+### Task 6 : l'outil de session (`outils/commentaires.js`)
 
 Comment Claude Code lit les fils et y répond, sur le serveur (§ 5.7).
 
@@ -556,7 +556,7 @@ git commit -m "feat(commentaires): l'outil de session, lister et répondre"
 
 ---
 
-### Tâche 7 : la section de la page du parent
+### Task 7 : la section de la page du parent
 
 « Les commentaires de relecture », à côté de « Les cartes du jeu » (§ 5.7). **Deux gardes à ne pas
 oublier** : la section n'apparaît que pour un parent qui porte le droit, et Rodolphe ne doit pas même
@@ -610,7 +610,7 @@ git commit -m "feat(commentaires): la liste des fils ouverts, dans la page du pa
 
 ---
 
-### Tâche 8 : le transport du jeu, recopié et non généralisé
+### Task 8 : le transport du jeu, recopié et non généralisé
 
 Le second dépôt : une file et un envoi, rien de plus (§ 5.4). **`depot.js` n'est pas touché** — c'est
 le point de la conception qu'il ne faut pas franchir.
@@ -679,7 +679,7 @@ git commit -m "feat(relecture): le transport des commentaires, recopie et non ge
 
 ---
 
-### Tâche 9 : le mobilier — la poignée, la pastille, le bandeau
+### Task 9 : le mobilier — la poignée, la pastille, le bandeau
 
 La forme a été tranchée sur maquette (https://claude.ai/artifact/PdVoLAS5W8kfyWcWiht4BG) :
 **bandeau en bas, pleine largeur** ; le commentaire est une conversation.
@@ -742,7 +742,7 @@ git commit -m "feat(relecture): la poignee, la pastille et le bandeau du relecte
 
 ---
 
-### Tâche 10 : l'interrupteur — le bouton sur l'écran d'accueil
+### Task 10 : l'interrupteur — le bouton sur l'écran d'accueil
 
 Tranché par Jérôme le 30/12 sur la planche 2 de https://claude.ai/artifact/TKhN57Yz1Qf48kCyU9CTZC,
 contre l'appui long et contre une adresse. **Il ne retire aucun droit** : il masque le mobilier, par
@@ -796,7 +796,7 @@ git commit -m "feat(relecture): l'interrupteur, un bouton sur l'ecran d'accueil"
 
 ---
 
-### Tâche 11 : l'essai compte par compte, le banc, et le journal
+### Task 11 : l'essai compte par compte, le banc, et le journal
 
 La tâche qui prouve l'anti-but : **un enfant ne voit jamais rien de la relecture** (§ 5.8).
 
