@@ -138,6 +138,29 @@ sur la construction complète, ils repassent.
 du jeu puis le rouvrir : un appareil garde l'ancienne version tant qu'une page reste ouverte —
 c'est précisément le piège que la version dans le commentaire sert à révéler.
 
+## Le battement, ajouté le jour même
+
+Premier retour de Jérôme en jouant, une heure après la mise en ligne : il voit la réponse, mais
+**seulement en rechargeant la page**. Il demande si elle ne pourrait pas venir toute seule,
+« comme dans notre zone de chat ».
+
+Il a raison, et c'était un trou : la relecture n'allait chercher les fils qu'à trois moments —
+au démarrage, au changement d'écran, et juste après un envoi. Jamais d'elle-même.
+
+**`BATTEMENT_MS = 20 s`**, dans `jeu-physique/src/relecture/relecture.js`, avec
+`leBattementEstUtile({ droit, visible })`, pur et testé. `App.svelte` pose le minuteur dans un
+`$effect` qui ne s'arme **que si le compte porte le droit** : aucun enfant ne demande jamais
+rien, et quand le droit s'en va (404 de la route), l'effet retire le minuteur tout seul. Un
+onglet passé à l'arrière-plan ne bat pas.
+
+Vingt secondes : une réponse s'écrit en session et met au mieux une minute à venir ; plus court
+ne la ferait pas arriver plus tôt et pèserait sur le téléphone.
+
+Prouvé de bout en bout par le pas « 7 ter » de `jeu-physique/essais/relecture.py` : la page reste
+**ouverte**, l'outil `commentaires.js repondre` écrit la réponse côté serveur, et elle paraît dans
+le bandeau sans un seul rechargement (le fil passe de 2 à 3 lignes). Capture
+`relecture-battement.png`, lue.
+
 ## Ce qui suit
 
 1. **La préprod** (tranche 2), avec le point 5 de la note comme contrainte d'entrée. **En attente

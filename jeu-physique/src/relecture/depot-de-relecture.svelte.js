@@ -31,6 +31,7 @@ import { demander, DELAI_DU_RESEAU_MS } from "../lib/depot.js";
 import { REGLE, TOUJOURS_PAS } from "../../../commun/commentaires.js";
 import {
   lireLaFile, ajouterALaFile, retirerDeLaFile, lireLInterrupteur, ecrireLInterrupteur, nouvelleLigne,
+  leBattementEstUtile,
 } from "./relecture.js";
 
 /** L'en-tête qui dit de quel compte l'envoi vient (le serveur refuse celui d'un autre). */
@@ -202,6 +203,25 @@ export const relecture = {
   get enAttente() { return enAttente; },
   get ouvertSur() { return ouvertSur; },
   get contexteOuvert() { return contexteOuvert; },
+
+  /**
+    Le battement doit-il tourner en ce moment ? Lu par App.svelte, qui pose et retire le
+    minuteur. Sans le droit, il ne tourne JAMAIS : aucun enfant ne demande rien.
+    La visibilité est relue à chaque fois — un onglet passé à l'arrière-plan arrête le
+    battement, et le reprend en revenant, parce que cet accès est réactif (« droit » est
+    un $state) et que le minuteur, lui, vérifie la page à chaque coup.
+  */
+  get battementUtile() { return leBattementEstUtile({ droit, visible: true }); },
+
+  /**
+    Un coup de battement : va chercher les fils, mais seulement si la page est sous les yeux.
+    Posé ici plutôt que dans App.svelte pour que la règle vive avec le reste de la relecture.
+  */
+  unCoupDeBattement() {
+    const visible = globalThis.document?.visibilityState !== "hidden";
+    if (!leBattementEstUtile({ droit, visible })) return;
+    return this.synchroniser();
+  },
 
   /**
     Ouvre le bandeau sur un item. Sans le droit, rien ne s'ouvre : un enfant ne doit même

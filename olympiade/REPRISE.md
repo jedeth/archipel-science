@@ -31,7 +31,7 @@ rien**, et chaque erreur est *nommée*, pas seulement comptée.
 
 Commandes (depuis ce dossier ; sur le serveur, `/home/molina/APK_math_physique/olympiade` : la production se pilote d'ici depuis la bascule du 04/12/2026 ; `npm ci` une fois avant les essais) :
 
-    npm test                                      # 789 tests (node --test) ; à la racine du dépôt : les trois suites
+    npm test                                      # 789 tests (node --test) ; à la racine du dépôt : les trois suites (104 + 789 + 4 940)
     SESSION_SECRET=dev node serveur.js            # local, http://localhost:3000/connexion
     sudo docker compose up -d --build             # déployer (Docker derrière le Traefik en place)
     sudo docker compose ps                        # doit afficher « healthy »
@@ -126,7 +126,9 @@ devoirs, réinitialisation ; depuis le 12/12, l'état de chaque compétence et �
 **En ligne depuis le 30/12/2026 (`b95c8e6`)** : « commenter en jouant », première des trois tranches (`../journal/2026-12-30-commenter-en-jouant-rail.md`). Une
 poignée à côté de chaque item du jeu, une phrase, et on continue de jouer ; Claude Code répond en
 session par `outils/commentaires.js` ; Jérôme tranche depuis le jeu. Le droit `relecteur` commande
-tout, et **sans lui les trois routes répondent 404, jamais 403**. Suite : la préprod (tranche 2 ;
+tout, et **sans lui les trois routes répondent 404, jamais 403**. Depuis le 30/12 au soir, un
+**battement de 20 s** (`relecture.js`, `leBattementEstUtile`) amène les réponses sans recharger
+la page ; il ne s'arme que pour un compte qui porte le droit. Suite : la préprod (tranche 2 ;
 elle devra activer la nouvelle version du jeu tout de suite — la copie hors ligne garde l'ancienne
 jusqu'à la fermeture des pages ; **en attente tant que Jérôme n'est pas sur son PC**), puis la
 boucle courte. Le droit `relecteur` est posé sur `test` et `jerome`. Retour arrière de cette mise
