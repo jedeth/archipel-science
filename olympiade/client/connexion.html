@@ -68,7 +68,11 @@
         const notes = [];
         for (let rang = 0; rang < localStorage.length; rang += 1) {
           const nom = localStorage.key(rang);
-          if (nom && nom.startsWith('jeu-physique:hote:')) notes.push(nom);
+          // Deux préfixes depuis le 30/12/2026 : la copie des étapes dorées, et la note de
+          // visite que la page du parent pose pour lancer la visite guidée. La file de
+          // relecture (« jeu-physique:relecture: ») n'est PAS effacée : une remarque tapée
+          // hors réseau attend son tour. test/note-du-jeu.test.js tient les deux copies ensemble.
+          if (nom && (nom.startsWith('jeu-physique:hote:') || nom.startsWith('jeu-physique:visite:'))) notes.push(nom);
         }
         for (const nom of notes) localStorage.removeItem(nom);
       } catch { /* carnet refusé : tant pis, la carte relira le compte */ }

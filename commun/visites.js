@@ -36,7 +36,9 @@ export const VISITES = [
     cle: "tour",
     titre: "Le tour du propriétaire",
     arrets: [
-      arret("#portes", "On entre par les trois portes : Explorer, S’entraîner, Réviser. C’est ce que l’enfant voit en ouvrant le jeu."),
+      // « LES TROIS PORTES » ÉTAIT FAUX, et la capture du banc l'a montré : l'accueil en affiche
+      // QUATRE pour un compte qui a une séance du jour. La phrase nomme donc ce qui est toujours là.
+      arret("#portes", "L’accueil : ce que l’enfant voit en ouvrant le jeu. Explorer pour la carte, S’entraîner pour les séries, Réviser pour le cours — et sa séance du jour, quand il y en a une."),
       arret("#carte", "La carte : les îles où l’on joue pour de bon. Une étape dorée est une étape réussie."),
       arret("#ocean", "De plus loin, l’océan montre TOUT ce qui est prévu — les mers, les archipels, les îles à venir."),
       arret(null, "Et le suivi, côté parent : ce que l’enfant a fait, ses devoirs, le chapitre du moment. La visite s’arrête ici.", "/parent"),

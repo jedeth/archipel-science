@@ -13,7 +13,7 @@
 import { describe, it, expect } from "vitest";
 import { estUneAdresseDeVisite } from "./adresses.js";
 import { VISITES, arretsDeLaVisite } from "../../../commun/visites.js";
-import { NOUVEAUTES, visiteDesNouveautes, PLAFOND_DES_ARRETS } from "../../../commun/nouveautes.js";
+import { NOUVEAUTES, visiteDesNouveautes, visiteDesCles, PLAFOND_DES_ARRETS } from "../../../commun/nouveautes.js";
 
 describe("les arrêts mènent quelque part", () => {
   it("chaque adresse des visites écrites à la main passe le reconnaisseur", () => {
@@ -106,5 +106,32 @@ describe("la visite des nouveautés, qui n'est écrite nulle part", () => {
     const visite = visiteDesNouveautes([entree("a", "2026-12-01")], []);
     expect(visite.restent).toBe(0);
     expect(visite.arrets[0].phrase).toBe("Nouveauté a.");
+  });
+});
+
+describe("la visite que la note du navigateur demande", () => {
+  // LA NOTE NE DIT PAS CE QUI EST VU, ELLE DIT CE QU'IL FAUT MONTRER. C'est la page du parent qui
+  // a fait le tri, avec le repère ; le jeu, lui, ne connaît pas le repère et ne le connaîtra
+  // jamais pour un compte élève comme `test`. Il se contente donc de retrouver ces clés.
+  const entree = (cle, date) => ({ cle, date, phrase: `Nouveauté ${cle}.`, adresse: "#portes", cible: null });
+  const TOUTES = [entree("a", "2026-12-01"), entree("b", "2026-12-02"), entree("c", "2026-12-03")];
+
+  it("retrouve les arrêts des clés demandées, la plus récente d’abord", () => {
+    expect(visiteDesCles(TOUTES, ["a", "c"]).arrets.map((a) => a.cle)).toEqual(["c", "a"]);
+  });
+
+  it("IGNORE une clé qu’elle ne connaît pas, sans rien casser", () => {
+    // Le cas réel : une note posée par une page du parent plus récente que le jeu servi — la copie
+    // hors ligne garde l'ancien jeu jusqu'à la fermeture des pages. Une clé inconnue ne doit pas
+    // faire tomber le jeu, ni fabriquer un arrêt vide.
+    expect(visiteDesCles(TOUTES, ["b", "pas-encore-dans-ce-jeu"]).arrets.map((a) => a.cle)).toEqual(["b"]);
+    expect(visiteDesCles(TOUTES, ["rien-du-tout"]).arrets).toEqual([]);
+  });
+
+  it("s’arrête au même plafond que la visite fabriquée", () => {
+    const sept = Array.from({ length: 7 }, (_, i) => entree(`n${i}`, `2026-12-0${i + 1}`));
+    const visite = visiteDesCles(sept, sept.map((n) => n.cle));
+    expect(visite.arrets).toHaveLength(PLAFOND_DES_ARRETS);
+    expect(visite.restent).toBe(3);
   });
 });

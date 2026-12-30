@@ -73,7 +73,31 @@ function laPlusRecenteDAbord(a, b) {
  */
 export function visiteDesNouveautes(nouveautes, vues) {
   const dejaVues = new Set(vues);
-  const aMontrer = [...nouveautes].filter((entree) => !dejaVues.has(entree.cle)).sort(laPlusRecenteDAbord);
+  return laVisite(nouveautes.filter((entree) => !dejaVues.has(entree.cle)));
+}
+
+/**
+ * La même visite, mais à partir des clés À MONTRER plutôt que des clés vues.
+ * Reçoit : nouveautes : la liste des entrées ; cles : les clés que la note du navigateur demande.
+ * Renvoie : { arrets, restent }, comme visiteDesNouveautes.
+ *
+ * POURQUOI LES DEUX SENS EXISTENT. La page du parent connaît le repère et fait le tri : elle sait
+ * ce qui est vu. Le jeu, lui, ne connaît pas le repère et ne le connaîtra jamais pour un compte
+ * élève comme `test` — il reçoit seulement, par la note du navigateur, la liste de ce qu'il faut
+ * montrer. Chacun appelle donc le sens qu'il peut.
+ *
+ * UNE CLÉ INCONNUE EST IGNORÉE, et c'est un vrai cas : la copie hors ligne du jeu garde l'ancienne
+ * version jusqu'à la fermeture des pages, si bien qu'une page du parent plus récente que le jeu
+ * servi peut nommer une nouveauté que ce jeu-là ne connaît pas encore.
+ */
+export function visiteDesCles(nouveautes, cles) {
+  const demandees = new Set(cles);
+  return laVisite(nouveautes.filter((entree) => demandees.has(entree.cle)));
+}
+
+/** Le tri, le plafond, et la phrase qui dit ce qui reste : ce que les deux sens partagent. */
+function laVisite(choisies) {
+  const aMontrer = [...choisies].sort(laPlusRecenteDAbord);
   const gardees = aMontrer.slice(0, PLAFOND_DES_ARRETS);
   const restent = aMontrer.length - gardees.length;
   // Le dernier arrêt dit ce qui attend encore : sans cela, les nouveautés au-delà du plafond

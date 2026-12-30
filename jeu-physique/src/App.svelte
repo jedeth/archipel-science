@@ -40,6 +40,15 @@
   // route. etatDeLAdresse rend l'état des dix adresses de navigation ; hors de ces dix, elle rend
   // null et le démarrage garde ses expressions d'avant (les épisodes, la séance, l'aperçu).
   import { etatDeLAdresse } from "./visite/adresses.js";
+  // LA VISITE GUIDÉE (30 décembre 2026, tranche T3). Le bandeau conduit LE VRAI JEU : il appelle
+  // allerALAdresse à chaque arrêt, comme un lien le ferait. Rien de tout cela n'existe pour un
+  // enfant — ni la porte, ni la note (olympiade/outils/visite.js dit pourquoi la famille).
+  import Visite from "./visite/Visite.svelte";
+  import { laVisiteCommence } from "./visite/visite.js";
+  import { demanderLaPorte, laPorteEstOuverte, cEstUnParent } from "./visite/porte.svelte.js";
+  import { arretsDeLaVisite, VISITES } from "../../commun/visites.js";
+  import { NOUVEAUTES, visiteDesCles } from "../../commun/nouveautes.js";
+  import { prendreLaNote } from "../../commun/note-de-visite.js";
   // LA CALCULATRICE PARTOUT (22 décembre 2026) : un seul outil, monté ici, sur tous les écrans de jeu.
   import OutilCalculatrice from "./clavier/OutilCalculatrice.svelte";
   import { progression } from "./lib/progression.svelte.js";
@@ -344,6 +353,38 @@
     return true;
   }
 
+  /*
+    LA VISITE EN COURS, ou null. Une seule à la fois : lancer la suivante remplace la précédente.
+  */
+  let visite = $state(null);
+  let menuDesVisites = $state(false);  // le menu de la porte « une visite au choix » est-il ouvert ?
+
+  /*
+    CONDUIRE LE JEU À UN ARRÊT. C'est le seul endroit où la visite touche au jeu, et elle n'y touche
+    que par allerALAdresse — la même fonction que le démarrage et que « hashchange ». Un arrêt dont
+    l'adresse ne mène nulle part NE SE JOUE PAS EN SILENCE : la visite s'arrête, et le bandeau
+    disparaît. C'est l'anti-but de la conception, « un arrêt qui casse en silence », et c'est aussi
+    pourquoi un essai vérifie CHAQUE adresse de CHAQUE arrêt contre le reconnaisseur.
+  */
+  function conduireA(visiteNeuve) {
+    if (visiteNeuve === null) { visite = null; return; }
+    const arret = visiteNeuve.arrets[visiteNeuve.rang];
+    // Un arrêt sans adresse ne déplace pas le jeu : c'est celui qui sort par un lien (la page du
+    // parent). On le montre là où l'on est.
+    if (arret.adresse !== null) {
+      if (!allerALAdresse(arret.adresse)) { visite = null; return; }
+      // L'adresse de la barre suit, pour qu'un arrêt se partage et que le retour du navigateur marche.
+      if (window.location.hash !== arret.adresse) window.history.replaceState(null, "", arret.adresse);
+    }
+    visite = visiteNeuve;
+  }
+
+  /** Lance une visite écrite à la main, par sa clé. */
+  function lancerLaVisite(cle) {
+    menuDesVisites = false;
+    conduireA(laVisiteCommence(arretsDeLaVisite(cle)));
+  }
+
   // Entrer dans le monde de près : la carte, où on l'avait laissée, ou sur une île, une étape.
   function voirLaCarte(ile = null, etape = null) {
     entreeDansLeMonde = ile !== null || etape !== null ? { ile, etape } : null;
@@ -435,6 +476,22 @@
     curseurTaille = (hauteurEcran / hauteurPage) * 100;
     curseurHaut = (window.scrollY / hauteurPage) * 100;
   }
+
+  /*
+    AU MONTAGE : LA NOTE, PUIS LA PORTE (visite guidée T3).
+    La note vient de la page du parent, qui a fait le tri des nouveautés avec le repère ; on la
+    PREND, c'est-à-dire qu'on l'efface en la lisant — sans quoi un rechargement relancerait la
+    visite à chaque ouverture. Elle ne porte que des clés, jamais une donnée d'enfant.
+  */
+  onMount(() => {
+    const cles = prendreLaNote(window.localStorage);
+    if (cles !== null) {
+      const fabriquee = visiteDesCles(NOUVEAUTES, cles);
+      if (fabriquee.arrets.length > 0) conduireA(laVisiteCommence(fabriquee.arrets));
+    }
+    // La porte, elle, se demande au serveur : le jeu ne connaît pas les familles.
+    demanderLaPorte();
+  });
 
   onMount(() => {
     mesurerLaPage();
@@ -590,6 +647,29 @@
 <PoigneeDeLEcran sur={itemDeLEcran({ ecran, dansUnEpisode: Episode !== null, vue, accueilDuJour })} />
 <Bandeau />
 
+<!-- LA VISITE GUIDÉE (30 décembre 2026). Le bandeau en bas, et la porte « une visite au choix »,
+     qui n'existe que pour la famille de démonstration : un enfant ne voit NI l'un NI l'autre.
+     La porte se range sous le bandeau de relecture, comme lui au-dessus du jeu, et comme lui
+     elle ne gêne pas le jeu : on continue de jouer pendant une visite, c'est tout son objet. -->
+<Visite {visite} auChanger={conduireA} auArreter={() => { visite = null; }} estParent={cEstUnParent()} />
+{#if laPorteEstOuverte() && visite === null}
+  <div class="porte-de-la-visite">
+    {#if menuDesVisites}
+      <ul class="menu-des-visites">
+        {#each VISITES as uneVisite (uneVisite.cle)}
+          <li><button type="button" onclick={() => lancerLaVisite(uneVisite.cle)}>{uneVisite.titre}</button></li>
+        {/each}
+      </ul>
+    {/if}
+    <!-- LE NOM DE CETTE CLASSE A ÉTÉ CHOISI DEUX FOIS, et le banc Playwright a tranché les deux
+         fois : « poignee » appartient déjà au rail de relecture, dont le banc l'interroge, et
+         « porte » appartient aux TROIS PORTES DE L'ACCUEIL (Explorer, S'entraîner, Réviser).
+         D'où « visite-au-choix », qui ne désigne que ce bouton-ci. -->
+    <button type="button" class="visite-au-choix" onclick={() => { menuDesVisites = !menuDesVisites; }}
+            aria-expanded={menuDesVisites} aria-label="Lancer une visite guidée">Visite</button>
+  </div>
+{/if}
+
 <!-- LA CALCULATRICE PARTOUT (22 décembre 2026) : sur tous les écrans de jeu (un épisode, une étape du
      moule, la séance, l'Olympiade, le laboratoire, le repère). Pas sur les écrans de passage. -->
 <!-- Pas dans la salle d'arcade (23/12/2026) : on y attrape des morceaux, rien à calculer à la machine.
@@ -682,6 +762,61 @@
   .bande-systeme.bas {
     bottom: 0;
     height: env(safe-area-inset-bottom);
+  }
+
+  /* LE BANDEAU DE LA VISITE NE RECOUVRE JAMAIS CE QU'IL FAIT REGARDER (30/12/2026). Tant qu'une
+     visite court, Visite.svelte mesure sa propre hauteur et la pose ici ; le jeu s'arrête donc
+     juste au-dessus. Une hauteur écrite en dur mentirait dès qu'une phrase passe sur trois lignes,
+     et c'est justement sur un téléphone étroit que cela arriverait. Hors visite, la variable vaut
+     0px et rien ne change. :global parce que #app est la boîte de la page, hors de ce composant. */
+  :global(#app) {
+    padding-bottom: var(--hauteur-de-la-visite, 0px);
+  }
+
+  /* LA PORTE « UNE VISITE AU CHOIX » (30/12/2026). Discrète, en bas à gauche : elle n'apparaît que
+     pour la famille de démonstration, et jamais pendant une visite — le bandeau prend sa place. */
+  .porte-de-la-visite {
+    position: fixed;
+    left: 10px;
+    bottom: calc(10px + env(safe-area-inset-bottom));
+    z-index: 40;
+    display: grid;
+    gap: 6px;
+    justify-items: start;
+  }
+  .porte-de-la-visite .visite-au-choix {
+    font: inherit;
+    font-size: 13px;
+    padding: 6px 12px;
+    border-radius: 14px;
+    border: 1px solid var(--trait);
+    background: var(--carte);
+    color: var(--encre-douce);
+    opacity: 0.85;
+    cursor: pointer;
+  }
+  .menu-des-visites {
+    list-style: none;
+    margin: 0;
+    padding: 6px;
+    display: grid;
+    gap: 4px;
+    background: var(--carte);
+    border: 1px solid var(--trait);
+    border-radius: 12px;
+    box-shadow: 0 4px 14px rgb(0 0 0 / 0.12);
+  }
+  .menu-des-visites button {
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 12px;
+    border: 0;
+    border-radius: 8px;
+    background: transparent;
+    color: var(--encre);
+    text-align: left;
+    width: 100%;
+    cursor: pointer;
   }
 
 </style>

@@ -242,3 +242,38 @@ test('la page du parent importe bien la fonction testée plus haut', () => {
     assert.match(lire(chemin), /^import \{ oublierLaNoteDuJeu \} from '\.\/note-du-jeu\.js';$/m, chemin);
   }
 });
+
+test('la note de visite s’efface aussi, et la file de relecture non', () => {
+  // LA NOTE DE VISITE (30/12/2026) : la page du parent la pose pour emmener Jérôme dans le jeu,
+  // au premier arrêt de la visite des nouveautés. Elle n'expose aucune donnée d'enfant — rien que
+  // des clés de nouveautés — mais elle s'efface aux mêmes moments que celle de l'hôte, pour une
+  // raison simple : sur un téléphone partagé, une note oubliée lancerait une visite guidée dans
+  // la figure de l'enfant qui se connecte ensuite.
+  //
+  // LA FILE DE RELECTURE, ELLE, RESTE. C'est une règle du rail : une remarque que Jérôme a tapée
+  // hors réseau attend son tour, et une déconnexion ne la jette pas.
+  const pages = fauxCarnet({
+    'jeu-physique:hote:v1': 'la copie des étapes dorées',
+    'jeu-physique:visite:v1': '["commenter-en-jouant"]',
+    'jeu-physique:relecture:file': '[{"texte":"une remarque"}]',
+    'jeu-physique:accueil': 'carte',
+  });
+  oublierLaNoteDuJeu(pages);
+  assert.equal(pages.getItem('jeu-physique:hote:v1'), null);
+  assert.equal(pages.getItem('jeu-physique:visite:v1'), null, 'la note de visite est effacée');
+  assert.equal(pages.getItem('jeu-physique:relecture:file'), '[{"texte":"une remarque"}]', 'la file reste');
+  assert.equal(pages.getItem('jeu-physique:accueil'), 'carte', 'ce que le jeu garde pour lui reste');
+});
+
+test('la page de connexion efface la note de visite elle aussi : les deux copies tiennent ensemble', async () => {
+  // LA PAGE DE CONNEXION RECOPIE LE PRÉFIXE au lieu de charger note-du-jeu.js — un choix assumé,
+  // qui épargne un aller-retour au serveur juste avant de partir. Le prix en est cet essai : une
+  // liste allongée dans le module et pas dans la page laisserait la note de visite survivre À LA
+  // CONNEXION, c'est-à-dire précisément au moment qui compte sur un téléphone partagé.
+  const carnet = fauxCarnet({ ...AUTRES_PAGES, [NOTE]: 'la copie', 'jeu-physique:visite:v1': '["commenter-en-jouant"]' });
+  const page = ouvrirLaPageDeConnexion({ carnet, reponses: [{ status: 200, corps: { identifiant: 'saul', role: 'eleve' } }] });
+  await page.soumettre('formulaire');
+  assert.equal(page.departs.length, 1);
+  assert.equal(page.departs[0].cles.includes('jeu-physique:visite:v1'), false, 'la note de visite est effacée AVANT d’entrer');
+  assert.equal(page.departs[0].cles.includes(NOTE), false);
+});
