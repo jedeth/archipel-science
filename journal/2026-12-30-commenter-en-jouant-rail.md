@@ -2,7 +2,11 @@
 
 > La première des trois tranches. Conception : `olympiade/docs/superpowers/specs/2026-12-29-commenter-en-jouant-design.md`.
 > Plan : `olympiade/docs/superpowers/plans/2026-12-30-commenter-en-jouant-rail.md`.
-> Branche `commenter-en-jouant`. **Rien en ligne.**
+> Branche `commenter-en-jouant`, fusionnée dans `main` (`b95c8e6`).
+> **En ligne le 30/12/2026 à 4 h 20 (heure du serveur).** Retour arrière : commit `43105a3`,
+> image `algebre-algebre:avant-2026-12-30-commenter-en-jouant`, données
+> `/root/algebre-data-avant-2026-12-30-commenter-en-jouant`.
+> Le droit `relecteur` est posé sur `test` et `jerome` ; aucun enfant ne l'a.
 
 ## Le problème
 
@@ -117,8 +121,26 @@ Quand Claude Code reprend la main sur le serveur :
 **Le jeu n'a pas de mode sombre** — aucun `prefers-color-scheme` dans `src/app.css`, une seule
 palette. La règle « clair et sombre » du dépôt vaut pour l'appli, pas pour le jeu.
 
+## La mise en ligne
+
+Selon `MISE-EN-SERVICE.md`. Données et image mises de côté sous
+`avant-2026-12-30-commenter-en-jouant`. `main` poussé, puis le jeu reconstruit
+(`dist/sw.js` : **241 fichiers**, version `78350d9575dcc7a4` ; 239 le 29/12), puis le conteneur.
+`/api/etat` dit `{"date":"30/12","commit":"b95c8e6"}`, le conteneur est `healthy`, et le serveur
+écrit au démarrage « Copie hors ligne : le jeu et l'appli s'accordent ».
+
+Un défaut trouvé à la préparation, pas à la mise en ligne : le chantier avait été construit tout
+du long avec `npx vite build`, alors que `npm run build` enchaîne un second outil qui fabrique
+`sw.js` et `version.json`. Les bancs tournaient donc sur un jeu sans copie hors ligne ; rejoués
+sur la construction complète, ils repassent.
+
+**À essayer, avec le compte `test`, jamais celui d'un enfant.** Fermer d'abord toutes les pages
+du jeu puis le rouvrir : un appareil garde l'ancienne version tant qu'une page reste ouverte —
+c'est précisément le piège que la version dans le commentaire sert à révéler.
+
 ## Ce qui suit
 
-1. **La préprod** (tranche 2), avec le point 5 de la note comme contrainte d'entrée.
+1. **La préprod** (tranche 2), avec le point 5 de la note comme contrainte d'entrée. **En attente
+   tant que Jérôme ne travaille pas sur son PC** (sa consigne du 30/12).
 2. **La boucle courte** (tranche 3).
 3. La sauvegarde de `data/` (point 7), et le TOTP de `jerome` à tourner.

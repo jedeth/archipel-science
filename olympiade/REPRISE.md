@@ -123,13 +123,14 @@ et hachages des codes dans `data/appareils.json` (hors git). Mots de passe des e
 saisie, engin adaptatif avec rappel espacé, dragon à six stades, mode défi, page parent (suivi,
 devoirs, réinitialisation ; depuis le 12/12, l'état de chaque compétence et « Ma séance »), registre de seize gestes et progression v2. Session d'une heure. Depuis le 19/12 (branche `parent-f1`, pas en ligne) : un tableau de bord en tête de chaque onglet, l'inventaire replié dessous.
 
-**En chantier, branche `commenter-en-jouant` (30/12/2026, rien en ligne)** : « commenter en
-jouant », première des trois tranches (`../journal/2026-12-30-commenter-en-jouant-rail.md`). Une
+**En ligne depuis le 30/12/2026 (`b95c8e6`)** : « commenter en jouant », première des trois tranches (`../journal/2026-12-30-commenter-en-jouant-rail.md`). Une
 poignée à côté de chaque item du jeu, une phrase, et on continue de jouer ; Claude Code répond en
 session par `outils/commentaires.js` ; Jérôme tranche depuis le jeu. Le droit `relecteur` commande
 tout, et **sans lui les trois routes répondent 404, jamais 403**. Suite : la préprod (tranche 2 ;
 elle devra activer la nouvelle version du jeu tout de suite — la copie hors ligne garde l'ancienne
-jusqu'à la fermeture des pages), puis la boucle courte.
+jusqu'à la fermeture des pages ; **en attente tant que Jérôme n'est pas sur son PC**), puis la
+boucle courte. Le droit `relecteur` est posé sur `test` et `jerome`. Retour arrière de cette mise
+en ligne : `43105a3`, image `algebre-algebre:avant-2026-12-30-commenter-en-jouant`.
 
 **Dernières tranches** : **E2 du recadrage**, en ligne depuis le 10/12 (PR #50). « Ma séance », dans le jeu, range
 ses réponses de vecteurs dans cette progression, et l'appli **réunit les réponses** de deux copies qui ont divergé
