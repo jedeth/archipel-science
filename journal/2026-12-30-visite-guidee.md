@@ -2,7 +2,7 @@
 
 Conception : `olympiade/docs/superpowers/specs/2026-12-27-visite-guidee-design.md`.
 Plan : `olympiade/docs/superpowers/plans/2026-12-30-visite-guidee-plan.md`.
-Branche `visite-guidee`. **Rien n'est en ligne.**
+Branche `visite-guidee`. **En ligne le 30/12 au soir (`0768197`)**, à la demande de Jérôme, qui a préféré l'essayer sur le vrai site plutôt que par une préprod ou un tunnel. La production tourne donc sur le commit de la branche, pas sur `main` ; le retour arrière est dans `olympiade/REPRISE.md`.
 
 ## Ce que c'est
 
@@ -102,6 +102,13 @@ Et **deux collisions de nom** que le banc a tranchées : `poignee` appartient au
 Six tranches en TDD. `jeu-physique/essais/visite_guidee.py` : neuf pas, données jetables, **RATÉS :
 aucun**, captures lues. Le banc **mesure** que le bandeau ne recouvre pas ce qu'il fait regarder
 (148 px sur un téléphone), au lieu de le regarder.
+
+## Ce que la mise en ligne change pour les enfants
+
+**Rien au démarrage** : sans fragment dans l'adresse, les cinq états retombent sur le calcul d'avant,
+et le seul écrit d'adresse du jeu passe par `replaceState`, qui ne déclenche pas `hashchange` — donc
+aucune boucle. La porte de la visite ne s'ouvre que pour la famille `demo`. Le seul coût réel est
+**une requête `/api/compte` de plus** à l'ouverture du jeu, celle du point mineur consigné plus bas.
 
 ## Ce qui attend Jérôme
 
