@@ -62,7 +62,7 @@ const MARQUE_DE_L_ETAT = {
 /** « il y a 3 jours », à partir d'un instant et de maintenant. */
 function depuisQuand(instant, maintenant) {
   const jours = Math.floor((maintenant - Date.parse(instant)) / 86_400_000);
-  if (jours <= 0) return "aujourd'hui";
+  if (jours <= 0) return "aujourd’hui";
   return jours === 1 ? 'hier' : `il y a ${jours} jours`;
 }
 

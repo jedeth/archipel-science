@@ -23,6 +23,7 @@ import { oublierLaNoteDuJeu } from './note-du-jeu.js';
 import { resumeDuJournal, revisionsDeLEnfant, phraseDesRevisions, ligneDesCartes } from './journal-du-jeu.js';
 // Le tableau de bord (19/12/2026, V2-F) : la semaine de l'enfant, calculée sans DOM, testée en Node.
 import { tableauDeBord, duree } from './tableau-de-bord.js';
+import { filsAMontrer, phraseDuFil } from './fils-de-relecture.js';
 import { confirmationValable, CE_QUI_REPART, CE_QUI_RESTE } from './repartir-de-zero.js';
 // Les titres des étapes et des cartes, écrits par le jeu (npm run titres, dans
 // jeu-physique). Le navigateur demande /commun/titres-du-jeu.js, que serveur.js sert.
@@ -790,6 +791,46 @@ async function rendreAppareils() {
   $('appareils').hidden = false;
 }
 
+// ── Les commentaires de relecture (30/12/2026) ───────────────────────────────
+//
+// La section ne paraît que si le compte connecté porte le droit « relecteur ». Sans lui, la
+// route répond 404 et on ne la demande même pas : Rodolphe n'apprend pas qu'elle existe.
+// Elle ne dépend d'aucun enfant choisi : on la dessine une fois, au démarrage.
+
+async function rendreCommentairesDeRelecture() {
+  if (etat.compte?.relecteur !== true) return;
+  // Si la route ne répond pas, le reste de la page s'affiche quand même, comme pour le journal.
+  const reponse = await api('/api/parent/commentaires').catch(() => null);
+  if (reponse === null) return;
+  const maintenant = Date.now();
+  const liste = $('commentaires-liste');
+  liste.replaceChildren();
+  const fils = filsAMontrer(reponse.comptes);
+  for (const fil of fils) {
+    const { item, etiquette, etat: quiAttend, derniere, depuis } = phraseDuFil(fil, maintenant);
+    const li = document.createElement('li');
+    const titre = document.createElement('strong');
+    titre.textContent = item;
+    const detail = document.createElement('span');
+    detail.textContent = ` — ${etiquette} · ${quiAttend} · ${depuis}`;
+    const dit = document.createElement('p');
+    dit.className = 'note';
+    dit.textContent = derniere;
+    li.append(titre, detail, dit);
+    liste.append(li);
+  }
+  if (fils.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'Aucun fil n’attend.';
+    liste.append(li);
+  }
+  // Un fichier plein se dit : au-delà, les commentaires neufs sont refusés en silence.
+  const pleins = (reponse.comptes ?? []).filter((c) => c.plein).map((c) => c.compte);
+  $('commentaires-plein').hidden = pleins.length === 0;
+  if (pleins.length > 0) $('commentaires-plein').textContent = `Fichier plein : ${pleins.join(', ')}. Les commentaires neufs sont refusés.`;
+  $('commentaires').hidden = false;
+}
+
 // ── Démarrage ────────────────────────────────────────────────────────────────
 
 async function demarrer() {
@@ -820,6 +861,7 @@ async function demarrer() {
   brancherRepartirDeZero();
   etat.eleves = await api('/api/parent/eleves');
   await rendreAppareils(); // avant tout : même sans enfant, le parent voit ses appareils
+  await rendreCommentairesDeRelecture(); // ne fait rien sans le droit de relecture
   if (etat.eleves.length === 0) { $('vide').hidden = false; return; }
   await choisirEleve(etat.eleves[0].identifiant);
 }
