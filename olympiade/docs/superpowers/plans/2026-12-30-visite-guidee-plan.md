@@ -12,11 +12,17 @@ laisse l'arbre vert ; aucune ne met quoi que ce soit en ligne.
 Le socle. Sans lui, aucun arrêt ne conduit nulle part.
 
 - `estUneAdresseDeVisite(hash)`, pur, dans `jeu-physique/src/visite/adresses.js`. **Portée
-  étroite**, comme la conception l'impose : `#portes`, `#carte`, `#chercher`, `#chapitres`,
+  étroite**, comme la conception l'impose — **dix formes** : `#portes`, `#carte`, `#chapitres`,
   `#chapitre-<clé>`, `#reviser`, `#ocean`, `#ocean-cartes`, `#ocean-mer-<clé>`,
   `#ocean-archipel-<clé>`, `#ocean-ile-<clé>`. **Dehors** : les épisodes, les séances, les étapes
   du moule, `#film-…`, `?geste=` — le démarrage y pose des champs qui ne sont pas tous des
   `$state`, et `vue` y vaut souvent « auto », qui se déduit de l'hôte et non de l'adresse.
+
+  **Dehors aussi, et décidé en commençant : `#chercher` et `#liste`.** `#chercher` n'ouvre le
+  panneau de recherche que par une `const` lue au démarrage (`rechercheAuDepart`) : un arrêt qui
+  le viserait changerait l'adresse sans rien montrer de particulier — l'anti-but « un arrêt qui
+  casse en silence », atteint par la porte de derrière. `#liste` est une adresse de mise au point,
+  et la conception n'énumère que l'océan, les portes, les chapitres et le monde.
 - `etatDeLAdresse(hash)`, pur, même fichier : rend `{ vue, lieuDeLOcean, zoomDuMonde,
   chapitreOuvert, porte }` — exactement ce que le démarrage d'`App.svelte` calcule aujourd'hui
   en ligne. C'est la fonction que l'essai « le même état qu'au démarrage » interroge.

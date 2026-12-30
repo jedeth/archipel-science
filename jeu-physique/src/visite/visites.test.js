@@ -1,0 +1,110 @@
+/*
+  CE QU'UNE VISITE DIT (tranche T2 de la visite guidée, 30/12/2026).
+
+  L'essai le plus important de ce fichier est le premier : CHAQUE ADRESSE d'un arrêt doit passer le
+  reconnaisseur. C'est l'essai que l'approche A — « un arrêt nomme un geste du code » — ne
+  permettait pas : « voirLaCarte » n'est pas une chaîne qu'on peut vérifier, « #ocean-ile-parts »
+  si. Sans lui, un remaniement d'écran casserait les arrêts en silence.
+
+  Il vit ici, dans les essais du jeu, et non dans ceux de commun/ : le reconnaisseur remonte
+  jusqu'au catalogue de l'océan et aux chapitres, dont certains passent par le lecteur de YAML de
+  Vite. Le node --test de commun/ ne saurait pas les charger.
+*/
+import { describe, it, expect } from "vitest";
+import { estUneAdresseDeVisite } from "./adresses.js";
+import { VISITES, arretsDeLaVisite } from "../../../commun/visites.js";
+import { NOUVEAUTES, visiteDesNouveautes, PLAFOND_DES_ARRETS } from "../../../commun/nouveautes.js";
+
+describe("les arrêts mènent quelque part", () => {
+  it("chaque adresse des visites écrites à la main passe le reconnaisseur", () => {
+    for (const visite of VISITES) {
+      for (const arret of visite.arrets) {
+        // Le dernier arrêt du tour est la page du parent : un lien, pas une adresse du jeu.
+        if (arret.adresse === null) continue;
+        expect(estUneAdresseDeVisite(arret.adresse), `${visite.cle} → ${arret.adresse}`).toBe(true);
+      }
+    }
+  });
+
+  it("chaque adresse des nouveautés passe le reconnaisseur", () => {
+    for (const entree of NOUVEAUTES) {
+      expect(estUneAdresseDeVisite(entree.adresse), `${entree.cle} → ${entree.adresse}`).toBe(true);
+    }
+  });
+
+  it("un arrêt porte toujours un champ « cible », vide dans cette version", () => {
+    // Décision 8 : un arrêt POSE LE DÉCOR, il ne montre pas du doigt. La place du halo est
+    // réservée dès maintenant pour qu'il s'ajoute un jour sans rien reprendre ailleurs.
+    const tous = [...VISITES.flatMap((v) => v.arrets), ...NOUVEAUTES];
+    expect(tous.length).toBeGreaterThan(0);
+    for (const arret of tous) expect(arret.cible, JSON.stringify(arret)).toBe(null);
+  });
+
+  it("chaque clé de nouveauté est unique : c'est elle que le repère garde comme vue", () => {
+    const cles = NOUVEAUTES.map((n) => n.cle);
+    expect(new Set(cles).size).toBe(cles.length);
+  });
+});
+
+describe("le tour du propriétaire", () => {
+  it("existe, et c'est la seule visite écrite pour commencer", () => {
+    expect(VISITES.map((v) => v.cle)).toEqual(["tour"]);
+  });
+
+  it("finit sur la page du parent, par un lien", () => {
+    const arrets = arretsDeLaVisite("tour");
+    const dernier = arrets[arrets.length - 1];
+    expect(dernier.adresse).toBe(null);
+    expect(dernier.lien).toBe("/parent");
+  });
+
+  it("compte trois ou quatre arrêts, pas davantage", () => {
+    // Décision 7 : des visites COURTES, trois ou quatre arrêts, à choisir selon qui est en face.
+    const arrets = arretsDeLaVisite("tour");
+    expect(arrets.length).toBeGreaterThanOrEqual(3);
+    expect(arrets.length).toBeLessThanOrEqual(4);
+  });
+
+  it("ne connaît pas de visite inventée", () => {
+    expect(arretsDeLaVisite("celle-qui-n-existe-pas")).toEqual([]);
+  });
+});
+
+describe("la visite des nouveautés, qui n'est écrite nulle part", () => {
+  const entree = (cle, date) => ({ cle, date, phrase: `Nouveauté ${cle}.`, adresse: "#portes", cible: null });
+
+  it("ne garde que ce que le repère n'a pas marqué vu", () => {
+    const toutes = [entree("a", "2026-12-01"), entree("b", "2026-12-02"), entree("c", "2026-12-03")];
+    expect(visiteDesNouveautes(toutes, ["b"]).arrets.map((a) => a.cle)).toEqual(["c", "a"]);
+  });
+
+  it("affiche une entrée jamais marquée vue QUELLE QUE SOIT SA DATE", () => {
+    // LE DÉFAUT QUE CELA ÉVITE (relecture du 28/12) : avec un repère qui serait une date, une
+    // branche poussée le 27 et fusionnée le 2 janvier, alors qu'une mise en ligne a eu lieu le 28,
+    // naîtrait DÉJÀ VUE et ne s'afficherait jamais. Or personne ne repassera derrière.
+    const vieille = entree("tres-vieille", "2020-01-01");
+    expect(visiteDesNouveautes([vieille], []).arrets.map((a) => a.cle)).toEqual(["tres-vieille"]);
+  });
+
+  it("ne donne aucun arrêt quand tout est vu : la porte n'apparaît pas", () => {
+    const toutes = [entree("a", "2026-12-01"), entree("b", "2026-12-02")];
+    expect(visiteDesNouveautes(toutes, ["a", "b"]).arrets).toEqual([]);
+  });
+
+  it("s'arrête à quatre arrêts, les plus récents, et dit combien restent", () => {
+    // Après trois semaines sans mise en ligne, la visite fabriquée en compterait quinze.
+    const toutes = Array.from({ length: 7 }, (_, i) => entree(`n${i}`, `2026-12-0${i + 1}`));
+    const visite = visiteDesNouveautes(toutes, []);
+    expect(visite.arrets).toHaveLength(PLAFOND_DES_ARRETS);
+    expect(visite.arrets.map((a) => a.cle)).toEqual(["n6", "n5", "n4", "n3"]);
+    expect(visite.restent).toBe(3);
+    // Les trois qui restent ne sont pas marquées vues : elles reviendront.
+    expect(visite.arrets[visite.arrets.length - 1].phrase).toMatch(/3/);
+  });
+
+  it("ne dit rien de ce qui reste quand rien ne reste", () => {
+    const visite = visiteDesNouveautes([entree("a", "2026-12-01")], []);
+    expect(visite.restent).toBe(0);
+    expect(visite.arrets[0].phrase).toBe("Nouveauté a.");
+  });
+});

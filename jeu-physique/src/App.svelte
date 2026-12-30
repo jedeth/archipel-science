@@ -36,6 +36,10 @@
   import LeMonde from "./monde/LeMonde.svelte";
   import { zoomDeDepart } from "./monde/zoom.js";
   import { lieuDeDepart } from "./ocean/ocean.js";
+  // LA VISITE GUIDÉE (30 décembre 2026, T1) : le jeu suit son adresse, au démarrage ET en cours de
+  // route. etatDeLAdresse rend l'état des dix adresses de navigation ; hors de ces dix, elle rend
+  // null et le démarrage garde ses expressions d'avant (les épisodes, la séance, l'aperçu).
+  import { etatDeLAdresse } from "./visite/adresses.js";
   // LA CALCULATRICE PARTOUT (22 décembre 2026) : un seul outil, monté ici, sur tous les écrans de jeu.
   import OutilCalculatrice from "./clavier/OutilCalculatrice.svelte";
   import { progression } from "./lib/progression.svelte.js";
@@ -168,6 +172,17 @@
   // le raccourci n'y a aucun effet.
   const demande = window.location.hash.slice(1).split("-");   // "#ep2-scene2" → ["ep2", "scene2"]
 
+  /*
+    L'ÉTAT QUE DEMANDE L'ADRESSE D'ARRIVÉE (30 décembre 2026, visite guidée T1), ou null si
+    l'adresse est hors des dix formes de navigation. Les cinq champs ci-dessous le prennent quand
+    il est là, et gardent leur expression d'avant sinon.
+
+    POURQUOI C'EST LA MÊME FONCTION DES DEUX CÔTÉS : allerALAdresse, plus bas, pose le même état en
+    cours de route. Si le démarrage et la conduite calculaient chacun le leur, la visite dériverait
+    du jeu, et ce qu'elle montre ne serait plus ce que Jérôme montre.
+  */
+  const etatDeDepart = etatDeLAdresse(window.location.hash);
+
   // L'ACCUEIL A DEUX VUES (22 novembre 2026) : la carte, qui s'ouvre d'abord, et la liste
   // en colonne. Le joueur passe de l'une à l'autre par un bouton. On retient ici laquelle
   // il regardait : au retour d'un épisode, il la retrouve.
@@ -199,7 +214,7 @@
   // UN SEUL MONDE (22 décembre 2026, V2-D) : la carte et l'océan ne sont plus deux vues mais une seule,
   // « monde », à deux niveaux de zoom (« pres » : la carte ; « loin » : l'océan). « #carte » et
   // « #chercher » ouvrent le monde de près, « #ocean… » de loin.
-  let vue = $state(demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "mon" ? "album" : demande[0] === "portes" ? "portes" : zoomDeDepart(demande[0]) !== null ? "monde" : ["liste", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto");
+  let vue = $state(etatDeDepart?.vue ?? (demande[0] === "brique" ? "brique" : demande[0] === "aujourd" ? "aujourd-hui" : demande[0] === "mon" ? "album" : demande[0] === "portes" ? "portes" : zoomDeDepart(demande[0]) !== null ? "monde" : ["liste", "chapitres"].includes(demande[0]) ? demande[0] : ["chapitre", "film", "reviser"].includes(demande[0]) ? "chapitres" : "auto"));
   const CLE_DE_L_ACCUEIL = "jeu-physique:accueil";
   function lireLAccueilChoisi() { try { return window.localStorage.getItem(CLE_DE_L_ACCUEIL); } catch { return null; } }
   function retenirLAccueil(choix) { try { window.localStorage.setItem(CLE_DE_L_ACCUEIL, choix); } catch { /* sans carnet, le choix vaut pour cette visite */ } }
@@ -221,17 +236,18 @@
   // La vue d'où l'on est parti vers les chapitres : leur bouton « revenir » y ramène.
   let vueAvantLesChapitres = $state("auto");
   // Le chapitre ouvert (sa clé), et la porte par laquelle on y est venu.
-  let chapitreOuvert = $state(demande[0] === "chapitre" || demande[0] === "film" ? demande.slice(1).join("-") : null);
-  let porte = $state(demande[0] === "reviser" ? "reviser" : "entrainer");
+  let chapitreOuvert = $state(etatDeDepart !== null ? etatDeDepart.chapitreOuvert
+    : demande[0] === "chapitre" || demande[0] === "film" ? demande.slice(1).join("-") : null);
+  let porte = $state(etatDeDepart?.porte ?? (demande[0] === "reviser" ? "reviser" : "entrainer"));
   // « #chercher » ouvre la carte avec le panneau de recherche déjà ouvert (12 décembre 2026).
   const rechercheAuDepart = demande[0] === "chercher";
   // Où l'on est dans l'océan. C'est ici qu'on le retient, pas dans l'écran de l'océan : en
   // revenant de la carte, le joueur retrouve l'endroit qu'il regardait.
-  let lieuDeLOcean = $state(lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
+  let lieuDeLOcean = $state(etatDeDepart?.lieuDeLOcean ?? lieuDeDepart(demande[0] === "ocean" ? demande.slice(1) : []));
   // LE MONDE (22 décembre 2026) : son niveau de zoom, ce que la carte montrait ({ etape, dernier },
   // voir monde/zoom.js), une entrée demandée d'ailleurs ({ ile, etape } : une étape d'un chapitre),
   // et la vue d'où l'on y est entré (son bouton « Accueil » y ramène).
-  let zoomDuMonde = $state(zoomDeDepart(demande[0]) ?? "pres");
+  let zoomDuMonde = $state(etatDeDepart?.zoomDuMonde ?? zoomDeDepart(demande[0]) ?? "pres");
   let souvenirDeLaCarte = $state(null);
   let entreeDansLeMonde = $state(null);
   let vueAvantLeMonde = $state("auto");
@@ -302,6 +318,32 @@
     vue = "chapitres";
     window.scrollTo(0, 0);
   }
+  /*
+    ALLER À L'ADRESSE (30 décembre 2026, visite guidée T1).
+    Reçoit : une adresse avec son « # » (« #ocean-ile-parts »).
+    Renvoie : vrai si le jeu s'y est rendu, faux si l'adresse est hors portée — et dans ce cas il
+              N'A RIEN CHANGÉ DU TOUT. Mieux vaut ne pas bouger que laisser le jeu à moitié
+              déplacé : un arrêt qui ne marche pas doit se voir, c'est l'anti-but de la conception.
+
+    C'est ce que le démarrage fait déjà (etatDeDepart, plus haut), par la MÊME fonction — et c'est
+    ce qui empêche la visite de dériver du jeu.
+
+    « ecran » revient à l'accueil : sans cela, une visite lancée depuis un épisode changerait
+    l'adresse pendant que l'écran de l'épisode resterait par-dessus.
+  */
+  function allerALAdresse(adresse) {
+    const etat = etatDeLAdresse(adresse);
+    if (etat === null) return false;
+    ecran = "accueil";
+    vue = etat.vue;
+    lieuDeLOcean = etat.lieuDeLOcean;
+    zoomDuMonde = etat.zoomDuMonde;
+    chapitreOuvert = etat.chapitreOuvert;
+    porte = etat.porte;
+    window.scrollTo(0, 0);
+    return true;
+  }
+
   // Entrer dans le monde de près : la carte, où on l'avait laissée, ou sur une île, une étape.
   function voirLaCarte(ile = null, etape = null) {
     entreeDansLeMonde = ile !== null || etape !== null ? { ile, etape } : null;
@@ -396,6 +438,12 @@
 
   onMount(() => {
     mesurerLaPage();
+    // ON ÉCOUTE L'ADRESSE (30 décembre 2026, visite guidée T1). Jusqu'ici le jeu ne la lisait QU'UNE
+    // FOIS, au chargement : rien n'écoutait « hashchange ». C'était le premier manque relevé par la
+    // conception. Désormais, changer l'adresse déplace le jeu — c'est ainsi que la visite le conduit,
+    // et du même coup n'importe quel écran devient atteignable par un lien.
+    const suivreLAdresse = () => { allerALAdresse(window.location.hash); };
+    window.addEventListener("hashchange", suivreLAdresse);
     // On refait la mesure à chaque défilement et à chaque changement de taille de la fenêtre.
     // passive : on promet au navigateur de ne pas bloquer le défilement, qui reste fluide.
     window.addEventListener("scroll", mesurerLaPage, { passive: true });
@@ -407,6 +455,7 @@
     observateur.observe(document.getElementById("app"));
     // La fonction rendue ici est appelée si le composant disparaît : elle fait le ménage.
     return () => {
+      window.removeEventListener("hashchange", suivreLAdresse);
       window.removeEventListener("scroll", mesurerLaPage);
       window.removeEventListener("resize", mesurerLaPage);
       observateur.disconnect();
