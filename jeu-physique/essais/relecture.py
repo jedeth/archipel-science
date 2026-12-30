@@ -170,6 +170,28 @@ try:
         page.screenshot(path=str(CAPTURES / "relecture-version.png"))
         contexte.close()
 
+        print("7 bis. L'INTERRUPTEUR SUR L'ÉCRAN D'ACCUEIL")
+        contexte, page = entrer()
+        bouton = page.locator("button.interrupteur")
+        verifier("le bouton est là, et bleu plein", bouton.count() == 1 and bouton.get_attribute("aria-pressed") == "true",
+                 bouton.get_attribute("aria-pressed") if bouton.count() else "absent")
+        verifier("il dit « Relecture »", "Relecture" in bouton.inner_text(), bouton.inner_text())
+        page.screenshot(path=str(CAPTURES / "relecture-interrupteur-allume.png"))
+        bouton.click()
+        page.wait_for_timeout(300)
+        verifier("éteint : gris cerné", bouton.get_attribute("aria-pressed") == "false")
+        verifier("et le filet a disparu", page.locator("button.filet").count() == 0)
+        page.screenshot(path=str(CAPTURES / "relecture-interrupteur-eteint.png"))
+        page.reload()
+        page.wait_for_timeout(1200)
+        verifier("le réglage survit au rechargement",
+                 page.locator("button.interrupteur").get_attribute("aria-pressed") == "false")
+        verifier("et le mobilier reste masqué", page.locator("button.filet").count() == 0)
+        page.locator("button.interrupteur").click()
+        page.wait_for_timeout(300)
+        verifier("rallumé : le mobilier revient", page.locator("button.filet").count() == 1)
+        contexte.close()
+
         print("8. UN COMPTE SANS LE DROIT NE VOIT RIEN")
         chemin = pathlib.Path(DONNEES) / "comptes.json"
         comptes = json.loads(chemin.read_text())
@@ -181,6 +203,7 @@ try:
         verifier("aucun filet", page.locator("button.filet").count() == 0)
         verifier("aucune poignée", page.locator("button.poignee").count() == 0)
         verifier("aucun bandeau", page.locator(".bandeau").count() == 0)
+        verifier("aucun interrupteur", page.locator("button.interrupteur").count() == 0)
         statut = page.evaluate("fetch('/api/commentaires').then(r => r.status)")
         verifier("la route répond 404, jamais 403", statut == 404, statut)
         page.screenshot(path=str(CAPTURES / "relecture-sans-droit-clair.png"))
