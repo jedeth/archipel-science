@@ -5,7 +5,12 @@ mis `familles` en ligne. Chantier demandé le 28/12, conçu le 29 au petit matin
 Termius. Les trois choix de forme ont été tranchés sur maquette :
 https://claude.ai/artifact/PdVoLAS5W8kfyWcWiht4BG*
 
-**Rien n'est construit. Cette conception attend l'accord de Jérôme. Le plan vient après.**
+*Validée par Jérôme le 30/12/2026, avec les trois dernières décisions : la forme de l'interrupteur
+(§ 5.1), l'ordre de la preprod (§ 6.2) et le droit `relecteur` sur `jerome` (§ 5.7). La forme de
+l'interrupteur a été tranchée sur une seconde maquette :
+https://claude.ai/artifact/TKhN57Yz1Qf48kCyU9CTZC*
+
+**Conception validée. Le plan de la première tranche s'écrit maintenant ; rien n'est encore construit.**
 
 ---
 
@@ -126,14 +131,23 @@ pouvoir de parent. C'est un axe différent de celui des familles, donc **un modu
   son compte habituel, celui avec lequel il joue déjà, et accepte le risque que la relecture a nommé :
   `test` est aussi **le compte des démonstrations à des collègues et à des parents**, et les poignées
   s'afficheraient sous leurs yeux.
-- **D'où un interrupteur dans le jeu, et non une commande sur le serveur** (ma décision, à dire si elle
-  ne convient pas). Éteindre le droit avant une démonstration demanderait
+- **D'où un interrupteur dans le jeu, et non une commande sur le serveur** (ma décision le 29/12,
+  **approuvée par Jérôme le 30/12**). Éteindre le droit avant une démonstration demanderait
   `compte.js relecteur test non` par `docker compose exec` : impraticable depuis un téléphone, cinq
   minutes avant de montrer l'appli à quelqu'un. Le mode a donc **son propre interrupteur dans le jeu**,
   retenu par appareil : le droit reste posé sur le compte, et Jérôme masque d'un geste tout le mobilier
   de relecture — poignées, pastilles, bandeau. Rien ne s'efface, rien ne se dépose en moins ; seul
   l'affichage se tait. C'est la différence entre « je n'ai pas le droit » et « je ne veux pas le voir
   maintenant ».
+- **Sa forme : un bouton sur l'écran d'accueil** — tranchée par Jérôme le 30/12 sur la planche 2 de
+  https://claude.ai/artifact/TKhN57Yz1Qf48kCyU9CTZC, contre un appui long sur le titre et contre une
+  adresse `#relecture`. Une pastille « Relecture » en haut de la carte, à côté du titre : **bleu plein**
+  quand le mobilier s'affiche, **gris cerné** quand il est masqué. Elle n'existe que si le compte porte
+  le droit. Le réglage est **retenu par appareil**, et le téléphone de Jérôme n'est celui d'aucun
+  enfant. Les deux autres formes sont écartées pour la raison même qui les rapprochait : elles ne se
+  voient pas, donc elles s'oublient — un geste à retenir, ou une adresse à taper debout devant
+  quelqu'un. Ce que ce choix coûte est assumé : **le bouton est visible pendant une démonstration**, et
+  il faut l'éteindre avant de montrer l'écran, pas pendant. Le bâtisseur place et dessine la pastille.
 - **La relecture se fait en se connectant à ce compte, jamais par l'aperçu du parent.** Un parent
   n'ouvre le jeu que sous `/apercu/:eleve/`, où le dépôt du journal est un 403 délibéré et où le jeu
   lit son hôte à côté de l'adresse de retour. Ouvrir le mode là-bas demanderait une route de plus et
@@ -302,7 +316,9 @@ item, l'étiquette, la dernière ligne du fil, et depuis quand il attend. Elle s
 coupure sans avoir à repasser par chaque écran du jeu — c'est le pendant de la pastille, qui ne marque
 qu'un item qu'on a sous les yeux (§ 5.5).
 
-**Le droit se pose donc sur deux comptes, et il n'ouvre pas la même chose sur chacun** : `test`
+**Le droit se pose donc sur deux comptes, et il n'ouvre pas la même chose sur chacun** (ma déduction le
+29/12, **approuvée par Jérôme le 30/12**, contre l'autre voie examinée : lier la section au
+`superAdmin`) : `test`
 commente en jouant, `jerome` lit la liste dans sa page. C'est la conséquence de la réponse du § 8.1 :
 la page du parent n'est servie qu'au rôle `parent`, donc `test`, élève, ne la verra jamais, et sans le
 droit sur `jerome` la section n'aurait eu aucun lecteur. Dit autrement : **`relecteur` veut dire « prend
@@ -360,9 +376,10 @@ Ce qu'il faudra, et qui n'est pas dans la première tranche :
 - de quoi dire d'un coup d'œil qu'on est en preprod et non en production — sinon un commentaire sera un
   jour écrit au mauvais endroit, ou pire, une donnée d'enfant touchée en croyant être en preprod.
 
-**C'est une tranche d'infrastructure à part entière, et elle vient avant la boucle courte.** Elle peut
-aussi venir avant la première tranche de ce chantier, si Jérôme préfère éprouver même le rail en
-preprod — c'est la question 1 du § 8, dans sa nouvelle forme.
+**C'est une tranche d'infrastructure à part entière, et elle vient entre les deux tranches de ce
+chantier** — tranché par Jérôme le 30/12. Donc : le rail d'abord, éprouvé comme toute tranche du dépôt
+depuis un an (essais et captures) ; la preprod ensuite ; la boucle courte en dernier, la seule à en
+avoir vraiment besoin.
 
 ### 6.3 La boucle courte, une fois la preprod là
 
@@ -407,18 +424,17 @@ les sections concernées.
 Les deux questions de la première version — la couche de nommage, l'ordre avec la visite guidée — sont
 tombées : le § 5.2 les a réglées.
 
-**Ce qui reste à trancher, et qui naît de ses réponses :**
+**Les trois dernières, tranchées le 30/12 — la première sur maquette**
+(https://claude.ai/artifact/TKhN57Yz1Qf48kCyU9CTZC) :
 
-1. **La preprod vient-elle avant la première tranche, ou entre les deux ?** C'est une tranche
-   d'infrastructure à part (§ 6.2), qui ne dépend pas de ce chantier et lui survivra. Avant : rien de
-   ce chantier ne touche jamais la production, mais il faut la poser d'abord et elle retarde le reste.
-   Entre les deux : le rail se construit et se vérifie par les essais et des captures, comme toute
-   tranche du dépôt depuis un an, et la preprod arrive pour la boucle courte, qui est la seule à en
-   avoir vraiment besoin. **Ma préférence : entre les deux** — mais c'est lui qui a eu l'idée de la
-   preprod, et il a peut-être une raison de la vouloir plus tôt.
-2. **L'interrupteur du § 5.1 lui convient-il ?** C'est ma décision, pas la sienne : je l'ai déduite de
-   son choix de garder `test`. Elle ajoute un geste à concevoir dans le jeu, et une place à lui
-   trouver.
+| Question | Sa réponse | Où c'est écrit |
+|---|---|---|
+| Quelle forme pour l'interrupteur ? | **Un bouton sur l'écran d'accueil**, contre l'appui long et contre l'adresse | § 5.1, dernier point |
+| La preprod, avant la première tranche ou entre les deux ? | **Entre les deux** | § 6.2 |
+| Le droit `relecteur` aussi sur `jerome` ? | **Oui, sur les deux comptes**, contre la voie du `superAdmin` | § 5.7 |
+
+**Plus rien n'attend.** L'ordre des trois tranches est donc : **le rail**, puis **la preprod**, puis
+**la boucle courte**. Le plan de la première s'écrit à la suite de cette validation.
 
 ## 9. Ce que la relecture a changé
 
