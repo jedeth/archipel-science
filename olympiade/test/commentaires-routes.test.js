@@ -93,6 +93,9 @@ const COMPTES = [
   { identifiant: 'aine', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve', classe: '2nde', famille: 'une' },
   { identifiant: 'voisin', hachage: bcrypt.hashSync('voisin1234', 4), role: 'parent', famille: 'deux' },
   { identifiant: 'filleule', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve', classe: 'CM2', famille: 'deux' },
+  // La famille de démonstration (30/12/2026, visite guidée T3) : c'est elle, et elle seule, qui
+  // ouvre la porte « une visite au choix ». `montreur` est un ÉLÈVE, comme `test` en production.
+  { identifiant: 'montreur', hachage: bcrypt.hashSync('secret123', 4), role: 'eleve', famille: 'demo' },
 ];
 
 before(async () => {
@@ -344,4 +347,13 @@ test('un commentaire dont la version porte son instant est accepté', async () =
   const corps = await (await deposer(cookie, 'essai', [ligne])).json();
   assert.equal(corps.recus, 1, 'la ligne du jeu instanté est rangée');
   assert.equal(corps.refuses, 0);
+});
+
+test('GET /api/compte : « visiteAuChoix » n’apparaît que pour la famille de démonstration', async () => {
+  // Le pendant de l'essai du droit `relecteur` : le champ est ABSENT quand la porte est fermée,
+  // jamais « false ». `essai` porte pourtant le droit de relecture — les deux sont sans rapport.
+  const demo = await (await fetch(`${base}/api/compte`, { headers: { cookie: await connexion('montreur', 'secret123') } })).json();
+  assert.equal(demo.visiteAuChoix, true);
+  const autre = await (await fetch(`${base}/api/compte`, { headers: { cookie: await connexion('essai', 'secret123') } })).json();
+  assert.equal('visiteAuChoix' in autre, false, 'le champ est absent, pas faux');
 });

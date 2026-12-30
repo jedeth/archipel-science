@@ -34,6 +34,7 @@ import { lireLesChapitres, chapitreParCle } from '../commun/chapitres-du-moment.
 import { lesReglagesDe, remettreLesReglages } from './outils/reglages-du-parent.js';
 import { comptesVisiblesPar, peutVoir } from './outils/familles.js';
 import { estRelecteur } from './outils/relecture.js';
+import { laVisiteAuChoixEstOuverte } from './outils/visite.js';
 import {
   ENTETE_DES_COMMENTAIRES, erreurDeLEnvoi as erreurDunEnvoiDeCommentaires,
   deposer as deposerDesCommentaires, tousLesFils,
@@ -1135,6 +1136,13 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     // ancienne ne doit rien pouvoir en déduire.
     if (estRelecteur(lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant))) {
       reponse.relecteur = true;
+    }
+    // La porte « une visite au choix » (30/12/2026, visite guidée T3). Comme le droit de relecture
+    // juste au-dessus : le serveur tranche — il est seul à connaître les familles — et le champ est
+    // ABSENT quand la porte est fermée, jamais « false ». Le jeu ne doit rien pouvoir déduire du
+    // silence, et un élève n'a pas à apprendre le nom de la famille d'un autre.
+    if (laVisiteAuChoixEstOuverte(lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant))) {
+      reponse.visiteAuChoix = true;
     }
     // Un parent sans code d'application : sa page le lui rappelle en rouge.
     if (req.session.role === 'parent') {
