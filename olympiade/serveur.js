@@ -33,6 +33,11 @@ import { estUnEnTeteDesCartes } from '../commun/en-tete-des-cartes.js';
 import { lireLesChapitres, chapitreParCle } from '../commun/chapitres-du-moment.js';
 import { lesReglagesDe, remettreLesReglages } from './outils/reglages-du-parent.js';
 import { comptesVisiblesPar, peutVoir } from './outils/familles.js';
+import { estRelecteur } from './outils/relecture.js';
+import {
+  ENTETE_DES_COMMENTAIRES, erreurDeLEnvoi as erreurDunEnvoiDeCommentaires,
+  deposer as deposerDesCommentaires, tousLesFils,
+} from './outils/fichier-des-commentaires.js';
 import { avancement, competencesAdmises, libelleDevoir } from './client/js/devoirs.js';
 import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
@@ -230,6 +235,13 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   fs.mkdirSync(dossierJournal, { recursive: true, mode: 0o700 });
   const cheminJournal = (compte) => path.join(dossierJournal, `${compte}.jsonl`);
   const lireJournal = (compte) => (fs.existsSync(cheminJournal(compte)) ? fs.readFileSync(cheminJournal(compte), 'utf8') : '');
+  // Les commentaires de relecture (30/12/2026) : un fichier par compte relecteur, une ligne par
+  // ligne de conversation. À PART du journal, et jamais dedans : « Tout effacer » masquerait les
+  // commentaires, et la page du parent les afficherait dans « Jeu de sciences ».
+  const dossierCommentaires = path.join(dossierData, 'commentaires');
+  fs.mkdirSync(dossierCommentaires, { recursive: true, mode: 0o700 });
+  const cheminCommentaires = (compte) => path.join(dossierCommentaires, `${compte}.jsonl`);
+  const lireCommentaires = (compte) => (fs.existsSync(cheminCommentaires(compte)) ? fs.readFileSync(cheminCommentaires(compte), 'utf8') : '');
   const cheminAppareils = path.join(dossierData, 'appareils.json');
 
   const app = express();
@@ -756,6 +768,24 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   // les étapes traversées, les cartes gagnées et la date du dernier dépôt.
   app.get('/api/parent/journal/:eleve', (req, res) => res.json(pourLeParent(lireJournal(req.params.eleve))));
 
+  // Les fils ouverts de la relecture, pour la section de la page du parent (30/12/2026).
+  // Deux gardes, puisque cette page est atteinte par plusieurs parents depuis le 27/12 :
+  //   – le parent doit lui-même porter le droit, sinon 404 (Rodolphe n'apprend rien) ;
+  //   – on ne rend que les comptes qu'il a le droit de voir ET qui portent le droit.
+  // (La garde partagée de /api/parent, antérieure, répond déjà 403 à qui n'est pas parent.)
+  app.get('/api/parent/commentaires', (req, res) => {
+    const comptes = lireComptes(cheminComptes);
+    const qui = comptes.find((c) => c.identifiant === req.session.identifiant);
+    if (!estRelecteur(qui)) return res.status(404).json({ erreur: 'Inconnu.' });
+    const relecteurs = comptesVisiblesPar(comptes, req.session.identifiant).filter(estRelecteur);
+    res.json({
+      comptes: relecteurs.map(({ identifiant }) => {
+        const { fils, plein } = tousLesFils(lireCommentaires(identifiant));
+        return { compte: identifiant, fils, plein };
+      }),
+    });
+  });
+
   // Recomptés avant d'être lus (23/12/2026) : le parent voit le meilleur compte et la date de fin.
   app.get('/api/parent/devoirs/:eleve', (req, res) => res.json(tenirLesDevoirs(req.params.eleve).devoirs));
 
@@ -1100,6 +1130,12 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
       const classe = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant)?.classe;
       if (classe) reponse.classe = classe;
     }
+    // Le droit de relecture (30/12/2026) : c'est par là que le jeu et la page du parent
+    // l'apprennent. Le champ est ABSENT quand le compte ne l'a pas — pas « false » : une page
+    // ancienne ne doit rien pouvoir en déduire.
+    if (estRelecteur(lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant))) {
+      reponse.relecteur = true;
+    }
     // Un parent sans code d'application : sa page le lui rappelle en rouge.
     if (req.session.role === 'parent') {
       const compte = lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant);
@@ -1261,6 +1297,51 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     if (depot.ajout !== '') fs.appendFileSync(cheminJournal(compte), depot.ajout, { mode: 0o600 });
     const lecture = lireDepuis(avant + depot.ajout, req.body.depuis, depot.envoyes);
     res.json({ ...lecture, recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein });
+  });
+
+  // ── Les commentaires de relecture (30/12/2026) ──────────────────────────────
+  //
+  // Jérôme relit le parcours en jouant et dépose un commentaire sur l'item affiché ; Claude Code
+  // les lit en session et y répond. Les calculs sont dans outils/fichier-des-commentaires.js ;
+  // ici, on lit et on écrit.
+  //
+  // SANS LE DROIT, 404 — jamais 403, comme pour les familles. Un 403 dirait « cette route
+  // existe, mais pas pour toi », et c'est déjà trop : ni un enfant ni le parent d'à côté ne doit
+  // apprendre qu'une boucle de relecture existe.
+  //
+  // Le droit est relu dans comptes.json À CHAQUE REQUÊTE, comme celui des familles : une session
+  // ouverte ne garde pas un droit qu'on vient de retirer avec outils/compte.js.
+  const leRelecteurDe = (req) => {
+    const compte = req.session.identifiant;
+    if (!IDENTIFIANT_VALIDE.test(compte)) return null;
+    return estRelecteur(lireComptes(cheminComptes).find((c) => c.identifiant === compte)) ? compte : null;
+  };
+  const sansLeDroit = (res) => res.status(404).json({ erreur: 'Inconnu.' });
+
+  app.post('/api/commentaires', (req, res) => {
+    const compte = leRelecteurDe(req);
+    if (compte === null) return sansLeDroit(res);
+    // Même garde-fou que pour le journal : sur un appareil partagé, une page peut rester
+    // affichée alors que la session est passée à un autre compte.
+    const annonce = req.get(ENTETE_DES_COMMENTAIRES);
+    if (annonce === undefined) return res.status(400).json({ erreur: `L'en-tête ${ENTETE_DES_COMMENTAIRES} manque.` });
+    if (annonce !== compte) return res.status(403).json({ erreur: 'autre-compte' });
+    const erreur = erreurDunEnvoiDeCommentaires(req.body);
+    if (erreur) return res.status(400).json({ erreur });
+    // Lire puis écrire d'une traite, sans « await » entre les deux : deux dépôts ne peuvent pas
+    // se croiser. On n'écrit QU'À LA FIN : une ligne rangée n'est plus ni corrigée ni retirée.
+    const avant = lireCommentaires(compte);
+    const depot = deposerDesCommentaires(avant, req.body.lignes, compte, new Date(horloge()).toISOString());
+    if (depot.ajout !== '') fs.appendFileSync(cheminCommentaires(compte), depot.ajout, { mode: 0o600 });
+    // On rend TOUS les fils : chaque appareil doit avoir la conversation entière, sans curseur.
+    const { fils, plein } = tousLesFils(avant + depot.ajout);
+    res.json({ recus: depot.recus, connus: depot.connus, refuses: depot.refuses, plein: depot.plein || plein, fils });
+  });
+
+  app.get('/api/commentaires', (req, res) => {
+    const compte = leRelecteurDe(req);
+    if (compte === null) return sansLeDroit(res);
+    res.json(tousLesFils(lireCommentaires(compte)));
   });
 
   // ── Un envoi refusé par le lecteur de JSON (08/12/2026) ──
