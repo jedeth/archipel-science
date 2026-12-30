@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "vite build && node outils/hors-ligne/fabriquer.mjs",
+    "build": "vite build && node outils/visite/index-d-apparition.mjs && node outils/hors-ligne/fabriquer.mjs",
     "hors-ligne:arret": "node outils/hors-ligne/fabriquer.mjs --arret",
     "test": "vitest run",
     "registre": "node outils/registre/registre.mjs",
@@ -15,7 +15,8 @@
     "notions": "node outils/notions/notions.mjs",
     "materiel": "node outils/experiences/materiel.mjs",
     "sac": "node outils/testeur/sac.mjs",
-    "testeur": "node outils/testeur/deposer.mjs"
+    "testeur": "node outils/testeur/deposer.mjs",
+    "visite:index": "node outils/visite/index-d-apparition.mjs"
   },
   "keywords": [],
   "author": "",

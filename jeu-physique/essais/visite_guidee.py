@@ -1,4 +1,4 @@
-# essais/visite.py — le banc de la visite guidée (30 décembre 2026).
+# essais/visite_guidee.py — le banc de la visite guidée (30 décembre 2026).
 #
 # CE QUE CE BANC VÉRIFIE, ET QU'AUCUN ESSAI NE PEUT VOIR :
 #   1. la porte « une visite au choix » n'existe QUE pour la famille de démonstration ;
@@ -11,7 +11,7 @@
 #      écran, et Jérôme peut y taper une réponse devant son visiteur.
 #
 # Lancement (le jeu doit être assemblé) :
-#   CHROME=/home/molina/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome python3 essais/visite.py
+#   CHROME=/home/molina/.cache/ms-playwright/chromium-1255/chrome-linux64/chrome python3 essais/visite_guidee.py
 
 import os, secrets, shutil, subprocess, sys, tempfile, time, urllib.request
 from playwright.sync_api import sync_playwright

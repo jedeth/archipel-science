@@ -126,3 +126,29 @@ describe("la liste réelle des modules communs", () => {
     expect(vus).toBeGreaterThan(0);
   });
 });
+
+describe("l'index d'apparition n'entre pas dans la copie", () => {
+  it("il reste sur le serveur, comme sw.js", () => {
+    /*
+      POURQUOI (30/12/2026, visite guidée T5). L'index d'apparition dit, pour chacune des ~2 200
+      clés du jeu, la version où elle est apparue : près de cent kilo-octets. SEUL LE SERVEUR LE
+      LIT, pour compter ce qui est paru depuis le repère de Jérôme, et le compter une fois, sur sa
+      page. Le garder dans la copie hors ligne le ferait télécharger PAR CHAQUE ENFANT, sur un
+      téléphone, pour une page qu'il ne verra jamais. C'est la même raison que sw.js.
+    */
+    const liste = dresserLaListe({
+      jeu: [
+        { chemin: "index.html", empreinte: "a" },
+        { chemin: "version.json", empreinte: "b" },
+        { chemin: "index-d-apparition.json", empreinte: "c" },
+        { chemin: "sw.js", empreinte: "d" },
+      ],
+    });
+    const chemins = liste.map((f) => f.chemin);
+    expect(chemins).toContain("/jeu-physique/index.html");
+    // version.json, lui, RESTE : le jeu lit sa propre version hors ligne.
+    expect(chemins).toContain("/jeu-physique/version.json");
+    expect(chemins).not.toContain("/jeu-physique/index-d-apparition.json");
+    expect(chemins).not.toContain("/jeu-physique/sw.js");
+  });
+});
