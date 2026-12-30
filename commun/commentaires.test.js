@@ -87,13 +87,48 @@ test('aLaFormeDUnCommentaire : le texte est plafonné à 400 signes', () => {
   assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, texte: '' }), false, 'un commentaire vide ne dit rien');
 });
 
-test('aLaFormeDUnCommentaire : le contexte, c’est deux champs, pas davantage', () => {
-  // Le contexte sert à REFAIRE l'écran, pas à le décrire : un gabarit et une graine.
+test('aLaFormeDUnCommentaire : le contexte n’accepte que les champs qui refont l’écran', () => {
+  // Le contexte sert à REFAIRE l'écran, pas à le décrire : on refuse un champ inconnu, qui
+  // serait le début d'une description, et chaque champ connu est typé.
   assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { gabarit: 'D', graine: 1, de_trop: 1 } }), false);
-  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { gabarit: 'D' } }), false, 'les deux, ou rien');
   assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { gabarit: 'D', graine: 1.5 } }), false, 'une graine est entière');
   assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { gabarit: 3, graine: 1 } }), false);
   assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: [] }), false);
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: {} }), true, 'un contexte vide est permis');
+});
+
+test('aLaFormeDUnCommentaire : le gabarit et la graine vont ensemble, ou pas du tout', () => {
+  // L'un sans l'autre ne refait aucun écran : c'est une demi-donnée, qui tromperait.
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { gabarit: 'D' } }), false);
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { graine: 1 } }), false);
+});
+
+test('le contexte porte la version du jeu, dedans comme hors d’un exercice (30/12/2026)', () => {
+  // SANS ELLE, Jérôme vérifie un « change » sur une copie hors ligne pas encore remplacée
+  // (hors-ligne.svelte.js laisse une version installée ATTENDRE la fermeture des pages) et
+  // répond « toujours pas » à tort. C'est le tour de relecture perdu que ce champ évite.
+  const version = { date: '2026-12-30', commit: 'abc1234' };
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { ...LIGNE.contexte, version } }), true);
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { version } }), true, 'hors exercice aussi');
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { version: 'abc1234' } }), false, 'une date et un commit');
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { version: { commit: 'abc1234' } } }), false);
+});
+
+test('le contexte porte la taille de l’écran : « coupée en bas » ne se reproduit pas sans elle', () => {
+  const ecran = { largeur: 390, hauteur: 844 };
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: ecran }), true);
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { largeur: 390 } }), false, 'les deux, ou rien');
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { ...ecran, largeur: 0 } }), false);
+  assert.equal(aLaFormeDUnCommentaire({ ...LIGNE, contexte: { ...ecran, hauteur: 12.5 } }), false);
+});
+
+test('une ligne « change » porte la version où le changement est entré', () => {
+  // Même champ, sens qui suit la sorte : pour un commentaire, la version qu'on JOUAIT ;
+  // pour un « change », celle où la correction EST ENTRÉE. C'est ce que le bandeau compare
+  // à la version qui tourne, pour dire « changé dans X, tu joues Y ».
+  const change = { ...LIGNE, id: 'c2', sorte: 'change', etiquette: null, repond_a: 'c1',
+    texte: 'Consigne récrite.', contexte: { version: { date: '2026-12-30', commit: 'def5678' } } };
+  assert.equal(aLaFormeDUnCommentaire(change), true);
 });
 
 test('aLaFormeDUnCommentaire : « repond_a » vaut null ou un identifiant', () => {

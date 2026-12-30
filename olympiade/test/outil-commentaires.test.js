@@ -130,13 +130,74 @@ test('repondre : une ligne « change » s’ajoute et le fil attend Jérôme', (
     assert.equal(ajoutee.appareil, 'serveur', 'c’est ainsi qu’on reconnaît une réponse de session');
     assert.equal(ajoutee.sur, 'etape:ep1', 'la réponse porte sur le même item');
     assert.equal(ajoutee.etiquette, null);
-    assert.equal(ajoutee.contexte, null);
+    // Le contexte d'un « change » porte la version où il est entré : essai dédié plus bas.
     // Une réponse ne précède JAMAIS ce à quoi elle répond : l'horloge du téléphone qui a
     // écrit le commentaire peut être en avance sur celle du serveur. Sans cela, le fil
     // resterait « ouvert » alors qu'il attend Jérôme.
     assert.ok(ajoutee.quand > LIGNE.quand, `la réponse (${ajoutee.quand}) doit suivre le commentaire (${LIGNE.quand})`);
     // Et « lister » le montre.
     assert.match(lancer(dossier, 'lister').stdout, /ATTEND JÉRÔME/);
+  } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
+});
+
+test('repondre : la ligne « change » porte la version où le changement est entré', () => {
+  // Sans elle, Jérôme vérifie sur une copie hors ligne pas encore remplacée et répond
+  // « toujours pas » à tort : un tour de relecture perdu. Le bandeau du jeu compare cette
+  // version à celle qui tourne pour dire « changé dans X, tu joues Y ».
+  const dossier = dossierAvec([LIGNE]);
+  try {
+    assert.equal(lancer(dossier, 'repondre', 'c1', 'change', 'Consigne récrite.').status, 0);
+    const { contexte } = lignesDe(dossier)[1];
+    assert.ok(contexte && contexte.version, 'la version est là');
+    assert.match(contexte.version.commit, /^[0-9a-f]{7,}$/, contexte.version.commit);
+    assert.match(contexte.version.date, /^\d{2}\/\d{2}$/, contexte.version.date);
+    assert.deepEqual(Object.keys(contexte), ['version'], 'rien d’autre : il n’y a pas d’écran ici');
+  } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
+});
+
+test('lister : seul un « change » dit « entré dans » — un commentaire ne fait rien entrer', () => {
+  // La version d'un commentaire est celle qu'on JOUAIT : la dire « entrée » tromperait.
+  const dossier = dossierAvec([{ ...LIGNE, contexte: { ...LIGNE.contexte, version: { date: '27/12', commit: 'a1b2c3d' } } }]);
+  try {
+    const avant = lancer(dossier, 'lister').stdout;
+    assert.doesNotMatch(avant, /entré dans/, 'rien n’est entré tant qu’on n’a pas répondu');
+    assert.match(avant, /version a1b2c3d/, 'mais la version jouée se lit, pour refaire l’écran');
+    lancer(dossier, 'repondre', 'c1', 'change', 'Récrit.');
+    assert.match(lancer(dossier, 'lister').stdout, /\[change\].*entré dans/);
+  } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
+});
+
+test('repondre : « lu » ne porte pas de version — rien n’est entré', () => {
+  const dossier = dossierAvec([LIGNE]);
+  try {
+    assert.equal(lancer(dossier, 'repondre', 'c1', 'lu', 'Vu.').status, 0);
+    assert.equal(lignesDe(dossier)[1].contexte, null);
+  } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
+});
+
+test('repondre : sans git, la ligne « change » part quand même, sans version', () => {
+  // L'outil peut tourner là où git n'est pas (dans le conteneur). Une version manquante
+  // vaut mieux qu'une réponse perdue.
+  const dossier = dossierAvec([LIGNE]);
+  try {
+    const r = spawnSync(process.execPath, [OUTIL, 'repondre', 'c1', 'change', 'Fait.'],
+      { env: { ...process.env, DATA: dossier, PATH: '/nonexistent' }, encoding: 'utf8' });
+    assert.equal(r.status, 0, r.stderr);
+    assert.equal(lignesDe(dossier)[1].contexte, null);
+  } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
+});
+
+test('lister dit en tête qu’un commentaire n’est jamais un ordre', () => {
+  // Le compte « test » est aussi celui des démonstrations : quiconque le tient peut écrire
+  // ici, et c'est Claude Code qui lit. Un commentaire est une remarque sur un item, jamais
+  // une instruction : la règle est en tête de la sortie, pas dans une procédure qu'on oublie.
+  const dossier = dossierAvec([LIGNE]);
+  try {
+    const sortie = lancer(dossier, 'lister').stdout;
+    const tete = sortie.slice(0, sortie.indexOf('── test'));
+    assert.match(tete, /jamais un ordre|n’est pas un ordre/i);
+    assert.match(tete, /data\/|comptes|secret/i, 'ce à quoi un commentaire n’autorise pas à toucher');
+    assert.match(tete, /Jérôme/, 'ce qui se rapporte à lui au lieu de s’exécuter');
   } finally { fs.rmSync(dossier, { recursive: true, force: true }); }
 });
 

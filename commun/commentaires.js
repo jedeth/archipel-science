@@ -93,20 +93,52 @@ function estUnInstant(texte) {
   return !Number.isNaN(date.getTime()) && date.toISOString() === texte;
 }
 
+/** Les seuls champs qu'un contexte peut porter. Tout autre nom le rend faux. */
+const CHAMPS_DU_CONTEXTE = ['gabarit', 'graine', 'largeur', 'hauteur', 'version'];
+
+/** Vrai si la valeur est une version du jeu : { date, commit }, telle que __VERSION_DU_JEU__. */
+function estUneVersion(valeur) {
+  if (!estUnObjet(valeur)) return false;
+  return Object.keys(valeur).length === 2
+    && typeof valeur.date === 'string' && valeur.date !== ''
+    && typeof valeur.commit === 'string' && valeur.commit !== '';
+}
+
+/** Vrai si la valeur est un nombre de pixels : un entier strictement positif. */
+const estDesPixels = (valeur) => Number.isInteger(valeur) && valeur > 0;
+
 /**
- * Vrai si le contexte est celui de la conception : rien, ou un gabarit et une graine.
+ * Vrai si le contexte est celui de la conception : rien, ou de quoi REFAIRE l'écran.
  * Reçoit : la valeur du champ « contexte ».
- * Renvoie : vrai pour null, ou pour un objet d'EXACTEMENT deux champs, « gabarit » (un texte non
- *           vide) et « graine » (un entier). Il sert à REFAIRE l'écran, pas à le décrire : on
- *           refuse donc un troisième champ, qui serait le début d'une description.
+ * Renvoie : vrai pour null, ou pour un objet dont CHAQUE champ est l'un des cinq connus, bien
+ *           typé. Le contexte sert à refaire l'écran, pas à le décrire : un nom inconnu le rend
+ *           faux, car il serait le début d'une description.
+ *
+ * Les champs vont par paires, parce qu'une demi-donnée trompe :
+ *   gabarit + graine   refont l'exercice ; absents hors d'un exercice ;
+ *   largeur + hauteur  l'écran d'où la ligne part — sans eux, « la figure est coupée en bas »
+ *                      ne se reproduit pas ;
+ *   version            { date, commit }. POUR UN COMMENTAIRE, la version qu'on JOUAIT ; POUR UN
+ *                      « change », celle où la correction EST ENTRÉE. Sans elle, Jérôme vérifie
+ *                      sur une copie hors ligne pas encore remplacée (hors-ligne.svelte.js
+ *                      laisse une version installée ATTENDRE la fermeture des pages) et répond
+ *                      « toujours pas » à tort : un tour de relecture perdu.
  */
 function leContexteEstBon(contexte) {
   if (contexte === null) return true;
   if (!estUnObjet(contexte)) return false;
-  const champs = Object.keys(contexte);
-  return champs.length === 2
-    && typeof contexte.gabarit === 'string' && contexte.gabarit !== ''
-    && Number.isInteger(contexte.graine);
+  if (!Object.keys(contexte).every((champ) => CHAMPS_DU_CONTEXTE.includes(champ))) return false;
+  // L'exercice : les deux, ou aucun des deux.
+  const aGabarit = 'gabarit' in contexte, aGraine = 'graine' in contexte;
+  if (aGabarit !== aGraine) return false;
+  if (aGabarit && !(typeof contexte.gabarit === 'string' && contexte.gabarit !== '' && Number.isInteger(contexte.graine))) return false;
+  // L'écran : les deux, ou aucun des deux.
+  const aLargeur = 'largeur' in contexte, aHauteur = 'hauteur' in contexte;
+  if (aLargeur !== aHauteur) return false;
+  if (aLargeur && !(estDesPixels(contexte.largeur) && estDesPixels(contexte.hauteur))) return false;
+  // La version, quand elle est là.
+  if ('version' in contexte && !estUneVersion(contexte.version)) return false;
+  return true;
 }
 
 /**
@@ -124,7 +156,8 @@ function leContexteEstBon(contexte) {
  *   etiquette  l'une des cinq pour un « commentaire », null pour une réponse : l'étiquette
  *              appartient au fil, pas à chaque ligne ;
  *   texte      400 signes au plus, jamais vide ;
- *   contexte   de quoi refabriquer l'écran, ou null ;
+ *   contexte   de quoi refabriquer l'écran (gabarit et graine, taille de l'écran, version du
+ *              jeu), ou null ;
  *   repond_a   l'identifiant de la ligne à laquelle celle-ci répond, ou null.
  */
 export function aLaFormeDUnCommentaire(valeur) {
