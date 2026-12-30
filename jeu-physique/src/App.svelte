@@ -20,6 +20,7 @@
   import Bandeau from "./relecture/Bandeau.svelte";
   import PoigneeDeLEcran from "./relecture/PoigneeDeLEcran.svelte";
   import { relecture } from "./relecture/depot-de-relecture.svelte.js";
+  import { BATTEMENT_MS } from "./relecture/relecture.js";
   import { itemDeLEcran } from "./relecture/mobilier.js";
   // Les étapes en préparation (17 décembre 2026, correctif C) : cachées à un enfant tant que le parent
   // ne les lui ouvre pas. Décidé ICI, avant que les écrans ne se dessinent, puis à chaque lecture.
@@ -437,6 +438,20 @@
     // commentaires qui attendaient, et relit les fils. Sans le droit, elle ne fait que la
     // première demande ; sans hôte, rien ne part (relecture/depot-de-relecture.svelte.js).
     relecture.synchroniser();
+  });
+
+  // LE BATTEMENT DE LA RELECTURE (30 décembre 2026, demandé par Jérôme le jour même).
+  // Sans lui, une réponse écrite en session n'arrivait qu'au changement d'écran ou au
+  // rechargement de la page : il a dû recharger pour la lire. Avec lui, la conversation se
+  // suit sur place, comme un fil de discussion.
+  // Le minuteur n'existe QUE pour un compte qui porte le droit : « battementUtile » est faux
+  // sans lui, l'effet ne pose alors aucun minuteur, et aucun enfant ne demande jamais rien.
+  // Quand le droit arrive (première réponse de /api/compte) ou s'en va (404 de la route),
+  // l'effet se rejoue tout seul et pose ou retire le minuteur.
+  $effect(() => {
+    if (!relecture.battementUtile) return;
+    const minuteur = setInterval(() => relecture.unCoupDeBattement(), BATTEMENT_MS);
+    return () => clearInterval(minuteur);
   });
 
   // ---- Jouer sans réseau -----------------------------------------------------------

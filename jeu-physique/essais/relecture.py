@@ -192,6 +192,40 @@ try:
         verifier("rallumé : le mobilier revient", page.locator("button.filet").count() == 1)
         contexte.close()
 
+        print("7 ter. LE BATTEMENT : une réponse arrive SANS recharger la page")
+        # LE DÉFAUT QUE CE PAS COUVRE (30 décembre 2026, signalé par Jérôme le jour de la mise en
+        # ligne) : la relecture n'allait chercher les fils qu'au démarrage, au changement d'écran
+        # et après un envoi. Une réponse écrite en session n'arrivait donc jamais toute seule — il
+        # fallait recharger la page pour la lire. Ce pas prouve le contraire : la page reste
+        # OUVERTE, sans un seul rechargement, et la réponse paraît.
+        contexte, page = entrer()
+        page.locator("button.filet").click()
+        page.wait_for_selector(".bandeau")
+        avant = page.locator(".bandeau .fil li").count()
+        verifier("le fil est là avant la réponse", avant >= 1, avant)
+
+        # On répond comme en vraie session : par l'outil de l'appli, pas en écrivant le fichier
+        # à la main. C'est le chemin de production qui est éprouvé.
+        outil = ESSAIS.parent.parent / "olympiade" / "outils" / "commentaires.js"
+        fait = subprocess.run(
+            ["node", str(outil), "repondre", premier["id"], "lu", "Le battement amene cette phrase tout seul."],
+            env={**os.environ, "DATA": DONNEES}, capture_output=True, text=True)
+        verifier("l'outil a bien répondu", fait.returncode == 0, (fait.stdout + fait.stderr).strip()[:160])
+
+        # Rien n'est rechargé ici. On laisse seulement le battement passer (BATTEMENT_MS = 20 s).
+        paru = False
+        for _ in range(40):
+            page.wait_for_timeout(1000)
+            if "tout seul" in page.inner_text(".bandeau .fil"):
+                paru = True
+                break
+        verifier("la réponse paraît SANS rechargement", paru,
+                 " ".join(page.inner_text(".bandeau .fil").split())[-90:])
+        apres = page.locator(".bandeau .fil li").count()
+        verifier("le fil a bien grandi d'une ligne", apres == avant + 1, (avant, apres))
+        page.screenshot(path=str(CAPTURES / "relecture-battement.png"))
+        contexte.close()
+
         print("8. UN COMPTE SANS LE DROIT NE VOIT RIEN")
         chemin = pathlib.Path(DONNEES) / "comptes.json"
         comptes = json.loads(chemin.read_text())

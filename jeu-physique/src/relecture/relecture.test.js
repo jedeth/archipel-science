@@ -6,6 +6,7 @@ import {
   CLE_DE_LA_FILE, CLE_DE_L_INTERRUPTEUR,
   lireLaFile, ecrireLaFile, ajouterALaFile, retirerDeLaFile,
   lireLInterrupteur, ecrireLInterrupteur, nouvelleLigne,
+  BATTEMENT_MS, leBattementEstUtile,
 } from "./relecture.js";
 
 // Un faux stockage : les trois gestes de localStorage, rien de plus (comme depot.test.js).
@@ -153,5 +154,36 @@ describe("nouvelleLigne", () => {
     expect(aLaFormeDUnCommentaire(ligne)).toBe(true);
     expect(ligne.etiquette).toBe(null);
     expect(ligne.repond_a).toBe("c1");
+  });
+});
+
+// ---- LE BATTEMENT ---------------------------------------------------------------------------
+// Sans battement, une réponse de Claude Code n'arrive qu'au changement d'écran ou au
+// rechargement : Jérôme a dû recharger la page pour la voir (30 décembre 2026, son commentaire).
+// Le battement va la chercher tout seul, mais SEULEMENT pour qui a le droit, et seulement
+// quand la page est sous les yeux.
+describe("le battement de la relecture", () => {
+  it("bat pour qui a le droit, page ouverte", () => {
+    expect(leBattementEstUtile({ droit: true, visible: true })).toBe(true);
+  });
+
+  // L'ANTI-BUT : aucun enfant ne doit battre. Il n'a pas le droit, donc la route lui répondrait
+  // 404 — mais une requête toutes les vingt secondes sur son téléphone, pour une fonction qu'il
+  // ne voit jamais, serait déjà de trop.
+  it("ne bat JAMAIS sans le droit", () => {
+    expect(leBattementEstUtile({ droit: false, visible: true })).toBe(false);
+  });
+
+  it("ne bat pas quand la page est passée à l'arrière-plan", () => {
+    expect(leBattementEstUtile({ droit: true, visible: false })).toBe(false);
+  });
+
+  it("ne bat pas quand on ne sait rien", () => {
+    expect(leBattementEstUtile({})).toBe(false);
+  });
+
+  it("bat assez souvent pour qu'une réponse se voie, assez peu pour ne pas peser", () => {
+    expect(BATTEMENT_MS).toBeGreaterThanOrEqual(10000);
+    expect(BATTEMENT_MS).toBeLessThanOrEqual(60000);
   });
 });

@@ -171,3 +171,36 @@ export function nouvelleLigne({
     repond_a,
   };
 }
+
+// ---- LE BATTEMENT ----------------------------------------------------------------------------
+//
+// POURQUOI. Jusqu'au 30 décembre 2026, la relecture n'allait chercher les fils qu'à trois
+// moments : au démarrage, au changement d'écran, et juste après un envoi. Une réponse écrite en
+// session n'arrivait donc jamais toute seule — Jérôme a dû recharger la page pour la lire, et
+// l'a signalé. Le battement comble ce trou : toutes les vingt secondes, la relecture redemande
+// les fils, et la conversation se suit comme un fil de discussion, sans rien recharger.
+//
+// VINGT SECONDES, pourquoi ce chiffre : une réponse s'écrit en session, elle met au mieux une
+// minute à venir. Plus court ne la ferait pas arriver plus tôt et pèserait sur le téléphone ;
+// plus long ferait douter qu'elle arrive.
+export const BATTEMENT_MS = 20000;
+
+/**
+ * Le battement sert-il à quelque chose, en ce moment ?
+ *
+ * Reçoit  : { droit, visible } — le compte porte-t-il « relecteur », la page est-elle sous les
+ *           yeux (le navigateur ralentit déjà un onglet caché, mais mieux vaut ne rien demander
+ *           que compter sur lui).
+ * Renvoie : true seulement si les deux sont vrais.
+ *
+ * L'ANTI-BUT TENU ICI : aucun enfant ne bat. Sans le droit, la route répondrait 404 de toute
+ * façon, mais une requête toutes les vingt secondes sur son téléphone, pour une fonction qu'il
+ * ne voit jamais, serait déjà de trop. Le droit se vérifie donc AVANT de poser le minuteur.
+ *
+ * L'interrupteur du mobilier (« montre ») n'entre PAS dans ce calcul : éteint, Jérôme ne voit
+ * rien, mais une file qui attendait doit quand même pouvoir partir — c'est la règle posée le
+ * 30 décembre avec l'interrupteur.
+ */
+export function leBattementEstUtile({ droit, visible } = {}) {
+  return droit === true && visible === true;
+}
