@@ -7,6 +7,8 @@
 //   node outils/compte.js creer <identifiant> <eleve|parent>
 //   node outils/compte.js mot-de-passe <identifiant>
 //   node outils/compte.js lister
+//   node outils/compte.js famille <identifiant> <famille|aucune>   range le compte dans une famille
+//   node outils/compte.js super-admin <parent> <oui|non>           lui donne (ou retire) la vue sur toutes les familles
 //   node outils/compte.js totp <parent>          active (ou remplace) le code d'application, montre la clé et les codes de secours
 //   node outils/compte.js appareils [identifiant] liste les appareils de confiance
 //   node outils/compte.js revoquer <id|tout> [identifiant]   retire un appareil (ou tous ceux d'un compte)
@@ -35,6 +37,8 @@ import { randomUUID } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { lireComptes, ecrireAtomique, IDENTIFIANT_VALIDE, lireAppareils, ecrireAppareils } from '../serveur.js';
 import { genererSecret, genererCodesSecours, genererCodeAutorisation, hacherCode, lienOtpauth } from './securite.js';
+import { changerFamille, changerSuperAdmin, laFamilleDe, estSuperAdmin } from './familles.js';
+import { changerRelecteur, estRelecteur } from './relecture.js';
 import { deposer } from './journal-du-jeu.js';
 import { CE_QUI_REPART, CE_QUI_RESTE } from '../client/js/repartir-de-zero.js';
 
@@ -338,7 +342,36 @@ async function principal() {
   const chemin = cheminComptes();
   const comptes = lireComptes(chemin);
   if (commande === 'lister') {
-    for (const c of comptes) console.log(`${c.identifiant}\t${c.role}${c.classe ? `\t${c.classe}` : ''}`);
+    // La famille est écrite en toutes lettres, et son absence crie : un compte sans famille n'est
+    // visible d'aucun parent (sauf du super admin), ce qui s'oublie vite après une création.
+    for (const c of comptes) {
+      const famille = laFamilleDe(c) === null ? 'SANS FAMILLE' : `famille ${laFamilleDe(c)}`;
+      console.log(`${c.identifiant}\t${c.role}${c.classe ? `\t${c.classe}` : ''}\t${famille}${estSuperAdmin(c) ? '\tsuper admin' : ''}${estRelecteur(c) ? '\trelecteur' : ''}`);
+    }
+    return;
+  }
+  if (commande === 'famille' && identifiant && role) {
+    // `famille <identifiant> <famille>` : le troisième mot est la famille (un slug, ou « aucune »).
+    ecrireAtomique(chemin, JSON.stringify(changerFamille(comptes, identifiant, role), null, 2));
+    console.log(role === 'aucune' ? `${identifiant} n’est plus dans aucune famille.` : `${identifiant} est dans la famille ${role}.`);
+    return;
+  }
+  if (commande === 'super-admin' && identifiant && role) {
+    // `super-admin <parent> <oui|non>` : voir toutes les familles, ou seulement la sienne.
+    if (role !== 'oui' && role !== 'non') throw new Error('Dernier mot attendu : oui ou non.');
+    ecrireAtomique(chemin, JSON.stringify(changerSuperAdmin(comptes, identifiant, role === 'oui'), null, 2));
+    console.log(role === 'oui' ? `${identifiant} voit toutes les familles.` : `${identifiant} ne voit plus que sa famille.`);
+    return;
+  }
+  if (commande === 'relecteur' && identifiant && role) {
+    // `relecteur <identifiant> <oui|non>` : prendre part à la boucle de relecture, ou non.
+    // Un ÉLÈVE peut le porter — la relecture se fait en jouant — donc aucune vérification de
+    // rôle ici, à la différence du super admin.
+    if (role !== 'oui' && role !== 'non') throw new Error('Dernier mot attendu : oui ou non.');
+    ecrireAtomique(chemin, JSON.stringify(changerRelecteur(comptes, identifiant, role === 'oui'), null, 2));
+    console.log(role === 'oui'
+      ? `${identifiant} prend part à la boucle de relecture.`
+      : `${identifiant} ne prend plus part à la boucle de relecture.`);
     return;
   }
   if (commande === 'classe' && identifiant && role) {
@@ -414,7 +447,7 @@ async function principal() {
     console.log(`Code pour ${identifiant} : ${code} (valable dix minutes, jusqu’à ${expireLe.slice(11, 16)} UTC, une seule fois).`);
     return;
   }
-  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>\n  remettre-a-neuf <eleve>');
+  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  famille <identifiant> <famille|aucune>\n  super-admin <parent> <oui|non>\n  relecteur <identifiant> <oui|non>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>\n  remettre-a-neuf <eleve>');
   process.exit(2);
 }
 

@@ -23,6 +23,7 @@
   import RangeesDeBriques from "../composants/RangeesDeBriques.svelte";
   import PastilleDIle from "./PastilleDIle.svelte";
   import { ILE, ARCHIPEL, NIVEAUX, FAMILLES, CHAMPS, estDansLeJeu, etapesDeLIle, cartesDeLIle, compter } from "./ocean.js";
+  import Poignee from "../relecture/Poignee.svelte";
   // L'album par rangées (MOULE-DE-LA-BRIQUE.md, tranche M3) : les cartes au moule de la brique.
   import { rangeesDeLIle, ileToutEnBriques, briqueDeLaNotion, notionPrincipale, estUneBrique } from "./brique.js";
   import { progression } from "../lib/progression.svelte.js";
@@ -162,6 +163,9 @@
     <ol class="etapes">
       {#each etapes as etape (etape.nom)}
         <li class={etape.etat}>
+          <!-- La poignée de relecture : elle n'existe que pour un compte relecteur, et ne
+               mène nulle part — elle ouvre le bandeau par-dessus (relecture/Poignee.svelte). -->
+          <Poignee sur={`etape:${etape.nom}`} />
           <span class="numero">{etape.numero}</span>
           <span class="texte">
             <span class="titre">{etape.titre}</span>
@@ -365,6 +369,7 @@
     gap: 8px;
   }
   .etapes li {
+    position: relative;   /* le coin où se pose la poignée de relecture */
     display: flex;
     align-items: flex-start;
     gap: 10px;

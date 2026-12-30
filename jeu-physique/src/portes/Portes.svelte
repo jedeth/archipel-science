@@ -24,6 +24,7 @@
 <script>
   import { EPISODE } from "../carte/episodes.js";
   import { lienPourQuitterLeJeu } from "../lib/retour.js";
+  import Interrupteur from "../relecture/Interrupteur.svelte";
 
   let { auSeance, seance = true, programme = null, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null, auAujourdhui = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
@@ -34,6 +35,10 @@
 <div class="portes">
   <header>
     <h1>Archipel-science</h1>
+    <!-- L'interrupteur du mobilier de relecture (30/12/2026, forme A). Il n'existe que pour
+         un compte relecteur, et ne retire aucun droit : il masque le mobilier sur CET
+         appareil, pour relire le parcours tel que l'enfant le voit. -->
+    <Interrupteur />
     <p>Des îles pour comprendre, des séries pour s'entraîner, des cartes pour retenir.</p>
   </header>
 

@@ -17,6 +17,11 @@
 <script>
   // onMount : une fonction de Svelte qui lance du code une fois le composant affiché.
   import { onMount } from "svelte";
+  import Bandeau from "./relecture/Bandeau.svelte";
+  import PoigneeDeLEcran from "./relecture/PoigneeDeLEcran.svelte";
+  import { relecture } from "./relecture/depot-de-relecture.svelte.js";
+  import { BATTEMENT_MS } from "./relecture/relecture.js";
+  import { itemDeLEcran } from "./relecture/mobilier.js";
   // Les étapes en préparation (17 décembre 2026, correctif C) : cachées à un enfant tant que le parent
   // ne les lui ouvre pas. Décidé ICI, avant que les écrans ne se dessinent, puis à chaque lecture.
   import { hote } from "./lib/hote.svelte.js";
@@ -429,6 +434,24 @@
   $effect(() => {
     if (ecran === "accueil") depot.synchroniser();
     else depot.verifierQuiJoue();
+    // Au même moment, la relecture : elle apprend si le compte porte le droit, envoie les
+    // commentaires qui attendaient, et relit les fils. Sans le droit, elle ne fait que la
+    // première demande ; sans hôte, rien ne part (relecture/depot-de-relecture.svelte.js).
+    relecture.synchroniser();
+  });
+
+  // LE BATTEMENT DE LA RELECTURE (30 décembre 2026, demandé par Jérôme le jour même).
+  // Sans lui, une réponse écrite en session n'arrivait qu'au changement d'écran ou au
+  // rechargement de la page : il a dû recharger pour la lire. Avec lui, la conversation se
+  // suit sur place, comme un fil de discussion.
+  // Le minuteur n'existe QUE pour un compte qui porte le droit : « battementUtile » est faux
+  // sans lui, l'effet ne pose alors aucun minuteur, et aucun enfant ne demande jamais rien.
+  // Quand le droit arrive (première réponse de /api/compte) ou s'en va (404 de la route),
+  // l'effet se rejoue tout seul et pose ou retire le minuteur.
+  $effect(() => {
+    if (!relecture.battementUtile) return;
+    const minuteur = setInterval(() => relecture.unCoupDeBattement(), BATTEMENT_MS);
+    return () => clearInterval(minuteur);
   });
 
   // ---- Jouer sans réseau -----------------------------------------------------------
@@ -509,6 +532,14 @@
   <LeMonde bind:zoom={zoomDuMonde} bind:lieu={lieuDeLOcean} bind:souvenir={souvenirDeLaCarte} bind:entree={entreeDansLeMonde} {rechercheAuDepart}
            auChoisir={ouvrir} auVoirLaListe={() => (vue = "liste")} auQuitter={quitterLeMonde} auOuvrirLeChimiodex={ouvrirLeChimiodex} auArcade={() => ouvrir("arcade")} />
 {/if}
+
+<!-- LE MOBILIER DE RELECTURE (30 décembre 2026). Posé UNE FOIS, au-dessus de tout : le bandeau
+     n'existe que quand une poignée l'a ouvert, et rien de tout cela n'existe pour un compte qui
+     ne porte pas le droit « relecteur ». Jérôme relit EN JOUANT : le jeu ne bouge pas.
+     La poignée de l'écran est le FILET du § 4.1 : partout où aucune poignée d'item n'a été
+     posée, on peut toujours commenter l'écran où l'on est. -->
+<PoigneeDeLEcran sur={itemDeLEcran({ ecran, dansUnEpisode: Episode !== null, vue, accueilDuJour })} />
+<Bandeau />
 
 <!-- LA CALCULATRICE PARTOUT (22 décembre 2026) : sur tous les écrans de jeu (un épisode, une étape du
      moule, la séance, l'Olympiade, le laboratoire, le repère). Pas sur les écrans de passage. -->

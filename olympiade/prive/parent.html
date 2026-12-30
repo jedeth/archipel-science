@@ -176,7 +176,21 @@
       <p><a href="/jeu-physique/imprimer-les-cartes.html" target="_blank" rel="noopener">Ouvrir les cartes à imprimer</a></p>
     </section>
 
-    <!-- Les appareils de confiance (tranche sécurité) : tous les comptes, pas seulement l'enfant choisi. -->
+    <!-- Les commentaires de relecture (30/12/2026) : les fils qui attendent quelqu'un, tous
+         comptes relecteurs confondus. Elle ne dépend d'aucun enfant choisi, et ne paraît QUE si
+         le compte connecté porte le droit « relecteur » — sinon elle reste masquée et la route
+         qui la nourrit répond 404 : un parent sans le droit n'apprend pas qu'elle existe.
+         C'est le pendant de la pastille du jeu : ici on retrouve un fil sans repasser par son
+         écran. Calculs dans client/js/fils-de-relecture.js. -->
+    <section id="commentaires" hidden>
+      <h2>Les commentaires de relecture</h2>
+      <p class="note">Ce que la relecture a laissé en jouant, et qui attend encore quelqu’un. Un fil que Claude Code a seulement lu n’est pas ici : il s’en occupe. On répond « C’est réglé » ou « Toujours pas » depuis le jeu, sur l’écran même.</p>
+      <p id="commentaires-plein" class="erreur" hidden></p>
+      <ul id="commentaires-liste" class="liste-sobre"></ul>
+    </section>
+
+    <!-- Les appareils de confiance (tranche sécurité) : tous les comptes de SA FAMILLE (27/12/2026),
+         pas seulement l'enfant choisi ; tous ceux du serveur pour le super admin. -->
     <section id="appareils" hidden>
       <h2>Appareils</h2>
       <p class="note">La première fois sur un téléphone ou un ordinateur, un code est demandé après le mot de passe. L’appareil est ensuite connu : le mot de passe suffit. Retirer un appareil ne coupe pas une session déjà ouverte (une heure au plus).</p>

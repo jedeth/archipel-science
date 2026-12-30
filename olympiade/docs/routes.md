@@ -55,13 +55,14 @@ le lisent elles-mêmes, 10 Ko au plus. Trop gros : 413 ; illisible : 400, en JSO
 | `/parent` | GET | parent | la page du parent ; un élève est renvoyé sur `/` |
 | `/parent.html` | GET | connecté | adresse ancienne : renvoie sur `/parent` |
 | `/api/parent/*` | * | parent | 403 pour un élève |
+| **le point de contrôle de `:eleve`** | | | les dix-sept routes ci-dessous qui nomment un élève passent par `app.param('eleve')` : identifiant de forme sûre, compte existant, de rôle élève, **et de la famille de celui qui demande** (27/12/2026, `outils/familles.js`). Sinon **404 « Élève inconnu »**, jamais 403 : le parent d'une autre famille n'apprend pas que cet enfant existe. Le super admin passe partout |
 | `/apercu/:eleve/` | GET | parent | ouvre le jeu en aperçu : `/jeu-physique/?retour=/apercu/:eleve/` (depuis le 23/12/2026) ; son lien « ← Ma page » ramène à `/parent` |
 | `/apercu/:eleve/api/progression` | GET | parent | la progression de l'enfant, lue par le jeu (étapes dorées, dragon) |
 | `/apercu/:eleve/api/compte` | GET | parent | `{ identifiant, role: "parent", apercu, classe? }` : le jeu sait qu'il ne dépose rien ; la classe de l'enfant (25/12/2026) : le jeu montre sa journée et sa séance, « Aujourd'hui » |
 | `/apercu/:eleve/api/journal` | POST | parent | 403 : un parent ne dépose jamais de journal |
-| `/api/parent/eleves` | GET | parent | la liste des enfants (identifiant, classe) |
-| `/api/parent/appareils` | GET | parent | les appareils connus |
-| `/api/parent/appareils/:id` | DELETE | parent | oublie un appareil |
+| `/api/parent/eleves` | GET | parent | la liste des enfants **de sa famille** (identifiant, classe) ; tous les élèves pour le super admin |
+| `/api/parent/appareils` | GET | parent | les appareils des comptes **de sa famille** (27/12/2026 : le nom d'un appareil dit souvent un prénom) ; tous pour le super admin |
+| `/api/parent/appareils/:id` | DELETE | parent | oublie un appareil **de sa famille** ; un autre répond 404 (les id sont lisibles dans la liste ci-dessus) |
 | `/api/parent/codes/:eleve` | POST | parent | un code d'appareil de dix minutes pour un enfant |
 | `/api/parent/progression/:eleve` | GET | parent | la progression d'un enfant |
 | `/api/parent/journal/:eleve` | GET | parent | le journal du jeu d'un enfant, résumé |

@@ -253,6 +253,9 @@ const ROUTES_QUI_REGLENT = {
 const ROUTES_QUI_NE_REGLENT_RIEN = new Set([
   'get /api/parent/eleves', 'get /api/parent/appareils', 'delete /api/parent/appareils/:id', 'post /api/parent/codes/:eleve',
   'get /api/parent/progression/:eleve', 'get /api/parent/journal/:eleve',
+  // Les fils ouverts de la relecture (30/12/2026) : elle LIT un fichier à part, data/commentaires/,
+  // et ne touche à aucune progression.
+  'get /api/parent/commentaires',
   'get /api/parent/devoirs/:eleve', 'post /api/parent/devoirs/:eleve', 'put /api/parent/devoirs/:eleve/:id', 'delete /api/parent/devoirs/:eleve/:id',
   // Ces deux-là réécrivent la progression, mais gardent les réglages (essai juste au-dessus, et la remise à
   // neuf, qui repart d'une progression vierge, est le seul « tout oublier » voulu : outils/compte.js).
