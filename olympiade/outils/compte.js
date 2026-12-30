@@ -38,6 +38,7 @@ import { fileURLToPath } from 'node:url';
 import { lireComptes, ecrireAtomique, IDENTIFIANT_VALIDE, lireAppareils, ecrireAppareils } from '../serveur.js';
 import { genererSecret, genererCodesSecours, genererCodeAutorisation, hacherCode, lienOtpauth } from './securite.js';
 import { changerFamille, changerSuperAdmin, laFamilleDe, estSuperAdmin } from './familles.js';
+import { changerRelecteur, estRelecteur } from './relecture.js';
 import { deposer } from './journal-du-jeu.js';
 import { CE_QUI_REPART, CE_QUI_RESTE } from '../client/js/repartir-de-zero.js';
 
@@ -345,7 +346,7 @@ async function principal() {
     // visible d'aucun parent (sauf du super admin), ce qui s'oublie vite après une création.
     for (const c of comptes) {
       const famille = laFamilleDe(c) === null ? 'SANS FAMILLE' : `famille ${laFamilleDe(c)}`;
-      console.log(`${c.identifiant}\t${c.role}${c.classe ? `\t${c.classe}` : ''}\t${famille}${estSuperAdmin(c) ? '\tsuper admin' : ''}`);
+      console.log(`${c.identifiant}\t${c.role}${c.classe ? `\t${c.classe}` : ''}\t${famille}${estSuperAdmin(c) ? '\tsuper admin' : ''}${estRelecteur(c) ? '\trelecteur' : ''}`);
     }
     return;
   }
@@ -360,6 +361,17 @@ async function principal() {
     if (role !== 'oui' && role !== 'non') throw new Error('Dernier mot attendu : oui ou non.');
     ecrireAtomique(chemin, JSON.stringify(changerSuperAdmin(comptes, identifiant, role === 'oui'), null, 2));
     console.log(role === 'oui' ? `${identifiant} voit toutes les familles.` : `${identifiant} ne voit plus que sa famille.`);
+    return;
+  }
+  if (commande === 'relecteur' && identifiant && role) {
+    // `relecteur <identifiant> <oui|non>` : prendre part à la boucle de relecture, ou non.
+    // Un ÉLÈVE peut le porter — la relecture se fait en jouant — donc aucune vérification de
+    // rôle ici, à la différence du super admin.
+    if (role !== 'oui' && role !== 'non') throw new Error('Dernier mot attendu : oui ou non.');
+    ecrireAtomique(chemin, JSON.stringify(changerRelecteur(comptes, identifiant, role === 'oui'), null, 2));
+    console.log(role === 'oui'
+      ? `${identifiant} prend part à la boucle de relecture.`
+      : `${identifiant} ne prend plus part à la boucle de relecture.`);
     return;
   }
   if (commande === 'classe' && identifiant && role) {
@@ -435,7 +447,7 @@ async function principal() {
     console.log(`Code pour ${identifiant} : ${code} (valable dix minutes, jusqu’à ${expireLe.slice(11, 16)} UTC, une seule fois).`);
     return;
   }
-  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  famille <identifiant> <famille|aucune>\n  super-admin <parent> <oui|non>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>\n  remettre-a-neuf <eleve>');
+  console.log('Usage :\n  creer <identifiant> <eleve|parent>\n  mot-de-passe <identifiant>\n  lister\n  classe <eleve> <classe|aucune>\n  famille <identifiant> <famille|aucune>\n  super-admin <parent> <oui|non>\n  relecteur <identifiant> <oui|non>\n  totp <parent>\n  appareils [identifiant]\n  revoquer <id|tout> [identifiant]\n  code <eleve>\n  remettre-a-neuf <eleve>');
   process.exit(2);
 }
 
