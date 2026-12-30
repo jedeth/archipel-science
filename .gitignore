@@ -34,3 +34,6 @@ jeu-physique/essais/captures/
 
 # Les fichiers que Python prépare pour aller plus vite la fois suivante.
 __pycache__/
+
+# Espace de travail des plans (superpowers) : du brouillon, jamais commité.
+.superpowers/

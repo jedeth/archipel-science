@@ -256,3 +256,43 @@ test('la commande remettre-a-neuf, de bout en bout, dans un dossier jetable', ()
     fs.rmSync(dossier, { recursive: true, force: true });
   }
 });
+
+test('la commande relecteur, de bout en bout, et « lister » qui le dit (30/12/2026)', () => {
+  // Le droit de relecture se pose à la main, compte par compte, comme la famille : rien ne le
+  // déduit du rôle. « lister » doit le dire, sinon on ne sait plus qui l'a.
+  const dossier = fs.mkdtempSync(path.join(os.tmpdir(), 'relecteur-'));
+  const outil = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'outils', 'compte.js');
+  const lancer = (...mots) => spawnSync(process.execPath, [outil, ...mots], { env: { ...process.env, DATA: dossier }, encoding: 'utf8' });
+  const comptes = () => JSON.parse(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8'));
+  try {
+    fs.writeFileSync(path.join(dossier, 'comptes.json'), JSON.stringify([
+      { identifiant: 'essai', role: 'eleve' },
+      { identifiant: 'papa', role: 'parent' },
+    ]));
+    // Un élève peut porter le droit : la relecture se fait en jouant.
+    const pose = lancer('relecteur', 'essai', 'oui');
+    assert.equal(pose.status, 0, pose.stderr);
+    assert.equal(comptes().find((c) => c.identifiant === 'essai').relecteur, true);
+    // Un parent aussi : c'est lui qui lit la liste des fils ouverts dans sa page.
+    assert.equal(lancer('relecteur', 'papa', 'oui').status, 0);
+    assert.equal(comptes().find((c) => c.identifiant === 'papa').relecteur, true);
+    // « lister » le dit, à côté de la famille et du super admin.
+    const liste = lancer('lister');
+    assert.equal(liste.status, 0, liste.stderr);
+    assert.match(liste.stdout, /essai.*relecteur/);
+    assert.match(liste.stdout, /papa.*relecteur/);
+    // Retirer enlève la clé, il ne pose pas « false ».
+    assert.equal(lancer('relecteur', 'essai', 'non').status, 0);
+    assert.equal('relecteur' in comptes().find((c) => c.identifiant === 'essai'), false);
+    assert.doesNotMatch(lancer('lister').stdout.split('\n').find((l) => l.startsWith('essai')), /relecteur/);
+    // Un dernier mot qui n'est ni oui ni non, et un compte inconnu : refusés, rien n'est écrit.
+    const avant = fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8');
+    assert.equal(lancer('relecteur', 'papa', 'peut-etre').status, 1);
+    assert.equal(lancer('relecteur', 'fantome', 'oui').status, 1);
+    assert.equal(fs.readFileSync(path.join(dossier, 'comptes.json'), 'utf8'), avant);
+    // La ligne d'usage nomme la commande : sinon personne ne la retrouve dans six mois.
+    assert.match(lancer().stdout, /relecteur <identifiant> <oui\|non>/);
+  } finally {
+    fs.rmSync(dossier, { recursive: true, force: true });
+  }
+});
