@@ -184,7 +184,15 @@
   .unite { font-size: 16px; font-weight: 700; }
   .valider { flex: none; width: auto; padding-left: 18px; padding-right: 18px; }
 
-  .liste { display: flex; flex-direction: column; gap: 8px; align-self: stretch; }
+  /* LA LISTE DES CASES, et l'espace sous elle.
+     Les cases sont séparées de 8 px. Le bouton d'action qui SUIT la liste (« Valider » du défi
+     « cocher », « Effacer » du défi « ranger », « Un coup de pouce » de l'atelier) en reçoit le
+     double : il doit se lire comme l'action qui vient APRÈS la liste, pas comme une case de plus.
+     Sans cette marge il se collait à la dernière case — signalé par Jérôme le 30 décembre 2026 en
+     jouant tri4 : un bouton bleu plein sous une pastille cernée se lit comme un choix déjà coché.
+     Le cadre qui entoure tout cela (.ecran) est un bloc sans espacement entre ses enfants : c'est
+     donc ici que l'espace se pose, et nulle part ailleurs. */
+  .liste { display: flex; flex-direction: column; gap: 8px; align-self: stretch; margin: 0 0 16px 0; }
 
   .element {
     display: flex;

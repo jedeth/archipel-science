@@ -161,6 +161,28 @@ Prouvé de bout en bout par le pas « 7 ter » de `jeu-physique/essais/relecture
 le bandeau sans un seul rechargement (le fil passe de 2 à 3 lignes). Capture
 `relecture-battement.png`, lue.
 
+## Le premier défaut trouvé PAR la boucle
+
+Jérôme, en jouant tri4 « Le café et le filtre » : « Le bouton valider est juste collé à la
+dernière boîte de choix une épuisette, visuellement c'est un peu dommage. »
+
+Mesuré avant de corriger : **0 px** entre la dernière case et le bouton. La liste des cases a
+bien un `gap: 8px` entre ses éléments, mais aucune marge dessous, et le cadre qui l'entoure
+(`.ecran`) n'est qu'un bloc sans espacement entre ses enfants.
+
+En lisant la capture, c'est pire que « dommage » : un bouton **bleu plein** collé sous une
+pastille cernée se lit comme **une sixième case déjà cochée**. Un enfant peut le prendre pour
+un choix.
+
+**Trois défis avaient ce défaut, pas un** — « cocher » (Valider), « ranger » (Effacer) et
+« atelier » (Un coup de pouce) partagent `.liste`. Une seule règle les répare :
+`margin: 0 0 16px 0`, le double du `gap` interne, pour que le bouton se lise comme l'action qui
+vient APRÈS la liste.
+
+Banc `jeu-physique/essais/espace_avant_valider.py`, à l'écran de Jérôme (384 × 694) : il
+**mesure** l'écart au lieu de le regarder, et exige au moins 14 px. 0 px avant, 16 px après.
+Captures lues.
+
 ## Ce qui suit
 
 1. **La préprod** (tranche 2), avec le point 5 de la note comme contrainte d'entrée. **En attente
