@@ -95,6 +95,11 @@
   import { modelesDuVolume } from "../ocean/volume.js";
   import { dessinAutonome } from "../ocean/dessin-de-notion.js";
   import { dessinsDeNotion, demanderLesDessinsDeNotion } from "../ocean/dessins-de-notion.svelte.js";
+  import { jeuDeLaNotion } from "../ocean/jeux/index.js";
+  import { boutonsDuDessin } from "../ocean/jeux/jouer.js";
+  import { Partie } from "../ocean/jeux/partie.svelte.js";
+  import DessinQuiSeJoue from "../ocean/jeux/DessinQuiSeJoue.svelte";
+  import CommandesDuDessin from "../ocean/jeux/CommandesDuDessin.svelte";
   import { ILE, formeDeLaCarte } from "../ocean/ocean.js";
   import { hote } from "../lib/hote.svelte.js";
   import {
@@ -108,6 +113,7 @@
     taille = "grande",             // "grande" (A6), "petite" (70 × 98 mm), "vignette" (moins de 240 px) ou "auto"
     etat = "gagnee",               // "gagnee", "a-gagner", "silhouette", "talon", "lue" ou "a-lire"
     retournable = false,           // true : on peut la retourner, au doigt ou par son bouton
+    joue = false,                  // true : la carte est ouverte en grand, son dessin se joue s'il a un jeu
     retournee = $bindable(false),  // true : c'est le verso qu'on voit
     possedees = [],                // les clés des notions que le joueur possède déjà (leur creux reçoit un ✓)
     talon = null,                  // pour l'état « talon » : ce que rend briqueDUnTalon (brique.js)
@@ -140,6 +146,22 @@
     : dessinAutonome(contenuDeLIllustration, dessinsDeNotion.degrades, pose, { sansAnimation: moinsDAnimations }));
   // Le dessin est demandé et n'est pas encore là : on n'affiche pas la formule pour la remplacer aussitôt.
   let attendLeDessin = $derived(illustration !== null && !dessinsDeNotion.prets && !dessinsDeNotion.echec);
+  /*
+    LE DESSIN QUI SE JOUE (31 décembre 2026). 54 cartes de notion ont un dessin qui vit (ocean/jeux).
+    Il ne vit que sur la carte ouverte en grand (« joue ») : en vignette et sur le papier, il reste fixe.
+    La partie naît avec la carte et s'en va avec elle ; elle n'écrit rien nulle part : jouer avec un
+    dessin n'est pas jouer une étape, la carte reste grise. Tant que le jeu n'est pas arrivé, ou s'il
+    n'arrive pas, la carte montre son dessin fixe.
+  */
+  let notionJouee = $derived(joue && !vignette && illustration !== null && jeuDeLaNotion(illustration) !== null ? illustration : null);
+  let partie = $state.raw(null);
+  $effect(() => {
+    const notion = notionJouee;
+    if (notion === null) return;
+    partie = new Partie(notion, moinsDAnimations);
+    return () => { partie = null; };
+  });
+  let seJoue = $derived(partie !== null && partie.prete && contenuDeLIllustration !== null);
   let mentionDeLecture = $derived(etat === "lue" ? "lue, pas encore jouée" : "à lire");
   // La largeur à l'écran, mesurée : pour taille="auto", elle choisit entre la vignette et la petite.
   // Tant qu'elle n'est pas mesurée (0), on part de la vignette : c'est le cas le plus courant.
@@ -411,6 +433,11 @@
                 </div>
               {/each}
             </div>
+          {:else if seJoue}
+            <!-- Le même dessin, vivant : la partie y change ce qu'il faut. Ses boutons sont sous la brique. -->
+            <div class="dessin-de-notion" data-dessin-de-notion={illustration} data-se-joue style:--k-dessin={ile?.couleur ?? GRIS_DU_TALON.trait}>
+              <DessinQuiSeJoue {partie} contenu={contenuDeLIllustration} degrades={dessinsDeNotion.degrades} {pose} visible={!montreLeVerso} />
+            </div>
           {:else if dessinDeNotion !== null}
             <!-- Le dessin de la carte de notion, dans ses couleurs (celles de la relecture de Jérôme). -->
             <div class="dessin-de-notion" data-dessin-de-notion={illustration} style:--k-dessin={ile?.couleur ?? GRIS_DU_TALON.trait} aria-hidden="true">{@html dessinDeNotion}</div>
@@ -510,6 +537,10 @@
       {/if}
     </div>
   </div>
+
+  {#if seJoue && !montreLeVerso}
+    <CommandesDuDessin {partie} boutons={boutonsDuDessin(contenuDeLIllustration)} />
+  {/if}
 
   {#if retournable && avecVerso}
     <button type="button" class="retourner" onclick={retourner}>

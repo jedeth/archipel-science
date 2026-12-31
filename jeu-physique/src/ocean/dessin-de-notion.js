@@ -37,22 +37,33 @@ export function identifiantsPortes(contenu) {
 }
 
 /**
+ * Un morceau de dessin, mis aux identifiants d'une pose : ce qu'un jeu écrit dans un dessin déjà posé
+ * (ocean/jeux) passe par ici, pour appeler les dégradés de SA pose.
+ * Reçoit : le morceau ; le mot de la pose ; sansAnimation (les balises <animate> partent).
+ */
+export function mettreALaPose(morceau, pose, { sansAnimation = false } = {}) {
+  if (sansAnimation) morceau = morceau.replace(/<animate\b[^>]*\/>|<animate\b[^>]*>[\s\S]*?<\/animate>/g, "");
+  return morceau.replace(/(\sid=")([^"]+)"/g, `$1${pose}-$2"`).replace(/url\(#([^)]+)\)/g, `url(#${pose}-$1)`);
+}
+
+/**
  * Le dessin, prêt à être posé d'un bloc, et qui ne dépend de rien d'autre sur la page.
  * Reçoit : contenu  : l'intérieur du SVG (DESSINS_DE_NOTION[cle]) ;
  *          degrades : le bloc des dégradés (DEGRADES) ;
  *          pose     : un mot propre à CETTE pose du dessin (l'identifiant de la brique) ;
  *          sansAnimation : vrai si l'appareil demande moins d'animations (les balises <animate> partent ;
- *                          le dessin reste lisible à l'arrêt).
+ *                          le dessin reste lisible à l'arrêt) ;
+ *          avec     : des dégradés à emporter même si le dessin ne les appelle pas encore (un dessin qui
+ *                     se joue en appellera) ;
+ *          cadre    : un autre cadre que 320 sur 200 (un dessin qui se joue coupe la bande de ses boutons).
  * Renvoie : « <svg viewBox="0 0 320 200">…</svg> ».
  */
-export function dessinAutonome(contenu, degrades, pose, { sansAnimation = false } = {}) {
+export function dessinAutonome(contenu, degrades, pose, { sansAnimation = false, avec = [], cadre = CADRE } = {}) {
   const portes = new Set(identifiantsPortes(contenu));
   const palette = degradesParNom(degrades);
-  const empruntes = identifiantsAppeles(contenu).filter((id) => !portes.has(id) && id in palette).map((id) => palette[id]).join("");
-  let dessin = (empruntes === "" ? "" : `<defs>${empruntes}</defs>`) + contenu;
-  if (sansAnimation) dessin = dessin.replace(/<animate\b[^>]*\/>|<animate\b[^>]*>[\s\S]*?<\/animate>/g, "");
-  dessin = dessin.replace(/(\sid=")([^"]+)"/g, `$1${pose}-$2"`).replace(/url\(#([^)]+)\)/g, `url(#${pose}-$1)`);
-  return `<svg viewBox="${CADRE}">${dessin}</svg>`;
+  const empruntes = [...new Set([...identifiantsAppeles(contenu), ...avec])].filter((id) => !portes.has(id) && id in palette).map((id) => palette[id]).join("");
+  const dessin = (empruntes === "" ? "" : `<defs>${empruntes}</defs>`) + contenu;
+  return `<svg viewBox="${cadre}">${mettreALaPose(dessin, pose, { sansAnimation })}</svg>`;
 }
 
 /**
