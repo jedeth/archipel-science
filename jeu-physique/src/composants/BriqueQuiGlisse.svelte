@@ -93,7 +93,7 @@
     <Brique carte={brique.carte} figure={figures?.[brique.carte.etape] ?? null} etat={brique.etat} {taille} auTenon={active ? toucher : null} retournable={retournable && active && brique.etat === "gagnee"} />
   {:else if brique.sorte === "notion"}
     <!-- Son état se relit à chaque passage : « Revenir » sur une carte qu'on vient de lire la montre lue. -->
-    <Brique carte={brique.carte} etat={lecture?.lues.includes(brique.cle) ? "lue" : "a-lire"} {taille} auTenon={active ? toucher : null} retournable={retournable && active} />
+    <Brique carte={brique.carte} etat={lecture?.lues.includes(brique.cle) ? "lue" : "a-lire"} {taille} auTenon={active ? toucher : null} retournable={retournable && active} joue={active} />
   {:else}
     <Brique etat="talon" talon={brique.talon} {taille} auTenon={active ? toucher : null} />
   {/if}

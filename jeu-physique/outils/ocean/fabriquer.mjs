@@ -188,6 +188,11 @@ export function dessinsDeNotionDesSources() {
   return dessins;
 }
 /** Une carte de notion telle que le jeu la lit. Reçoit : la carte des sources. */
+/** Les dessins qui se jouent : notion → { lot, jeu } ou { lot, maille }, comme la source les donne. */
+export function jeuxDeNotionDesSources() {
+  return JSON.parse(readFileSync(join(SOURCES, "jeux-de-notion.json"), "utf8"));
+}
+
 export function fabriquerUneCarteDeNotion(c) {
   const carte = { notion: c.notion, ileProposee: c.ileProposee };
   for (const cle of ["titre", "competence", "regle", "resume", "adresse"]) carte[cle] = aLaFrancaise(c[cle]);
@@ -203,7 +208,8 @@ const ecrire = (valeur) => JSON.stringify(valeur);
 
 /*
   Fabrique le contenu des cinq fichiers.
-  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…", "cartes-de-notion.js": "…", "dessins-de-notion.js": "…" }
+  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…", "cartes-de-notion.js": "…", "dessins-de-notion.js": "…",
+            "jeux-de-notion.js": "…", "mailles-de-notion.js": "…" }
 */
 export function fabriquer() {
   const e = lireLEbauche();
@@ -313,7 +319,18 @@ export function fabriquer() {
     "\n// Le dessin de chaque carte, rangé sous la clé que la carte nomme (« illustration »).\n" +
     `export const DESSINS_DE_NOTION = {\n${Object.entries(dessinsDeNotionDesSources()).map(([k, d]) => `  ${ecrire(k)}: ${ecrire(d)},\n`).join("")}};\n`;
 
-  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins, "cartes-de-notion.js": deNotion, "dessins-de-notion.js": dessinsDeNotion };
+  // Les dessins qui se jouent (31 décembre 2026) : la table « notion → son jeu » est petite, le jeu la lit
+  // d'office ; les figures de l'espace à faire tourner pèsent, et ne se chargent qu'avec leur famille.
+  const jeux = jeuxDeNotionDesSources();
+  const jeuxDeNotion =
+    "/*\n  LES DESSINS QUI SE JOUENT : quelle carte de notion a un jeu, et lequel.\n\n  FICHIER FABRIQUÉ : ne pas le retoucher à la main. Il est écrit par\n  outils/ocean/fabriquer.mjs à partir de outils/ocean/sources/jeux-de-notion.json.\n*/\n" +
+    "\n// notion → le nom de son jeu (ocean/jeux/index.js dit dans quelle famille le trouver) ; « maille » : une figure qu'on tourne.\n" +
+    `export const JEUX_DE_NOTION = {\n${Object.entries(jeux).map(([k, j]) => `  ${ecrire(k)}: ${ecrire(j.maille ? "maille" : j.jeu)},\n`).join("")}};\n`;
+  const maillesDeNotion =
+    "/*\n  LES FIGURES QU'ON TOURNE : une maille de cristal, un cube coupé, un globe, une scène de l'espace.\n\n  FICHIER FABRIQUÉ : ne pas le retoucher à la main. Il est écrit par\n  outils/ocean/fabriquer.mjs à partir de outils/ocean/sources/jeux-de-notion.json.\n*/\n" +
+    `\nexport const MAILLES_DE_NOTION = {\n${Object.entries(jeux).filter(([, j]) => j.maille).map(([k, j]) => `  ${ecrire(k)}: ${ecrire(j.maille)},\n`).join("")}};\n`;
+
+  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins, "cartes-de-notion.js": deNotion, "dessins-de-notion.js": dessinsDeNotion, "jeux-de-notion.js": jeuxDeNotion, "mailles-de-notion.js": maillesDeNotion };
 }
 
 // Lancé comme un programme (et non lu par le test) : on écrit les fichiers.

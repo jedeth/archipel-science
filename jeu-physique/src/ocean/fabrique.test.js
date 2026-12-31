@@ -7,7 +7,7 @@ import { fabriquer, aLaFrancaise, CHAMPS_DE_TEXTE, UNITES } from "../../outils/o
 
 describe("la fabrique de l'océan", () => {
   const fabriques = fabriquer();
-  for (const nom of ["catalogue.js", "cartes.js", "figures.js", "cartes-de-notion.js", "dessins-de-notion.js"]) {
+  for (const nom of ["catalogue.js", "cartes.js", "figures.js", "cartes-de-notion.js", "dessins-de-notion.js", "jeux-de-notion.js", "mailles-de-notion.js"]) {
     it("a écrit " + nom + " tel qu'elle l'écrirait aujourd'hui", () => {
       const enregistre = readFileSync(new URL("./" + nom, import.meta.url), "utf8");
       // On compare l'égalité, sans demander à vitest d'afficher 240 000 caractères d'écart.
