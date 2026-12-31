@@ -1,0 +1,217 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, maths : aires, modèles et statistiques",
+  "cartes": [
+    {
+      "notion": "proprietes-de-l-integrale",
+      "ileProposee": "pente",
+      "titre": "Couper, ajouter, comparer",
+      "competence": "Utiliser les propriétés de l'intégrale",
+      "regle": "L'intégrale compte les aires avec un signe : en plus au-dessus de l'axe, en moins en dessous. On peut couper l'intervalle en morceaux : c'est la relation de Chasles. On peut sortir un nombre et séparer une somme : c'est la linéarité. Et si f ≤ g, l'intégrale de f est inférieure ou égale à celle de g.",
+      "resume": "∫ (x − 1) dx de 0 à 3. De 0 à 1, un triangle sous l'axe : −0,5. De 1 à 3, un triangle au-dessus : 2 × 2 ÷ 2 = 2. En tout : 1,5. Mais l'aire coloriée, elle, vaut 0,5 + 2 = 2,5 : c'est l'intégrale de |x − 1|.",
+      "adresse": "Un compteur qui note une vitesse positive à l'aller et négative au retour : l'intégrale dit à quelle distance du départ on est, pas les kilomètres parcourus.",
+      "formule": "\\int_a^b f=\\int_a^c f+\\int_c^b f\\qquad\\int_a^b(k f+g)=k\\int_a^b f+\\int_a^b g",
+      "illustration": "proprietes-de-l-integrale",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "integration-par-parties",
+      "ileProposee": "pente",
+      "titre": "Le rectangle coupé en deux",
+      "competence": "Calculer une intégrale par parties",
+      "regle": "Quand on intègre un produit, on peut dériver un facteur et intégrer l'autre : ∫ u v′ = [u v] − ∫ u′ v. C'est la dérivée d'un produit, lue à l'envers. On choisit pour u ce qui devient plus simple quand on le dérive, comme x ou ln x.",
+      "resume": "∫ x eˣ dx de 0 à 1. On prend u = x, qui se dérive en 1, et v′ = eˣ, qui s'intègre en eˣ. [x eˣ] vaut e − 0 = e, et ∫ eˣ dx vaut e − 1. Il reste e − (e − 1) = 1. Sur le dessin, le rectangle 1 × e est coupé en deux par la courbe.",
+      "adresse": "C'est ainsi qu'on trouve une primitive de ln x : on l'écrit 1 × ln x, on dérive ln x et on intègre 1. On obtient x ln x − x.",
+      "formule": "\\int_a^b u\\,v'=\\big[u\\,v\\big]_a^b-\\int_a^b u'\\,v",
+      "illustration": "integration-par-parties",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "valeur-moyenne",
+      "ileProposee": "pente",
+      "titre": "Aplatir une courbe",
+      "competence": "Calculer la valeur moyenne d'une fonction",
+      "regle": "La valeur moyenne d'une fonction sur [a ; b] est l'intégrale divisée par la longueur de l'intervalle. C'est la hauteur du rectangle de même base et de même aire. Si la fonction est continue, elle prend cette valeur au moins une fois.",
+      "resume": "f(x) = 4x − x² sur [0 ; 4]. L'intégrale vaut 32 − 64/3 = 32/3 = 10,67. On divise par 4 : 2,67. La courbe monte à 4, mais sa moyenne est 2,67, et elle passe deux fois par cette hauteur, en 0,85 et en 3,15.",
+      "adresse": "La température moyenne d'une journée, la puissance moyenne d'un appareil : on ne prend pas le milieu entre le plus haut et le plus bas, on tient compte du temps passé à chaque valeur.",
+      "formule": "\\mu=\\dfrac{1}{b-a}\\displaystyle\\int_a^b f(x)\\,dx",
+      "illustration": "valeur-moyenne",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "aire-entre-deux-courbes",
+      "ileProposee": "pente",
+      "titre": "Le haut moins le bas",
+      "competence": "Calculer l'aire entre deux courbes",
+      "regle": "Pour trouver l'aire entre deux courbes, on intègre la hauteur qui les sépare : celle du dessus moins celle du dessous. Les bornes sont les points où elles se coupent. Si elles se croisent en route, on coupe l'intervalle, car le haut et le bas s'échangent.",
+      "resume": "Entre y = x + 2 et y = x². Elles se coupent quand x² = x + 2, donc en −1 et en 2. Entre les deux, la droite est au-dessus. On intègre x + 2 − x² : de −1 à 2, cela donne 4,5. Peu importe que la figure soit au-dessus ou au-dessous de l'axe : seule la différence compte.",
+      "adresse": "En économie, l'aire entre ce que les clients étaient prêts à payer et le prix payé mesure leur gain. En mécanique, l'aire entre la montée et la descente d'un cycle donne l'énergie perdue.",
+      "formule": "\\mathcal A=\\displaystyle\\int_a^b\\big(f(x)-g(x)\\big)\\,dx",
+      "illustration": "aire-entre-deux-courbes",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "volume-de-revolution",
+      "ileProposee": "pente",
+      "titre": "Empiler des disques",
+      "competence": "Calculer le volume d'un solide de révolution",
+      "regle": "On fait tourner une courbe autour de l'axe des x : elle dessine un solide. On le coupe en tranches très minces : chacune est un disque de rayon f(x), donc d'aire π f(x)². Le volume est l'intégrale de ces aires.",
+      "resume": "y = √x, de 0 à 4. À l'abscisse x, le disque a pour aire π × x. Le volume vaut π × 4² ÷ 2 = 8π, soit 25,1. Avec un demi-cercle, y = √(r² − x²), la même méthode donne le volume de la boule : 4/3 π r³.",
+      "adresse": "Un tourneur, un potier ou un souffleur de verre fabrique des solides de révolution. Pour savoir combien contient un vase, il suffit de connaître son profil.",
+      "formule": "V=\\pi\\displaystyle\\int_a^b f(x)^2\\,dx",
+      "illustration": "volume-de-revolution",
+      "pastille": {
+        "texte": "Archimède avait prouvé qu'une sphère occupe les deux tiers du cylindre qui l'entoure. Il en était si fier qu'il voulut les deux sur sa tombe. En 75 avant notre ère, Cicéron la retrouve ainsi, sous les broussailles.",
+        "source": "Université de New York, « Tomb of Archimedes » (Cicéron, Tusculanes, V, 64-66) ; Gresham College, E. Hall, 2020",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "methode-de-monte-carlo",
+      "ileProposee": "des",
+      "titre": "Mesurer au hasard",
+      "competence": "Estimer une aire par la méthode de Monte-Carlo",
+      "regle": "Pour mesurer une aire, on l'enferme dans un carré et on lance des points au hasard, uniformément. La part de points tombés dedans s'approche de la part d'aire. L'erreur diminue comme 1/√n : pour un chiffre exact de plus, il faut cent fois plus de points.",
+      "resume": "Un quart de disque de rayon 1, dans un carré de côté 1 : son aire est π/4. Sur 400 points, si 314 sont dedans, on estime π à 4 × 314 ÷ 400 = 3,14. C'est un coup de chance : avec 400 points, on se trompe couramment de 0,08. Avec 10 000, de 0,02.",
+      "adresse": "Pour une aire simple, il y a bien mieux. Mais quand il y a des dizaines de variables, en finance, en météo ou dans un réacteur, le hasard devient la méthode la plus efficace.",
+      "formule": "\\mathcal A\\approx\\dfrac{\\text{points dedans}}{\\text{points lancés}}\\times\\mathcal A_{\\text{carré}}",
+      "illustration": "methode-de-monte-carlo",
+      "pastille": {
+        "texte": "En 1946, Stanislaw Ulam est convalescent et fait des réussites. Quelle chance a-t-il de gagner ? Le calcul est trop dur : autant jouer cent parties et compter. Avec von Neumann, il en fait une méthode, pour les neutrons de Los Alamos.",
+        "source": "Laboratoire national de Los Alamos, « The birth of the Monte Carlo method », 2023 ; N. Metropolis, Los Alamos Science, 1987",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "algorithme-de-brouncker",
+      "ileProposee": "boule",
+      "titre": "Remplir ln 2 par morceaux",
+      "competence": "Encadrer ln 2 par des aires de rectangles",
+      "regle": "ln 2 est l'aire sous la courbe de 1/x, entre 1 et 2. On y pose un premier rectangle, puis d'autres dans le vide qui reste, de plus en plus fins. À chaque étape, on coupe les intervalles en deux, et l'écart entre les rectangles du dessous et ceux du dessus est divisé par deux.",
+      "resume": "Le premier rectangle a pour aire 1/2. Le suivant, 1/12, puis 1/30 et 1/56. Total : 0,634. On reconnaît 1/(1 × 2) + 1/(3 × 4) + 1/(5 × 6) + 1/(7 × 8). Au bout de dix étapes, on trouve 0,6929 par-dessous et 0,6934 par-dessus. La vraie valeur est 0,6931.",
+      "adresse": "Une méthode qui donne un encadrement vaut mieux qu'une méthode qui donne un nombre : on sait à quel point on peut lui faire confiance.",
+      "formule": "\\ln 2=\\displaystyle\\int_1^2\\dfrac{dx}{x}=\\dfrac{1}{1\\times2}+\\dfrac{1}{3\\times4}+\\dfrac{1}{5\\times6}+\\dots",
+      "illustration": "algorithme-de-brouncker",
+      "pastille": {
+        "texte": "William Brouncker, premier président de la Royal Society de Londres, trouve ce découpage au début des années 1650. Il le publie en 1668, dans une des toutes premières revues scientifiques, et calcule 0,693147.",
+        "source": "Université d'Oxford, cours d'histoire des mathématiques, « Quadrature » ; Dictionary of Scientific Biography, « Brouncker »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "algorithme-de-briggs",
+      "ileProposee": "boule",
+      "titre": "Des logarithmes à la main",
+      "competence": "Calculer un logarithme par racines carrées successives",
+      "regle": "Prendre la racine carrée d'un nombre divise son logarithme par deux. À force de racines, tout nombre arrive tout près de 1. Là, le logarithme est presque proportionnel à ce qui dépasse 1. On compare donc ce qui reste de 2 à ce qui reste de 10 : le rapport est log 2.",
+      "resume": "Dix racines de suite : 2 devient 1,000677, et 10 devient 1,002251. Le rapport : 0,000677 ÷ 0,002251 = 0,3008. La vraie valeur est 0,3010. Avec trois racines de plus, on gagne un chiffre. Il suffit des nombres premiers : log 6 = log 2 + log 3.",
+      "adresse": "Avant les calculatrices, une table de logarithmes changeait une multiplication en addition. Astronomes, marins et ingénieurs s'en sont servis pendant plus de trois siècles.",
+      "formule": "\\log\\sqrt x=\\dfrac12\\log x\\qquad\\log 2\\approx\\dfrac{2^{1/2^n}-1}{10^{1/2^n}-1}",
+      "illustration": "algorithme-de-briggs",
+      "pastille": {
+        "texte": "En 1615, Henry Briggs va de Londres à Édimbourg voir John Napier, l'inventeur des logarithmes, et reste un mois. Il prend jusqu'à 54 racines carrées de 10 de suite. En 1624, il publie 30 000 logarithmes, à 14 décimales.",
+        "source": "MacTutor, « Henry Briggs » ; Merton College, Oxford, « Henry Briggs »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "modele-de-malthus",
+      "ileProposee": "boule",
+      "titre": "Plus on est, plus on grandit",
+      "competence": "Modéliser une évolution par y′ = ay",
+      "regle": "Si une population gagne à chaque instant une part fixe d'elle-même, sa vitesse de croissance est proportionnelle à sa taille : P′ = aP. La solution est une exponentielle, P₀ e^(at). Elle double toujours dans le même temps, ln 2 ÷ a, qu'on parte de mille ou d'un million.",
+      "resume": "Une croissance de 2 % par an : a = 0,02, et la durée pour doubler est 0,693 ÷ 0,02 = 35 ans. En 35 ans, on a 2 fois plus, en 70 ans, 4 fois, en 105 ans, 8 fois. Année par année, on obtient presque pareil avec la suite uₙ₊₁ = 1,02 uₙ.",
+      "adresse": "Le modèle est bon au début, quand il y a de la place et de la nourriture : des bactéries dans un flacon neuf, une espèce qui arrive sur une île. Aucune population réelle ne le suit longtemps.",
+      "formule": "P'=a\\,P\\quad\\Rightarrow\\quad P(t)=P_0\\,e^{a t}",
+      "illustration": "modele-de-malthus",
+      "pastille": {
+        "texte": "En 1798, le pasteur anglais Thomas Malthus oppose deux croissances : la population, qui se multiplie, et la nourriture, qui ne ferait que s'ajouter. Il en conclut que la famine et la misère finiront par freiner la première.",
+        "source": "MacTutor, « Pierre François Verhulst » ; Encyclopedia.com, « Verhulst, Pierre-François »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "equation-logistique",
+      "ileProposee": "boule",
+      "titre": "Une croissance qui plafonne",
+      "competence": "Résoudre et exploiter l'équation logistique",
+      "regle": "On corrige Malthus : plus la population approche du maximum K que le milieu peut nourrir, plus sa croissance freine. Cela s'écrit y′ = a y (1 − y/K). Au début, on croit voir une exponentielle ; à la fin, la courbe se couche sous K. La croissance est la plus rapide à mi-hauteur.",
+      "resume": "K = 1 000, a = 0,5, et 100 individus au départ : y = 1 000 ÷ (1 + 9 e^(−0,5t)). À mi-hauteur, 500, pour e^(0,5t) = 9, donc t = 4,4. À t = 10, on a déjà 943. Pour résoudre, on pose z = 1/y : l'équation devient z′ = −a z + a/K, qu'on sait faire.",
+      "adresse": "Une épidémie, une rumeur ou les ventes d'un nouvel appareil suivent souvent cette forme en S. Mais quand on est encore dans la partie basse, rien ne dit où sera le plafond.",
+      "formule": "y'=a\\,y\\left(1-\\dfrac yK\\right)\\quad\\Rightarrow\\quad y=\\dfrac{K}{1+C\\,e^{-a t}}",
+      "illustration": "equation-logistique",
+      "pastille": {
+        "texte": "Le Belge Pierre-François Verhulst publie cette équation en 1838, pour décrire la population de plusieurs pays, et nomme la courbe « logistique » en 1845. On l'oublie, puis on la redécouvre dans les années 1920.",
+        "source": "N. Bacaër, « Verhulst and the logistic equation », Springer, 2011 ; MacTutor, « Pierre François Verhulst »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "coefficient-de-correlation",
+      "ileProposee": "sondage",
+      "titre": "Un nuage, presque une droite",
+      "competence": "Calculer et interpréter un coefficient de corrélation",
+      "regle": "Le coefficient de corrélation r dit à quel point un nuage de points ressemble à une droite. Il va de −1 à 1. Proche de 1, la droite monte ; proche de −1, elle descend ; proche de 0, il n'y a pas de droite. On divise la covariance par le produit des écarts-types.",
+      "resume": "Cinq points : x = 1, 2, 3, 4, 5 et y = 2, 3, 5, 4, 6. Les moyennes sont 3 et 4. La covariance vaut 1,8, et les deux variances 2 : r = 1,8 ÷ √(2 × 2) = 0,9. La droite est un bon résumé. Mais r = 0 ne veut pas dire « aucun lien » : une parabole bien symétrique donne 0.",
+      "adresse": "Les ventes de glaces et les noyades montent ensemble. Les glaces ne noient personne : c'est l'été qui agit sur les deux. Une corrélation pose une question, elle ne donne pas la cause.",
+      "formule": "r=\\dfrac{\\operatorname{cov}(x,y)}{\\sigma_x\\,\\sigma_y}",
+      "illustration": "coefficient-de-correlation",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "ajustement-non-affine",
+      "ileProposee": "sondage",
+      "titre": "Redresser une courbe",
+      "competence": "Se ramener à un ajustement affine",
+      "regle": "Quand un nuage n'est pas droit, on peut changer de variable pour le redresser. Si y grandit comme une exponentielle, z = log y grandit comme une droite. On ajuste la droite sur z, puis on revient à y avec une puissance de 10.",
+      "resume": "Des bactéries comptées chaque heure : 100, 210, 390, 820, 1 610. Leurs logarithmes : 2,00 ; 2,32 ; 2,59 ; 2,91 ; 3,21, presque alignés. La droite : z = 0,30 t + 2,00. Donc y = 100 × 10^(0,30 t), et 10^0,30 vaut presque 2 : elles doublent chaque heure.",
+      "adresse": "Pour 6 heures, on calcule environ 6 300. Mais c'est au-delà des mesures : rien ne prouve que la croissance continue. Et si c'est x² ou 1/x qui compte, on change x au lieu de y.",
+      "formule": "z=\\log y=a\\,t+b\\quad\\Rightarrow\\quad y=10^{\\,b}\\times\\left(10^{\\,a}\\right)^t",
+      "illustration": "ajustement-non-affine",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "deciles-et-rapport-interdecile",
+      "ileProposee": "sondage",
+      "titre": "Couper une population en dix",
+      "competence": "Calculer et interpréter un rapport interdécile",
+      "regle": "On range une population du plus petit au plus grand et on la coupe en dix parts égales : les neuf frontières sont les déciles. Un dixième est sous D1, un dixième au-dessus de D9. Le rapport D9 ÷ D1 dit combien de fois l'entrée du haut vaut la sortie du bas.",
+      "resume": "En France, en 2024, pour le niveau de vie annuel d'une personne : D1 = 13 970 €, médiane = 26 740 €, D9 = 48 580 €. Le rapport : 48 580 ÷ 13 970 = 3,48. Une personne à l'entrée des 10 % les plus aisés a donc un niveau de vie 3,5 fois plus élevé qu'une personne à la limite des 10 % les plus modestes.",
+      "adresse": "Ce rapport ignore ce qui se passe à l'intérieur des deux bouts : si les plus riches deviennent dix fois plus riches, D9 ne bouge pas. Le niveau de vie tient compte de la taille du foyer : ce n'est pas un salaire.",
+      "formule": "\\text{rapport interdécile}=\\dfrac{D_9}{D_1}",
+      "illustration": "deciles-et-rapport-interdecile",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "courbe-de-lorenz-gini",
+      "ileProposee": "sondage",
+      "titre": "Mesurer une inégalité",
+      "competence": "Lire une courbe de Lorenz et calculer un indice de Gini",
+      "regle": "On range la population du plus pauvre au plus riche. La courbe de Lorenz dit quelle part du total possèdent les x % les plus pauvres. Si tout le monde avait autant, ce serait la diagonale. L'indice de Gini est l'aire entre la diagonale et la courbe, divisée par l'aire du triangle.",
+      "resume": "Prenons L(x) = x². Les 50 % les plus pauvres ont 0,5² = 25 % du total ; les 80 %, 64 %, donc les 20 % les plus riches ont 36 %. L'aire sous la courbe est 1/3, et Gini = 1 − 2 × 1/3 = 1/3. En France, en 2024, l'indice du niveau de vie est 0,302.",
+      "adresse": "Un seul nombre ne dit pas tout : deux pays peuvent avoir le même indice et des courbes différentes. Et on ne compare que ce qui est comparable : le patrimoine est bien plus inégal que le revenu.",
+      "formule": "G=1-2\\displaystyle\\int_0^1 L(x)\\,dx",
+      "illustration": "courbe-de-lorenz-gini",
+      "pastille": {
+        "texte": "L'Américain Max Lorenz dessine sa courbe en 1905, alors qu'il est encore étudiant. En 1914, l'Italien Corrado Gini relie son propre indice à cette courbe.",
+        "source": "Taylor & Francis, « Methods of Measuring the Concentration of Wealth », cent ans après ; université de Turin, sur les origines de l'indice de Gini",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

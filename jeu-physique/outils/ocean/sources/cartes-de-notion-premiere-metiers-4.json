@@ -1,0 +1,234 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, métiers, chimie : sécurité, matériaux, aliments",
+  "cartes": [
+    {
+      "notion": "fiche-de-donnees-de-securite",
+      "ileProposee": "chou",
+      "titre": "Lire avant d'ouvrir",
+      "competence": "Lire une étiquette et une fiche de données de sécurité",
+      "regle": "L'étiquette d'un produit dangereux porte des pictogrammes, un mot d'alerte, des mentions H, qui disent le danger, et des conseils P, qui disent quoi faire. La fiche de données de sécurité donne le détail en seize rubriques : premiers secours, incendie, stockage, protection, élimination.",
+      "resume": "Sur un flacon d'acétone : la flamme et le point d'exclamation. H225, liquide très inflammable : tout H qui commence par 2 est un danger physique, par 3, un danger pour la santé, par 4, pour l'environnement. P210 : tenir loin des flammes et des surfaces chaudes. Donc sous la hotte, et bouchon refermé.",
+      "adresse": "On ne mélange jamais l'eau de Javel avec un acide, comme un détartrant : il se dégage du dichlore, un gaz qui peut tuer. Ni avec de l'ammoniaque. Et on ne transvase jamais un produit dans une bouteille d'eau.",
+      "formule": "\\text{ClO}^-+\\text{Cl}^-+2\\,\\text{H}^+\\longrightarrow\\text{Cl}_2+\\text{H}_2\\text{O}",
+      "illustration": "fiche-de-donnees-de-securite",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "triangle-du-feu",
+      "ileProposee": "chaud",
+      "titre": "Trois côtés, et le feu prend",
+      "competence": "Expliquer un départ de feu et choisir comment l'arrêter",
+      "regle": "Un feu a besoin de trois choses à la fois : un combustible, un comburant, le plus souvent le dioxygène de l'air, et une source de chaleur. Qu'on en retire une, et il s'éteint. Un gaz ne peut exploser que mélangé à l'air entre deux limites : trop peu ou trop de gaz, et rien ne s'enflamme.",
+      "resume": "Pour le gaz naturel, les limites sont 5 et 15 %. Dans une cuisine de 30 m³, il suffit de 30 × 0,05 = 1,5 m³ de gaz. Couvrir une casserole en feu retire l'air. Couper le gaz retire le combustible. L'eau retire la chaleur, mais jamais sur de l'huile : elle se change en vapeur d'un coup et projette l'huile en feu.",
+      "adresse": "Ça sent le gaz ? Ni flamme, ni interrupteur, ni sonnette : une étincelle suffit. On aère, on sort, on appelle de dehors. Un feu qui dépasse la casserole : on ferme la porte, on sort, on appelle le 18 ou le 112.",
+      "formule": "\\text{CH}_4+2\\,\\text{O}_2\\longrightarrow\\text{CO}_2+2\\,\\text{H}_2\\text{O}",
+      "illustration": "triangle-du-feu",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "produit-ionique-de-l-eau",
+      "ileProposee": "chou",
+      "titre": "Pourquoi 7 est le milieu",
+      "competence": "Utiliser le produit ionique de l'eau",
+      "regle": "Même pure, l'eau contient quelques ions : de temps en temps, une molécule cède un H⁺ à une autre, ce qui donne H₃O⁺ et HO⁻. À 25 °C, dans toute solution aqueuse, le produit de leurs concentrations vaut 10⁻¹⁴. Si l'une est multipliée par dix, l'autre est divisée par dix.",
+      "resume": "Dans l'eau pure, les deux sont égales : 10⁻⁷ mol/L chacune, donc pH 7. Cela ne fait qu'une molécule sur 550 millions. Dans un jus à pH 5, [H₃O⁺] = 10⁻⁵, et [HO⁻] = 10⁻¹⁴ ÷ 10⁻⁵ = 10⁻⁹. À 37 °C, les ions sont un peu plus nombreux, et l'eau neutre est à 6,8.",
+      "adresse": "On mesure donc le pH d'une piscine, d'un sang ou d'un aquarium sans oublier la température. Un pH-mètre sérieux la mesure aussi, et corrige.",
+      "formule": "K_e=[\\text{H}_3\\text{O}^+]\\,[\\text{HO}^-]=10^{-14}",
+      "illustration": "produit-ionique-de-l-eau",
+      "pastille": {
+        "texte": "En 1909, à Copenhague, Søren Sørensen étudie les protéines dans le laboratoire de la brasserie Carlsberg. Pour écrire simplement des concentrations comme 0,0000001, il n'en garde que l'exposant : c'est le pH.",
+        "source": "Science History Institute, « Søren Sørensen » ; Foundations of Chemistry, 2025",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "verres-et-ceramiques",
+      "ileProposee": "chaud",
+      "titre": "Nés du feu",
+      "competence": "Distinguer un verre et une céramique et prévoir leur tenue à la chaleur",
+      "regle": "Une céramique se façonne d'abord, dans la terre humide, puis se cuit : les grains se soudent, sans retour. Un verre se fond d'abord, puis se façonne en refroidissant. Ses atomes se figent en désordre, comme dans un liquide arrêté. Les deux sont durs, isolants, et cassants.",
+      "resume": "Le sable pur fond vers 1 700 °C. On y ajoute de la soude, pour le travailler bien plus bas, et de la chaux, pour qu'il résiste à l'eau. Chauffé de 100 °C, un mètre de verre ordinaire s'allonge de 0,9 mm ; en verre borosilicaté, de 0,3 mm seulement. Il supporte donc mieux d'être chauffé d'un côté.",
+      "adresse": "Un verre ordinaire froid, rempli d'eau bouillante, peut éclater : l'intérieur s'allonge avant l'extérieur. Les béchers et les plats à four sont en borosilicate, ou en verre trempé.",
+      "formule": "\\Delta\\ell=\\alpha\\,\\ell\\,\\Delta T",
+      "illustration": "verres-et-ceramiques",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "pigments-et-peintures",
+      "ileProposee": "tri",
+      "titre": "De quoi est faite une peinture",
+      "competence": "Identifier les constituants d'une peinture et leur rôle",
+      "regle": "Une peinture mélange trois choses. Le pigment donne la couleur : une poudre fine, qui ne se dissout pas. Le liant colle les grains entre eux et au mur. Le solvant rend le tout fluide, puis s'en va. Un colorant, lui, se dissout : il teint un tissu ou une boisson.",
+      "resume": "Une aquarelle ou une peinture à l'eau sèche quand l'eau s'évapore. Une peinture à l'huile ne sèche pas ainsi : son huile réagit avec le dioxygène de l'air et durcit, en plusieurs jours. Même pigment, autre liant : le bleu n'a pas le même éclat.",
+      "adresse": "On aère en peignant, à cause des solvants. Dans un logement d'avant 1949, une vieille peinture peut contenir du plomb, toxique surtout pour les enfants : on ne la ponce pas à sec, on la fait contrôler.",
+      "formule": "\\text{Fe}_4[\\text{Fe}(\\text{CN})_6]_3",
+      "illustration": "pigments-et-peintures",
+      "pastille": {
+        "texte": "À Berlin, en 1706, le fabricant de couleurs Diesbach veut préparer un rouge. Il manque de potasse, en emprunte à l'alchimiste Dippel. Elle est souillée, et il obtient un bleu profond : le bleu de Prusse.",
+        "source": "ChemTexts, 2018, sur le bleu de Prusse ; Musée national suisse, 2026",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "glucides",
+      "ileProposee": "carbone",
+      "titre": "Des sucres en chaîne",
+      "competence": "Distinguer glucides simples et complexes et écrire une hydrolyse",
+      "regle": "Les glucides simples, comme le glucose et le fructose, ont la même formule, C₆H₁₂O₆, mais pas la même forme : ce sont des isomères. Attachés, ils font des glucides complexes : deux pour le saccharose, des centaines ou des milliers pour l'amidon. L'eau peut couper ces liens : c'est l'hydrolyse.",
+      "resume": "Le sucre de table est un glucose lié à un fructose. Une mole d'eau coupe une mole de saccharose : 342 + 18 = 360 g, qui donnent 180 g de glucose et 180 g de fructose. Dans l'eau seule, c'est très lent. Un acide, ou une enzyme, l'accélère énormément.",
+      "adresse": "Garde longtemps un morceau de pain en bouche : il devient un peu sucré. Une enzyme de la salive a commencé à couper l'amidon. Le pâtissier, lui, met du citron dans son sirop pour qu'il ne cristallise pas.",
+      "formule": "\\text{C}_{12}\\text{H}_{22}\\text{O}_{11}+\\text{H}_2\\text{O}\\longrightarrow 2\\,\\text{C}_6\\text{H}_{12}\\text{O}_6",
+      "illustration": "glucides",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "lipides",
+      "ileProposee": "labo",
+      "titre": "Beurre solide, huile liquide",
+      "competence": "Relier la structure d'un acide gras à l'état d'une graisse",
+      "regle": "Les graisses sont surtout des triglycérides : une molécule de glycérol attachée à trois acides gras, de longues chaînes de carbone. Si la chaîne n'a que des liaisons simples, l'acide gras est saturé. S'il y a une double liaison C=C, il est insaturé, et la chaîne fait le plus souvent un coude.",
+      "resume": "Des chaînes droites s'empilent bien et se tiennent : l'acide stéarique, saturé, fond à 69 °C. Des chaînes coudées s'empilent mal : l'acide oléique, aussi long mais avec une double liaison, fond à 13 °C. Voilà pourquoi le beurre est solide sur la table, et l'huile d'olive liquide.",
+      "adresse": "Une huile oubliée au soleil rancit : l'air attaque les doubles liaisons. On la garde donc bouchée, au frais et à l'ombre. Le corps, lui, a besoin d'acides gras qu'il ne sait pas fabriquer, comme certains oméga-3.",
+      "formule": "\\text{glycérol}+3\\ \\text{acides gras}\\rightleftarrows\\text{triglycéride}+3\\,\\text{H}_2\\text{O}",
+      "illustration": "lipides",
+      "pastille": {
+        "texte": "De 1811 à 1823, Michel-Eugène Chevreul montre que les graisses sont faites de glycérol et d'acides gras, et isole ces acides un à un. Ses travaux donneront une bougie qui remplace la chandelle de suif.",
+        "source": "OCL, 2023, « Contribution of Chevreul to lipid chemistry » ; Encyclopædia Universalis, « Chevreul et la chimie des corps gras »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "valeur-energetique-des-aliments",
+      "ileProposee": "vite",
+      "titre": "L'énergie d'une étiquette",
+      "competence": "Calculer la valeur énergétique d'un aliment",
+      "regle": "Le corps tire son énergie des aliments en les oxydant peu à peu : le bilan est celui d'une combustion, sans flamme. Un gramme de glucides ou de protéines apporte 17 kJ, un gramme de lipides 37 kJ. Une kilocalorie vaut 4,18 kJ : les étiquettes donnent les deux.",
+      "resume": "Cent grammes d'un biscuit : 70 g de glucides, 15 g de lipides, 8 g de protéines. 70 × 17 + 15 × 37 + 8 × 17 = 1 190 + 555 + 136 = 1 881 kJ, soit 450 kcal. L'étiquette prend 8 400 kJ par jour comme repère pour un adulte moyen : sur 86 400 secondes, cela fait 97 W.",
+      "adresse": "Ce nombre dit une énergie, pas si un aliment est bon : il ne compte ni les vitamines, ni le fer, ni le plaisir. Et chacun a des besoins différents, selon son âge, sa taille et ce qu'il fait.",
+      "formule": "E=17\\,m_{\\text{glucides}}+37\\,m_{\\text{lipides}}+17\\,m_{\\text{protéines}}",
+      "illustration": "valeur-energetique-des-aliments",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "emulsions",
+      "ileProposee": "carbone",
+      "titre": "Mélanger l'huile et l'eau",
+      "competence": "Expliquer la stabilité d'une émulsion",
+      "regle": "Une émulsion, c'est un liquide dispersé en gouttelettes dans un autre avec lequel il ne se mélange pas. Pour qu'elle tienne, il faut un émulsifiant : une molécule dont un bout aime l'eau et l'autre l'huile. Elle se place à la surface des gouttes et les empêche de se rejoindre.",
+      "resume": "On bat une cuillère d'huile, 10 mL, en gouttes d'un centième de millimètre. Leur surface totale est 6 × V ÷ d = 6 × 10⁻⁵ ÷ 10⁻⁵ = 6 m², celle d'une petite chambre. Il faut assez d'émulsifiant pour la couvrir : dans la mayonnaise, il vient du jaune d'œuf.",
+      "adresse": "Le lait et la mayonnaise : de l'huile dans l'eau. Le beurre : de l'eau dans la graisse. Une mousse disperse un gaz ; un gel emprisonne un liquide dans un filet, comme la gélatine. Une crème de soin joue de tout cela.",
+      "formule": "S=\\dfrac{6\\,V}{d}",
+      "illustration": "emulsions",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "antiseptiques-et-desinfectants",
+      "ileProposee": "rouille",
+      "titre": "Des oxydants contre les microbes",
+      "competence": "Distinguer antiseptique et désinfectant et expliquer leur action",
+      "regle": "Un antiseptique s'emploie sur la peau ou une plaie ; un désinfectant, sur un objet ou une surface. Beaucoup sont des oxydants : l'eau de Javel, l'eau oxygénée, le diiode. Ils arrachent des électrons aux molécules du microbe, et l'abîment jusqu'à le tuer.",
+      "resume": "Une eau de Javel à 2,6 %, diluée à un volume pour quatre d'eau : 2,6 ÷ 5 = 0,52 %. On nettoie d'abord, sinon l'oxydant s'use sur la saleté. Puis on applique, et on attend le temps écrit sur la notice : essuyer tout de suite ne sert à rien. On dilue à l'eau froide.",
+      "adresse": "Plus concentré ne veut pas dire mieux : cela brûle la peau et abîme les surfaces. Et l'eau de Javel ne se mélange avec rien d'autre que de l'eau. Pour les mains, l'eau et le savon suffisent le plus souvent.",
+      "formule": "\\text{ClO}^-+\\text{H}_2\\text{O}+2\\,\\text{e}^-\\longrightarrow\\text{Cl}^-+2\\,\\text{HO}^-",
+      "illustration": "antiseptiques-et-desinfectants",
+      "pastille": {
+        "texte": "À Vienne, en 1847, Ignace Semmelweis fait laver les mains des médecins à l'eau chlorée avant les accouchements. Les morts de fièvre chutent. On le croit pourtant peu, et après son départ, elles remontent.",
+        "source": "Epidemiology and Infection, 2008, « Semmelweis and the aetiology of puerperal sepsis 160 years on »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "potabilite-de-l-eau",
+      "ileProposee": "tri",
+      "titre": "Une eau qu'on peut boire",
+      "competence": "Comparer une analyse d'eau aux limites de qualité",
+      "regle": "Une eau est potable si l'on peut en boire toute sa vie sans risque. Elle ne doit contenir aucun microbe dangereux, et rester sous des limites fixées par la loi : 50 mg/L de nitrates, 0,1 µg/L pour chaque pesticide. Son pH doit rester entre 6,5 et 9. Limpide ne veut pas dire potable.",
+      "resume": "Une analyse donne 40 mg/L de nitrates : c'est sous la limite. Qui boit 1,5 L par jour en avale 60 mg. Au-dessus de 50, l'eau est déconseillée d'abord aux femmes enceintes et aux nourrissons : chez eux, les nitrates gênent le transport de l'oxygène par le sang.",
+      "adresse": "Faire bouillir une eau tue les microbes, mais n'enlève pas les nitrates : l'eau s'évapore, eux restent, et leur concentration augmente. En France, l'analyse de l'eau du robinet est publique : on la trouve en mairie ou sur le site du ministère de la Santé.",
+      "formule": "m=c\\times V",
+      "illustration": "potabilite-de-l-eau",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "engrais",
+      "ileProposee": "eau",
+      "titre": "Trois lettres sur un sac",
+      "competence": "Lire l'étiquette d'un engrais et calculer un apport",
+      "regle": "Une plante tire son carbone de l'air, et le reste du sol. Trois éléments manquent le plus souvent : l'azote N, pour les feuilles, le phosphore P, pour les racines, le potassium K, pour les fleurs et les fruits. Une récolte les emporte : l'engrais les rend. C'est l'élément le plus rare qui limite tout.",
+      "resume": "Un sac de 25 kg marqué 15-10-20 contient 15 % d'azote : 25 × 0,15 = 3,75 kg. Les deux autres nombres sont comptés en oxydes, P₂O₅ et K₂O, par habitude : 2,5 kg et 5 kg. Le phosphore lui-même ne pèse que 44 % de P₂O₅, soit 1,1 kg.",
+      "adresse": "Trop d'engrais, ou avant la pluie, et les nitrates partent vers la nappe et les rivières. Les algues y prolifèrent, puis pourrissent en consommant l'oxygène de l'eau. On donne donc ce que la plante peut prendre, quand elle peut le prendre.",
+      "formule": "\\text{N}_2+3\\,\\text{H}_2\\rightleftarrows 2\\,\\text{NH}_3",
+      "illustration": "engrais",
+      "pastille": {
+        "texte": "En 1909, Fritz Haber parvient à fixer l'azote de l'air en ammoniac, au laboratoire. En 1913, Carl Bosch en fait une usine, à Oppau. Une grande part de l'humanité mange aujourd'hui grâce aux engrais qui en sortent.",
+        "source": "BASF, « 1913, First Ammonia Synthesis Plant » ; Wikipédia, « History of the Haber process »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "cuisson-des-aliments",
+      "ileProposee": "vite",
+      "titre": "Ce que fait la chaleur",
+      "competence": "Associer une transformation culinaire et sa température",
+      "regle": "Cuire, c'est déclencher des transformations chimiques, chacune à sa température. Les protéines se déplient puis s'accrochent : c'est la coagulation, dès 60 °C. Au-delà de 120 à 140 °C, sucres et protéines réagissent vite et donnent une croûte brune et des arômes : la réaction de Maillard. Plus haut, le sucre seul caramélise.",
+      "resume": "Dans l'eau, on ne dépasse pas 100 °C : une viande bouillie reste grise. À la poêle, sa surface sèche, puis monte à 150 °C : elle dore. D'où deux gestes : essuyer la viande, et ne pas trop remplir la poêle, sinon l'eau qui sort bloque la surface à 100 °C.",
+      "adresse": "Dorer, pas noircir : dans les frites et le pain trop grillés se forme de l'acrylamide, sans doute cancérogène. À l'inverse, un steak haché se cuit à cœur, à 70 °C, surtout pour un enfant : les bactéries de surface sont à l'intérieur.",
+      "formule": "\\text{sucre}+\\text{acide aminé}\\longrightarrow\\text{arômes}+\\text{pigments bruns}",
+      "illustration": "cuisson-des-aliments",
+      "pastille": {
+        "texte": "En janvier 1912, le médecin et chimiste lorrain Louis-Camille Maillard décrit la couleur brune que donnent sucres et acides aminés chauffés ensemble. D'autres l'avaient vue avant lui ; c'est son nom qui est resté.",
+        "source": "L'Actualité chimique, 2016 et article suivant de H. This, Société chimique de France",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "conservation-des-aliments",
+      "ileProposee": "vite",
+      "titre": "Ralentir les microbes",
+      "competence": "Expliquer l'effet d'un procédé de conservation",
+      "regle": "Un aliment se gâte parce que des microbes s'y multiplient et que l'air l'oxyde. Conserver, c'est leur retirer quelque chose. Le froid les ralentit, sans les tuer. La chaleur les tue. Le sel et le sucre leur prennent l'eau. Le vide leur prend l'air, mais certains s'en passent.",
+      "resume": "À 37 °C, une bactérie peut se diviser toutes les 20 minutes. En 8 heures, cela fait 24 divisions : 2²⁴, presque 17 millions pour une seule au départ. À 4 °C, la plupart se divisent si lentement qu'il n'y en a encore qu'une ou deux. À −18 °C, tout s'arrête, mais rien n'est mort.",
+      "adresse": "On ne laisse pas un plat tiède sur la table : au frais en moins de deux heures. On ne recongèle pas un aliment décongelé. Les conserves maison de légumes ou de viande demandent un autoclave : à 100 °C, les spores du botulisme survivent, et leur poison ne se voit ni ne se sent. Une boîte bombée se jette.",
+      "formule": "N=N_0\\times 2^{\\,t/T}",
+      "illustration": "conservation-des-aliments",
+      "pastille": {
+        "texte": "En 1810, le confiseur Nicolas Appert publie sa méthode : enfermer l'aliment dans une bouteille bien bouchée, puis la chauffer dans l'eau bouillante. Il ne sait pas pourquoi ça marche : on découvrira les microbes bien après.",
+        "source": "Fondation Napoléon, « Appert et l'invention de la conserve » ; Alimentarium, « Appertisation »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "fermentations",
+      "ileProposee": "eau",
+      "titre": "Des microbes au travail",
+      "competence": "Écrire le bilan d'une fermentation et calculer une masse produite",
+      "regle": "Sans air, certains microbes tirent leur énergie du sucre sans le brûler jusqu'au bout. La levure le change en alcool et en dioxyde de carbone : c'est la fermentation alcoolique. Des bactéries le changent en acide lactique : c'est celle du yaourt et de la choucroute.",
+      "resume": "Une mole de glucose, 180 g, donne 92 g d'éthanol et 88 g de CO₂. Dans une pâte à pain, 5 g de sucre suffisent pour 2,4 g de CO₂, plus d'un litre de gaz : la pâte gonfle. L'alcool, lui, s'évapore au four. Au froid, la levure ralentit ; au-delà de 50 °C environ, elle meurt.",
+      "adresse": "Dans une cave où fermente du vin, le CO₂, plus lourd que l'air, s'accumule en bas, sans odeur : on peut y perdre connaissance en quelques secondes. On ventile, on mesure, et on ne descend jamais seul.",
+      "formule": "\\text{C}_6\\text{H}_{12}\\text{O}_6\\longrightarrow 2\\,\\text{C}_2\\text{H}_5\\text{OH}+2\\,\\text{CO}_2",
+      "illustration": "fermentations",
+      "pastille": {
+        "texte": "À Lille, un distillateur de betteraves nommé Bigo se plaint à Louis Pasteur que ses cuves tournent mal. En 1857, Pasteur publie sa réponse : la fermentation n'est pas une pourriture, c'est l'œuvre d'êtres vivants.",
+        "source": "Institut Pasteur, « Première époque : 1847-1862 » ; Archives de Lille",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

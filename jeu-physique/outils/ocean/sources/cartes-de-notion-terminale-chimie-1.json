@@ -1,0 +1,207 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, chimie : les acides, les mesures, les noyaux",
+  "cartes": [
+    {
+      "notion": "conductimetrie",
+      "ileProposee": "circuit",
+      "titre": "Compter les ions sans les voir",
+      "competence": "Relier la conductivité aux concentrations en ions",
+      "regle": "Dans l'eau, ce sont les ions qui portent le courant. Chacun apporte sa part : sa concentration, multipliée par sa conductivité molaire. On additionne les parts, et on a la conductivité σ de la solution, en siemens par mètre. C'est la loi de Kohlrausch.",
+      "resume": "De l'eau salée à 0,01 mol/L, soit 10 mol/m³. Na⁺ : 5,0 mS·m²/mol ; Cl⁻ : 7,6 mS·m²/mol. σ = 10 mol/m³ × 12,6 mS·m²/mol = 126 mS/m. Avec de l'acide chlorhydrique, H⁺ remplace Na⁺, à 35,0 mS·m²/mol : σ = 10 × 42,6 = 426 mS/m. H⁺ n'a presque pas à nager : il se passe d'une molécule d'eau à la suivante.",
+      "adresse": "Attention à l'unité : ici, les concentrations se comptent en mol/m³, soit mille fois le nombre en mol/L. La loi n'est juste que pour des solutions diluées. On s'en sert pour surveiller une eau du robinet, ou pour trouver une équivalence sans indicateur coloré.",
+      "formule": "\\sigma=\\sum_i\\lambda_i\\,[X_i]",
+      "illustration": "conductimetrie",
+      "pastille": {
+        "texte": "Pour mesurer sans abîmer la solution, Friedrich Kohlrausch emploie un courant alternatif : rien n'a le temps de se déposer sur les plaques. De 1875 à 1879, il passe au crible quantité de sels et d'acides, et voit que chaque ion apporte toujours la même part.",
+        "source": "Wikipedia, « Friedrich Kohlrausch (physicist) » et « Molar conductivity »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "taux-d-avancement-final",
+      "ileProposee": "chou",
+      "titre": "Elle s'arrête en chemin",
+      "competence": "Calculer un taux d'avancement final",
+      "regle": "Beaucoup de réactions s'arrêtent avant d'avoir usé leurs réactifs. Le taux τ compare l'avancement atteint à celui qu'on aurait eu si tout avait réagi. τ = 1 : réaction totale. τ < 1 : un équilibre, où les deux sens continuent et se compensent.",
+      "resume": "L'acide éthanoïque du vinaigre, à 0,1 mol/L, donne un pH de 2,9. Donc [H₃O⁺] = 10⁻²·⁹ = 1,3 × 10⁻³ mol/L, et τ = 1,3 × 10⁻³ / 0,1 = 1,3 %. À 0,001 mol/L, on trouve 12 %. L'acide chlorhydrique, lui, réagit à 100 %.",
+      "adresse": "Le taux n'est pas une propriété de l'acide seul : il change quand on dilue. Ce qui ne change pas, à une température donnée, c'est la constante d'équilibre. Et arrêté ne veut pas dire figé : les molécules réagissent toujours, autant dans un sens que dans l'autre.",
+      "formule": "\\tau=\\frac{x_f}{x_{max}}",
+      "illustration": "taux-d-avancement-final",
+      "pastille": {
+        "texte": "En 1862, Marcellin Berthelot et Léon Péan de Saint-Gilles font réagir des acides et des alcools, puis mesurent ce qui reste. La réaction ne va jamais au bout : elle s'arrête à un équilibre, qui dépend des quantités de départ.",
+        "source": "Le Moyne College, « Researches on the Affinities » (Annales de chimie, 1862) ; Wikipedia, « Léon Péan de Saint-Gilles »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "constante-d-acidite",
+      "ileProposee": "chou",
+      "titre": "La force d'un acide en un nombre",
+      "competence": "Utiliser une constante d'acidité Ka",
+      "regle": "Un acide faible ne donne qu'une partie de ses H⁺ à l'eau. La constante Ka mesure cette part, une fois l'équilibre atteint. Elle ne dépend que de la température. Comme ces nombres sont minuscules, on parle en pKa = −log Ka : plus il est petit, plus l'acide est fort.",
+      "resume": "Acide éthanoïque : pKa = 4,8, donc Ka = 10⁻⁴·⁸ = 1,6 × 10⁻⁵. Acide formique, celui des fourmis : pKa = 3,8, donc Ka = 1,6 × 10⁻⁴. Un cran de pKa en moins, et Ka est dix fois plus grand.",
+      "adresse": "Fort ne veut pas dire concentré. Un acide faible très concentré peut brûler, un acide fort très dilué peut être inoffensif. Le pKa dit la nature de l'acide ; le pH dit l'état de la solution.",
+      "formule": "K_a=\\frac{[A^-]\\,[H_3O^+]}{[AH]\\;c^\\circ}\\qquad pK_a=-\\log K_a",
+      "illustration": "constante-d-acidite",
+      "pastille": {
+        "texte": "En 1884, Svante Arrhenius soutient à Uppsala que les sels et les acides se séparent en ions dans l'eau. Le jury lui donne une note médiocre. Ostwald, à Riga, est si frappé qu'il vient le voir. Dix-neuf ans plus tard, Arrhenius reçoit le prix Nobel.",
+        "source": "Encyclopedia.com, « Arrhenius, Svante August » ; NobelPrize.org, « Svante Arrhenius, Biographical »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "diagramme-de-predominance",
+      "ileProposee": "chou",
+      "titre": "Qui commande à ce pH ?",
+      "competence": "Lire un diagramme de prédominance",
+      "regle": "Un acide et sa base se partagent l'axe des pH. La frontière est au pKa : là, ils sont à égalité. En dessous, il y a beaucoup de H⁺ : l'acide domine. Au-dessus, la base domine.",
+      "resume": "Ton sang est à pH 7,4. Compare aux frontières. 7,4 > 4,8 : le vinaigre y serait sous forme CH₃COO⁻. 6,4 < 7,4 < 10,3 : le gaz carbonique y voyage surtout en HCO₃⁻. 7,4 < 9,2 : l'ammoniac y est surtout NH₄⁺.",
+      "adresse": "Dominer n'est pas être seul. À une unité de pH de la frontière, il y a encore 1 molécule de l'autre pour 10. À deux unités, 1 pour 100. Le chou rouge fait pareil : ses pigments changent de forme avec le pH, et chaque forme a sa couleur.",
+      "formule": "pH<pK_a:\\;[AH]>[A^-]\\qquad pH>pK_a:\\;[A^-]>[AH]",
+      "illustration": "diagramme-de-predominance",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "indicateur-colore-et-virage",
+      "ileProposee": "chou",
+      "titre": "Bien choisir sa couleur",
+      "competence": "Choisir un indicateur coloré",
+      "regle": "Un indicateur coloré change de couleur dans une petite zone de pH, sa zone de virage. Pour un titrage, on veut qu'il vire pile à l'équivalence. Il faut donc que cette zone contienne le pH de l'équivalence, là où la courbe monte presque tout droit.",
+      "resume": "20 mL d'acide éthanoïque à 0,1 mol/L, titrés par de la soude à 0,1 mol/L. L'équivalence est à 20 mL, avec un pH de 8,7. La phénolphtaléine vire de 8,2 à 10 : c'est la bonne. L'hélianthine vire de 3,1 à 4,4 : elle change dès les premiers millilitres.",
+      "adresse": "Avec un acide fort et une base forte, l'équivalence est à pH 7 et le saut est très haut : presque tous les indicateurs vont. C'est avec un acide faible qu'il faut choisir. Et on en met deux gouttes, pas plus : l'indicateur est lui-même un acide.",
+      "formule": "pH_{vir,1}<pH_E<pH_{vir,2}",
+      "illustration": "indicateur-colore-et-virage",
+      "pastille": {
+        "texte": "En 1664, Robert Boyle raconte qu'il laisse tomber un peu de sirop de violettes sur un papier blanc, pour mieux voir. Un acide le fait passer au rouge, un alcali au vert. C'est l'un des ancêtres du papier pH.",
+        "source": "Robert Boyle, « Experiments and Considerations Touching Colours », 1664 (Projet Gutenberg)",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "acides-alpha-amines",
+      "ileProposee": "carbone",
+      "titre": "Acide d'un côté, base de l'autre",
+      "competence": "Reconnaître un acide α-aminé",
+      "regle": "Sur un même carbone, un groupe acide COOH et un groupe amine NH₂. C'est ce que dit α : ils sont accrochés au même atome. Le reste, noté R, change d'un acide aminé à l'autre. Vingt R différents suffisent pour presque toutes tes protéines.",
+      "resume": "La glycine a deux frontières : pKa = 2,3 et pKa = 9,6. En dessous de 2,3, elle est chargée +. Au-dessus de 9,6, elle est chargée −. Entre les deux, elle porte une charge + et une charge − à la fois. Elle est neutre en tout au milieu : (2,3 + 9,6) / 2 = 6,0.",
+      "adresse": "Dans ton corps, à pH 7,4, on ne trouve donc presque jamais la forme NH₂ … COOH que l'on dessine : c'est NH₃⁺ … COO⁻. Cette double charge explique qu'un acide aminé soit un solide qui fond très haut, et qu'il aime l'eau.",
+      "formule": "H_2N{-}CHR{-}COOH\\qquad pH_i=\\tfrac12(pK_{a1}+pK_{a2})",
+      "illustration": "acides-alpha-amines",
+      "pastille": {
+        "texte": "En 1953, à Chicago, Stanley Miller, encore étudiant, enferme de l'eau, du méthane, de l'ammoniac et de l'hydrogène dans un ballon, et y fait jaillir des étincelles. Il y retrouve des acides aminés, dont la glycine.",
+        "source": "PBS, « Amino acids are created in laboratory » ; National Academy of Sciences, « Stanley L. Miller »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "relation-de-henderson",
+      "ileProposee": "chou",
+      "titre": "Régler un tampon",
+      "competence": "Calculer le pH d'un mélange acide-base",
+      "regle": "Mélange un acide faible et sa base. Le pH part du pKa, puis se décale selon la proportion des deux. Autant de l'un que de l'autre : log 1 = 0, et pH = pKa. Dix fois plus de base : une unité au-dessus.",
+      "resume": "1 L de tampon : 0,100 mol d'acide éthanoïque et 0,100 mol d'éthanoate, pH = 4,76. On y verse 0,001 mol d'acide fort : 0,101 et 0,099 mol. pH = 4,76 + log(0,099 / 0,101) = 4,75. Il n'a presque pas bougé. Dans de l'eau pure, il serait tombé de 7 à 3.",
+      "adresse": "Un tampon ne marche bien que près de son pKa, à une unité près, et jusqu'à épuisement de l'une des deux formes. Ton sang en est un : à pH 7,4, il contient environ 20 fois plus de HCO₃⁻ que de CO₂ dissous, et tes poumons règlent le CO₂ à chaque souffle.",
+      "formule": "pH=pK_a+\\log\\frac{[A^-]}{[AH]}",
+      "illustration": "relation-de-henderson",
+      "pastille": {
+        "texte": "En 1908, Lawrence Henderson, physiologiste à Harvard, écrit une relation pour comprendre comment le sang garde son acidité. En 1916, le médecin danois Karl Hasselbalch la récrit avec un logarithme, pour coller à l'échelle toute neuve du pH.",
+        "source": "Critical Care (Springer), 2004 ; JoVE, « Henderson-Hasselbalch Equation »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chimie-des-sols",
+      "ileProposee": "eau",
+      "titre": "La terre qui garde à manger",
+      "competence": "Expliquer les échanges d'ions dans un sol",
+      "regle": "Les feuillets d'argile portent des charges négatives. Ils retiennent donc les ions positifs : potassium, calcium, ammonium. La racine donne un H⁺, l'argile lâche un ion nourrissant en échange. L'argile et l'humus sont le garde-manger de la plante.",
+      "resume": "Un hectare sur 25 cm de profondeur : 2 500 m³, soit 3 250 t de terre à 1,3 t/m³. Si chaque kilo garde 3 mmol de K⁺, cela fait 3 × 39 = 117 mg par kilo. En tout : 117 g par tonne × 3 250 t = 380 kg de potassium en réserve.",
+      "adresse": "Le nitrate NO₃⁻ est négatif : l'argile ne le retient pas, et la pluie l'emporte vers la nappe. Dans un sol trop acide, les H⁺ prennent toutes les places, et l'aluminium, toxique, se dissout. On y remet alors du calcaire broyé : cela s'appelle chauler.",
+      "formule": "Argile{-}K+H^+\\rightleftharpoons Argile{-}H+K^+",
+      "illustration": "chimie-des-sols",
+      "pastille": {
+        "texte": "Vers 1850, en Angleterre, le propriétaire terrien Harry Thompson et le chimiste John Way font couler un engrais, du sulfate d'ammonium, à travers de la terre. L'ammonium reste ; il sort du calcium à la place. On vient de découvrir l'échange d'ions.",
+        "source": "Chemistry World, « Way's double silicates » ; Université du Delaware, « Historical Aspects of Soil Chemistry »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "titre-massique-et-densite",
+      "ileProposee": "douzaine",
+      "titre": "Lire l'étiquette du bidon",
+      "competence": "Calculer une concentration à partir d'un titre",
+      "regle": "Une solution du commerce donne deux nombres : le titre w, la part de la masse qui est vraiment du produit, et la densité d, qui dit combien pèse un litre. On pèse un litre, on en prend la part w, on divise par la masse molaire : voilà la concentration.",
+      "resume": "Acide chlorhydrique à 37 %, d = 1,19. Un litre pèse 1 190 g. Il contient 0,37 × 1 190 = 440 g de HCl. À 36,5 g/mol, cela fait 440 / 36,5 = 12,1 mol, donc 12,1 mol/L. Pour 1 L à 1 mol/L, il en faut 1 / 12,1 = 0,083 L, soit 83 mL.",
+      "adresse": "On verse l'acide dans l'eau, jamais l'eau dans l'acide : la dilution chauffe, et l'eau pourrait bouillir et projeter. Gants, lunettes et hotte. Et 37 % ne veut pas dire 37 g par litre : c'est 37 g pour 100 g de solution.",
+      "formule": "c=\\frac{w\\,\\rho}{M}\\qquad\\rho=d\\times\\rho_{eau}",
+      "illustration": "titre-massique-et-densite",
+      "pastille": {
+        "texte": "En 1768, le pharmacien Antoine Baumé gradue un flotteur de verre avec deux repères : l'eau pure, et une saumure de 15 parts de sel pour 85 parts d'eau. Plus il flotte haut, plus le liquide est concentré. On parle encore de degrés Baumé.",
+        "source": "National Bureau of Standards, circulaire no 59, « Baumé Hydrometer Scales », 1916",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "vitesse-volumique",
+      "ileProposee": "vite",
+      "titre": "La vitesse est dans la pente",
+      "competence": "Lire une vitesse volumique sur une courbe",
+      "regle": "On suit la concentration d'un réactif. La vitesse à un instant, c'est la pente de la courbe à cet instant : on trace la tangente, et on lit de combien elle descend par minute. Le signe moins rend la vitesse positive, puisque le réactif diminue.",
+      "resume": "Au départ, la tangente passe de 100 mmol/L à 0 en 20 min : v = 100 / 20 = 5,0 mmol/L par minute. À 20 min, il reste 37 mmol/L, et la tangente touche l'axe 20 min plus tard : v = 37 / 20 = 1,8 mmol/L par minute. La réaction ralentit.",
+      "adresse": "Elle ralentit parce que les molécules, plus rares, se rencontrent moins. Ici, la vitesse est proportionnelle à la concentration : c'est une réaction d'ordre 1, et la courbe est une exponentielle. Chauffer ou ajouter un catalyseur redresse la pente.",
+      "formule": "v=-\\frac{d[A]}{dt}",
+      "illustration": "vitesse-volumique",
+      "pastille": {
+        "texte": "En 1850, Ludwig Wilhelmy regarde l'acide transformer le sucre de canne, en suivant la lumière polarisée qui tourne dans le tube. Il en tire la première loi de vitesse. Personne n'y prend garde pendant trente-quatre ans, jusqu'à Ostwald.",
+        "source": "Encyclopedia.com, « Wilhelmy, Ludwig Ferdinand » ; Le Moyne College, extrait de l'article de 1850",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "loi-de-decroissance-radioactive",
+      "ileProposee": "coeur",
+      "titre": "Le hasard qui fait une loi",
+      "competence": "Utiliser la loi de décroissance radioactive",
+      "regle": "Personne ne peut dire quand un noyau va se désintégrer. Mais chacun a la même chance de le faire à chaque seconde, notée λ. Dans une foule de noyaux, la part qui disparaît est donc toujours la même : le nombre suit une exponentielle.",
+      "resume": "Carbone 14 : demi-vie 5 730 ans, donc λ = ln 2 / 5 730 = 1,21 × 10⁻⁴ par an. Après 10 000 ans : e^(−1,21) = 0,30. Il en reste 30 %. À l'envers, un os qui n'en a plus que 30 % a 10 000 ans.",
+      "adresse": "Un noyau ne vieillit pas : vieux d'un milliard d'années ou né ce matin, il a la même chance de tenir jusqu'à demain. Avec 100 noyaux, le hasard se voit encore ; avec les milliards de milliards d'un grain de matière, la courbe est parfaitement lisse.",
+      "formule": "N(t)=N_0\\,e^{-\\lambda t}\\qquad t_{1/2}=\\frac{\\ln 2}{\\lambda}",
+      "illustration": "loi-de-decroissance-radioactive",
+      "pastille": {
+        "texte": "En 1900, à Montréal, Ernest Rutherford étudie un gaz qui s'échappe du thorium. Il le fait passer dans un long tube, et voit sa radioactivité tomber de moitié à chaque minute environ, toujours au même rythme.",
+        "source": "Encyclopedia.com, « Ernest Rutherford » ; Université McGill, « The Rutherford Centenary »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "radioactivite-et-medecine",
+      "ileProposee": "coeur",
+      "titre": "Des noyaux pour voir et soigner",
+      "competence": "Choisir un noyau radioactif en médecine",
+      "regle": "Un atome radioactif se comporte comme ses frères stables : le corps ne fait pas la différence. On le suit donc à la trace, de l'extérieur. Pour voir, il faut un rayonnement qui sort du corps, gamma. Pour soigner, il en faut un qui s'arrête tout de suite, dans la tumeur : bêta ou alpha.",
+      "resume": "Le technétium 99m a une demi-vie de 6 h. En 24 h, il passe 4 demi-vies : il en reste 1/2⁴ = 1/16, soit 6 %. L'iode 131, 8 jours : après 24 jours, 1/2³ = 12,5 %. Assez long pour agir, assez court pour ne pas rester.",
+      "adresse": "La thyroïde a besoin d'iode, et presque elle seule le capte : l'iode 131 va donc la trouver tout seul. Avec le fluor 18, chaque désintégration envoie deux photons dos à dos ; un anneau de détecteurs trace la droite entre les deux, et des millions de droites font une image.",
+      "formule": "\\frac{N}{N_0}=\\frac{1}{2^{\\,t/t_{1/2}}}",
+      "illustration": "radioactivite-et-medecine",
+      "pastille": {
+        "texte": "En 1911, à Manchester, George de Hevesy soupçonne sa logeuse de resservir les restes. Il glisse un peu de matière radioactive dans la viande du dimanche, et la retrouve, au détecteur, dans un plat de la semaine. Il recevra le prix Nobel en 1943 pour ses traceurs.",
+        "source": "Journal of Nuclear Medicine Technology, « The Father of Nuclear Medicine », 1996 ; Freethink, « George de Hevesy »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

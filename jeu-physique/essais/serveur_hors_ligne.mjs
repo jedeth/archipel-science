@@ -23,6 +23,9 @@ if (!fs.existsSync(path.join(dossier, "comptes.json"))) {
     // (20/12/2026, pré-version V2) Une élève du primaire, comme Lélio : pre-version.py.
     { identifiant: "noe", hachage: bcrypt.hashSync("noe12345", 4), role: "eleve", classe: "CE2" },
     { identifiant: "pia", hachage: bcrypt.hashSync("pia12345", 4), role: "eleve", classe: "6e" },
+    // (31/12/2026) D'autres élèves d'essai, pour un banc qui en a besoin sans changer ceux des autres :
+    // COMPTES_EN_PLUS='[{"identifiant":"tom","motDePasse":"tom12345","classe":"Tle"}]' (cartes_de_notion.py).
+    ...JSON.parse(process.env.COMPTES_EN_PLUS || "[]").map((c) => ({ identifiant: c.identifiant, hachage: bcrypt.hashSync(c.motDePasse, 4), role: "eleve", classe: c.classe })),
   ]));
 }
 const app = creerApplication({ dossierData: dossier, secret: "essai-hors-ligne", nomAppProvisoire: "Essai", delaiEchecMs: 0, dossierJeu: path.join(JEU, "dist") });

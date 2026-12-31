@@ -198,9 +198,10 @@ describe("quelle île porte quoi", () => {
     for (const [cle, porteur] of Object.entries(porteurs)) {
       expect(iles.has(porteur), `${cle} → ${porteur}`).toBe(true);
     }
-    // Et la plupart des notions n'ont PAS de porteur : c'est attendu, 835 contre 26 cartes.
+    // Une notion a un porteur quand elle a sa carte de notion : 26 jusqu'au 30/12/2026, toutes celles du
+    // lycée depuis le 31. Les autres n'en ont pas, et c'est attendu : ni plus, ni moins que de cartes.
     const notionsPortees = Object.keys(porteurs).filter((c) => c.startsWith("notion:")).length;
     expect(notionsPortees).toBeGreaterThan(0);
-    expect(notionsPortees).toBeLessThan(100);
+    expect(notionsPortees).toBe((lire("../ocean/cartes-de-notion.js").match(/\{"notion":/g) ?? []).length);
   });
 });

@@ -1,0 +1,217 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, maths : les suites et les limites",
+  "cartes": [
+    {
+      "notion": "theoreme-des-gendarmes",
+      "ileProposee": "escaliers",
+      "titre": "Coincée entre deux suites",
+      "competence": "Déterminer une limite par encadrement",
+      "regle": "Si une suite reste toujours entre deux autres, à partir d'un certain rang, et si ces deux-là ont la même limite, alors elle a cette limite aussi. Elle n'a pas le choix : les deux gendarmes l'emmènent.",
+      "resume": "On cherche la limite de sin(n) ÷ n. Le sinus saute sans régularité, mais il reste entre −1 et 1. Donc −1/n ≤ sin(n)/n ≤ 1/n. Les deux bouts vont vers 0 : la suite va vers 0. On n'a jamais eu besoin de savoir ce que vaut sin(n).",
+      "adresse": "Un thermomètre trop vif oscille autour de la valeur. Si l'on sait que ses écarts restent sous une borne qui se resserre, on sait où il va, même sans suivre chaque mouvement.",
+      "formule": "v_n\\le u_n\\le w_n\\ \\text{et}\\ v_n,w_n\\to\\ell\\ \\Rightarrow\\ u_n\\to\\ell",
+      "illustration": "theoreme-des-gendarmes",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "suite-monotone-bornee",
+      "ileProposee": "escaliers",
+      "titre": "Monter sans dépasser",
+      "competence": "Justifier qu'une suite converge",
+      "regle": "Une suite croissante et majorée converge : elle monte toujours, sans jamais dépasser un plafond, donc elle finit par se tasser contre une valeur. Le théorème dit que la limite existe. Il ne dit pas combien elle vaut : le plafond n'est pas forcément la limite.",
+      "resume": "u₀ = 0, puis chaque terme est √(u + 2). On trouve 0 ; 1,414 ; 1,848 ; 1,962 ; 1,990. La suite monte et reste sous 2 : elle converge vers un nombre ℓ. La fonction étant continue, ℓ = √(ℓ + 2), donc ℓ² = ℓ + 2, et ℓ = 2, puisque ℓ est positif.",
+      "adresse": "Il faut les deux conditions. La suite 1, 2, 3, 4… monte sans plafond : elle file à l'infini. La suite 1, −1, 1, −1… a un plafond, mais ne monte pas toujours : elle ne va nulle part.",
+      "formule": "u_n\\le u_{n+1}\\le M\\ \\Rightarrow\\ (u_n)\\ \\text{converge}",
+      "illustration": "suite-monotone-bornee",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "suite-arithmetico-geometrique",
+      "ileProposee": "boule",
+      "titre": "Gagner 5 %, retirer 80 €",
+      "competence": "Étudier une suite de la forme u(n+1) = a·u(n) + b",
+      "regle": "À chaque étape, on multiplie par a, puis on ajoute b. Pour l'étudier, on cherche d'abord la valeur qui ne bougerait pas : c = a × c + b. L'écart entre la suite et c est alors une suite géométrique de raison a, qu'on sait calculer.",
+      "resume": "Un capital de 1 000 € gagne 5 % par an, et on retire 80 € chaque année. Valeur fixe : c = 1,05 c − 80, donc c = 1 600. L'écart de départ est −600 : uₙ = 1 600 − 600 × 1,05ⁿ. Au bout d'un an, 970 €. L'argent manque au cours de la 21ᵉ année.",
+      "adresse": "Un médicament dont le corps élimine une part chaque jour, et dont on reprend un comprimé : même suite, mais avec a plus petit que 1. Elle se stabilise à la valeur fixe.",
+      "formule": "u_n=c+(u_0-c)\\,a^n",
+      "illustration": "suite-arithmetico-geometrique",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "interets-composes",
+      "ileProposee": "boule",
+      "titre": "Des intérêts sur les intérêts",
+      "competence": "Calculer une valeur acquise et une durée de doublement",
+      "regle": "Avec des intérêts composés, les intérêts gagnés rapportent à leur tour. Le capital est multiplié chaque année par 1 + t : c'est une suite géométrique. Avec des intérêts simples, on ajoute la même somme chaque année : c'est une suite arithmétique.",
+      "resume": "1 000 € placés à 3 %. Au bout de dix ans : 1 000 × 1,03¹⁰ = 1 344 €, contre 1 300 € en intérêts simples. Pour doubler, il faut 1,03ⁿ ≥ 2, donc n ≥ ln 2 ÷ ln 1,03 = 23,4 : vingt-quatre ans. Une astuce : 72 divisé par le taux, ici 72 ÷ 3 = 24.",
+      "adresse": "Une dette grossit de la même façon. À 20 % par an, un crédit qu'on ne rembourse pas double en quatre ans. Et si les prix montent de 3 % aussi, le capital a doublé, mais il n'achète pas plus.",
+      "formule": "C_n=C_0\\,(1+t)^n",
+      "illustration": "interets-composes",
+      "pastille": {
+        "texte": "En 1683, Jacques Bernoulli se demande ce que devient 1 si on le place à 100 %, avec des intérêts versés chaque mois, chaque jour, à chaque instant. On ne devient pas infiniment riche : on tend vers un nombre entre 2 et 3, qu'on appellera e.",
+        "source": "MacTutor, « The number e » ; Australian Mathematical Sciences Institute, « History and applications »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "operations-sur-les-limites",
+      "ileProposee": "escaliers",
+      "titre": "Quand on ne peut pas conclure",
+      "competence": "Calculer une limite et lever une forme indéterminée",
+      "regle": "La limite d'une somme, d'un produit ou d'un quotient se calcule le plus souvent terme à terme. Quatre cas résistent : ∞ − ∞, 0 × ∞, ∞ ÷ ∞ et 0 ÷ 0. On les dit indéterminés : selon les suites, tout peut arriver. Il faut alors transformer l'expression.",
+      "resume": "n² − n : ∞ − ∞. On factorise par le plus fort : n² × (1 − 1/n). La parenthèse va vers 1, donc le tout vers +∞. Et (3n² + n) ÷ (n² + 5) : ∞ ÷ ∞. On divise en haut et en bas par n² : (3 + 1/n) ÷ (1 + 5/n²), qui va vers 3.",
+      "adresse": "« Indéterminée » ne veut pas dire « qui n'a pas de limite ». Cela veut dire : regarder qui l'emporte. C'est la question que l'on se pose dès que deux effets s'opposent.",
+      "formule": "\\dfrac{3n^2+n}{n^2+5}=\\dfrac{3+\\frac1n}{1+\\frac{5}{n^2}}\\longrightarrow 3",
+      "illustration": "operations-sur-les-limites",
+      "pastille": {
+        "texte": "Le signe ∞ apparaît en 1655 dans un livre de l'Anglais John Wallis sur les coniques. Il l'emploie sans expliquer d'où il vient : on en discute encore.",
+        "source": "MacTutor, « Infinity » ; Dictionary of Scientific Biography, « Wallis, John »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "inegalite-de-bernoulli",
+      "ileProposee": "robot",
+      "titre": "Une droite sous la courbe",
+      "competence": "Démontrer que qⁿ tend vers l'infini quand q > 1",
+      "regle": "Pour tout nombre a positif et tout entier n : (1 + a)ⁿ ≥ 1 + na. On le démontre par récurrence. À droite, une suite arithmétique, qui va vers l'infini ; à gauche, une suite géométrique, qui reste au-dessus. Donc, dès que q dépasse 1, qⁿ tend vers +∞.",
+      "resume": "Hérédité : si (1 + a)ⁿ ≥ 1 + na, on multiplie par 1 + a, qui est positif : (1 + a)ⁿ⁺¹ ≥ (1 + na)(1 + a) = 1 + (n + 1)a + na², et na² est positif. Avec a = 0,1 : l'inégalité garantit que 1,1ⁿ dépasse 1 000 à partir de n = 9 990. En réalité, 73 suffit.",
+      "adresse": "Une borne grossière peut suffire à prouver. On ne cherche pas quand la suite dépasse 1 000, seulement qu'elle le fera, et qu'aucun plafond ne l'arrête.",
+      "formule": "(1+a)^n\\ge 1+n\\,a",
+      "illustration": "inegalite-de-bernoulli",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "suites-adjacentes",
+      "ileProposee": "escaliers",
+      "titre": "Prendre un nombre en tenaille",
+      "competence": "Encadrer un nombre par deux suites adjacentes",
+      "regle": "Deux suites sont adjacentes si l'une monte, l'autre descend, et si leur écart tend vers 0. Alors elles convergent toutes les deux, vers la même limite. À chaque étape, on a un encadrement de cette limite, donc on sait à combien près on la connaît.",
+      "resume": "Un cercle de diamètre 1 a pour périmètre π. Un hexagone dedans mesure 3, un hexagone dehors 3,464. On double les côtés : 3,106 et 3,215, puis 3,133 et 3,160. À 96 côtés, 3,141 et 3,143 : on tient les deux premières décimales, et on en est sûr.",
+      "adresse": "La dichotomie fait la même chose : on coupe l'intervalle en deux et on garde la moitié où se trouve la solution. En dix étapes, l'écart est divisé par 1 024.",
+      "formule": "a_n\\le\\ell\\le b_n\\qquad b_n-a_n\\to 0",
+      "illustration": "suites-adjacentes",
+      "pastille": {
+        "texte": "Vers 250 avant notre ère, Archimède pousse ce calcul jusqu'au polygone de 96 côtés, à la main et sans nos décimales. Il prouve que π est entre 3 + 10/71 et 3 + 1/7.",
+        "source": "NOVA (PBS), « Approximating Pi » ; université de l'Utah, notes sur Archimède et π",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "suite-recurrente-d-ordre-2",
+      "ileProposee": "escaliers",
+      "titre": "Fibonacci a une formule",
+      "competence": "Trouver le terme général d'une suite récurrente d'ordre 2",
+      "regle": "Dans une suite récurrente d'ordre 2, chaque terme se calcule avec les deux d'avant. On cherche des solutions de la forme rⁿ : r est alors solution d'une équation du second degré. S'il y a deux racines, toutes les suites sont un mélange de leurs puissances.",
+      "resume": "Pour Fibonacci, chaque terme est la somme des deux précédents, donc r² = r + 1. Les racines sont φ = 1,618… et ψ = −0,618… On trouve Fₙ = (φⁿ − ψⁿ) ÷ √5. Le terme en ψ devient minuscule : F₁₀ est l'entier le plus proche de φ¹⁰ ÷ √5 = 55,004, donc 55.",
+      "adresse": "Une formule pleine de racines carrées qui ne donne que des entiers : les √5 se compensent toujours. La même méthode règle une équation différentielle du second ordre, comme celle d'un ressort.",
+      "formule": "F_n=\\dfrac{\\varphi^n-\\psi^n}{\\sqrt5}",
+      "illustration": "suite-recurrente-d-ordre-2",
+      "pastille": {
+        "texte": "On l'appelle la formule de Binet, qui la publie en 1843. Abraham de Moivre l'avait donnée dès 1730. Les lapins, eux, datent de 1202, dans le Liber Abaci de Fibonacci.",
+        "source": "MacTutor, H. K. Strick, « Abraham de Moivre » ; université de Californie à Riverside, « The closed formula for Fibonacci numbers »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "toile-d-araignee",
+      "ileProposee": "escaliers",
+      "titre": "Rebondir jusqu'à la limite",
+      "competence": "Représenter une suite u(n+1) = f(u(n)) et conjecturer son comportement",
+      "regle": "Pour voir une suite u(n+1) = f(u(n)), on trace la courbe de f et la droite y = x. On part de u₀ sur l'axe, on monte jusqu'à la courbe : c'est u₁. On va à l'horizontale jusqu'à la droite, qui ramène u₁ en abscisse, et on recommence. Le chemin tisse une toile.",
+      "resume": "Avec f(x) = a x (1 − x) et a = 2,8, la toile s'enroule autour du point où la courbe coupe la droite : x = 1 − 1/2,8 = 0,643. À a = 3,2, elle finit par osciller entre deux valeurs. À a = 3,9, elle ne se répète jamais : c'est le chaos.",
+      "adresse": "Si la suite converge et si f est continue, la limite est forcément sur la droite y = x. Mais un point de rencontre n'attire pas toujours : cela dépend de la pente de la courbe à cet endroit, qui doit rester entre −1 et 1.",
+      "formule": "\\ell=f(\\ell)",
+      "illustration": "toile-d-araignee",
+      "pastille": {
+        "texte": "En 1976, le biologiste Robert May étudie avec cette suite des populations d'animaux d'une année à l'autre. Il montre qu'une formule toute simple peut donner un désordre complet, et demande qu'on l'enseigne tôt.",
+        "source": "R. May, « Simple mathematical models with very complicated dynamics », Nature, 10 juin 1976 ; American Physical Society, APS News",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "methode-de-heron",
+      "ileProposee": "escaliers",
+      "titre": "Une racine par des moyennes",
+      "competence": "Calculer une valeur approchée d'une racine carrée",
+      "regle": "Pour trouver √a, on part d'un rectangle d'aire a. S'il n'est pas carré, un côté est trop long, l'autre trop court. On prend leur moyenne comme nouveau côté, et on recommence : le rectangle devient presque aussitôt un carré.",
+      "resume": "Pour √2, on part de 1 ; l'autre côté est 2. Moyenne : 1,5. L'autre côté est 2 ÷ 1,5 = 1,333. Moyenne : 1,4167. Encore une fois : 1,414216. En trois étapes, on a cinq décimales justes. À chaque pas, le nombre de chiffres exacts double à peu près.",
+      "adresse": "C'est un cas de la méthode de Newton, qui remplace une courbe par sa tangente. Des calculatrices et des processeurs s'en servent encore pour finir un calcul de racine.",
+      "formule": "u_{n+1}=\\dfrac12\\left(u_n+\\dfrac{a}{u_n}\\right)",
+      "illustration": "methode-de-heron",
+      "pastille": {
+        "texte": "Une tablette d'argile de Babylone, vieille de plus de 3 600 ans, porte un carré, sa diagonale, et √2 avec cinq décimales justes. On ignore comment le scribe a trouvé cette valeur.",
+        "source": "D. Fowler et E. Robson, Historia Mathematica, 1998 (tablette YBC 7289, Yale) ; MacTutor",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "limite-fonction-asymptote",
+      "ileProposee": "pente",
+      "titre": "S'approcher autant qu'on veut",
+      "competence": "Déterminer les asymptotes d'une courbe",
+      "regle": "Si f(x) tend vers un nombre ℓ quand x tend vers l'infini, la droite y = ℓ est une asymptote horizontale. Si f(x) tend vers l'infini quand x s'approche d'un nombre a, la droite x = a est une asymptote verticale. La courbe s'en approche d'aussi près qu'on veut.",
+      "resume": "f(x) = 2 + 3 ÷ (x − 1). Très loin, le quotient disparaît : asymptote y = 2. Tout près de 1, à droite, x − 1 est petit et positif : f tend vers +∞ ; à gauche, vers −∞ : asymptote x = 1. Pour être à moins de 0,01 de 2, il suffit que x dépasse 301.",
+      "adresse": "On dit parfois « sans jamais toucher » : c'est faux. La courbe de sin(x) ÷ x traverse son asymptote y = 0 une infinité de fois, et s'en approche quand même.",
+      "formule": "\\lim_{x\\to+\\infty}f(x)=2\\qquad\\lim_{x\\to1^+}f(x)=+\\infty",
+      "illustration": "limite-fonction-asymptote",
+      "pastille": {
+        "texte": "En 1821, dans son cours à l'École polytechnique, Cauchy dit ce qu'est une limite : une valeur dont on finit par différer « aussi peu que l'on voudra ».",
+        "source": "A.-L. Cauchy, Cours d'analyse, 1821, cité dans arXiv 1401.1468",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "croissances-comparees",
+      "ileProposee": "boule",
+      "titre": "L'exponentielle gagne toujours",
+      "competence": "Utiliser les croissances comparées pour lever une indétermination",
+      "regle": "À l'infini, l'exponentielle l'emporte sur toutes les puissances de x, et les puissances de x sur le logarithme. Donc eˣ ÷ xⁿ tend vers +∞, quel que soit n, et ln(x) ÷ x tend vers 0. C'est ce qui décide des formes ∞ ÷ ∞ où ils se rencontrent.",
+      "resume": "Contre x¹⁰, l'exponentielle semble battue : à x = 20, x¹⁰ vaut 10 000 milliards, eˣ seulement 485 millions. À x = 36, elle passe devant. À x = 40, elle est déjà vingt fois plus grande, et ne sera plus jamais rattrapée. Le logarithme, lui, n'est qu'à 3,7.",
+      "adresse": "Un calcul qui prend 2ⁿ opérations devient vite impossible, même sur une machine mille fois plus rapide ; un calcul en n² reste faisable. C'est pourquoi une longue clé protège un secret.",
+      "formule": "\\lim_{x\\to+\\infty}\\dfrac{e^x}{x^n}=+\\infty\\qquad\\lim_{x\\to+\\infty}\\dfrac{\\ln x}{x}=0",
+      "illustration": "croissances-comparees",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "fonction-reciproque",
+      "ileProposee": "pente",
+      "titre": "Défaire une fonction",
+      "competence": "Construire la courbe d'une fonction réciproque",
+      "regle": "Une fonction continue et strictement monotone ne prend jamais deux fois la même valeur. On peut donc la remonter : sa réciproque part du résultat et rend le nombre de départ. Leurs deux courbes sont symétriques par rapport à la droite y = x, car l'une échange les rôles de x et de y.",
+      "resume": "Sur les nombres positifs, x² change 2 en 4, et √x ramène 4 à 2. Le point (2 ; 4) devient (4 ; 2). Les pentes s'inversent aussi : en 2, la courbe de x² a une pente de 4 ; en 4, celle de √x a une pente de 1/4.",
+      "adresse": "Le logarithme défait l'exponentielle : si une population double à chaque heure, il dit au bout de combien d'heures elle atteint un million. Attention : f⁻¹ n'est pas 1 ÷ f.",
+      "formule": "(f^{-1})'(b)=\\dfrac{1}{f'(a)}\\quad\\text{avec } b=f(a)",
+      "illustration": "fonction-reciproque",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "fonction-tangente",
+      "ileProposee": "roue",
+      "titre": "La pente du rayon",
+      "competence": "Étudier la fonction tangente",
+      "regle": "La tangente est le quotient du sinus par le cosinus : c'est la pente du rayon qui tourne. Elle se répète tous les demi-tours, donc sa période est π. Elle n'existe pas quand le cosinus est nul, à π/2 par exemple : le rayon est vertical, et la courbe a une asymptote.",
+      "resume": "À 45°, le rayon monte autant qu'il avance : tan = 1. À 80°, 5,7 ; à 89°, 57 ; à 89,9°, 573. Sa dérivée est 1 + tan² x : toujours au moins 1, donc la fonction monte sans cesse, de −∞ à +∞, sur chaque intervalle.",
+      "adresse": "Un panneau de route annonce une pente de 10 % : la tangente de l'angle vaut 0,10, et l'angle, 5,7° seulement. Une pente de 100 %, ce n'est pas un mur, c'est 45°.",
+      "formule": "\\tan x=\\dfrac{\\sin x}{\\cos x}\\qquad(\\tan x)'=1+\\tan^2 x",
+      "illustration": "fonction-tangente",
+      "pastille": null,
+      "validee": true
+    }
+  ]
+}

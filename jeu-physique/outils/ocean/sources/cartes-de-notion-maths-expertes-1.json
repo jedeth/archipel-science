@@ -1,0 +1,105 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, maths expertes : complexes, entiers et matrices",
+  "cartes": [
+    {
+      "notion": "equations-dans-c",
+      "ileProposee": "roue",
+      "titre": "Un discriminant négatif",
+      "competence": "Résoudre une équation du second degré dans ℂ",
+      "regle": "Avec le nombre i, tout nombre négatif a deux racines carrées : celles de −16 sont 4i et −4i. Si le discriminant est négatif, l'équation à coefficients réels a donc deux solutions, conjuguées l'une de l'autre. Leur somme vaut toujours −b/a, et leur produit c/a.",
+      "resume": "z² − 2z + 5 = 0. Δ = 4 − 20 = −16. Les solutions : (2 ± 4i) ÷ 2, donc 1 + 2i et 1 − 2i. Vérifions : leur somme est 2, leur produit 1² + 2² = 5. Sur le plan, elles sont l'une au-dessus de l'autre, symétriques par rapport à l'axe réel.",
+      "adresse": "Un amortisseur obéit à une équation de ce genre. Des racines réelles : il revient sans rebondir. Des racines complexes : il oscille, et la partie imaginaire donne la vitesse des oscillations.",
+      "formule": "z=\\dfrac{-b\\pm i\\sqrt{-\\Delta}}{2a}\\qquad(\\Delta<0)",
+      "illustration": "equations-dans-c",
+      "pastille": {
+        "texte": "En 1572, l'Italien Rafael Bombelli étudie x³ = 15x + 4, dont 4 est une solution évidente. La formule connue passe par la racine de −121. Il ose calculer avec, et retrouve bien 4.",
+        "source": "MacTutor, H. K. Strick, « Rafael Bombelli » ; O. Merino, « A Short History of Complex Numbers », université de Rhode Island",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "factoriser-un-polynome",
+      "ileProposee": "roue",
+      "titre": "Une racine, un facteur",
+      "competence": "Factoriser un polynôme dont on connaît une racine",
+      "regle": "Si P(a) = 0, alors P(z) se factorise par z − a : il reste un polynôme de degré un de moins. On recommence avec ce reste. Un polynôme de degré n, non nul, a donc au plus n racines. Cas utile : zⁿ − aⁿ se factorise toujours par z − a.",
+      "resume": "P(z) = z³ − 3z² + 4z − 2. On essaie 1 : 1 − 3 + 4 − 2 = 0. Le tableau donne les coefficients du quotient : 1, puis −3 + 1 = −2, puis 4 − 2 = 2, et il reste 0. Donc P(z) = (z − 1)(z² − 2z + 2), et les deux autres racines sont 1 + i et 1 − i.",
+      "adresse": "Avec des entiers : 7³ − 2³ = 335 est forcément divisible par 7 − 2 = 5. Et 10ⁿ − 1 est toujours divisible par 9 : c'est la preuve par 9.",
+      "formule": "z^n-a^n=(z-a)\\left(z^{n-1}+a\\,z^{n-2}+\\dots+a^{n-1}\\right)",
+      "illustration": "factoriser-un-polynome",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "complexes-et-geometrie",
+      "ileProposee": "roue",
+      "titre": "Un quotient qui voit les angles",
+      "competence": "Utiliser les complexes pour étudier une configuration",
+      "regle": "Le nombre b − a représente le vecteur AB : son module est la longueur, son argument la direction. Le quotient (c − a) ÷ (b − a) compare donc AC et AB : son module est le rapport des longueurs, son argument l'angle entre les deux. Réel : les points sont alignés. Imaginaire pur : l'angle est droit.",
+      "resume": "a = 1 + i, b = 4 + 2i, c = 4i. b − a = 3 + i, c − a = −1 + 3i. Or i × (3 + i) = −1 + 3i : le quotient vaut i. Son module est 1, son argument 90° : le triangle ABC est rectangle isocèle en A. Une seule division a tout dit.",
+      "adresse": "Un cercle s'écrit en quelques signes : |z − a| = r, tous les points à la distance r de a. Et |z − a| = |z − b| est la médiatrice de [AB].",
+      "formule": "\\dfrac{c-a}{b-a}=\\dfrac{AC}{AB}\\;e^{\\,i\\,(\\overrightarrow{AB},\\,\\overrightarrow{AC})}",
+      "illustration": "complexes-et-geometrie",
+      "pastille": {
+        "texte": "Le Norvégien Caspar Wessel donne en 1797 un plan aux nombres complexes, mais personne ne le remarque. En 1806, à Paris, Jean-Robert Argand retrouve l'idée sans le connaître, dans une brochure qui ne porte pas son nom.",
+        "source": "MacTutor, « Jean Robert Argand » ; Dictionary of Scientific Biography, « Argand »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "formules-d-addition",
+      "ileProposee": "roue",
+      "titre": "Tourner, puis tourner encore",
+      "competence": "Établir et utiliser les formules d'addition",
+      "regle": "Multiplier deux nombres de module 1, c'est ajouter leurs angles : e^(ia) × e^(ib) = e^(i(a+b)). On développe le produit : la partie réelle donne cos(a + b), la partie imaginaire sin(a + b). Avec b = a, on obtient les formules de duplication. Rien à apprendre par cœur : on les retrouve en une ligne.",
+      "resume": "75° = 45° + 30°. cos 75° = cos 45° cos 30° − sin 45° sin 30° = 0,6124 − 0,3536 = 0,2588. Attention : cos(a + b) n'est pas cos a + cos b, qui donnerait ici 1,57, impossible pour un cosinus. Duplication : cos 2a = 2 cos² a − 1.",
+      "adresse": "Deux sons presque à la même hauteur font des battements : la formule change leur somme en un produit, un son moyen dont la force monte et descend. C'est ainsi qu'on accorde une guitare à l'oreille.",
+      "formule": "\\cos(a+b)=\\cos a\\cos b-\\sin a\\sin b\\qquad(\\cos a+i\\sin a)^n=\\cos na+i\\sin na",
+      "illustration": "formules-d-addition",
+      "pastille": {
+        "texte": "La formule de Moivre porte le nom d'Abraham de Moivre, Champenois exilé à Londres, qui en approche en 1707 puis en 1722. C'est Euler qui la démontre, en 1748.",
+        "source": "arXiv 2001.10400, « On the history of negative and complex numbers interpretation » ; MacTutor, « Abraham de Moivre »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "equation-diophantienne",
+      "ileProposee": "cadenas",
+      "titre": "Seulement des entiers",
+      "competence": "Résoudre une équation ax + by = c dans les entiers",
+      "regle": "On cherche des entiers x et y tels que ax + by = c. Il y en a si, et seulement si, le PGCD de a et b divise c. On trouve d'abord une solution, à vue ou par l'algorithme d'Euclide. Si a et b sont premiers entre eux, toutes les autres s'en déduisent : on ajoute b à x et on retire a à y.",
+      "resume": "31 € avec des billets de 5 € et des jetons de 3 € : 3x + 5y = 31. Une solution : x = 2, y = 5. Les autres : x = 2 + 5k, y = 5 − 3k. En positif, il n'y a que (2 ; 5) et (7 ; 2). En revanche, 6x + 10y = 33 n'a aucune solution : à gauche, tout est pair.",
+      "adresse": "Avec un seau de 3 litres et un de 5, on peut mesurer 1 litre : 2 × 3 − 5 = 1. On remplit deux fois le petit, on vide dans le grand, et il reste 1 litre.",
+      "formule": "\\begin{cases}x=x_0+b\\,k\\\\ y=y_0-a\\,k\\end{cases}\\qquad k\\in\\mathbb Z",
+      "illustration": "equation-diophantienne",
+      "pastille": {
+        "texte": "En Inde, en 499, Aryabhata donne une méthode, qu'on appellera « le pulvérisateur » : elle réduit les nombres en morceaux toujours plus petits. En France, Bachet de Méziriac publie la sienne en 1624, dans un livre de problèmes amusants.",
+        "source": "A. Keller, « Historiography of the kuṭṭaka », CNRS, 2016 ; arXiv 2406.15642, « It is not Bézout's identity »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "matrice-transformation",
+      "ileProposee": "maquette",
+      "titre": "Quatre nombres pour bouger",
+      "competence": "Associer une matrice à une transformation du plan",
+      "regle": "Une matrice 2 × 2 transforme chaque point du plan. Sa première colonne dit où va le vecteur (1 ; 0), la seconde où va (0 ; 1) : le reste suit. Enchaîner deux transformations, c'est multiplier leurs matrices, la première faite étant écrite à droite. Le déterminant dit par combien l'aire est multipliée ; négatif, la figure est retournée.",
+      "resume": "Un quart de tour vers la gauche : (1 ; 0) va en (0 ; 1), et (0 ; 1) en (−1 ; 0). Le point (3 ; 1) va en (−1 ; 3). L'ordre compte : quart de tour puis miroir, (1 ; 0) arrive en (0 ; −1) ; miroir puis quart de tour, il arrive en (0 ; 1).",
+      "adresse": "Chaque image d'un jeu vidéo est faite ainsi : des milliers de points, multipliés par une matrice pour tourner, agrandir ou pencher un personnage. Les cartes graphiques sont faites pour ce calcul.",
+      "formule": "\\begin{pmatrix}\\cos\\theta&-\\sin\\theta\\\\ \\sin\\theta&\\cos\\theta\\end{pmatrix}\\begin{pmatrix}x\\\\ y\\end{pmatrix}",
+      "illustration": "matrice-transformation",
+      "pastille": {
+        "texte": "Le mot « matrice » est de l'Anglais James Joseph Sylvester, en 1850. En 1858, son ami Arthur Cayley publie le premier article qui calcule avec elles comme avec des nombres. Ils s'étaient connus juristes, à Londres.",
+        "source": "N. Higham, « Cayley, Sylvester, and Early Matrix Theory », université de Manchester, 2007 ; MacTutor, « Matrices and determinants »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

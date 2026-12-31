@@ -1,0 +1,135 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, métiers : la lumière, l'œil, la santé",
+  "cartes": [
+    {
+      "notion": "chambre-noire",
+      "ileProposee": "rayon",
+      "titre": "Une boîte, un trou, une image",
+      "competence": "Construire l'image donnée par une chambre noire et calculer sa taille",
+      "regle": "La lumière va en ligne droite. À travers un trou minuscule, chaque point de l'objet n'éclaire qu'un seul point du fond de la boîte : une image se forme, sans lentille. Elle est renversée. Le rapport entre sa taille et celle de l'objet est d′ ÷ d, d'après le théorème de Thalès.",
+      "resume": "Un arbre de 2 m est à 5 m du trou, et la boîte est profonde de 20 cm : l'image mesure 2 × 0,20 ÷ 5 = 0,08 m, soit 8 cm. Si l'on agrandit le trou, l'image devient plus claire, mais floue : chaque point de l'arbre fait une tache.",
+      "adresse": "Pendant une éclipse, un carton percé projette sur le sol une image du Soleil, qu'on regarde dos à lui. On ne regarde jamais le Soleil lui-même, ni à travers le trou.",
+      "formule": "\\dfrac{A'B'}{AB}=\\dfrac{d'}{d}",
+      "illustration": "chambre-noire",
+      "pastille": {
+        "texte": "Au Caire, au début du XIᵉ siècle, Ibn al-Haytham étudie la forme d'un croissant de Soleil projeté par un petit trou pendant une éclipse. Il fait varier la taille du trou et la distance : c'est la première étude expérimentale de la chambre noire.",
+        "source": "D. Raynaud, « A Critical Edition of Ibn al-Haytham's On the Shape of the Eclipse », Springer ; Nature, 2015",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "appareil-photographique",
+      "ileProposee": "rayon",
+      "titre": "Régler la lumière d'une photo",
+      "competence": "Relier ouverture, temps de pose et sensibilité",
+      "regle": "Trois réglages décident de la clarté d'une photo : l'ouverture, le temps de pose et la sensibilité du capteur. L'ouverture s'écrit f/N : le diamètre du trou est la focale divisée par N. Plus N est grand, plus le trou est petit, et plus la zone nette est profonde.",
+      "resume": "Avec un objectif de 50 mm, f/2 donne un trou de 25 mm, et f/4 un trou de 12,5 mm : un diamètre deux fois plus petit, donc une surface quatre fois plus petite. Pour la même clarté, on pose quatre fois plus longtemps : 1/200 s devient 1/50 s.",
+      "adresse": "Un sportif demande un temps court, sinon il est flou. Un portrait, une grande ouverture, pour un fond flou. Un paysage, une petite, pour que tout soit net. On gagne d'un côté ce qu'on perd de l'autre.",
+      "formule": "D=\\dfrac{f}{N}",
+      "illustration": "appareil-photographique",
+      "pastille": {
+        "texte": "Vers 1827, Nicéphore Niépce fixe la vue de sa fenêtre sur une plaque d'étain couverte de bitume : c'est la plus ancienne photographie conservée. La pose aurait duré plusieurs jours, et le soleil y éclaire les murs des deux côtés.",
+        "source": "Études photographiques, « Nicéphore Niépce » ; Smarthistory, « View from the Window at Le Gras »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "vergence-et-lentilles-divergentes",
+      "ileProposee": "rayon",
+      "titre": "La force d'une lentille",
+      "competence": "Calculer une vergence et reconnaître une lentille divergente",
+      "regle": "La vergence dit avec quelle force une lentille dévie la lumière : V = 1 ÷ f′, avec f′ en mètres et V en dioptries (δ). Une lentille convergente resserre les rayons : V est positive. Une lentille divergente les écarte : V est négative, et ils semblent venir d'un point situé avant elle.",
+      "resume": "Une lentille de focale 20 cm : V = 1 ÷ 0,20 = 5 δ. On lui accole une lentille de −3 δ : ensemble, 5 − 3 = 2 δ, soit une focale de 1 ÷ 2 = 0,50 m. Au toucher, une convergente est plus épaisse au centre, une divergente plus épaisse au bord.",
+      "adresse": "Sur une ordonnance de lunettes, les nombres sont des vergences. Un signe + annonce des verres convergents, un signe − des verres divergents.",
+      "formule": "V=\\dfrac{1}{f'}\\qquad V=V_1+V_2",
+      "illustration": "vergence-et-lentilles-divergentes",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "defauts-de-l-oeil",
+      "ileProposee": "rayon",
+      "titre": "Le bon verre pour le bon œil",
+      "competence": "Associer un défaut de l'œil et le verre qui le corrige",
+      "regle": "Dans un œil qui voit bien, l'image d'un objet lointain se forme sur la rétine. Un œil myope converge trop : elle se forme avant, et un verre divergent la recule. Un œil hypermétrope ne converge pas assez : elle se formerait derrière, et un verre convergent la ramène.",
+      "resume": "Une personne myope voit net jusqu'à 50 cm seulement. Son verre doit donner, d'un objet très lointain, une image à 50 cm devant elle : V = −1 ÷ 0,50 = −2 δ. Le presbyte, lui, voit bien de loin. Avec l'âge, son cristallin ne sait plus se bomber pour voir de près : il lui faut des verres convergents pour lire.",
+      "adresse": "Regarde quelqu'un à travers ses lunettes : si son visage paraît rétréci derrière le verre, il est myope ; s'il paraît agrandi, il est hypermétrope ou presbyte. Seul un examen dit quel verre il faut.",
+      "formule": "V=-\\dfrac{1}{d}",
+      "illustration": "defauts-de-l-oeil",
+      "pastille": {
+        "texte": "En 1784, Benjamin Franklin écrit à un ami sa joie d'avoir inventé les « doubles lunettes » : une moitié pour voir loin, une moitié pour voir près. Grâce à elles, ses yeux lui servent autant que jamais.",
+        "source": "Founders Online, lettre de Franklin à George Whatley, 21 août 1784",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "laser-usages-et-securite",
+      "ileProposee": "rayon",
+      "titre": "Un trait de lumière dangereux",
+      "competence": "Expliquer le danger d'un laser et lire sa classe",
+      "regle": "La lumière d'un laser a une seule couleur, ou presque, et une seule direction : elle s'étale très peu. Toute sa puissance reste donc dans un petit faisceau. L'œil le concentre encore, en un point de la rétine. Une étiquette donne la classe du laser, de 1, sans danger en usage normal, à 4, toujours dangereux.",
+      "resume": "Un milliwatt, ce n'est rien ; mais concentré sur une tache de 0,02 mm, cela fait 0,001 ÷ (3,1 × 10⁻¹⁰) = 3 millions de watts par mètre carré, 3 000 fois le plein soleil. En classe 2, 1 mW au plus, le réflexe de fermer les yeux suffit. Au-delà, la rétine peut brûler avant qu'on ait cillé, sans douleur et sans retour.",
+      "adresse": "Il mesure, découpe, soude, lit un code-barres, porte Internet dans la fibre. On ne vise jamais un visage, un animal, un véhicule ou un avion. En France, un pointeur ne doit pas dépasser la classe 2.",
+      "formule": "E=\\dfrac{P}{S}",
+      "illustration": "laser-usages-et-securite",
+      "pastille": {
+        "texte": "Le 16 mai 1960, en Californie, Theodore Maiman allume une lampe flash autour d'un barreau de rubis : le premier laser. Personne ne sait encore à quoi il servira. Son assistant plaisante : une solution qui cherche un problème.",
+        "source": "American Physical Society, « Hughes Research Laboratories » ; Physics World, 2010, « Happy birthday to the laser »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "choisir-une-source-lumineuse",
+      "ileProposee": "rayon",
+      "titre": "Des lumens, pas des watts",
+      "competence": "Choisir une lampe d'après son flux, son efficacité et sa teinte",
+      "regle": "Le watt dit ce que la lampe consomme ; le lumen, la lumière qu'elle donne. L'efficacité est leur quotient, en lumens par watt. Le lux dit ce qui arrive sur une surface : un lux, c'est un lumen par mètre carré. La teinte se lit en kelvins : 2 700 K pour un blanc chaud, 4 000 K et plus pour un blanc froid.",
+      "resume": "Une ancienne ampoule de 60 W donnait environ 800 lumens : 13 lumens par watt. Une lampe à DEL en donne autant avec 8 W : 100 lumens par watt. Si ces 800 lumens tombent tous sur une table de 1,6 m², elle reçoit 800 ÷ 1,6 = 500 lux, de quoi travailler.",
+      "adresse": "Dans un atelier ou une cuisine de restaurant, on regarde aussi l'indice de rendu des couleurs : sous une mauvaise lampe, deux fils ou deux viandes de couleurs différentes se ressemblent.",
+      "formule": "E=\\dfrac{\\Phi}{S}",
+      "illustration": "choisir-une-source-lumineuse",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "debit-sanguin-et-tension-arterielle",
+      "ileProposee": "air",
+      "titre": "Le sang, une affaire de débit",
+      "competence": "Relier débit, section et vitesse, et lire une tension artérielle",
+      "regle": "Le débit est le volume de sang qui passe par seconde. Il est égal à la section multipliée par la vitesse : quand le sang se partage entre des vaisseaux dont la section totale est plus grande, il ralentit. La tension artérielle est la pression du sang en plus de celle de l'air : la plus haute quand le cœur se contracte, la plus basse quand il se relâche.",
+      "resume": "À chaque battement, le cœur envoie 70 mL ; 70 fois par minute, cela fait 4,9 L, presque tout le sang du corps. Dans l'aorte, de 3 cm² : 83 cm³ par seconde ÷ 3 = 28 cm/s. Dans les capillaires, 3 000 cm² en tout, mille fois plus lent : le temps d'échanger l'oxygène.",
+      "adresse": "« 12/8 » veut dire 120 et 80 millimètres de mercure. On parle d'hypertension à partir de 140/90 au repos, quand c'est confirmé un autre jour : une seule mesure ne suffit pas, et c'est un médecin qui conclut.",
+      "formule": "Q=S\\times v",
+      "illustration": "debit-sanguin-et-tension-arterielle",
+      "pastille": {
+        "texte": "En 1628, William Harvey calcule le sang que le cœur pompe en une heure. C'est bien trop pour que le corps le fabrique à mesure. Il en conclut que c'est le même sang qui tourne.",
+        "source": "Université Stanford, « William Harvey, On the Motion of the Heart and the Blood » ; National Geographic, « William Harvey »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "ultraviolets-et-peau",
+      "ileProposee": "rayon",
+      "titre": "Sous le soleil, l'invisible",
+      "competence": "Expliquer l'effet des ultraviolets et le rôle d'une protection",
+      "regle": "Les ultraviolets ont une longueur d'onde plus courte que le violet, et des photons plus énergiques : ils abîment les molécules de la peau. Les UVB brûlent en surface : c'est le coup de soleil. Les UVA pénètrent plus loin et font vieillir la peau. Les deux augmentent le risque de cancer.",
+      "resume": "Un indice 30 laisse passer 1 ÷ 30 = 3 % des UVB, un indice 50, 2 %. De 30 à 50, on ne gagne donc qu'un point, et jamais zéro. C'est vrai pour une couche épaisse, comme au laboratoire. Avec moitié moins de crème, on est bien moins protégé, et elle s'en va avec l'eau et la sueur.",
+      "adresse": "L'ombre entre midi et 16 heures, un vêtement, un chapeau et des lunettes d'abord ; la crème ensuite, remise toutes les deux heures et après chaque bain. Elle ne sert pas à rester plus longtemps. Un nuage arrête la chaleur bien mieux que les ultraviolets.",
+      "formule": "\\text{part qui passe}=\\dfrac{1}{\\text{indice}}",
+      "illustration": "ultraviolets-et-peau",
+      "pastille": {
+        "texte": "En 1801, Johann Ritter pose du chlorure d'argent, qui noircit à la lumière, dans les couleurs du Soleil étalées. C'est au-delà du violet, là où l'on ne voit rien, qu'il noircit le plus vite.",
+        "source": "IPAC/Caltech, « The Ritter Experiment » ; Hautarzt, 1987, sur la découverte de Ritter",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

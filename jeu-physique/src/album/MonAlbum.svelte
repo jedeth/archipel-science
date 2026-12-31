@@ -40,7 +40,7 @@
   import { collectionAvec } from "../lib/chimiodex-collection.js";
   import { traversesAvecLeLabo } from "../carte/laboratoire.js";
   import { traversesAvecLesParentheses } from "../carte/parentheses.js";
-  import { monAlbum, aLire } from "./album.js";
+  import { monAlbum, aLire, plusLoinQueMaClasse } from "./album.js";
   import { lectures } from "./lectures.svelte.js";
   import { depot } from "../lib/depot.svelte.js";
 
@@ -55,6 +55,9 @@
   // « À lire » : les cartes de sa classe ; sans classe (un parent), toutes celles qu'il peut voir.
   let lire = $derived(aLire(depot.vue.classe, lectures.lecture));
   let combienALire = $derived(lire.reduce((n, ile) => n + ile.cartes.length, 0));
+  // « Plus loin que ma classe » (31 décembre 2026) : les cartes des classes d'après, repliées sous celles de la classe.
+  let plusLoin = $derived(plusLoinQueMaClasse(depot.vue.classe, lectures.lecture));
+  let combienPlusLoin = $derived(plusLoin.reduce((n, classe) => n + classe.iles.reduce((m, ile) => m + ile.cartes.length, 0), 0));
   let sectionALire = $state();
 
   // ---- Les dessins des cartes, chargés après la page (comme dans l'océan) ----
@@ -174,20 +177,39 @@
     {/each}
   {/if}
 
-  {#if combienALire > 0}
+  <!-- Les cartes d'une île, des noms à toucher. Sert à « À lire » et à « Plus loin que ma classe ». -->
+  {#snippet uneIleALire(ile)}
+    <div class="ile-a-lire" style:--k={ile.couleur}>
+      <h4><PastilleDIle ile={ILE[ile.cle]} taille={24} /> {ile.nom}</h4>
+      <ul>
+        {#each ile.cartes as carte (carte.notion)}
+          <li><button type="button" data-a-lire={carte.notion} onclick={() => ouvrirUneNotion(carte.notion)}>{carte.titre}{#if !carte.validee}<span class="en-relecture">en relecture</span>{/if}</button></li>
+        {/each}
+      </ul>
+    </div>
+  {/snippet}
+
+  {#if combienALire > 0 || combienPlusLoin > 0}
     <section class="a-lire" bind:this={sectionALire} aria-labelledby="titre-a-lire">
       <h2 id="titre-a-lire">À lire</h2>
       <p class="mot-d-a-lire">Ces notions n'ont pas encore d'étape à jouer, mais leur carte se lit déjà. Une fois lue, elle entre dans ton album, en gris.</p>
       {#each lire as ile (ile.cle)}
-        <div class="ile-a-lire" style:--k={ile.couleur}>
-          <h3><PastilleDIle ile={ILE[ile.cle]} taille={24} /> {ile.nom}</h3>
-          <ul>
-            {#each ile.cartes as carte (carte.notion)}
-              <li><button type="button" data-a-lire={carte.notion} onclick={() => ouvrirUneNotion(carte.notion)}>{carte.titre}{#if !carte.validee}<span class="en-relecture">en relecture</span>{/if}</button></li>
-            {/each}
-          </ul>
-        </div>
+        {@render uneIleALire(ile)}
       {/each}
+      {#if combienPlusLoin > 0}
+        <!-- Repliée : la classe reste ce qu'on voit d'abord. Fermée, elle ne coûte rien à l'écran. -->
+        <details class="plus-loin" data-plus-loin>
+          <summary>Plus loin que ma classe <span class="combien">{combienPlusLoin} {combienPlusLoin > 1 ? "cartes" : "carte"}</span></summary>
+          {#each plusLoin as classe (classe.cle)}
+            <div class="classe-plus-loin" data-classe-plus-loin={classe.cle}>
+              <h3>{classe.nom}</h3>
+              {#each classe.iles as ile (ile.cle)}
+                {@render uneIleALire(ile)}
+              {/each}
+            </div>
+          {/each}
+        </details>
+      {/if}
     </section>
   {/if}
 </div>
@@ -253,12 +275,24 @@
   /* Les cartes grises : la largeur d'une rangée de briques. */
   .lues { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px 14px; }
   .lues li { width: min(calc(50% - 7px), 230px); }
+  /* Une carte lue hors de l'écran n'est ni mise en place ni peinte : un élève de terminale en a jusqu'à 169,
+     chacune avec son dessin (31 décembre 2026). 300px : la hauteur d'une vignette, tant qu'elle n'est pas mesurée. */
+  .lues li { content-visibility: auto; contain-intrinsic-size: auto 300px; }
 
   /* « À lire » : des noms à toucher, rangés par île d'accueil. */
   .a-lire { display: grid; gap: 14px; min-width: 0; padding: 14px 14px 16px; border: 2px dashed var(--trait); border-radius: 18px; scroll-margin-top: calc(12px + env(safe-area-inset-top)); }
-  .a-lire h2, .a-lire h3 { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; line-height: 1.15; }
+  .a-lire h2, .a-lire h3, .a-lire h4 { margin: 0; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-weight: 800; line-height: 1.15; }
   .a-lire h2 { font-size: 24px; }
-  .a-lire h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  .a-lire h3 { font-size: 19px; }
+  .a-lire h4 { display: flex; align-items: center; gap: 8px; font-size: 16px; }
+  /* « Plus loin que ma classe » : repliée, par classe puis par île. */
+  .plus-loin { border-top: 2px dashed var(--trait); padding-top: 12px; }
+  .plus-loin summary { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; min-height: 44px; cursor: pointer; font-family: "Bricolage Grotesque", system-ui, sans-serif; font-size: 18px; font-weight: 800; }
+  .plus-loin summary .combien { font-size: 14px; font-weight: 600; color: var(--encre-douce); }
+  .plus-loin[open] summary { margin-bottom: 10px; }
+  .classe-plus-loin { display: grid; gap: 12px; }
+  .classe-plus-loin + .classe-plus-loin { margin-top: 18px; }
+  summary:focus-visible { outline: 3px solid var(--action); outline-offset: 3px; }
   .ile-a-lire { display: grid; gap: 8px; }
   .a-lire ul { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; }
   .a-lire li button {

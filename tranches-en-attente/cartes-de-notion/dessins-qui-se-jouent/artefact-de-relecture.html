@@ -1,0 +1,1458 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Relecture des cartes de notion</title>
+<meta name="claude:search" content="Une planche de relecture pour les cartes de notion d'Archipel science, une application de maths et de sciences. On lit chaque carte, on la valide, on demande une correction ou on la fait refaire, avec une remarque. Les avis sont gardés d'une visite à l'autre et se copient en texte. Une carte à la fois, faite pour le téléphone. Chaque carte montre son dessin, qui reçoit un avis à part. Une carte corrigée se signale et attend un nouvel avis.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Literata:opsz,wght@7..72,400;7..72,600&family=Atkinson+Hyperlegible:wght@700&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<style>
+/* Plan : la palette et les deux polices de l'appli ; une seule colonne ; la brique au centre, ses tenons à la couleur de son île ; les trois avis collés en bas, sous le pouce. */
+:root{--fond:#f7f5ef;--carte:#ffffff;--encre:#1f2430;--douce:#5c6370;--trait:#c9c4b8;--action:#1d5fbf;--sur-action:#ffffff;
+  --valide:#0b6e4f;--corriger:#a35a00;--refaire:#c62828;--ile:#1d5fbf;
+  --titre:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;--texte:"Literata",Georgia,"Times New Roman",serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--fond:#15181f;--carte:#1f232d;--encre:#eef0f4;--douce:#a3a9b6;--trait:#3a4050;--action:#7fb0f5;--sur-action:#0d1420;--valide:#5fd0a4;--corriger:#f0b25c;--refaire:#ff8a80}}
+:root[data-theme="dark"]{color-scheme:dark;--fond:#15181f;--carte:#1f232d;--encre:#eef0f4;--douce:#a3a9b6;--trait:#3a4050;--action:#7fb0f5;--sur-action:#0d1420;--valide:#5fd0a4;--corriger:#f0b25c;--refaire:#ff8a80}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--fond);color:var(--encre);font:400 1.0625rem/1.55 var(--texte)}
+.colonne{max-width:34rem;margin:0 auto;padding:0 16px}
+h1,h2,h3{font-family:var(--titre);text-wrap:balance;margin:0}
+button{font:500 1rem/1.2 var(--titre);color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><radialGradient id="p-papier" cx=".5" cy=".3" r=".9"><stop offset="0" stop-color="#fffaf0"/><stop offset="1" stop-color="#ead9b0"/></radialGradient><radialGradient id="p-boule" cx=".35" cy=".3" r=".75"><stop offset="0" stop-color="#fff" stop-opacity=".75"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".24"/></radialGradient><linearGradient id="p-lum" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".38"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".16"/></linearGradient><linearGradient id="p-nuit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0d1b3a"/><stop offset="1" stop-color="#27397a"/></linearGradient><linearGradient id="p-ciel" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a9d8f5"/><stop offset="1" stop-color="#eef8fd"/></linearGradient><linearGradient id="p-eau" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8fd0ee"/><stop offset="1" stop-color="#3f95cf"/></linearGradient><linearGradient id="p-metal" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f3f3f3"/><stop offset=".45" stop-color="#b5b5b5"/><stop offset=".6" stop-color="#e8e8e8"/><stop offset="1" stop-color="#8d8d8d"/></linearGradient><linearGradient id="p-bois" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#d7a05c"/><stop offset="1" stop-color="#8a5a2b"/></linearGradient><radialGradient id="p-soleil" cx=".4" cy=".35" r=".75"><stop offset="0" stop-color="#fff7c2"/><stop offset=".55" stop-color="#f7c21a"/><stop offset="1" stop-color="#e98a15"/></radialGradient><radialGradient id="p-halo"><stop offset="0" stop-color="#ffe66b" stop-opacity=".9"/><stop offset="1" stop-color="#ffe66b" stop-opacity="0"/></radialGradient><radialGradient id="p-terre" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#7cc4f0"/><stop offset="1" stop-color="#1d5fa8"/></radialGradient></defs></svg>
+
+<style>
+.tete{padding-top:20px;padding-bottom:12px}
+.tete h1{font-size:1.5rem;line-height:1.15}
+.tete .ou{margin:6px 0 0;color:var(--douce);font-family:var(--titre);font-size:.95rem}
+.lots{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.lots button{min-width:0;min-height:56px;padding:8px 10px;border:2px solid var(--action);border-radius:10px;background:transparent;color:var(--action);font-weight:700;text-align:left}
+.lots button[aria-pressed="true"]{background:var(--action);color:var(--sur-action)}
+.lots small{display:block;margin-top:2px;font:500 .85rem/1.3 var(--titre)}
+.rail{display:flex;gap:3px;margin:14px 0 0;padding:0;list-style:none}
+.rail li{flex:1 1 0;min-width:0}
+.rail button{display:block;width:100%;height:18px;padding:0;border:0;border-radius:3px;background:var(--trait)}
+.rail button[data-avis="corrigee"]{background:var(--action)}
+.rail button[data-avis="valide"]{background:var(--valide)}
+.rail button[data-avis="a-corriger"]{background:var(--corriger)}
+.rail button[data-avis="a-refaire"]{background:var(--refaire)}
+.rail button[aria-current="true"]{box-shadow:0 0 0 2px var(--fond),0 0 0 4px var(--encre)}
+.etat{margin:8px 0 0;color:var(--douce);font-family:var(--titre);font-size:.9rem;min-height:1.3em}
+.etat.alerte{color:var(--corriger)}
+</style>
+<header class="colonne tete">
+  <h1>Relecture des cartes de notion</h1>
+  <p class="ou"><span id="nom-du-lot">Chargement des cartes…</span> </p>
+  <div class="lots" id="choix-du-lot" role="group" aria-label="Choisir un lot" hidden></div>
+  <ol class="rail" id="rail" aria-label="Les cartes du lot, une case par carte"></ol>
+  <p class="etat" id="compte" aria-live="polite"></p>
+  <p class="etat" id="rangement" aria-live="polite"></p>
+</header>
+
+<style>
+.brique{position:relative;background:var(--carte);border:1px solid var(--trait);border-radius:14px;margin-top:22px;padding:22px 18px 18px}
+.tenons{position:absolute;left:18px;right:18px;top:-11px;display:flex;gap:10px;height:11px}
+.tenons i{flex:0 0 34px;border-radius:5px 5px 0 0;background:var(--ile)}
+.brique .place{margin:0;font:500 .82rem/1.3 var(--titre);color:var(--douce)}
+.brique .place b{color:var(--ile);font-weight:700}
+.brique h2{font-size:1.7rem;line-height:1.1;margin:6px 0 4px;font-weight:700}
+.brique .competence{margin:0 0 14px;color:var(--douce);font-size:1rem}
+.brique h3{font-size:.95rem;font-weight:700;margin:16px 0 4px;color:var(--ile)}
+.brique p{margin:0}
+.formule{margin:12px 0 0;padding:10px 12px;border-left:4px solid var(--ile);background:var(--fond);border-radius:0 8px 8px 0;overflow-x:auto;overflow-y:hidden}
+.formule .katex-display{margin:0}
+.pastille{margin-top:16px;padding:12px;border:1px dashed var(--trait);border-radius:10px}
+.pastille h3{margin-top:0}
+.pastille .source{margin-top:6px;font:500 .8rem/1.35 var(--titre);color:var(--douce)}
+.cle{margin-top:16px;padding-top:10px;border-top:1px solid var(--trait);font:500 .8rem/1.4 var(--titre);color:var(--douce);overflow-wrap:anywhere}
+.cle code{font:500 .8rem ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--encre)}
+.dessin{margin:0 0 4px}
+.dessin .cadre{--k:var(--ile);border:1px solid var(--trait);border-radius:10px;overflow:hidden;background:#fffaf0}
+.dessin svg{display:block;width:100%;height:auto}
+.dessin svg .e{fill:none;stroke:#141210;stroke-width:4;stroke-linecap:round;stroke-linejoin:round}
+.dessin svg .t{fill:none;stroke:#141210;stroke-width:2;stroke-linecap:round}
+.dessin svg .d{fill:none;stroke:#141210;stroke-width:3;stroke-dasharray:7 7;stroke-linecap:round}
+.dessin svg .q{fill:none;stroke:#cdbf9f;stroke-width:2}
+.dessin svg .a{fill:none;stroke:var(--k);stroke-width:7;stroke-linecap:round;stroke-linejoin:round}
+.dessin svg .f{fill:var(--k);stroke:#141210;stroke-width:4;stroke-linejoin:round}
+.dessin svg .o{fill:#f2b705;stroke:#141210;stroke-width:4;stroke-linejoin:round}
+.dessin svg .w{fill:#fffaf0;stroke:#141210;stroke-width:4;stroke-linejoin:round}
+.dessin svg .b{fill:#9bd0ee;stroke:#141210;stroke-width:4;stroke-linejoin:round}
+.dessin svg .g{fill:#cfc6b4;stroke:#141210;stroke-width:4;stroke-linejoin:round}
+.dessin svg .n{fill:#141210}
+.dessin svg .m{fill:none;stroke:#4b3f8f;stroke-width:3;stroke-dasharray:6 7;stroke-linecap:round}
+.dessin svg .h{fill:var(--k);stroke:var(--k);stroke-width:3;stroke-linejoin:round}
+.dessin svg text{font-family:"Atkinson Hyperlegible",Verdana,"DejaVu Sans",sans-serif;font-weight:700;font-size:21px;fill:#141210;text-anchor:middle}
+.dessin svg text.G{font-size:30px}
+.dessin svg text.W{fill:#fff}
+.dessin svg text.s{font-size:16px}
+.avis-dessin{display:flex;gap:8px;margin-top:8px}
+.avis-dessin button{flex:1 1 0;min-width:0;min-height:40px;padding:6px 8px;border-radius:99px;border:1.5px solid var(--c);background:transparent;color:var(--c);font-size:.9rem;font-weight:700}
+.avis-dessin button[aria-pressed="true"]{background:var(--c);color:var(--fond)}
+#de-bien{--c:var(--valide)} #de-revoir{--c:var(--corriger)}
+.dessin [data-choix]{cursor:pointer}
+.dessin [data-choix]:focus-visible{outline:3px solid var(--action);outline-offset:2px}
+.dessin [data-touche]{cursor:pointer;touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.dessin [data-touche]:focus-visible{outline:3px solid var(--action);outline-offset:-2px}
+.dessin [data-rotor]{transform-box:view-box;transform-origin:272px 98px}
+.dessin [data-rotor].en-marche{animation:rotor .9s linear infinite}
+@keyframes rotor{to{transform:rotate(360deg)}}
+.dessin svg:has([data-maille]){cursor:grab;user-select:none;-webkit-user-select:none}
+.brique .correction{margin:0 0 14px}
+.dessin .tourne{margin:6px 0 0;font:500 .85rem/1.35 var(--titre);color:var(--douce)}
+.correction{margin:0 0 14px;padding:10px 12px;border:1.5px solid var(--action);border-radius:10px;font-size:.98rem}
+.correction b{display:block;font:700 .9rem var(--titre);color:var(--action)}
+.sans-dessin{margin:0 0 4px;padding:8px 12px;border:1px dashed var(--trait);border-radius:10px;font:500 .85rem/1.4 var(--titre);color:var(--douce)}
+</style>
+<main class="colonne">
+  <article class="brique" id="brique" aria-live="polite">
+    <div class="tenons" aria-hidden="true"><i></i><i></i><i></i></div>
+    <p class="place" id="place"></p>
+    <h2 id="titre">…</h2>
+    <p class="competence" id="competence"></p>
+    <p class="correction" id="correction" hidden><b>Corrigée depuis ton avis</b><span id="correction-texte"></span></p>
+    <figure class="dessin" id="dessin" hidden>
+      <div class="cadre" id="dessin-cadre"></div>
+      <p class="tourne" id="tourne" aria-live="polite" hidden>Glisse sur le dessin pour tourner la maille. Les ions sont dessinés plus petits que nature, pour qu'on voie au travers.</p>
+      <div class="avis-dessin" role="group" aria-label="Ton avis sur le dessin">
+        <button type="button" id="de-bien" data-dessin="bien" aria-pressed="false">Le dessin me va</button>
+        <button type="button" id="de-revoir" data-dessin="a-revoir" aria-pressed="false">Dessin à revoir</button>
+      </div>
+    </figure>
+    <p class="sans-dessin" id="sans-dessin" hidden>Pas de dessin sur cette carte. S'il en faut un, dis-le dans ta remarque.</p>
+    <h3>La règle</h3>
+    <p id="regle"></p>
+    <div class="formule" id="formule" hidden></div>
+    <h3>En bref</h3>
+    <p id="resume"></p>
+    <h3>Où ça sert</h3>
+    <p id="adresse"></p>
+    <div class="pastille" id="pastille" hidden>
+      <h3>Repère d'histoire</h3>
+      <p id="pastille-texte"></p>
+      <p class="source" id="pastille-source"></p>
+    </div>
+    <p class="cle">Notion du catalogue : <span id="nom-notion"></span> · <code id="cle-notion"></code></p>
+  </article>
+
+<style>
+.remarque{margin-top:18px}
+.remarque label{display:block;font:700 .95rem var(--titre);margin-bottom:6px}
+.remarque textarea{display:block;width:100%;min-height:5.5rem;padding:10px 12px;font:400 1rem/1.45 var(--texte);color:var(--encre);background:var(--carte);border:1px solid var(--trait);border-radius:10px;resize:vertical}
+.remarque .aide{margin:6px 0 0;font:500 .82rem/1.35 var(--titre);color:var(--douce)}
+</style>
+  <section class="remarque">
+    <label for="remarque">Ta remarque sur cette carte</label>
+    <textarea id="remarque" maxlength="600" placeholder="Ce qu'il faut changer, en une phrase ou deux."></textarea>
+    <p class="aide">Elle s'enregistre toute seule, avec ton avis.</p>
+  </section>
+
+<style>
+.quai{position:sticky;bottom:0;z-index:2;margin:18px -16px 0;padding:10px 16px 12px;background:var(--fond);border-top:1px solid var(--trait)}
+.avis{display:flex;gap:8px}
+.avis button{flex:1 1 0;min-width:0;min-height:48px;padding:8px 6px;border-radius:10px;border:2px solid var(--c);background:transparent;color:var(--c);font-weight:700}
+.avis button[aria-pressed="true"]{background:var(--c);color:var(--fond)}
+.avis button:disabled{opacity:.45;cursor:default}
+#av-valide{--c:var(--valide)} #av-corriger{--c:var(--corriger)} #av-refaire{--c:var(--refaire)}
+.pas{display:flex;align-items:center;gap:8px;margin-top:8px}
+.pas button{min-height:44px;padding:8px 14px;border-radius:10px;border:1px solid var(--trait);background:var(--carte)}
+.pas button:disabled{opacity:.4;cursor:default}
+.pas output{flex:1 1 auto;text-align:center;font:500 .95rem var(--titre);color:var(--douce);font-variant-numeric:tabular-nums}
+</style>
+  <div class="quai">
+    <div class="avis" role="group" aria-label="Ton avis sur cette carte">
+      <button type="button" id="av-valide" data-avis="valide" aria-pressed="false" disabled>Je valide</button>
+      <button type="button" id="av-corriger" data-avis="a-corriger" aria-pressed="false" disabled>À corriger</button>
+      <button type="button" id="av-refaire" data-avis="a-refaire" aria-pressed="false" disabled>À refaire</button>
+    </div>
+    <div class="pas">
+      <button type="button" id="precedente" disabled>← Précédente</button>
+      <output id="rang" aria-live="off"></output>
+      <button type="button" id="suivante" disabled>Suivante →</button>
+    </div>
+  </div>
+</main>
+
+<style>
+.toutes{padding-top:26px;padding-bottom:8px}
+.toutes h2{font-size:1.15rem;margin-bottom:8px}
+.liste{list-style:none;margin:0;padding:0;border-top:1px solid var(--trait)}
+.liste button{display:flex;align-items:baseline;gap:10px;width:100%;padding:11px 2px;border:0;border-bottom:1px solid var(--trait);background:transparent;text-align:left}
+.liste .t{flex:1 1 auto;min-width:0;font:500 1rem/1.3 var(--titre)}
+.liste .r{display:block;font:400 .88rem/1.35 var(--texte);color:var(--douce);margin-top:2px}
+.liste .a{flex:0 0 auto;font:700 .78rem var(--titre);padding:3px 8px;border-radius:99px;border:1.5px solid var(--trait);color:var(--douce)}
+.liste .a[data-avis="corrigee"]{border-color:var(--action);color:var(--action)}
+.liste .a[data-avis="valide"]{border-color:var(--valide);color:var(--valide)}
+.liste .a[data-avis="a-corriger"]{border-color:var(--corriger);color:var(--corriger)}
+.liste .a[data-avis="a-refaire"]{border-color:var(--refaire);color:var(--refaire)}
+.copie{padding-top:8px;padding-bottom:40px}
+.copie button{min-height:46px;padding:10px 16px;border-radius:10px;border:0;background:var(--action);color:var(--sur-action);font-weight:700}
+.copie p{margin:8px 0 0;font:500 .85rem/1.4 var(--titre);color:var(--douce)}
+.copie textarea{display:block;width:100%;min-height:9rem;margin-top:10px;padding:10px;font:400 .85rem/1.4 ui-monospace,Menlo,monospace;color:var(--encre);background:var(--carte);border:1px solid var(--trait);border-radius:10px}
+</style>
+<section class="colonne toutes">
+  <h2>Toutes les cartes du lot</h2>
+  <ol class="liste" id="liste"></ol>
+</section>
+<footer class="colonne copie">
+  <button type="button" id="copier">Copier mes avis</button>
+  <p id="copie-dit">Tes avis sont gardés ici d'une visite à l'autre. Ce bouton les met en texte, pour les coller dans une conversation.</p>
+  <textarea id="copie-texte" readonly hidden aria-label="Tes avis, en texte"></textarea>
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script type="module">
+// ---------------------------------------------------------------------------------------------
+// LA PLANCHE DE RELECTURE. Les cartes viennent de lots.json (un fichier à côté de la page) ;
+// les avis vont dans la base de l'artefact, une fiche par carte : avis/<clé de la notion>.
+// Sans la base (hors connexion, page ouverte ailleurs), ils restent sur l'appareil.
+// ---------------------------------------------------------------------------------------------
+const $ = (id) => document.getElementById(id);
+const LIBELLES = { "valide": "Validée", "a-corriger": "À corriger", "a-refaire": "À refaire", "corrigee": "Corrigée, à revoir" };
+const DESSINS = { "bien": "dessin : bien", "a-revoir": "dessin à revoir" };
+const CLE_LOCALE = "relecture-cartes-avis", CLE_PLACE = "relecture-cartes-place";
+
+// L'état de la page. « avis » : ce qu'on sait de chaque carte. « attente » : ce qui n'a pas
+// encore pu partir vers la base. « brouillons » : une remarque en cours de frappe.
+const etat = { lots: [], lot: 0, i: 0, avis: {}, attente: {}, brouillons: {}, base: null, pret: false, local: false };
+
+const lire = (cle) => { try { return JSON.parse(localStorage.getItem(cle) ?? "null"); } catch { return null; } };
+const garder = (cle, valeur) => { try { localStorage.setItem(cle, JSON.stringify(valeur)); } catch { /* sans stockage, tant pis */ } };
+
+const cartes = () => etat.lots[etat.lot]?.cartes ?? [];
+const carte = () => cartes()[etat.i];
+const avisDe = (notion) => etat.attente[notion] ?? etat.avis[notion] ?? null;
+
+// Une carte corrigée attend un nouvel avis : le verdict d'avant reste gardé, mais il ne compte plus
+// tant que Jérôme n'en a pas redonné un (« revu » porte alors la date de la correction).
+const aRevoir = (c) => Boolean(c?.correction) && Boolean(avisDe(c.notion)?.verdict) && avisDe(c.notion).revu !== c.correction.quand;
+const dessinDe = (c) => { const v = avisDe(c.notion); return c.correction && v?.dessin === "a-revoir" && v.revuDessin !== c.correction.quand ? null : v?.dessin ?? null; };
+const AIDE_MAILLE = $("tourne").textContent;
+const verdictDe = (c) => aRevoir(c) ? "corrigee" : avisDe(c.notion)?.verdict ?? null;
+
+// ---- Le montage qu'on fait jouer : Marche, Arrêt, et le moteur qui se maintient ----------------
+// moteur = secteur ET (Marche OU moteur) ET NON Arrêt. Un bouton ne vaut 1 que tant qu'on appuie.
+function brancherLeJeu(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "auto-maintien" || !svg) return;
+  const ON = "#1d5fbf", OFF = "#8a7f69", tous = (q) => svg.querySelectorAll(q), appuis = new Map();
+  let secteur = 1, moteur = 0, dejaTourne = false;
+  const phrase = (v, coupe) => coupe ? "Plus de courant : le moteur s'arrête, et il oublie qu'il tournait."
+    : v.a && v.m ? "Les deux boutons à la fois : c'est Arrêt qui gagne."
+    : v.a ? "Arrêt vaut 1, donc NON donne 0, et ET ne passe plus : le moteur s'arrête."
+    : v.k && v.m ? "Marche vaut 1 : le moteur démarre. Relâche, pour voir."
+    : v.k ? "Marche est revenue à 0, mais le moteur tourne : sa propre sortie revient dans OU."
+    : dejaTourne ? "Le moteur est arrêté. Il attend un nouvel appui sur Marche."
+    : "Appuie sur Marche, puis relâche.";
+  const jouer = () => {
+    const enfonce = (n) => [...appuis.values()].includes(n) ? 1 : 0, m = secteur && enfonce("m"), a = secteur && enfonce("a"), na = secteur && (a ? 0 : 1);
+    moteur = (m || moteur) && na ? 1 : 0; if (moteur) dejaTourne = true;
+    const v = { m, a, na, o: m || moteur ? 1 : 0, k: moteur };
+    for (const f of tous("[data-fil]")) { const u = v[f.dataset.fil]; f.style.stroke = u ? ON : OFF; f.style.strokeWidth = u ? 5 : 3; }
+    for (const t of tous("[data-val]")) { const u = v[t.dataset.val]; t.textContent = u; t.style.fill = u ? ON : OFF; }
+    for (const p of tous("[data-porte]")) p.style.fill = v[p.dataset.porte] ? "#f2b705" : "#fffaf0";
+    for (const b of tous("[data-bouton]")) b.setAttribute("r", enfonce(b.dataset.bouton) ? 13 : 17);
+    svg.querySelector("[data-rotor]").classList.toggle("en-marche", moteur === 1);
+    svg.querySelector("[data-courant]").style.fill = secteur ? ON : "#cfc6b4"; svg.querySelector("[data-curseur]").setAttribute("cx", secteur ? 251 : 235);
+    svg.querySelector('[data-touche="c"]').setAttribute("aria-checked", String(secteur === 1));
+    $("tourne").textContent = phrase(v, !secteur);
+  };
+  const appuyer = (cle, n) => { if (n === "c") secteur = secteur ? 0 : 1; else appuis.set(cle, n); jouer(); };
+  const lacher = (cle) => { if (appuis.delete(cle)) jouer(); };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un montage à faire jouer : deux boutons, trois portes logiques, un moteur.");
+  for (const t of tous("[data-touche]")) {
+    const n = t.dataset.touche; t.setAttribute("tabindex", "0"); t.setAttribute("role", n === "c" ? "switch" : "button"); t.setAttribute("aria-label", { m: "Marche", a: "Arrêt", c: "Secteur" }[n]);
+    t.addEventListener("pointerdown", (e) => { e.preventDefault(); t.setPointerCapture(e.pointerId); appuyer(e.pointerId, n); });
+    t.addEventListener("lostpointercapture", (e) => lacher(e.pointerId));
+    t.addEventListener("keydown", (e) => { if (e.key !== "Enter" && e.key !== " ") return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) appuyer("clavier-" + n, n); });
+    t.addEventListener("keyup", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); lacher("clavier-" + n); } });
+    t.addEventListener("blur", () => lacher("clavier-" + n));
+    t.addEventListener("contextmenu", (e) => e.preventDefault());
+  }
+  $("tourne").hidden = false; jouer();
+}
+
+// ---- Le tableau électrique : quatre situations, et ce qui coupe, ou ne coupe pas -----------------
+const SITUATIONS = {
+  normal: { part: "2,00", revient: "2,00", coupe: null, dit: "Tout ce qui part revient : personne ne coupe, et la lampe brille." },
+  court: { part: "500", revient: "500", coupe: "disjoncteur", dit: "Les deux fils se touchent : le courant est énorme. Le disjoncteur coupe." },
+  fuite: { part: "2,00", revient: "1,96", coupe: "differentiel", dit: "Il manque 40 mA au retour : ils passent par la personne, vers la terre. C'est plus que 30 : le différentiel coupe." },
+  deux: { part: "2,10", revient: "2,10", coupe: null, dit: "Danger : 100 mA traversent le corps, mais tout revient. Ni le disjoncteur ni le différentiel ne coupent." },
+};
+function brancherLeTableau(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "tableau" || !svg) return;
+  const tous = (q) => svg.querySelectorAll(q), un = (q) => svg.querySelector(q); let minuterie = 0;
+  const leviers = (ouvert) => { for (const l of tous("[data-levier]")) { if (l.dataset.levier === ouvert) l.setAttribute("transform", "rotate(-32 " + (ouvert === "disjoncteur" ? 60 : 134) + " 46)"); else l.removeAttribute("transform"); } };
+  const lire = (part, revient) => { un('[data-lu="part"]').textContent = "part : " + part + " A"; un('[data-lu="revient"]').textContent = "revient : " + revient + " A"; };
+  const lampe = (allumee) => { un("[data-lampe]").style.fill = allumee ? "#f2b705" : "#cfc6b4"; };
+  const choisir = (n) => {
+    const s = SITUATIONS[n]; clearTimeout(minuterie);
+    for (const g of tous("[data-cas]")) g.style.display = g.dataset.cas === n ? "" : "none";
+    for (const g of tous("[data-choix]")) { const ici = g.dataset.choix === n; g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; }
+    leviers(null); lire(s.part, s.revient); lampe(n !== "court"); $("tourne").textContent = s.dit;
+    if (s.coupe) minuterie = setTimeout(() => { if (!svg.isConnected || !un("[data-lampe]")) return; leviers(s.coupe); lire("0", "0"); lampe(false); }, 1600);
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un tableau électrique : quatre situations à essayer.");
+  for (const g of tous("[data-choix]")) {
+    const n = g.dataset.choix; g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", { normal: "Tout va bien", court: "Court-circuit", fuite: "Fuite à la terre", deux: "Un doigt par fil" }[n]);
+    g.addEventListener("click", () => choisir(n));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); choisir(n); } });
+  }
+  $("tourne").hidden = false; choisir("normal"); $("tourne").textContent = "Touche une situation, et regarde qui coupe.";
+}
+
+// ---- L'œil et son verre : trois yeux, trois verres, et l'endroit où les rayons se rejoignent -------
+function brancherLOeil(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "oeil" || !svg) return;
+  const tous = (q) => svg.querySelectorAll(q), etatOeil = { oeil: "myope", verre: "aucun" };
+  // Où se rejoignent les rayons, sur l'axe : la rétine est en 266, le cristallin en 186.
+  const FOYER = { normal: { aucun: 266, div: 296, conv: 246 }, myope: { aucun: 240, div: 266, conv: 224 }, hyper: { aucun: 300, div: 340, conv: 266 } };
+  const DIT = {
+    normal: { aucun: "L'œil normal : l'image d'un objet lointain tombe sur la rétine. C'est net.", div: "Un verre dont cet œil n'a pas besoin : l'image recule derrière la rétine.", conv: "Un verre dont cet œil n'a pas besoin : l'image se forme avant la rétine." },
+    myope: { aucun: "L'œil myope converge trop : l'image se forme avant la rétine. Quel verre la fera reculer ?", div: "Le verre divergent écarte un peu les rayons : l'image recule jusqu'à la rétine. C'est net.", conv: "Pire : le verre convergent resserre encore les rayons, et l'image avance." },
+    hyper: { aucun: "L'œil hypermétrope ne converge pas assez : l'image se formerait derrière la rétine. Quel verre la ramènera ?", div: "Pire : le verre divergent écarte les rayons, et l'image recule encore.", conv: "Le verre convergent resserre les rayons : l'image avance jusqu'à la rétine. C'est net." },
+  };
+  const montrer = () => {
+    const { oeil, verre } = etatOeil, foyer = FOYER[oeil][verre], h = verre === "div" ? 22 : verre === "conv" ? 14 : 18, k = 1 - 80 / (foyer - 186);
+    for (const g of tous("[data-choix]")) { const ici = etatOeil[g.dataset.groupe] === g.dataset.choix; g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; }
+    for (const g of tous("[data-lentille]")) g.style.display = g.dataset.lentille === verre ? "" : "none";
+    for (const p of tous("[data-rayon]")) { const u = Number(p.dataset.rayon); p.setAttribute("d", "M10 " + (68 + 18 * u) + "H110L186 " + (68 + h * u) + "L266 " + (68 + h * u * k).toFixed(1)); }
+    const net = foyer === 266, vue = svg.querySelector("[data-vue]"); vue.textContent = net ? "net" : "flou"; vue.style.fill = net ? "#0b6e4f" : "#c62828";
+    $("tourne").textContent = DIT[oeil][verre];
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un œil et un verre à choisir : la lumière vient de très loin.");
+  for (const g of tous("[data-choix]")) {
+    const choisir = () => { etatOeil[g.dataset.groupe] = g.dataset.choix; montrer(); };
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", g.textContent);
+    g.addEventListener("click", choisir);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); choisir(); } });
+  }
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- Le triangle du feu : on retire un côté, le feu s'éteint ---------------------------------------
+function brancherLeFeu(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "feu" || !svg) return;
+  const tous = (q) => svg.querySelectorAll(q), la = { combustible: true, comburant: true, chaleur: true };
+  const SANS = {
+    combustible: "Plus rien à brûler : on a coupé le gaz, ou éloigné ce qui brûle. Le feu s'éteint.",
+    comburant: "Plus d'air : c'est le couvercle sur la casserole. Le feu s'éteint.",
+    chaleur: "Plus assez de chaleur : c'est l'eau sur du bois ou du papier. Jamais sur de l'huile en feu.",
+  };
+  const montrer = () => {
+    const absents = Object.keys(la).filter((n) => !la[n]);
+    for (const p of tous("[data-cote]")) { p.style.opacity = la[p.dataset.cote] ? 1 : .15; }
+    for (const g of tous("[data-choix]")) { g.setAttribute("aria-pressed", String(la[g.dataset.choix])); g.firstElementChild.style.fill = la[g.dataset.choix] ? "#f2b705" : "#fffaf0"; }
+    svg.querySelector("[data-flamme]").style.display = absents.length ? "none" : "";
+    $("tourne").textContent = absents.length === 0 ? "Les trois côtés sont là : ça brûle. Retire un côté."
+      : absents.length === 1 ? SANS[absents[0]] : "Un seul côté retiré suffisait. Remets-les tous : le feu reprend.";
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Le triangle du feu : trois côtés à retirer ou à remettre.");
+  for (const g of tous("[data-choix]")) {
+    const basculer = () => { la[g.dataset.choix] = !la[g.dataset.choix]; montrer(); };
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", g.textContent);
+    g.addEventListener("click", basculer);
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); basculer(); } });
+  }
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- La toile d'araignée : u(n+1) = a u (1 - u), un pas à la fois --------------------------------
+function brancherLaToile(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "toile" || !svg) return;
+  const tous = (q) => svg.querySelectorAll(q), un = (q) => svg.querySelector(q), X = (v) => (26 + v * 128).toFixed(1), Y = (v) => (142 - v * 128).toFixed(1);
+  let a = 2.8, suite = [.1];
+  const nombre = (v) => v.toFixed(3).replace(".", ",");
+  const montrer = () => {
+    const f = (x) => a * x * (1 - x), u = suite[suite.length - 1], n = suite.length - 1;
+    un("[data-courbe]").setAttribute("d", "M" + Array.from({ length: 41 }, (_, k) => X(k / 40) + " " + Y(f(k / 40))).join("L"));
+    un("[data-toile]").setAttribute("d", "M" + X(suite[0]) + " " + Y(0) + suite.slice(1).map((v) => "V" + Y(v) + "H" + X(v)).join(""));
+    un("[data-point]").setAttribute("cx", X(u)); un("[data-point]").setAttribute("cy", n ? Y(u) : Y(0));
+    for (const g of tous("[data-choix]")) { const ici = Number(g.dataset.choix) === a; if (g.dataset.choix !== "pas" && g.dataset.choix !== "zero") g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; }
+    const fin = a === 2.8 ? "La toile s'enroule autour de 0,643 : la suite converge." : a === 3.2 ? "Elle finit par aller et venir entre 0,513 et 0,799." : "Aucun rythme, aucune limite : c'est le chaos.";
+    $("tourne").textContent = n === 0 ? "On part de 0,1. Appuie sur « un pas de plus »." : "u" + [...String(n)].map((d) => "₀₁₂₃₄₅₆₇₈₉"[d]).join("") + " = " + nombre(u) + "." + (n >= 12 ? " " + fin : "");
+  };
+  const faire = (n) => {
+    if (n === "pas") { if (suite.length <= 80) { const u = suite[suite.length - 1]; suite.push(a * u * (1 - u)); } }
+    else { suite = [.1]; if (n !== "zero") a = Number(n); }
+    montrer();
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Une toile d'araignée à tracer pas à pas.");
+  for (const g of tous("[data-choix]")) {
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", g.textContent);
+    g.addEventListener("click", () => faire(g.dataset.choix));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); faire(g.dataset.choix); } });
+  }
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- La marche aléatoire : pile, on monte ; face, on descend ---------------------------------------
+function brancherLaMarche(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "marche" || !svg) return;
+  const tous = (q) => svg.querySelectorAll(q), un = (q) => svg.querySelector(q);
+  const chemin = (m) => "M" + m.map((v, n) => (30 + n * 2.7).toFixed(1) + " " + (80 - Math.max(-27, Math.min(27, v)) * 2.5).toFixed(1)).join("L");
+  let marche = [0], finies = [];
+  const avancer = () => marche.push(marche[marche.length - 1] + (Math.random() < .5 ? 1 : -1));
+  const ranger = () => { if (marche.length > 100) { finies.push(marche); marche = [0]; } };
+  const montrer = () => {
+    const vive = marche.length > 1 ? marche : finies[finies.length - 1] ?? marche, avant = finies.filter((m) => m !== vive).slice(-12), n = vive.length - 1, ou = vive[n];
+    un("[data-avant]").setAttribute("d", avant.map(chemin).join("") || "M30 80"); un("[data-marche]").setAttribute("d", chemin(vive));
+    un("[data-point]").setAttribute("cx", (30 + n * 2.7).toFixed(1)); un("[data-point]").setAttribute("cy", (80 - Math.max(-27, Math.min(27, ou)) * 2.5).toFixed(1));
+    const pres = finies.filter((m) => Math.abs(m[100]) <= 10).length, d = Math.abs(ou);
+    $("tourne").textContent = !n ? "Pile, on monte ; face, on descend. Lance la pièce." : (n === 1 ? "1 pas" : n + " pas") + (d ? " : à " + d + " du départ." : " : retour au départ.") + (finies.length > 1 ? " Sur " + finies.length + " marches de 100 pas, " + pres + (pres > 1 ? " finissent" : " finit") + " à 10 ou moins du départ." : "");
+  };
+  const faire = (n) => {
+    if (n === "zero") { marche = [0]; finies = []; }
+    else if (n === "pas") { avancer(); ranger(); }
+    else { while (marche.length <= 100) avancer(); ranger(); }
+    montrer();
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Une marche aléatoire à lancer.");
+  for (const g of tous("[data-choix]")) {
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", g.textContent);
+    g.addEventListener("click", () => faire(g.dataset.choix));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); faire(g.dataset.choix); } });
+  }
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- Monte-Carlo : des points au hasard dans un carré, on compte ceux du quart de disque -----------
+function lesBoutons(svg, faire) {
+  for (const g of svg.querySelectorAll("[data-choix]")) {
+    g.setAttribute("tabindex", "0"); g.setAttribute("role", "button"); g.setAttribute("aria-label", g.textContent);
+    g.addEventListener("click", () => faire(g.dataset.choix));
+    g.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); e.stopPropagation(); faire(g.dataset.choix); } });
+  }
+}
+function brancherLesPoints(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "points" || !svg) return;
+  const un = (q) => svg.querySelector(q), mille = (v) => String(v).replace(/(\d)(\d{3})$/, "$1\u00a0$2"), MAX = 10000; let n = 0, dans = 0, dD = "", dH = "";
+  const montrer = () => {
+    un("[data-dans]").setAttribute("d", dD || "M0 0"); un("[data-hors]").setAttribute("d", dH || "M0 0");
+    un("[data-n]").textContent = mille(n) + (n > 1 ? " points" : " point"); un("[data-k]").textContent = mille(dans) + " dedans";
+    un("[data-pi]").textContent = n ? "4 × " + (dans / n).toFixed(4).replace(".", ",") : "4 × …"; un("[data-res]").textContent = n ? "= " + (4 * dans / n).toFixed(3).replace(".", ",") : "= ?";
+    $("tourne").textContent = !n ? "Lance des points au hasard dans le carré." : n < 100 ? "Avec si peu de points, le résultat saute beaucoup." : n >= MAX ? "10 000 points : l'erreur est de l'ordre de 0,02. On s'arrête là." : "Erreur habituelle avec " + mille(n) + " points : environ " + (1.64 / Math.sqrt(n)).toFixed(2).replace(".", ",") + ".";
+  };
+  const faire = (q) => {
+    if (q === "zero") { n = dans = 0; dD = dH = ""; }
+    else for (let k = Number(q); k > 0 && n < MAX; k--) { const x = Math.random(), y = Math.random(), t = "M" + (24 + x * 130).toFixed(1) + " " + (146 - y * 130).toFixed(1) + "h.01"; n++; if (x * x + y * y <= 1) { dans++; dD += t; } else dH += t; }
+    montrer();
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Des points à lancer au hasard pour approcher pi.");
+  lesBoutons(svg, faire); $("tourne").hidden = false; montrer();
+}
+
+// ---- Brouncker : on remplit l'aire sous 1/x avec des rectangles de plus en plus fins ---------------
+function brancherLesRectangles(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "rectangles" || !svg) return;
+  const un = (q) => svg.querySelector(q), X = (x) => 34 + (x - 1) * 150, Y = (y) => 146 - y * 120; let e = 0;
+  const montrer = () => {
+    let anciens = "", neufs = "", somme = 0;
+    for (let k = 0; k <= e; k++) for (let i = 0, m = 2 ** k; i < m; i++) {
+      if (k && i % 2) continue;
+      const a = 1 + i / m, b = 1 + (i + 1) / m, haut = 1 / b, bas = k ? 1 / (1 + (i + 2) / m) : 0; somme += (b - a) * (haut - bas);
+      const t = `<path d="M${X(a).toFixed(1)} ${Y(bas).toFixed(1)}V${Y(haut).toFixed(1)}H${X(b).toFixed(1)}V${Y(bas).toFixed(1)}Z" style="fill:${k === e ? "#f2b705" : "#f8dd86"};stroke:#141210;stroke-width:${k > 3 ? .6 : 1.6}"/>`; if (k === e) neufs += t; else anciens += t;
+    }
+    un("[data-rect]").innerHTML = anciens + neufs; un("[data-somme]").textContent = somme.toFixed(4).replace(".", ",");
+    const neuf = ["1/2", "1/12", "1/30 + 1/56"][e]; 
+    $("tourne").textContent = (e ? "Étape " + e : "Départ") + (neuf ? " : on pose " + neuf + "." : " : on pose " + 2 ** (e - 1) + " petits rectangles.") + " Il manque " + (Math.LN2 - somme).toFixed(4).replace(".", ",") + (e >= 7 ? ". C'est assez fin pour l'écran." : ".");
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Des rectangles à ajouter sous la courbe de 1/x.");
+  lesBoutons(svg, (q) => { e = q === "zero" ? 0 : Math.min(7, e + 1); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- z² − 2z + c = 0 : les deux racines se rejoignent, puis quittent la droite réelle --------------
+function brancherLesRacines(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "racines" || !svg) return;
+  const un = (q) => svg.querySelector(q), fr = (v) => String(Math.round(v * 100) / 100).replace(".", ",").replace("-", "−"), X = (v) => 74 + v * 27, Y = (v) => 80 - v * 27; let k = 5;
+  const montrer = () => {
+    const s = Math.sqrt(Math.abs(1 - k)), reel = k <= 1, P = reel ? [[1 - s, 0], [1 + s, 0]] : [[1, s], [1, -s]];
+    P.forEach(([x, y], i) => { const o = un('[data-racine="' + i + '"]'); o.setAttribute("cx", X(x).toFixed(1)); o.setAttribute("cy", Y(y).toFixed(1)); });
+    un("[data-tirets]").setAttribute("d", reel ? "M0 0" : "M" + X(0) + " " + Y(s).toFixed(1) + "H" + X(1) + "V" + Y(-s).toFixed(1) + "H" + X(0));
+    un("[data-eq]").textContent = "z² − 2z" + (k < 0 ? " − " + -k : k ? " + " + k : "") + " = 0"; un("[data-delta]").textContent = "Δ = " + fr(4 - 4 * k);
+    un("[data-sol]").textContent = k === 1 ? "z = 1, double" : reel ? fr(1 - s) + " et " + fr(1 + s) : "1 ± " + (s === 1 ? "" : fr(s) + " ") + "i";
+    $("tourne").textContent = k < 1 ? "Δ positif : deux racines réelles, sur l'axe." : k === 1 ? "Δ nul : les deux racines se rejoignent en 1." : "Δ négatif : elles quittent l'axe, l'une vers le haut, l'autre vers le bas. Leur somme reste 2.";
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Les racines d'une équation du second degré, à déplacer.");
+  lesBoutons(svg, (q) => { k = Math.max(-3, Math.min(6, k + Number(q))); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- Une matrice qui transforme une figure : les gestes se multiplient à gauche ---------------------
+function brancherLaMatrice(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "matrice" || !svg) return;
+  const un = (q) => svg.querySelector(q), F = [[.5, 0], [.5, 3], [2, 3], [2, 2.4], [1.1, 2.4], [1.1, 1.8], [1.7, 1.8], [1.7, 1.2], [1.1, 1.2], [1.1, 0]], G = { tour: [0, -1, 1, 0], miroir: [1, 0, 0, -1], pencher: [1, .5, 0, 1] };
+  const DIT = { tour: "Un quart de tour vers la gauche.", miroir: "Un miroir, posé sur l'axe horizontal.", pencher: "On penche la figure, sans changer son aire." }; let M = [1, 0, 0, 1];
+  const fr = (v) => String(v).replace(".", ",").replace("-", "−");
+  const montrer = (dit) => {
+    un("[data-figure]").setAttribute("d", "M" + F.map(([x, y]) => (88 + 15 * (M[0] * x + M[1] * y)).toFixed(1) + " " + (82 - 15 * (M[2] * x + M[3] * y)).toFixed(1)).join("L") + "Z");
+    M.forEach((v, i) => { un('[data-m="' + i + '"]').textContent = fr(v); });
+    un("[data-i]").setAttribute("d", "M88 82L" + (88 + 15 * M[0]) + " " + (82 - 15 * M[2])); un("[data-j]").setAttribute("d", "M88 82L" + (88 + 15 * M[1]) + " " + (82 - 15 * M[3]));
+    const d = M[0] * M[3] - M[1] * M[2]; un("[data-det]").textContent = "déterminant : " + fr(d); $("tourne").textContent = dit + (d < 0 ? " Déterminant négatif : la lettre est à l'envers, comme dans un miroir." : "");
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Une lettre F à transformer par des matrices.");
+  lesBoutons(svg, (q) => {
+    if (q === "zero") { M = [1, 0, 0, 1]; montrer("La matrice identité : rien ne bouge."); return; }
+    const [a, b, d, e] = G[q], [m, n, o, p] = M, N = [a * m + b * o, a * n + b * p, d * m + e * o, d * n + e * p].map((v) => v + 0);
+    if (F.some(([x, y]) => Math.max(Math.abs(N[0] * x + N[1] * y), Math.abs(N[2] * x + N[3] * y)) > 5)) { $("tourne").textContent = "La figure sortirait du cadre. Essaie un autre geste, ou efface."; return; }
+    M = N; montrer(DIT[q]);
+  });
+  $("tourne").hidden = false; montrer("La matrice identité : rien ne bouge.");
+}
+
+// ---- Une bille lâchée dans un train, vue du quai ou vue du train : 73 points font 1 mètre ----------
+function brancherLeTrain(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "train" || !svg) return;
+  const un = (q) => svg.querySelector(q); let vue = "quai", allure = "regulier";
+  const montrer = () => {
+    const quai = vue === "quai", freine = allure === "freine", G = quai ? 50 : 85, avance = (t) => 73 * (2 * t - (freine ? 2 * t * t : 0));
+    un("[data-depart]").setAttribute("transform", "translate(" + G + " 0)"); un("[data-depart]").style.display = quai ? "" : "none";
+    un("[data-wagon]").setAttribute("transform", "translate(" + (G + (quai ? avance(.5) : 0)).toFixed(1) + " 0)");
+    for (let k = 0; k <= 5; k++) { const t = k / 10, x = G + 75 + (quai ? 146 * t : 146 * t - avance(t)); un('[data-bille="' + k + '"]').setAttribute("cx", x.toFixed(1)); }
+    for (const g of svg.querySelectorAll("[data-choix]")) { const ici = g.dataset.choix === vue || g.dataset.choix === allure; g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; }
+    $("tourne").textContent = quai ? (freine ? "Vue du quai, la bille garde sa vitesse. C'est le wagon qui ralentit sous elle." : "Vue du quai, la bille avance avec le train en tombant : elle suit une courbe.") : freine ? "Vue du train, la bille part vers l'avant, et pourtant rien ne la pousse : ce référentiel n'est pas galiléen." : "Vue du train, elle tombe tout droit, comme si le train était arrêté.";
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Une bille qui tombe dans un train.");
+  lesBoutons(svg, (q) => { if (q === "quai" || q === "train") vue = q; else allure = q; montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- Le virage : l'accélération qu'il demande, et ce que les pneus peuvent donner ------------------
+function brancherLeVirage(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "virage" || !svg) return;
+  const un = (q) => svg.querySelector(q), fr = (v) => v.toFixed(1).replace(".", ","); let v = 50, sol = "sec";
+  const montrer = () => {
+    const faut = (v / 3.6) ** 2 / 60, peut = (sol === "sec" ? .8 : .4) * 9.81, tient = faut <= peut;
+    un("[data-faut]").setAttribute("width", (faut * 11).toFixed(1)); un("[data-peut]").setAttribute("width", (peut * 11).toFixed(1)); un("[data-faut]").style.fill = tient ? "#0b6e4f" : "#c62828";
+    un("[data-dit-faut]").textContent = "il faut " + fr(faut) + " m/s²"; un("[data-dit-peut]").textContent = "les pneus : " + fr(peut); 
+    un("[data-trace]").setAttribute("d", tient ? "M30 150V130A85 85 0 0 1 115 45H146" : "M30 150V130Q30 84 52 50L74 16"); un("[data-trace]").style.stroke = tient ? "#0b6e4f" : "#c62828";
+    un("[data-auto]").setAttribute("transform", tient ? "translate(115 45) rotate(90)" : "translate(66 28) rotate(33)");
+    for (const g of svg.querySelectorAll("[data-choix]")) { const ici = g.dataset.choix === String(v) || g.dataset.choix === sol; g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; }
+    $("tourne").textContent = tient ? "À " + v + " km/h, route " + (sol === "sec" ? "sèche" : "mouillée") + " : les pneus tiennent." : "À " + v + " km/h, route " + (sol === "sec" ? "sèche" : "mouillée") + " : l'adhérence ne suffit pas, la voiture part tout droit.";
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Une voiture dans un virage de 60 mètres de rayon.");
+  lesBoutons(svg, (q) => { if (q === "sec" || q === "mouille") sol = q; else v = Number(q); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- Ce qui tourne tout seul : une boucle qui s'arrête dès qu'on change de carte --------------------
+function faireTourner(svg, avancer) {
+  let marche = false, avant = 0;
+  const pas = (t) => { if (!marche || !svg.isConnected) return; if (avant) avancer(Math.min(60, t - avant) / 1000); avant = t; requestAnimationFrame(pas); };
+  return { regler(oui) { if (oui && !marche) { marche = true; avant = 0; requestAnimationFrame(pas); } else if (!oui) marche = false; }, get marche() { return marche; } };
+}
+
+// ---- Le triphasé : trois flèches décalées d'un tiers de tour, et leurs trois tensions --------------
+function brancherLeTriphase(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "triphase" || !svg) return;
+  const un = (q) => svg.querySelector(q), fr = (v) => String(Math.round(v)).replace("-", "− "); let a = 40;
+  const montrer = () => {
+    const v = [0, 1, 2].map((i) => Math.sin((a - 120 * i) * Math.PI / 180));
+    v.forEach((s, i) => { const u = (a - 120 * i) * Math.PI / 180, x = 62 + 46 * Math.cos(u), y = 76 - 46 * s; un('[data-bras="' + i + '"]').setAttribute("d", "M62 76L" + x.toFixed(1) + " " + y.toFixed(1)); const o = un('[data-bout="' + i + '"]'); o.setAttribute("cx", x.toFixed(1)); o.setAttribute("cy", y.toFixed(1)); const p = un('[data-sur="' + i + '"]'); p.setAttribute("cx", (126 + (a % 360) / 2).toFixed(1)); p.setAttribute("cy", y.toFixed(1)); });
+    un("[data-temps]").setAttribute("d", "M" + (126 + (a % 360) / 2).toFixed(1) + " 22V130");
+    const t = v.map((s) => Math.round(325 * s)); t[2] = -t[0] - t[1];
+    un("[data-somme]").textContent = t.map((s, i) => (i ? (s < 0 ? " − " : " + ") + Math.abs(s) : fr(s))).join("") + " = 0";
+  };
+  const tour = faireTourner(svg, (s) => { a = (a + 60 * s) % 360; montrer(); });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Trois tensions décalées d'un tiers de tour.");
+  lesBoutons(svg, (q) => { if (q === "marche") { tour.regler(!tour.marche); un("[data-mot]").textContent = tour.marche ? "arrêter" : "faire tourner"; } else { a = (a + 30) % 360; montrer(); } });
+  $("tourne").textContent = "La hauteur de chaque flèche donne une tension. À tout instant, les trois se compensent."; $("tourne").hidden = false; montrer();
+}
+
+// ---- Le moteur asynchrone : le champ tourne, le rotor le suit avec du retard ------------------------
+function brancherLeChampTournant(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "champ-tournant" || !svg) return;
+  const un = (q) => svg.querySelector(q), G = [[0, "à vide"], [4, "charge normale"], [10, "forte charge"]]; let champ = 0, rotor = 0, k = 1;
+  const montrer = () => {
+    un("[data-champ]").setAttribute("transform", "rotate(" + champ.toFixed(1) + " 80 80)"); un("[data-cage]").setAttribute("transform", "rotate(" + rotor.toFixed(1) + " 80 80)");
+    [0, 1, 2].forEach((i) => { const s = Math.cos((champ - 60 * i) * Math.PI / 180); for (const b of svg.querySelectorAll('[data-bobine="' + i + '"]')) b.style.fillOpacity = (.15 + .85 * Math.abs(s)).toFixed(2); });
+    const g = G[k][0]; un("[data-rotor-dit]").textContent = g ? "rotor : 1 " + (500 - 15 * g) : "rotor : 1 500"; un("[data-gliss]").textContent = "retard : " + (g || "presque 0") + " %"; un("[data-charge]").textContent = G[k][1];
+    $("tourne").textContent = g ? "Regarde le trait rouge du rotor : il perd du terrain à chaque tour. C'est ce retard qui crée le courant, donc la force." : "Sans charge, le rotor tourne presque aussi vite que le champ : presque plus de courant induit, et presque plus de force.";
+  };
+  const tour = faireTourner(svg, (s) => { champ = (champ + 150 * s) % 360; rotor = (rotor + 150 * s * (1 - G[k][0] / 100)) % 360; montrer(); });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un moteur asynchrone à faire tourner.");
+  lesBoutons(svg, (q) => { if (q === "marche") { tour.regler(!tour.marche); un("[data-mot]").textContent = tour.marche ? "arrêter" : "faire tourner"; } else k = (k + 1) % 3; montrer(); });
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- Le moteur à quatre temps : piston, bielle, soupapes -------------------------------------------
+function brancherLeMoteur(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "quatre-temps" || !svg) return;
+  const un = (q) => svg.querySelector(q); let a = 60;
+  const DIT = ["L'entrée est ouverte. Le piston descend et aspire l'air et l'essence.", "Tout est fermé. Le piston remonte et serre le mélange.", "L'étincelle a mis le feu. Le gaz brûlant pousse le piston : c'est le seul temps moteur.", "La sortie est ouverte. Le piston remonte et chasse les gaz brûlés."];
+  const montrer = () => {
+    const t = Math.floor(a / 180) % 4, u = a * Math.PI / 180, x = 75 + 17 * Math.sin(u), y = 128 - 17 * Math.cos(u), p = y - Math.sqrt(46 * 46 - (x - 75) * (x - 75)), part = (a % 180) / 180;
+    un("[data-piston]").setAttribute("transform", "translate(0 " + p.toFixed(1) + ")"); un("[data-bielle]").setAttribute("d", "M75 " + p.toFixed(1) + "L" + x.toFixed(1) + " " + y.toFixed(1));
+    un("[data-manet]").setAttribute("cx", x.toFixed(1)); un("[data-manet]").setAttribute("cy", y.toFixed(1));
+    const g = un("[data-gaz]"); g.setAttribute("height", Math.max(0, p - 10 - 44).toFixed(1)); g.style.fill = ["#a9c5ee", "#5f8fd6", part < .4 ? "#f2902e" : "#efb06a", "#b9b0a0"][t];
+    un("[data-adm]").setAttribute("transform", t === 0 ? "translate(0 7)" : ""); un("[data-ech]").setAttribute("transform", t === 3 ? "translate(0 7)" : ""); un("[data-feu]").style.display = t === 2 && part < .4 ? "" : "none";
+    for (const q of svg.querySelectorAll("[data-temps]")) q.firstElementChild.style.fill = Number(q.dataset.temps) === t ? (t === 2 ? "#f29a8e" : "#f2b705") : "#fffaf0";
+    un("[data-tour]").textContent = t < 2 ? "tour 1 sur 2" : "tour 2 sur 2"; if ($("tourne").textContent !== DIT[t]) $("tourne").textContent = DIT[t];
+  };
+  const tour = faireTourner(svg, (s) => { a = (a + 130 * s) % 720; montrer(); });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un moteur à quatre temps à faire tourner.");
+  lesBoutons(svg, (q) => { if (q === "marche") { tour.regler(!tour.marche); un("[data-mot]").textContent = tour.marche ? "arrêter" : "faire tourner"; } else { a = ((Math.floor(a / 180) + 1) % 4) * 180 + 60; montrer(); } });
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- Une paroi : l'épaisseur d'isolant, la température à travers le mur, les watts perdus -----------
+function brancherLIsolant(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "isolant" || !svg) return;
+  const un = (q) => svg.querySelector(q), dire = (n) => String(n).replace(/(\d)(?=(\d{3})+$)/g, "$1 "); let e = 10;
+  const watts = (x) => Math.round(2000 / (.27 + x / 3.5) / 10) * 10;
+  const montrer = () => {
+    const R = .27 + e / 3.5, l = e * 2.4, Y = (t) => (128 - t * 3.6).toFixed(1), se = .8 / R, be = 2.8 / R, si = 20 - 2.6 / R, w = watts(e), f = un("[data-fuite]").children;
+    un("[data-isolant]").setAttribute("width", l.toFixed(1)); un("[data-isolant]").style.display = e ? "" : "none";
+    un("[data-profil]").setAttribute("d", "M4 128H80L94 " + Y(se) + "L138 " + Y(be) + (e ? "L" + (138 + l).toFixed(1) + " " + Y(si) : "") + "L" + (152 + l).toFixed(1) + " " + Y(20) + "H320");
+    f[0].style.strokeWidth = (2.5 + w / 7410 * 10).toFixed(1); un("[data-flux]").textContent = dire(w) + " W"; un("[data-peau]").textContent = "paroi : " + Math.round(si) + " °C"; un("[data-ep]").textContent = e ? e + " cm d'isolant" : "sans isolant";
+    $("tourne").textContent = e ? "Ces 5 derniers centimètres ont fait gagner " + dire(watts(e - 5) - w) + " W. La ligne rouge donne la température à travers la paroi." : "Sans isolant, tout l'écart se joue dans l'air collé au mur : la surface intérieure est à 10 °C.";
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un mur dont on règle l'isolant.");
+  lesBoutons(svg, (q) => { e = Math.max(0, Math.min(20, e + (q === "plus" ? 5 : -5))); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- Le circuit du froid : une goutte suivie dans les quatre organes ---------------------------------
+function brancherLeFroid(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "froid" || !svg) return;
+  const un = (q) => svg.querySelector(q), P = 584; let s = 30;
+  const E = [["l'évaporateur", "il bout à −20 °C", "Dans le frigo, le fluide bout à −20 °C. Pour bouillir, il prend 100 J aux aliments."], ["le compresseur", "serré, il chauffe", "Le moteur serre la vapeur : 50 J de travail. Elle ressort plus chaude que la cuisine."], ["le condenseur", "il se condense à 40 °C", "Derrière, la vapeur redevient liquide à 40 °C, et rend 150 J à la cuisine."], ["le détendeur", "la pression tombe", "Le passage étroit fait tomber la pression : le liquide se refroidit d'un coup, et tout recommence."]];
+  // Le tour : 80 en descendant à gauche, 212 en bas, 80 en montant à droite, 212 en haut.
+  const lieu = (d) => { d = ((d % P) + P) % P; if (d < 80) return [54, 40 + d, 0, d / 80]; if (d < 292) return [54 + d - 80, 120, 1, (d - 80) / 212]; if (d < 372) return [266, 120 - (d - 292), 2, (d - 292) / 80]; return [266 - (d - 372), 40, 3, (d - 372) / 212]; };
+  const montrer = () => {
+    for (const g of svg.querySelectorAll("[data-g]")) { const i = Number(g.dataset.g), [x, y, q, p] = lieu(s + i * P / 12); g.setAttribute("cx", x.toFixed(1)); g.setAttribute("cy", y.toFixed(1)); const vapeur = q === 1 || (q === 0 && p > .5) || (q === 2 && p < .5), chaud = q === 2 || (q === 1 && p > .5) || (q === 3 && p < .5); g.style.fill = vapeur ? (chaud ? "#f7c3bb" : "#d3e2f7") : (chaud ? "#c62828" : "#1d5fbf"); g.setAttribute("r", i ? 4.2 : 7); g.style.strokeWidth = i ? 1.2 : 3; }
+    const q = lieu(s)[2]; un("[data-lieu]").textContent = E[q][0]; un("[data-etat]").textContent = E[q][1]; if ($("tourne").textContent !== E[q][2]) $("tourne").textContent = E[q][2];
+  };
+  const tour = faireTourner(svg, (t) => { s = (s + 42 * t) % P; montrer(); });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Le circuit d'un réfrigérateur : suis la grosse goutte.");
+  lesBoutons(svg, (q) => { if (q === "marche") { tour.regler(!tour.marche); un("[data-mot]").textContent = tour.marche ? "arrêter" : "faire circuler"; } else { s = [40, 186, 332, 478][(lieu(s)[2] + 1) % 4]; montrer(); } });
+  $("tourne").hidden = false; montrer();
+}
+
+// ---- Le froid et le piston : scènes communes à la carte fixe et à la carte jouée (froid.mjs) --------
+function sceneTube(k, cote) {
+  const N = [["0,7", -20], ["1,6", 0], ["3", 20], ["5,3", 40]][k], frigo = cote === "frigo", air = frigo ? 5 : 25, ecart = air - N[1], prend = ecart > 0, Y = (t) => 122 - (t + 20) * 1.45;
+  const t = (x, y, s, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + s + "</text>", RO = "#c62828", BL = "#1d5fbf";
+  const fl = (x, bas, sens) => { const y1 = bas ? (sens ? 142 : 116) : (sens ? 30 : 56), y2 = bas ? (sens ? 118 : 140) : (sens ? 54 : 32), d = y2 > y1 ? -1 : 1; return '<path d="M' + x + " " + y1 + "V" + (y2 + 6 * d) + '" style="fill:none;stroke:' + RO + ";stroke-width:" + (Math.abs(ecart) > 10 ? 5 : 2.5) + '"/><path d="M' + x + " " + y2 + "l-6 " + 10 * d + "h12Z" + '" fill="' + RO + '"/>'; };
+  let s = '<rect x="8" y="24" width="190" height="124" rx="8" style="fill:' + (frigo ? "#dbe7f5" : "#fbeccb") + ';stroke:#141210;stroke-width:2.5"/>';
+  const bout = frigo && prend, condense = !frigo && !prend, li = frigo ? !bout ? 190 : ecart > 10 ? 118 : 172 : 0;
+  // Le tube : le liquide en couleur, la vapeur en pâle.
+  const cl = N[1] >= 20 ? "#e58b80" : "#6f9fe0", cv = N[1] >= 20 ? "#fbe3df" : "#eaf2fd";
+  s += '<rect x="8" y="62" width="190" height="48" style="fill:' + cv + '"/>';
+  if (frigo) s += '<path d="M8 62H' + li + (li < 190 ? "Q" + (li - 26) + " 88 " + li + " 110H8Z" : "H198V110H8Z") + '" style="fill:' + cl + '"/>';
+  else if (condense) s += '<path d="M198 110H40Q130 104 146 62H198Z" style="fill:' + cl + '"/>';
+  const bu = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + cv + ';stroke:#141210;stroke-width:1.3"/>', go = (x, y, r) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:' + cl + ';stroke:#141210;stroke-width:1.3"/>';
+  if (bout) for (const [x, y, r] of ecart > 10 ? [[22, 73, 2.5], [38, 72, 3], [50, 95, 4], [60, 84, 4.5], [72, 70, 4], [78, 98, 5.5], [92, 82, 6]] : [[60, 98, 2.5], [104, 96, 3], [140, 84, 3.5]]) s += bu(x, y, r);
+  if (condense) for (const [x, y, r] of [[66, 74, 2.5], [72, 90, 3], [86, 73, 3.5], [100, 88, 4], [116, 72, 4]]) s += go(x, y, r);
+  s += '<path d="M8 62H198M8 110H198" style="fill:none;stroke:#141210;stroke-width:4"/>';
+  for (const x of [46, 100, 154]) s += fl(x, 0, prend) + fl(x, 1, prend);
+  const fleche = (x1, x2) => '<path d="M' + x1 + " 86H" + (x2 - 8) + '" style="stroke:#141210;stroke-width:5"/><path d="M' + x2 + ' 86l-13 -8v16Z" fill="#141210"/>';
+  s += '<path d="M10 104H196" style="fill:none;stroke:#141210;stroke-width:2.5;stroke-dasharray:9 14;opacity:.55"><animate attributeName="stroke-dashoffset" from="23" to="0" dur="1.1s" repeatCount="indefinite"/></path>' + fleche(12, 40) + fleche(166, 196);
+  s += '<text class="s" x="8" y="17" style="font-size:12.500px;text-anchor:start">' + (frigo ? "arrive du détendeur" : "arrive du compresseur") + '</text><text class="s" x="312" y="17" style="font-size:12.500px;text-anchor:end">' + (frigo ? "part au compresseur" : "part au détendeur") + "</text>" + (frigo ? (bout && ecart > 10 ? t(140, 80, "vapeur") : "") : t(condense ? 38 : 103, condense ? 76 : 91, "vapeur") + (condense ? t(168, 76, "liquide") : ""));
+  // Le thermomètre : l'air et le fluide sur la même échelle.
+  s += '<path d="M218 28V130" style="fill:none;stroke:#141210;stroke-width:3"/>';
+  const ma = (v, c, m, dy) => '<circle cx="218" cy="' + Y(v).toFixed(1) + '" r="6" style="fill:' + c + ';stroke:#141210;stroke-width:2"/>' + '<text class="s" x="229" y="' + (Y(v) + 5 + dy).toFixed(1) + '" style="font-size:13px;text-anchor:start;fill:' + c + '">' + m + " " + String(v).replace("-", "−") + "°</text>";
+  const pres = Math.abs(ecart) < 8, h = pres ? (ecart > 0 ? -5 : 5) : 0;
+  s += ma(air, RO, frigo ? "frigo" : "cuisine", h) + ma(N[1], BL, "fluide", -h);
+  s += '<text class="s" x="160" y="181" style="font-size:15px">' + N[0] + " bar</text>";
+  return s;
+}
+function sceneDetente(k) {
+  const E = [["5,3 bar", "40 °C", "tout est liquide", 0, "#c62828", 44], ["3 bar", "20 °C", "15 % a bouilli", 1, "#a8483f", 118], ["1,5 bar", "−1 °C", "28 % a bouilli", 2, "#3f78c4", 196], ["0,7 bar", "−20 °C", "38 % a bouilli", 3, "#1d5fbf", 268]][k], t = (x, y, s, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + s + "</text>";
+  let s = '<defs><linearGradient id="detente-g"><stop offset="0" stop-color="#e58b80"/><stop offset=".28" stop-color="#e58b80"/><stop offset=".72" stop-color="#6f9fe0"/><stop offset="1" stop-color="#6f9fe0"/></linearGradient></defs>';
+  s += '<path d="M4 30H70L84 45H234L248 30H316V74H248L234 59H84L70 74H4Z" style="fill:url(#detente-g);stroke:#141210;stroke-width:3;stroke-linejoin:round"/>';
+  for (const [x, y, r] of [[128, 52, 2], [150, 51, 2.5], [170, 53, 3], [192, 51, 3.5], [212, 52, 4], [230, 52, 4.5], [250, 40, 4.5], [252, 64, 5], [282, 38, 5], [284, 66, 4.5]]) s += '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" style="fill:#fffaf0;stroke:#141210;stroke-width:1.2"/>';
+  s += '<path d="M' + E[5] + ' 76V88" style="stroke:#141210;stroke-width:2.5"/><circle cx="' + E[5] + '" cy="52" r="8" style="fill:none;stroke:#f2b705;stroke-width:4"/><path d="M' + E[5] + ' 88L58 96" style="fill:none;stroke:#141210;stroke-width:2;stroke-dasharray:4 4"/>';
+  // La goutte agrandie : huit parts, dont certaines sont devenues vapeur en prenant leur chaleur aux autres.
+  s += '<circle cx="58" cy="122" r="30" style="fill:#fffaf0;stroke:#141210;stroke-width:2.5"/>';
+  const P = [[58, 122], [42, 113], [74, 112], [58, 104], [44, 131], [72, 131], [58, 141], [58, 122]];
+  [[58, 105], [73, 112], [77, 127], [67, 140], [50, 140], [39, 127], [43, 112], [58, 123]].forEach(([x, y], i) => { const v = i < E[3]; s += '<circle cx="' + x + '" cy="' + y + '" r="6.500" style="fill:' + (v ? "#fffaf0" : E[4]) + ';stroke:#141210;stroke-width:1.4' + (v ? ";stroke-dasharray:2.500 2" : "") + '"/>'; });
+  s += '<text class="s" x="6" y="19" style="font-size:12.500px;text-anchor:start">du condenseur</text><text class="s" x="314" y="19" style="font-size:12.500px;text-anchor:end">à l’évaporateur</text><path d="M8 66H28" style="stroke:#141210;stroke-width:5"/><path d="M36 66l-13 -8v16Z" fill="#141210"/><path d="M288 52H304" style="stroke:#141210;stroke-width:5"/><path d="M313 52l-13 -8v16Z" fill="#141210"/><path d="M86 52H234" style="fill:none;stroke:#141210;stroke-width:2;stroke-dasharray:6 10;opacity:.6"><animate attributeName="stroke-dashoffset" from="16" to="0" dur="0.5s" repeatCount="indefinite"/></path>' + t(159, 36, "passage très étroit", "font-size:12.500px") + '<text x="150" y="122" style="font-size:22px;text-anchor:middle;fill:' + E[4] + '">' + E[1] + "</text>" + t(150, 142, E[0]) + t(250, 116, E[2], "font-size:13px") + t(250, 134, k ? "aux frais du reste" : "aucune bulle", "font-size:13px;fill:" + (k ? "#c62828" : "#141210"));
+  return s;
+}
+function cylindre(mode, T, H) {
+  const y = 124 - H, VI = "#4b3f8f", RO = "#c62828", chaud = Math.max(0, Math.min(1, (T - 20) / 180)), mel = (a, b) => Math.round(a + (b - a) * chaud);
+  const t = (x, yy, s, c) => '<text class="s" x="' + x + '" y="' + yy + '" style="font-size:17px;fill:' + c + '">' + s + "</text>";
+  let s = '<rect x="38" y="' + y.toFixed(1) + '" width="76" height="' + H.toFixed(1) + '" style="fill:rgb(' + mel(219, 247) + "," + mel(231, 195) + "," + mel(245, 187) + ')"/><g data-grains=""></g>';
+  s += '<path d="M36 26V126H116V26" style="fill:none;stroke:#141210;stroke-width:5;stroke-linejoin:round"/><rect x="39" y="' + (y - 12).toFixed(1) + '" width="74" height="12" style="fill:#8a7f69;stroke:#141210;stroke-width:2"/><path d="M76 ' + (y - 12).toFixed(1) + "V" + (y - 32).toFixed(1) + "M60 " + (y - 32).toFixed(1) + 'H92" style="fill:none;stroke:#141210;stroke-width:5;stroke-linecap:round"/>';
+  if (mode === "travail") s += '<path d="M20 26V54" style="fill:none;stroke:' + VI + ';stroke-width:7"/><path d="M20 68L10 51H30Z" fill="' + VI + '"/>' + t(20, 88, "W", VI);
+  if (mode === "chaleur") s += '<path d="M60 153Q53 141 62 131Q65 139 68 140Q68 131 77 125Q78 135 84 139Q87 137 87 131Q98 143 90 153Z" style="fill:#f2b705;stroke:' + RO + ';stroke-width:2.5;stroke-linejoin:round"/>' + t(112, 150, "Q", RO);
+  // Le brûleur, éteint tant qu'on ne chauffe pas.
+  return s + '<path d="M56 154H96" style="stroke:#141210;stroke-width:4;stroke-linecap:round"/>';
+}
+function scenePiston(q, w, T, H, mode) {
+  const t = (x, y, s, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:15px;' + (st || "") + '">' + s + "</text>", VI = "#4b3f8f", RO = "#c62828";
+  const x = 146, u = 155 / 150; let s = cylindre(mode, T, H) + t(228, 28, "énergie gagnée", "font-size:14px") + '<rect x="' + x + '" y="38" width="155" height="26" style="fill:#fffaf0"/><rect x="' + x + '" y="38" width="' + (q * u).toFixed(1) + '" height="26" style="fill:' + RO + '"/><rect x="' + (x + q * u).toFixed(1) + '" y="38" width="' + (w * u).toFixed(1) + '" height="26" style="fill:' + VI + '"/><rect x="' + x + '" y="38" width="155" height="26" style="fill:none;stroke:#141210;stroke-width:2.5"/>';
+  s += '<text x="224" y="92" style="font-size:18px;text-anchor:middle">ΔU = <tspan fill="' + VI + '">W</tspan> + <tspan fill="' + RO + '">Q</tspan></text>' + t(224, 114, Math.round(w + q) + " = " + Math.round(w) + " + " + Math.round(q) + " J") + t(224, 140, "l'air est à " + Math.round(T) + " °C");
+  return s;
+}
+
+function brancherLeTube(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "tube" || !svg) return;
+  const cote = c.notion === "evaporateur" ? "frigo" : "cuisine"; let k = cote === "frigo" ? 0 : 3;
+  const DIT = cote === "frigo" ? ["Le fluide est bien plus froid que le frigo : la chaleur entre, il bout très vite.", "Le fluide est à peine plus froid que le frigo : il bout lentement. Le frigo refroidit mal.", "Le fluide est plus chaud que le frigo : c'est lui qui chauffe ! Il ne bout plus.", "Beaucoup trop de pression : le fluide chaufferait le frigo."]
+    : ["Sans compresseur : le fluide est glacé, c'est la cuisine qui le chauffe. Il ne rend rien.", "Encore trop froid : la chaleur entre, au lieu de sortir.", "Presque. Mais la cuisine est toujours plus chaude que le fluide.", "Le fluide est enfin plus chaud que la cuisine : la chaleur sort, et la vapeur redevient liquide."];
+  const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneTube(k, cote); $("tourne").textContent = DIT[k]; };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un tube de fluide dont on règle la pression.");
+  lesBoutons(svg, (q) => { k = Math.max(0, Math.min(3, k + (q === "plus" ? 1 : -1))); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+function brancherLaDetente(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "detente" || !svg) return;
+  let k = 0; const DIT = ["À l'entrée : du liquide à 40 °C, bien serré. Avance dans le tube.", "La pression baisse. À 40 °C, ce liquide ne tient plus : il commence à bouillir, et se refroidit.", "Chaque bulle prend sa chaleur au liquide qui reste. Personne d'autre n'en donne.", "À la sortie : −20 °C. Plus d'un tiers a bouilli, le reste est glacé, prêt pour le frigo."];
+  const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneDetente(k); $("tourne").textContent = DIT[k]; };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Le détendeur, à parcourir de l'entrée à la sortie.");
+  lesBoutons(svg, (q) => { k = Math.max(0, Math.min(3, k + (q === "plus" ? 1 : -1))); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+function brancherLePiston(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "piston" || !svg) return;
+  // Un litre d'air sous 1 bar : 50 J l'échauffent de 58,6 °C ; serré sans perte, V suit T puissance −2,5.
+  const PAS = 58.6, DUREE = 1.8, scene = svg.querySelector("[data-scene]"), NS = "http://www.w3.org/2000/svg", DEBUT = "Un litre d'air à 20 °C. Donne-lui 50 J : par la flamme, ou par le piston."; let q, w, T, H, grains, geste = null;
+  const depart = () => { q = 0; w = 0; T = 20; H = 80; geste = null; grains = Array.from({ length: 14 }, (_, i) => { const a = 0.7 + i * 1.9; return [46 + (i * 37) % 60, ((i * 61 + 9) % 100) / 100, Math.cos(a), Math.sin(a)]; }); };
+  const montrer = () => { scene.innerHTML = scenePiston(q, w, T, H, geste?.mode); const g = scene.querySelector("[data-grains]"); for (const [x, y] of grains) { const o = document.createElementNS(NS, "circle"); o.setAttribute("cx", x.toFixed(1)); o.setAttribute("cy", (124 - H + 5 + y * (H - 11)).toFixed(1)); o.setAttribute("r", "4"); o.setAttribute("style", "fill:" + (T > 100 ? "#c62828" : "#1d5fbf") + ";stroke:#141210;stroke-width:1.2"); g.append(o); } };
+  const dire = (t) => { $("tourne").textContent = t; };
+  const tour = faireTourner(svg, (s) => {
+    if (geste) {
+      geste.p = Math.min(1, geste.p + s / DUREE); T = geste.T + PAS * geste.p;
+      if (geste.mode === "chaleur") q = geste.q + 50 * geste.p; else { w = geste.w + 50 * geste.p; H = geste.H * Math.pow((geste.T + 273) / (T + 273), 2.5); }
+      if (geste.p === 1) { dire(geste.mode === "chaleur" ? "Flamme éteinte. L'air a gagné 50 J et 59 °C, sans que rien ne bouge." : "Piston arrêté. L'air a gagné 50 J et 59 °C, sans aucune flamme."); geste = null; }
+    }
+    const v = 26 * Math.pow((T + 273) / 293, 2); for (const g of grains) { g[0] += g[2] * v * s; g[1] += g[3] * v * s / Math.max(12, H - 11); if (g[0] < 43 || g[0] > 109) { g[2] = -g[2]; g[0] = Math.max(43, Math.min(109, g[0])); } if (g[1] < 0 || g[1] > 1) { g[3] = -g[3]; g[1] = Math.max(0, Math.min(1, g[1])); } }
+    montrer();
+  });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "De l'air dans un cylindre, à chauffer ou à comprimer.");
+  lesBoutons(svg, (g) => {
+    if (g === "refaire") { depart(); dire(DEBUT); }
+    else if (geste) return;
+    else if (q + w >= 149) dire("Assez : appuie sur « refaire », et change l'ordre des gestes.");
+    else { geste = { mode: g === "chauffer" ? "chaleur" : "travail", p: 0, q, w, T, H }; dire(g === "chauffer" ? "La flamme s'allume : elle donne de la chaleur. Le piston, lui, est bloqué." : "Le piston s'enfonce : il pousse l'air, c'est du travail. Pas de flamme."); }
+    montrer();
+  });
+  depart(); montrer(); dire(DEBUT); $("tourne").hidden = false; tour.regler(true);
+}
+
+// ---- Le signal et les matériaux (signal.mjs) -----------------------------------------------------------
+function sceneImage(n) {
+  const C = [[191, 224, 255], [242, 183, 5], [20, 18, 16], [198, 40, 40], [143, 199, 174]], c = 136 / n, rgb = (p) => "rgb(" + p.map(Math.round).join(",") + ")";
+  const couleur = (x, y) => { const d = Math.hypot(x - .5, y - .48); if (y > .84 && d > .4) return 4; if (d > .4) return 0; if (Math.hypot(x - .36, y - .38) < .062 || Math.hypot(x - .64, y - .38) < .062) return 2; const b = Math.hypot(x - .5, y - .5); if (y > .56 && b > .2 && b < .27) return 3; return 1; };
+  let s = "";
+  for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const m = [0, 0, 0]; for (let a = 0; a < 4; a++) for (let b = 0; b < 4; b++) { const p = C[couleur((i + (a + .5) / 4) / n, (j + (b + .5) / 4) / n)]; for (let k = 0; k < 3; k++) m[k] += p[k] / 16; } s += '<rect x="' + (14 + i * c).toFixed(2) + '" y="' + (12 + j * c).toFixed(2) + '" width="' + (c + .3).toFixed(2) + '" height="' + (c + .3).toFixed(2) + '" fill="' + rgb(m) + '"/>'; }
+  const t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>";
+  s += '<rect x="14" y="12" width="136" height="136" style="fill:none;stroke:#141210;stroke-width:3"/>';
+  s += '<rect x="176" y="22" width="34" height="34" style="fill:rgb(242,183,5);stroke:#141210;stroke-width:2.5"/>' + t(262, 30, "rouge 242", "fill:#c62828") + t(262, 47, "vert 183", "fill:#0b6e4f") + t(262, 64, "bleu 5", "fill:#1d5fbf");
+  return s + t(238, 98, n + " × " + n + " = " + String(n * n).replace(/(\d)(\d{3})$/, "$1 $2"), "font-size:16px") + t(238, 116, "pixels") + t(238, 142, "× 3 = " + String(3 * n * n).replace(/(\d)(\d{3})$/, "$1 $2") + " octets", "fill:#4b3f8f");
+}
+function scenePorteuse(k) {
+  const RO = "#c62828", BL = "#1d5fbf", t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>", son = (x) => Math.sin((x - 20) * Math.PI / 70);
+  const trace = (f, y0, c, w, n) => { let d = ""; for (let i = 0; i <= n; i++) { const x = 20 + 280 * i / n; d += (i ? "L" : "M") + x.toFixed(1) + " " + (y0 - f(x)).toFixed(1); } return '<path d="' + d + '" style="fill:none;stroke:' + c + ";stroke-width:" + w + ';stroke-linejoin:round"/>'; };
+  let s = t(60, 18, "le son", "fill:" + BL) + trace((x) => 15 * son(x), 40, BL, 4, 120) + '<path d="M20 40H300" style="stroke:#8a7f69;stroke-width:1.2"/>';
+  const am = (x) => (22 + 15 * son(x)) * Math.sin((x - 20) * 1.15), fm = (x) => 26 * Math.sin((x - 20) * 1.15 - 15 * Math.cos((x - 20) * Math.PI / 70) + 15), nue = (x) => 26 * Math.sin((x - 20) * 1.15);
+  s += trace([nue, am, fm][k], 108, RO, 2, 900);
+  if (k === 1) s += trace((x) => 22 + 15 * son(x), 108, BL, 2.5, 120) + trace((x) => -22 - 15 * son(x), 108, BL, 2.5, 120);
+  return s + t(160, 152, ["la porteuse, toute seule", "sa hauteur suit le son", "son rythme suit le son"][k], "fill:" + RO);
+}
+function scenePoutre(k) {
+  const f = [33, 9, 3][k], RO = "#c62828", BL = "#1d5fbf", t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>", h = [7, 17, 26][k], y0 = 58;
+  // La poutre, vue de côté, et sa flèche (grossie pour les deux raides).
+  const haut = "M16 " + y0 + "Q106 " + (y0 + f * 2) + " 196 " + y0, s0 = '<path d="' + haut + "V" + (y0 + h) + "Q106 " + (y0 + h + f * 2) + " 16 " + (y0 + h) + 'Z" style="fill:#d9b48f;stroke:#141210;stroke-width:2.5;stroke-linejoin:round"/>';
+  let s = s0 + '<path d="M22 ' + (y0 + 3) + "Q106 " + (y0 + 3 + f * 2) + " 190 " + (y0 + 3) + '" style="fill:none;stroke:' + BL + ';stroke-width:3.5"/><path d="M22 ' + (y0 + h - 3) + "Q106 " + (y0 + h - 3 + f * 2) + " 190 " + (y0 + h - 3) + '" style="fill:none;stroke:' + RO + ';stroke-width:3.5"/>';
+  s += '<path d="M16 ' + (y0 + h + 2) + "l-9 15h18ZM196 " + (y0 + h + 2) + 'l-9 15h18Z" style="fill:#8a7f69;stroke:#141210;stroke-width:2"/><path d="M106 ' + (y0 + f - 34) + "V" + (y0 + f - 12) + '" style="stroke:#141210;stroke-width:5"/><path d="M106 ' + (y0 + f - 2) + 'l-8 -13h16Z" fill="#141210"/>' + t(106, y0 + f - 40, "100 kg");
+  s += t(48, 22, "serré", "font-size:13px;fill:" + BL) + t(106, y0 + h + f + 17, "tiré", "font-size:13px;fill:" + RO);
+  const X = 262, Y = 74, pi = k === 0 ? "M232 66H292V86H232Z" : k === 1 ? "M252 46H272V106H252Z" : "M242 26H282V36H265V116H282V126H242V116H259V36H242Z";
+  s += '<path d="' + pi + '" style="fill:#d9b48f;stroke:#141210;stroke-width:2.8;stroke-linejoin:round"/><path d="M224 76H300" style="stroke:#5c5340;stroke-width:1.6;stroke-dasharray:5 4"/>' + t(X, 14, "la coupe", "font-size:13px");
+  return s + '<text x="262" y="149" style="font-size:19px;text-anchor:middle">' + ["33 mm", "3,6 mm", "0,7 mm"][k] + "</text>";
+}
+
+// ---- Le vol, le navire, la lumière (vol.mjs) -----------------------------------------------------------
+function sceneAile(k) {
+  const a = [2, 8, 14, 20][k], cz = [0.4, 1, 1.5, 0.9][k], cx = [0.022, 0.045, 0.1, 0.3][k], D = k === 3, RO = "#c62828", VI = "#4b3f8f", BL = "#1d5fbf";
+  const t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>";
+  let s = "";
+  for (let i = 0; i < 3; i++) { const y = 68 - a * .55 - i * 13, h = 8 + a * .5 - i * 3, d = D ? -6 : a * .9; s += '<path d="M6 ' + (y + 10).toFixed(1) + "C50 " + (y + 10).toFixed(1) + " 66 " + (y - h).toFixed(1) + " 112 " + (y - h).toFixed(1) + "S180 " + (y + d).toFixed(1) + " 222 " + (y + d * 1.4).toFixed(1) + '" style="fill:none;stroke:' + BL + ';stroke-width:2.4"/>'; }
+  for (let i = 0; i < 2; i++) { const y = 104 + i * 15; s += '<path d="M6 ' + (y - 2) + "C60 " + (y - 2) + " 90 " + (y + a * .5).toFixed(1) + " 130 " + (y + a * .5).toFixed(1) + "S190 " + (y + a * .8).toFixed(1) + " 222 " + (y + a * .9).toFixed(1) + '" style="fill:none;stroke:' + BL + ';stroke-width:2.4"/>'; }
+  if (D) for (const [x, y, r] of [[118, 62, 8], [144, 70, 10], [172, 82, 12], [203, 90, 11]]) s += '<path d="M' + (x + r) + " " + y + "a" + r + " " + r + " 0 1 0 " + -r + " " + r + "a" + r * .6 + " " + r * .6 + " 0 1 0 " + -r * .5 + " " + -r * .9 + '" style="fill:none;stroke:' + RO + ';stroke-width:2.6"/>';
+  s += '<g transform="translate(112 86) rotate(' + a + ')"><path d="M-55 0C-52 -12 -20 -16 10 -11C35 -7 55 0 55 0C35 3 -10 6 -40 5C-52 4 -56 3 -55 0Z" style="fill:#fffaf0;stroke:#141210;stroke-width:3;stroke-linejoin:round"/></g>';
+  const y2 = 80 - cz * 42, x2 = 104 + 14 + cx * 170; s += '<path d="M100 80V' + (y2 + 10).toFixed(1) + '" style="stroke:' + VI + ';stroke-width:6"/><path d="M100 ' + y2.toFixed(1) + 'l-9 14h18Z" fill="' + VI + '"/><path d="M100 84H' + (x2 - 8).toFixed(1) + '" style="stroke:' + RO + ';stroke-width:6"/><path d="M' + x2.toFixed(1) + ' 84l-13 -8v16Z" fill="' + RO + '"/>';
+  return s + t(272, 26, "incidence", "font-size:13px") + '<text x="272" y="50" style="font-size:22px;text-anchor:middle">' + a + "°</text>" + t(272, 76, "portance", "font-size:13px;fill:" + VI) + t(272, 93, String(cz).replace(".", ","), "fill:" + VI) + t(272, 118, "finesse", "font-size:13px;fill:" + RO) + t(272, 135, String(Math.round(cz / cx)), "fill:" + RO);
+}
+function sceneNavire(haut, th) {
+  const g = haut ? 40 : 4, c = Math.PI / 180, S = Math.sin(th * c), K = Math.cos(th * c), P = (d) => [110 + d * S, 92 - d * K], G = P(g), M = P(22), B = [M[0], 108], VI = "#4b3f8f", RO = "#c62828", VE = "#0b6e4f", f = (n) => n.toFixed(1);
+  const t = (x, y, m, st) => '<text class="s" x="' + f(x) + '" y="' + f(y) + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>", pt = (p, col) => '<circle cx="' + f(p[0]) + '" cy="' + f(p[1]) + '" r="5" style="fill:' + col + ';stroke:#141210;stroke-width:1.8"/>';
+  let s = '<rect x="0" y="92" width="220" height="60" style="fill:#a9c5ee"/><g transform="translate(110 92) rotate(' + f(th) + ')"><path d="M-52 -22H52V10Q50 28 30 28H-30Q-50 28 -52 10Z" style="fill:#e0a070;stroke:#141210;stroke-width:3;stroke-linejoin:round"/>' + (haut ? '<rect x="-24" y="-58" width="48" height="36" style="fill:#8a7f69;stroke:#141210;stroke-width:2.5"/>' : '<rect x="-36" y="6" width="72" height="18" style="fill:#8a7f69;stroke:#141210;stroke-width:2.5"/>') + '</g><rect x="0" y="92" width="220" height="60" style="fill:#a9c5ee;opacity:.42"/><path d="M0 92H220" style="stroke:#1d5fbf;stroke-width:2.5"/>';
+  if (Math.abs(th) < 40) s += '<path d="M' + f(G[0]) + " " + f(G[1]) + 'v30" style="stroke:' + RO + ';stroke-width:4.5"/><path d="M' + f(G[0]) + " " + f(G[1] + 38) + 'l-7 -11h14Z" fill="' + RO + '"/><path d="M' + f(B[0]) + " 142V" + f(B[1] + 8) + '" style="stroke:' + VE + ';stroke-width:4.5"/><path d="M' + f(B[0]) + " " + f(B[1]) + 'l-7 11h14Z" fill="' + VE + '"/>' + pt(M, "#fffaf0") + pt(G, "#f2b705") + t(M[0] - 14, M[1] + 5, "M") + t(G[0] + 14, G[1] + 5, "G");
+  return s + t(270, 32, "G : le poids", "font-size:13px") + t(270, 52, "M : le pivot", "font-size:13px") + t(270, 86, haut ? "G plus haut" : "M plus haut", "fill:" + (haut ? RO : VE)) + t(270, 104, haut ? "que M" : "que G", "fill:" + (haut ? RO : VE)) + t(270, 134, haut ? "il chavire" : "il revient", "font-size:13px");
+}
+function sceneLueur(allume, s) {
+  const p = allume ? 1 : 1 / (1 + s / 5), RO = "#c62828", t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>", mel = (a, b, k) => "rgb(" + a.map((v, i) => Math.round(v + (b[i] - v) * k)).join(",") + ")", N = [74, 72, 66];
+  const etoile = "M0 -30L8.500 -10L30 -9L13 4L19 25L0 13L-19 25L-13 4L-30 -9L-8.500 -10Z", gilet = "M-24 -28H-10Q0 -14 10 -28H24L28 28H-28Z";
+  let o = '<rect x="0" y="0" width="320" height="152" style="fill:#2b2d3a"/><rect x="128" y="8" width="64" height="14" rx="4" style="fill:' + (allume ? "#a06bff" : "#5b5a63") + ';stroke:#fffaf0;stroke-width:2"/>';
+  if (allume) for (const [x, y] of [[108, 60], [90, 44], [212, 60], [230, 44]]) o += '<path d="M' + (x < 160 ? 126 : 194) + " 24L" + x + " " + y + '" style="stroke:#a06bff;stroke-width:3;stroke-dasharray:6 5"/>';
+  if (allume) o += '<circle cx="84" cy="90" r="44" style="fill:#d6ff4d;opacity:.22"/>'; if (p > .05) o += '<circle cx="236" cy="90" r="' + 44 + '" style="fill:#7dffb0;opacity:' + (.24 * p).toFixed(3) + '"/>';
+  o += '<path transform="translate(84 90)" d="' + gilet + '" style="fill:' + mel(N, [214, 255, 77], allume ? 1 : 0) + ';stroke:#141210;stroke-width:2.5;stroke-linejoin:round"/><path transform="translate(236 90)" d="' + etoile + '" style="fill:' + mel(N, [125, 255, 176], p) + ';stroke:#141210;stroke-width:2.5;stroke-linejoin:round"/>';
+  return o + t(84, 144, "fluorescent", "fill:#fffaf0") + t(236, 144, "phosphorescent", "fill:#fffaf0") + t(160, 40, allume ? "ultraviolet" : "éteinte", "font-size:12px;fill:#e6dcff") + (allume ? "" : t(160, 96, Math.floor(s) + " s", "font-size:18px;fill:#fffaf0"));
+}
+function brancherLeNavire(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "navire" || !svg) return;
+  let haut = false, th = 14, v = 0; const scene = svg.querySelector("[data-scene]"), dire = (t) => { if ($("tourne").textContent !== t) $("tourne").textContent = t; };
+  const montrer = () => { scene.innerHTML = sceneNavire(haut, th); for (const g of svg.querySelectorAll("[data-choix]")) { const q = g.dataset.choix, ici = q === (haut ? "haut" : "bas"); if (q !== "pencher") { g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; } } };
+  const tour = faireTourner(svg, (s) => {
+    // Le couple est proportionnel à la distance entre G et M ; l'eau freine.
+    const u = th * Math.PI / 180, acc = -(22 - (haut ? 40 : 4)) * .55 * Math.sin(u) - (haut ? .5 : .55) * v; v += acc * s; th += v * s * 180 / Math.PI;
+    if (haut && Math.abs(th) > 100) { th = 100 * Math.sign(th); v = 0; tour.regler(false); dire("Chaviré. Le poids, trop haut, a poussé dans le sens de la gîte au lieu de la corriger."); }
+    if (!haut && Math.abs(th) < .3 && Math.abs(v) < .01) { th = 0; tour.regler(false); }
+    montrer();
+  });
+  const pose = () => { tour.regler(false); th = 14; v = 0; dire(haut ? "La charge est haute : G est au-dessus de M. Lâche le bateau." : "La charge est basse : M est au-dessus de G. Lâche le bateau."); montrer(); };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un bateau vu de face, chargé en bas ou en haut.");
+  lesBoutons(svg, (q) => { if (q === "pencher") { th = 14; v = 0; tour.regler(true); dire(haut ? "Le poids passe à l'extérieur de la poussée : il couche le bateau." : "La poussée de l'eau, passée du côté penché, le redresse. Il se balance, puis se calme."); } else { haut = q === "haut"; pose(); } });
+  $("tourne").hidden = false; pose();
+}
+function brancherLaLueur(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "lueur" || !svg) return;
+  let allume = true, s = 0; const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneLueur(allume, s); };
+  const tour = faireTourner(svg, (d) => { s += d; if (s > 60) tour.regler(false); montrer(); });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un gilet fluorescent et une étoile phosphorescente sous une lampe ultraviolette.");
+  lesBoutons(svg, () => { allume = !allume; s = 0; svg.querySelector("[data-mot]").textContent = allume ? "éteindre la lampe" : "rallumer la lampe"; tour.regler(!allume); $("tourne").textContent = allume ? "La lampe envoie de l'ultraviolet, que tu ne vois pas. Les deux matières le rendent en lumière visible." : "Le gilet s'éteint avec la lampe. L'étoile, elle, rend peu à peu ce qu'elle a mis en réserve."; montrer(); });
+  $("tourne").textContent = "La lampe envoie de l'ultraviolet, que tu ne vois pas. Les deux matières le rendent en lumière visible."; $("tourne").hidden = false; montrer();
+}
+
+// ---- La chimie et le microscope à force atomique (chimie.mjs) ------------------------------------------
+function sceneAfm(u, vu) {
+  // 31 points de dessin = un atome = 0,3 nm. La pointe reste fixe ; l'échantillon glisse, monte et descend.
+  const RO = "#c62828", BL = "#1d5fbf", VI = "#4b3f8f", X = 150, dx = 31 - u, relief = (v) => { const d = ((v + 15.5) % 31 + 31) % 31 - 15.5; return Math.sqrt(441 - d * d) - 6; }, h = relief(u), yc = 98 + h, f = (n) => n.toFixed(1);
+  const t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>";
+  let s = '<path d="M118 154L' + f(118 + dx * .7) + " " + f(yc + 17) + "H" + f(182 + dx * .7) + 'L182 154Z" style="fill:#d9c7f2;stroke:#141210;stroke-width:2.5;stroke-linejoin:round"/>' + t(f(150 + dx * .35), 149, "piézo", "font-size:12px");
+  s += '<rect x="' + f(41 + dx) + '" y="' + f(yc + 11) + '" width="218" height="7" style="fill:#8a7f69;stroke:#141210;stroke-width:1.5"/>';
+  for (let i = -3; i <= 3; i++) s += '<circle cx="' + f(X + dx + i * 31) + '" cy="' + f(yc) + '" r="15" style="fill:' + (i % 2 ? "#a9c5ee" : "#efb0a8") + ';stroke:#141210;stroke-width:1.8"/>';
+  s += '<rect x="14" y="50" width="34" height="34" style="fill:#f8dd86;stroke:#141210;stroke-width:2.5"/><path d="M48 60L156 72L158 80L48 74Z" style="fill:#8a7f69;stroke:#141210;stroke-width:2.2;stroke-linejoin:round"/><path d="M143 78H157L150 98Z" fill="#141210"/>';
+  s += '<path d="M86 8L146 72L178 16" style="fill:none;stroke:' + RO + ';stroke-width:3"/><rect x="164" y="4" width="34" height="13" style="fill:#dfeaf4;stroke:#141210;stroke-width:2"/>' + t(62, 18, "laser", "fill:" + RO);
+  s += '<path d="M212 48H314M212 48V10" style="stroke:#141210;stroke-width:2"/>'; let d = ""; for (let v = 0; v <= vu; v += 1.55) d += (d ? "L" : "M") + f(216 + v * 1.5) + " " + f(44 - (relief(v) - 8.1) * 4); if (d) s += '<path d="' + d + '" style="fill:none;stroke:' + VI + ';stroke-width:3.5"/>';
+  s += '<circle cx="' + f(216 + u * 1.5) + '" cy="' + f(44 - (h - 8.1) * 4) + '" r="4.500" style="fill:#f2b705;stroke:#141210;stroke-width:1.5"/>' + t(262, 64, "le relief lu", "font-size:12px;fill:" + VI);
+  const vx = (u - 31) / 31 * .3, vz = Math.round((h - 8.1) / 31 * 300);
+  return s + t(54, 148, "x : " + (vx < -.004 ? "− " : "+ ") + Math.abs(vx).toFixed(2).replace(".", ",") + " V", "fill:" + BL) + t(262, 148, "z : " + vz + " mV", "fill:" + VI);
+}
+function sceneIndicateur(k) {
+  const I = [["hélianthine", 3.1, 4.4, "#d8432b", "#f0b91c"], ["BBT", 6, 7.6, "#efc930", "#2f6fc4"], ["phénolphtaléine", 8.2, 10, "#f4efe4", "#d3378f"]][k], K = 10 ** -4.76, X = (v) => 44 + v * 5.2, Y = (p) => 148 - p * 9.6;
+  const pH = (v) => { const V = 20 + v, a = 2 / V, b = .1 * v / V; let lo = 0, hi = 14; for (let i = 0; i < 50; i++) { const m = (lo + hi) / 2, h = 10 ** -m; if (h + b - 1e-14 / h - a * K / (K + h) > 0) lo = m; else hi = m; } return lo; };
+  const vol = (p) => { let lo = 0, hi = 40; for (let i = 0; i < 40; i++) { const m = (lo + hi) / 2; if (pH(m) < p) lo = m; else hi = m; } return lo; }, f = (n) => n.toFixed(1), t = (x, y, m, st) => '<text class="s" x="' + f(x) + '" y="' + f(y) + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>";
+  let d = ""; for (let v = 0; v <= 36; v += (v > 18 && v < 22 ? .1 : .5)) d += (d ? "L" : "M") + f(X(v)) + " " + f(Y(pH(v)));
+  const v1 = vol(I[1]), v2 = vol(I[2]);
+  let s = '<rect x="44" y="' + f(Y(14)) + '" width="194" height="' + f(Y(I[2]) - Y(14)) + '" style="fill:' + I[4] + ';opacity:.55"/><rect x="44" y="' + f(Y(I[1])) + '" width="194" height="' + f(148 - Y(I[1])) + '" style="fill:' + I[3] + ';opacity:.55"/><rect x="44" y="' + f(Y(I[2])) + '" width="194" height="' + f(Y(I[1]) - Y(I[2])) + '" style="fill:#fffaf0;stroke:#141210;stroke-width:1.5;stroke-dasharray:5 4"/>';
+  s += '<path d="M44 148H242M44 148V12" style="stroke:#141210;stroke-width:3"/><path d="' + d + '" style="fill:none;stroke:#141210;stroke-width:4"/><path d="M' + f(X(20)) + " " + f(Y(8.73)) + 'V148" style="stroke:#5c5340;stroke-width:1.8;stroke-dasharray:5 4"/><circle cx="' + f(X(20)) + '" cy="' + f(Y(8.73)) + '" r="5.500" style="fill:#f2b705;stroke:#141210;stroke-width:2"/>';
+  s += t(28, 18, "pH") + t(30, Y(8.73) + 5, "8,7") + t(281, 26, "il vire de") + t(281, 46, String(I[1]).replace(".", ",") + " à " + String(I[2]).replace(".", ","), "font-size:14px") + t(X(20) + 26, 143, "20 mL") + t(281, 76, v2 - v1 < .1 ? "soit à" : "soit de") + (v2 - v1 < .1 ? "" : t(281, 94, v1.toFixed(1).replace(".", ",") + " à", "font-size:15px")) + t(281, v2 - v1 < .1 ? 94 : 112, v2.toFixed(1).replace(".", ",") + " mL", "font-size:15px");
+  return s + t(281, 138, k === 2 ? "juste !" : k ? "un peu tôt" : "trop tôt", "font-size:13px;fill:" + (k === 2 ? "#0b6e4f" : "#c62828"));
+}
+function sceneTampon(p) {
+  const r = 10 ** (p - 4.76), b = r / (1 + r), n = Math.round(b * 24), RO = "#d8574a", BL = "#3f78c4", t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>";
+  let s = '<path d="M22 22V138Q22 148 32 148H128Q138 148 138 138V22" style="fill:#eef4fb;stroke:#141210;stroke-width:3"/>';
+  for (let i = 0; i < 24; i++) { const q = (i * 7) % 24, x = 40 + (i % 6) * 16, y = 40 + Math.floor(i / 6) * 28; s += '<circle cx="' + (x + (Math.floor(i / 6) % 2) * 6) + '" cy="' + y + '" r="6.500" style="fill:' + (q < n ? BL : RO) + ';stroke:#141210;stroke-width:1.3"/>'; }
+  const w = 130; s += '<rect x="168" y="84" width="' + w + '" height="24" style="fill:' + BL + ';stroke:#141210;stroke-width:2.5"/><rect x="168" y="84" width="' + (w * (1 - b)).toFixed(1) + '" height="24" style="fill:' + RO + ';stroke:#141210;stroke-width:1.5"/>';
+  s += '<text x="233" y="38" style="font-size:24px;text-anchor:middle">pH ' + p.toFixed(1).replace(".", ",") + "</text>" + t(233, 60, "pKa = 4,8") + t(196, 78, "acide", "fill:#b23a2e") + t(272, 78, "base", "fill:" + BL);
+  const q = r >= 1 ? r : 1 / r, e = q < 1.15 ? "moitié, moitié" : (r > 1 ? "base" : "acide") + " : " + (q < 10 ? q.toFixed(1).replace(".", ",") : Math.round(q)) + " fois plus";
+  return s + t(233, 132, e, "font-size:12.500px");
+}
+function sceneNoyaux(vivants, histoire) {
+  const n = vivants.filter(Boolean).length, X = (k) => 190 + k * 19, Y = (v) => 134 - v * 1.08, t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>"; let s = "";
+  for (let i = 0; i < 100; i++) s += '<circle cx="' + (20 + (i % 10) * 14) + '" cy="' + (18 + Math.floor(i / 10) * 13.5) + '" r="5.500" style="fill:' + (vivants[i] ? "#c62828" : "#d8cdb2") + ';stroke:#141210;stroke-width:1.1"/>';
+  let d = ""; for (let k = 0; k <= 6; k += .2) d += (d ? "L" : "M") + X(k).toFixed(1) + " " + Y(100 * 2 ** -k).toFixed(1);
+  s += '<path d="M184 134H314M190 140V18" style="stroke:#141210;stroke-width:3"/><path d="' + d + '" style="fill:none;stroke:#1d5fbf;stroke-width:3;stroke-dasharray:7 4"/>';
+  histoire.forEach((v, k) => { s += '<circle cx="' + X(k) + '" cy="' + Y(v).toFixed(1) + '" r="5.500" style="fill:#f2b705;stroke:#141210;stroke-width:1.8"/>'; });
+  return s + '<text x="270" y="42" style="font-size:26px;text-anchor:middle;fill:#c62828">' + n + "</text>" + t(270, 60, "encore là") + t(250, 151, "demi-vies");
+}
+function sceneRendement(n) {
+  const K = 4, X = (v) => 52 + v * 17, Y = (v) => 136 - v * 1.12, f = (v) => { const b = K * (1 + v); return 100 * (b - Math.sqrt(b * b - 4 * (K - 1) * K * v)) / (2 * (K - 1)); }, t = (x, y, m, st) => '<text class="s" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>";
+  let d = ""; for (let v = 0; v <= 11; v += .1) d += (d ? "L" : "M") + X(v).toFixed(1) + " " + Y(f(v)).toFixed(1);
+  let s = '<path d="M46 136H262M52 142V14" style="stroke:#141210;stroke-width:3"/><path d="M52 ' + Y(100) + 'H250" style="stroke:#0b6e4f;stroke-width:2;stroke-dasharray:3 4"/><path d="' + d + '" style="fill:none;stroke:#1d5fbf;stroke-width:4"/>';
+  s += '<path d="M' + X(n) + " 136V" + Y(f(n)).toFixed(1) + 'H52" style="fill:none;stroke:#5c5340;stroke-width:1.8;stroke-dasharray:5 4"/><circle cx="' + X(n) + '" cy="' + Y(f(n)).toFixed(1) + '" r="6" style="fill:#f2b705;stroke:#141210;stroke-width:2"/>';
+  s += t(24, Y(f(n)) + 5, Math.round(f(n)) + " %", "fill:#1d5fbf") + t(X(n), 152, String(n));
+  return s + t(286, 141, "mol") + t(276, Y(100) + 5, "100 %", "fill:#0b6e4f") + t(180, 76, "rendement en ester", "paint-order:stroke;stroke:#f8efda;stroke-width:6;stroke-linejoin:round;") + t(180, 94, "1 mol d’acide,", "paint-order:stroke;stroke:#f8efda;stroke-width:6;stroke-linejoin:round;") + t(180, 111, n + " mol d’alcool", "paint-order:stroke;stroke:#f8efda;stroke-width:6;stroke-linejoin:round;fill:#1d5fbf");
+}
+function sceneFlotteur(sel) {
+  const d = sel ? 1.15 : 1, t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>";
+  let s = '<rect x="14" y="52" width="196" height="98" style="fill:' + (sel ? "#a9cfe0" : "#d5e7f5") + '"/><path d="M12 22V142Q12 152 22 152H202Q212 152 212 142V22" style="fill:none;stroke:#141210;stroke-width:3"/><path d="M14 52H210" style="stroke:#1d5fbf;stroke-width:2.5"/>';
+  [["PP", .9, "#f8dd86"], ["PEHD", .95, "#b9dcc0"], ["PS", 1.05, "#efb0a8"], ["PET", 1.38, "#d9c7f2"]].forEach(([n, v, c], i) => { const h = 24, y = v < d ? 52 - h * (1 - v / d) : 126; s += '<rect x="' + (20 + i * 47) + '" y="' + y.toFixed(1) + '" width="42" height="' + h + '" rx="4" style="fill:' + c + ';stroke:#141210;stroke-width:2"/>' + t(41 + i * 47, (y + 16.5).toFixed(1), n, "font-size:12px") + t(268, 72 + i * 20, n + " " + String(v.toFixed(2)).replace(".", ","), "fill:" + (v < d ? "#0b6e4f" : "#c62828")); });
+  return s + t(268, 20, sel ? "eau très salée" : "eau pure") + t(268, 38, sel ? "1,15 g/cm³" : "1,00 g/cm³", "fill:#1d5fbf") + t(268, 56, "en g/cm³ :", "font-size:12px") + t(268, 150, "vert : flotte", "font-size:12px;fill:#0b6e4f");
+}
+function sceneCheveu(q) {
+  const t = (x, y, m, st) => '<text class="s" x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>", b = q ? 26 : 0, xg = (y) => 46 + b * Math.sin((y - 10) / 42), xd = (y) => 142 + b * Math.sin((y - 10) / 42);
+  let s = ""; for (const x of [xg, xd]) { let d = ""; for (let y = 8; y <= 152; y += 3) d += (d ? "L" : "M") + x(y).toFixed(1) + " " + y; s += '<path d="' + d + '" style="fill:none;stroke:#141210;stroke-width:13;stroke-linecap:round"/><path d="' + d + '" style="fill:none;stroke:#c99a5b;stroke-width:8;stroke-linecap:round"/>'; }
+  const S = (x, y, m) => '<circle cx="' + x.toFixed(1) + '" cy="' + y + '" r="9" style="fill:#f2b705;stroke:#141210;stroke-width:1.8"/>' + t(x, y + 4.5, "S") + (m ? t(x + m * 16, y + 4.5, "H", "fill:#1d5fbf") : "");
+  [26, 62, 98, 134].forEach((y, i) => { const z = q === 2 ? [26, 62, 98, 134][i + 1] : y, g = xg(y) + 16; if (z === undefined) { s += S(g, y, 1) ; return; } const r = xd(z) - 16; if (q !== 1) s += '<path d="M' + g.toFixed(1) + " " + y + "L" + r.toFixed(1) + " " + z + '" style="stroke:#c62828;stroke-width:4"/>'; s += S(g, y, q === 1 ? 1 : 0) + S(r, z, q === 1 ? -1 : 0); });
+  if (q === 2) s += S(xd(26) - 16, 26, -1);
+  const M = [["cheveu raide", "des ponts S–S", "tiennent", "les chaînes"], ["enroulé, réduit", "les ponts", "s’ouvrent :", "S–H et H–S"], ["oxydé, fixé", "de nouveaux", "ponts S–S,", "décalés"]][q];
+  return s + M.map((m, i) => t(250, 50 + i * 24, m, i ? "" : "font-size:15px;fill:#c62828")).join("");
+}
+function sceneMolecules(tour, penche) {
+  // Trois modèles éclatés, à 19 points de dessin par ångström. Longueurs et angles usuels : C–C 1,52 ; C–N 1,47 ; C=O 1,23 ; C–Cl 1,79 ; C–H 1,09 ; N–H 1,01.
+  const q = .8165, h = .5774, u = .9428, R = Math.PI / 180, ech = 19, K = { C: ["#5c5340", 7.5], H: ["#fffaf0", 4.6], N: ["#1d5fbf", 7.5], O: ["#c62828", 7.5], Cl: ["#0b6e4f", 9.5] };
+  const H3 = (P, sens, r, angles) => angles.map((p) => ["H", P[0] + sens * r / 3, P[1] + r * u * Math.cos(p * R), P[2] + r * u * Math.sin(p * R)]);
+  const M = [
+    { x: 50, nom: "amine", a: "CH₃", g: "NH₂", c: "#a9c5ee", k: "#1d5fbf", dit: "le poisson", gr: [1],
+      at: [["C", -.735, 0, 0], ["N", .735, 0, 0], ...H3([-.735, 0, 0], -1, 1.09, [90, 210, 330]), ...H3([.735, 0, 0], 1, 1.01, [30, 150])], li: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [1, 6]] },
+    { x: 154, nom: "amide", a: "CH₃", g: "CO–NH₂", c: "#b9dcc0", k: "#0b6e4f", dit: "nylon, protéines", gr: [0, 1, 2],
+      at: [["C", 0, 0, 0], ["O", .615, 1.065, 0], ["N", .68, -1.178, 0], ["C", -1.51, 0, 0], ["H", 1.69, -1.178, 0], ["H", .175, -2.053, 0], ...H3([-1.51, 0, 0], -1, 1.09, [90, 210, 330])], li: [[0, 1, 2], [0, 2], [0, 3], [2, 4], [2, 5], [3, 6], [3, 7], [3, 8]] },
+    { x: 266, nom: "halogénoalcane", a: "CH₃–CH₂", g: "Cl", c: "#efb0a8", k: "#c62828", dit: "solvants", gr: [2],
+      at: [["C", 0, 0, 0], ["C", -1.52 * q, -1.52 * h, 0], ["Cl", 1.79 * q, -1.79 * h, 0], ["H", 0, 1.09 * h, 1.09 * q], ["H", 0, 1.09 * h, -1.09 * q], ["H", -1.52 * q - 1.09 * q, -1.52 * h + 1.09 * h, 0], ["H", -1.52 * q, -1.52 * h - 1.09 * h, 1.09 * q], ["H", -1.52 * q, -1.52 * h - 1.09 * h, -1.09 * q]], li: [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [1, 6], [1, 7]] },
+  ];
+  const f = (n) => n.toFixed(1), t = (x, y, m, st) => '<text class="s" x="' + f(x) + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>", ct = Math.cos(tour), st = Math.sin(tour), cp = Math.cos(penche), sp = Math.sin(penche);
+  let s = "";
+  for (const m of M) {
+    const n = m.at.length, g = [1, 2, 3].map((i) => m.at.reduce((a, p) => a + p[i], 0) / n);
+    const P = m.at.map(([el, x, y, z]) => { x -= g[0]; y -= g[1]; z -= g[2]; const x1 = x * ct + z * st, z1 = -x * st + z * ct; return { el, x: x1, y: y * cp - z1 * sp, z: y * sp + z1 * cp, r: K[el][1] }; });
+    const X = (v) => m.x + ech * v, Y = (v) => 58 - ech * v, dans = (i) => m.gr.includes(i);
+    for (const [i, j] of m.li) if (dans(i) && dans(j)) s += '<path d="M' + f(X(P[i].x)) + " " + f(Y(P[i].y)) + "L" + f(X(P[j].x)) + " " + f(Y(P[j].y)) + '" style="stroke:' + m.c + ';stroke-width:17;stroke-linecap:round"/>';
+    for (const i of m.gr) s += '<circle cx="' + f(X(P[i].x)) + '" cy="' + f(Y(P[i].y)) + '" r="' + (P[i].r + 6) + '" style="fill:' + m.c + '"/>';
+    const O = P.map((p) => ({ z: p.z, d: '<circle cx="' + f(X(p.x)) + '" cy="' + f(Y(p.y)) + '" r="' + p.r + '" style="fill:' + K[p.el][0] + ';stroke:#141210;stroke-width:1.8"/>' }));
+    for (const [i, j, double] of m.li) {
+      const a = P[i], b = P[j], d = Math.hypot(b.x - a.x, b.y - a.y, b.z - a.z), e = [(b.x - a.x) / d, (b.y - a.y) / d, (b.z - a.z) / d], ra = a.r * .8 / ech, rb = b.r * .8 / ech;
+      const x1 = X(a.x + e[0] * ra), y1 = Y(a.y + e[1] * ra), x2 = X(b.x - e[0] * rb), y2 = Y(b.y - e[1] * rb), l = Math.hypot(x2 - x1, y2 - y1) || 1, nx = -(y2 - y1) / l * 2.6, ny = (x2 - x1) / l * 2.6;
+      const trait = (dx, dy, w) => '<path d="M' + f(x1 + dx) + " " + f(y1 + dy) + "L" + f(x2 + dx) + " " + f(y2 + dy) + '" style="stroke:#141210;stroke-width:' + w + ';stroke-linecap:round"/>';
+      O.push({ z: (a.z + b.z) / 2, d: double ? trait(nx, ny, 2.6) + trait(-nx, -ny, 2.6) : trait(0, 0, 4) });
+    }
+    s += O.sort((a, b) => a.z - b.z).map((o) => o.d).join("");
+    const wa = m.a.length * 8.3, wb = 12 + m.g.length * 8.3, x0 = m.x - (wa + 10 + wb) / 2;
+    s += '<text class="s" x="' + f(x0 + wa) + '" y="128" style="font-size:13px;text-anchor:end">' + m.a + '</text><path d="M' + f(x0 + wa + 2) + " 123H" + f(x0 + wa + 10) + '" style="stroke:#141210;stroke-width:2.5"/><rect x="' + f(x0 + wa + 10) + '" y="110" width="' + f(wb) + '" height="26" rx="4" style="fill:' + m.c + ';stroke:#141210;stroke-width:2.2"/>' + t(x0 + wa + 10 + wb / 2, 128, m.g, "font-size:13px");
+    s += t(m.x, 153, m.nom, "font-size:11.500px;fill:" + m.k) + t(m.x, 168, m.dit, "font-size:11.500px");
+  }
+  ["C", "H", "N", "O", "Cl"].forEach((el, i) => { const x = 62 + i * 46; s += '<circle cx="' + x + '" cy="186" r="5.500" style="fill:' + K[el][0] + ';stroke:#141210;stroke-width:1.5"/>' + t(x + 9, 191, el, "text-anchor:start"); });
+  return s;
+}
+function brancherLesMolecules(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "molecules" || !svg) return;
+  let tour = .55, penche = .35, prise = null; const g = svg.querySelector("[data-scene]");
+  const tourner = (dx, dy) => { tour += dx; penche = Math.max(-1.3, Math.min(1.3, penche + dy)); g.innerHTML = sceneMolecules(tour, penche); };
+  svg.style.touchAction = "pan-y"; svg.style.userSelect = "none"; svg.style.webkitUserSelect = "none"; svg.tabIndex = 0; svg.setAttribute("aria-label", "Trois modèles de molécules : la méthanamine, l'éthanamide et le chloroéthane. Les flèches les font tourner.");
+  svg.addEventListener("pointerdown", (e) => { prise = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", (e) => { if (!prise) return; tourner((e.clientX - prise[0]) / 90, (e.clientY - prise[1]) / 90); prise = [e.clientX, e.clientY]; });
+  for (const fin of ["pointerup", "pointercancel"]) svg.addEventListener(fin, () => { prise = null; });
+  svg.addEventListener("keydown", (e) => { const pas = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (pas) { e.preventDefault(); e.stopPropagation(); tourner(...pas); } });
+  $("tourne").textContent = "Glisse sur le dessin pour tourner les trois molécules. La tache de couleur entoure le groupe d'atomes qui fait la famille."; $("tourne").hidden = false; tourner(0, 0);
+}
+function sceneLambda(k) {
+  // Ce qui sort du pot selon λ : une allure, pas des mesures.
+  const L = [.9, .97, 1, 1.03, 1.1][k], V = [[95, 80, 3], [40, 35, 3], [3, 3, 3], [2, 3, 60], [2, 6, 95]][k], X = (l) => 30 + (l - .88) / .24 * 260, f = (n) => n.toFixed(1), t = (x, y, m, st) => '<text class="s" x="' + f(x) + '" y="' + y + '" style="font-size:12px;' + (st || "") + '">' + m + "</text>";
+  let s = '<rect x="' + f(X(.99)) + '" y="22" width="' + f(X(1.01) - X(.99)) + '" height="20" style="fill:#b9dcc0;stroke:#0b6e4f;stroke-width:1.5"/><path d="M30 32H290" style="stroke:#141210;stroke-width:3"/>';
+  for (const l of [.9, 1, 1.1]) s += '<path d="M' + f(X(l)) + ' 27V37" style="stroke:#141210;stroke-width:2"/>' + t(X(l), 54, l.toFixed(2).replace(".", ","));
+  s += '<path d="M' + f(X(L)) + ' 30l-7 -13h14Z" style="fill:#f2b705;stroke:#141210;stroke-width:2"/>' + t(84, 13, "riche : trop d’essence", "fill:#c62828") + t(246, 13, "pauvre : trop d’air", "fill:#1d5fbf") + t(16, 37, "λ", "font-size:15px");
+  [["monoxyde de carbone", "#5c5340"], ["essence imbrûlée", "#d2691e"], ["oxydes d’azote", "#4b3f8f"]].forEach(([n, c], i) => { const y = 66 + i * 25, w = Math.max(3, V[i] * 1.3); s += t(156, y + 14, n, "text-anchor:end") + '<rect x="162" y="' + y + '" width="' + f(w) + '" height="18" style="fill:' + c + ';stroke:#141210;stroke-width:2"/>'; });
+  return s + t(160, 152, k === 2 ? "à la sortie du pot : presque plus rien" : "ce qui reste à la sortie du pot", "fill:" + (k === 2 ? "#0b6e4f" : "#141210"));
+}
+function sceneAnode(q) {
+  const t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:12px;' + (st || "") + '">' + m + "</text>", ion = (x, y, m, c) => '<circle cx="' + x + '" cy="' + y + '" r="12" style="fill:' + c + ';stroke:#141210;stroke-width:1.5"/>' + t(x, y + 4, m, "font-size:10px");
+  const fl = (x1, y, x2, c) => '<path d="M' + x1 + " " + y + "H" + x2 + '" style="stroke:' + c + ';stroke-width:3"/><path d="M' + x2 + " " + y + "l" + (x2 > x1 ? -8 : 8) + ' -5v10Z" style="fill:' + c + '"/>';
+  const rouille = q === "rien" ? [[96, 62], [102, 98], [97, 130]] : q === "cuivre" ? [[96, 46], [102, 64], [97, 82], [103, 118], [96, 132], [101, 146]] : [];
+  let s = '<rect x="8" y="34" width="204" height="120" style="fill:#d5e7f5"/><path d="M8 34H212" style="stroke:#1d5fbf;stroke-width:2.5"/>' + t(46, 50, "eau de mer", "fill:#1d5fbf") + '<rect x="92" y="14" width="18" height="140" style="fill:#8a7f69;stroke:#141210;stroke-width:2.5"/>' + t(72, 26, "acier");
+  for (const [x, y] of rouille) s += '<circle cx="' + x + '" cy="' + y + '" r="7" style="fill:#b5541c;stroke:#141210;stroke-width:1.2"/>';
+  if (q === "zinc") s += '<path d="M110 62H146V74L138 80L146 88V104L134 110H110Z" style="fill:#a9c5ee;stroke:#141210;stroke-width:2.5;stroke-linejoin:round"/>' + t(126, 91, "zinc") + ion(182, 72, "Zn²⁺", "#a9c5ee") + ion(190, 108, "Zn²⁺", "#a9c5ee") + fl(150, 86, 168, "#141210") + fl(140, 130, 114, "#c62828") + t(152, 134, "e⁻", "fill:#c62828");
+  if (q === "cuivre") s += '<rect x="110" y="62" width="38" height="48" style="fill:#d2691e;stroke:#141210;stroke-width:2.5"/>' + t(129, 90, "cuivre", "font-size:11px;fill:#fff") + fl(114, 130, 140, "#c62828") + t(154, 134, "e⁻", "fill:#c62828");
+  if (q !== "zinc") s += ion(58, 78, "Fe²⁺", "#efb0a8") + (q === "cuivre" ? ion(42, 112, "Fe²⁺", "#efb0a8") + ion(66, 138, "Fe²⁺", "#efb0a8") : "") + fl(88, 78, 74, "#141210");
+  s += t(116, 27, q === "zinc" ? "acier protégé" : q === "rien" ? "l’acier rouille" : "rouille plus vite", "text-anchor:start;font-size:12.500px;fill:" + (q === "zinc" ? "#0b6e4f" : "#c62828"));
+  s += '<path d="M236 32V146" style="stroke:#141210;stroke-width:2.5"/>';
+  [["cuivre", "+ 0,34 V", .34, "cuivre"], ["fer", "− 0,44 V", -.44, ""], ["zinc", "− 0,76 V", -.76, "zinc"]].forEach(([n, v, e, qui]) => { const y = 72 - 84 * e, vif = qui === "" || qui === q; s += '<g style="opacity:' + (vif ? 1 : .35) + '"><circle cx="236" cy="' + y.toFixed(1) + '" r="5.500" style="fill:#f2b705;stroke:#141210;stroke-width:1.8"/>' + t(246, (y + 1).toFixed(1), n, "text-anchor:start") + t(246, (y + 14).toFixed(1), v, "text-anchor:start;font-size:11px") + "</g>"; });
+  return s;
+}
+function sceneTrempe(q) {
+  const t = (x, y, m, st) => '<text class="s" x="' + x.toFixed(1) + '" y="' + y + '" style="font-size:12px;' + (st || "") + '">' + m + "</text>", X = (c) => 20 + c / 4.5 * 280, Y = (T) => 148 - T / 850 * 84;
+  let s = '<rect x="20" y="8" width="' + (X(2.1) - 20).toFixed(1) + '" height="18" style="fill:#a9c5ee;stroke:#141210;stroke-width:2"/><rect x="' + X(2.1).toFixed(1) + '" y="8" width="' + (300 - X(2.1)).toFixed(1) + '" height="18" style="fill:#b9ae96;stroke:#141210;stroke-width:2"/>' + t(112, 22, "acier") + t(226, 22, "fonte") + '<circle cx="' + X(.8).toFixed(1) + '" cy="17" r="5.500" style="fill:#f2b705;stroke:#141210;stroke-width:1.8"/>';
+  s += t(20, 39, "0", "font-size:11px") + t(X(.8), 39, "0,8 %", "font-size:11px") + t(X(2.1), 39, "2,1 %", "font-size:11px") + t(256, 39, "4,5 % de carbone", "font-size:11px");
+  const c = q === "lent" ? [[78, 850], [168, 60]] : q === "trempe" ? [[78, 850], [82, 20], [168, 20]] : [[78, 850], [82, 20], [98, 20], [108, 300], [140, 300], [158, 20], [168, 20]];
+  s += '<path d="M30 54V148H174" style="fill:none;stroke:#141210;stroke-width:2.5"/><path d="M30 ' + Y(20).toFixed(1) + "L58 " + Y(850) + c.map(([x, T]) => "L" + x + " " + Y(T).toFixed(1)).join("") + '" style="fill:none;stroke:#c62828;stroke-width:4;stroke-linejoin:round"/>' + t(70, 55, "850 °C", "fill:#c62828") + t(142, 62, "temps →", "font-size:11px");
+  if (q === "revenu") s += t(124, Y(300) - 6, "300 °C", "fill:#c62828");
+  const hv = { lent: 200, trempe: 800, revenu: 600 }[q], choc = { lent: 118, trempe: 18, revenu: 74 }[q];
+  s += t(249, 62, "dureté : " + hv + " HV") + '<rect x="190" y="68" width="118" height="14" style="fill:#fffaf0;stroke:#141210;stroke-width:1.5"/><rect x="190" y="68" width="' + (hv / 800 * 118).toFixed(1) + '" height="14" style="fill:#4b3f8f;stroke:#141210;stroke-width:1.5"/>';
+  s += t(249, 102, "tient aux chocs") + '<rect x="190" y="108" width="118" height="14" style="fill:#fffaf0;stroke:#141210;stroke-width:1.5"/><rect x="190" y="108" width="' + choc + '" height="14" style="fill:#0b6e4f;stroke:#141210;stroke-width:1.5"/>';
+  return s + t(249, 145, { lent: "tendre, il plie", trempe: "très dur, cassant", revenu: "dur et tenace" }[q], "font-size:13.500px;fill:" + { lent: "#1d5fbf", trempe: "#c62828", revenu: "#0b6e4f" }[q]);
+}
+function brancherLAfm(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "afm" || !svg) return;
+  let u = 6, vu = 6, sens = 1; const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneAfm(u, vu); };
+  const tour = faireTourner(svg, (s) => { u += 11 * sens * s; if (u >= 62) { u = 62; sens = -1; } if (u <= 0) { u = 0; sens = 1; } vu = Math.max(vu, u); montrer(); });
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un microscope à force atomique : le piézo déplace l'échantillon sous la pointe.");
+  lesBoutons(svg, (q) => { if (q === "marche") { tour.regler(!tour.marche); svg.querySelector("[data-mot]").textContent = tour.marche ? "arrêter" : "balayer"; } else { u = Math.min(62, u + 3.1); vu = Math.max(vu, u); montrer(); } });
+  $("tourne").textContent = "La tension x fait glisser l'échantillon. La tension z le monte ou le baisse, pour que la lame garde le même pli : c'est elle qui dessine le relief."; $("tourne").hidden = false; montrer();
+}
+function brancherLeTampon(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "tampon" || !svg) return;
+  const P = [2.8, 3.8, 4.3, 4.8, 5.3, 5.8, 6.8]; let k = 3;
+  const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneTampon(P[k]); $("tourne").textContent = k === 3 ? "pH = pKa : moitié acide, moitié base. C'est là que le tampon résiste le mieux, dans les deux sens." : (Math.abs(k - 3) === 1 ? "Une demi-unité de pH d'écart : l'un est 3 fois plus nombreux que l'autre." : Math.abs(k - 3) === 2 ? "Une unité de pH d'écart : 10 fois plus. C'est la limite d'un bon tampon." : "Deux unités d'écart : 100 fois plus. Une seule forme compte encore, et elle ne tamponne plus."); };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Les proportions d'acide et de base selon le pH.");
+  lesBoutons(svg, (q) => { k = Math.max(0, Math.min(6, k + (q === "plus" ? 1 : -1))); montrer(); }); $("tourne").hidden = false; montrer();
+}
+function brancherLesNoyaux(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "noyaux" || !svg) return;
+  let v, H; const depart = () => { v = Array(100).fill(true); H = [100]; };
+  const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneNoyaux(v, H); const n = H[H.length - 1], k = H.length - 1; $("tourne").textContent = k === 0 ? "100 noyaux. À chaque demi-vie, chacun a une chance sur deux de se désintégrer." : "Après " + k + (k > 1 ? " demi-vies" : " demi-vie") + " : " + n + " noyaux. La loi en prévoit " + (100 / 2 ** k).toFixed(k > 2 ? 1 : 0).replace(".", ",") + ". Le hasard décide pour chacun, pas pour la foule."; };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Cent noyaux radioactifs, tirés au sort à chaque demi-vie.");
+  lesBoutons(svg, (q) => { if (q === "refaire") depart(); else if (H.length < 7) { v = v.map((x) => x && Math.random() < .5); H.push(v.filter(Boolean).length); } montrer(); }); $("tourne").hidden = false; depart(); montrer();
+}
+
+// ---- Les ondes et l'optique : scènes communes à la carte fixe et à la carte jouée (ondes.mjs) --------
+function sceneMach(M) {
+  const x0 = { 0: 160, 0.7: 204, 1: 232, 2: 262 }[M], y = 80, RO = "#c62828", BL = "#1d5fbf"; let s = "";
+  const t = (x, yy, m, st) => '<text class="s" x="' + x + '" y="' + yy + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>";
+  if (M === 2) s += '<path d="M' + x0 + " " + y + "L" + (x0 - 121) + " 10M" + x0 + " " + y + "L" + (x0 - 121) + ' 150" style="fill:none;stroke:' + RO + ';stroke-width:5;stroke-linecap:round"/>';
+  if (M === 1) s += '<path d="M' + (x0 + 1) + ' 12V148" style="fill:none;stroke:' + RO + ';stroke-width:5;stroke-linecap:round"/>';
+  for (let i = 5; i > 0; i--) s += '<circle cx="' + (x0 - M * 14 * i).toFixed(1) + '" cy="' + y + '" r="' + 14 * i + '" style="fill:none;stroke:' + BL + ';stroke-width:2.2"/><circle cx="' + (x0 - M * 14 * i).toFixed(1) + '" cy="' + y + '" r="2" style="fill:' + BL + '"/>';
+  s += '<path d="M' + (x0 + 9) + " " + y + "l-22 -5l-8 -9h-5l4 12l-4 4h35Z" + '" style="fill:#fffaf0;stroke:#141210;stroke-width:2;stroke-linejoin:round"/>';
+  if (M === 0) s += t(280, 60, "autant") + t(280, 78, "partout");
+  if (M === 0.7) s += t(284, 60, "serrés") + t(284, 78, "devant") + t(56, 84, "étirés");
+  if (M === 1) s += t(280, 74, "un mur", "fill:" + RO) + t(280, 92, "de son", "fill:" + RO);
+  if (M === 2) s += t(34, 30, "le bang", "fill:" + RO) + t(276, 40, "α = 30°", "font-size:17px;fill:" + RO);
+  return s;
+}
+function sceneFibre(a) {
+  const R = Math.PI / 180, RO = "#c62828", x1 = 66, h = 44, pas = h * Math.tan(a * R), sort = a < 41.8; let s = "";
+  const t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:14px;' + (st || "") + '">' + m + "</text>";
+  s += '<rect x="4" y="62" width="312" height="44" style="fill:#d5e6f7"/><path d="M4 62H316M4 106H316" style="fill:none;stroke:#141210;stroke-width:3.5"/>';
+  const recul = Math.min(pas, x1 - 8); s += '<path d="M' + (x1 - recul).toFixed(1) + " " + (62 + recul / Math.tan(a * R)).toFixed(1) + "L" + x1 + ' 62" style="fill:none;stroke:' + RO + ';stroke-width:4.5"/>';
+  s += '<path d="M' + x1 + ' 34V98" style="fill:none;stroke:#5c5340;stroke-width:1.8;stroke-dasharray:5 4"/><path d="M' + x1 + " 88A26 26 0 0 1 " + (x1 - 26 * Math.sin(a * R)).toFixed(1) + " " + (62 + 26 * Math.cos(a * R)).toFixed(1) + '" style="fill:none;stroke:#4b3f8f;stroke-width:3"/>' + t(x1, 125, a + "°", "font-size:16px;fill:#4b3f8f");
+  if (sort) { const r = Math.asin(1.5 * Math.sin(a * R)), l = 44, X = x1 + l * Math.sin(r) * (a > 38 ? 2 : 1), Y = 62 - l * Math.cos(r) * (a > 38 ? 2 : 1); s += '<path d="M' + x1 + " 62L" + X.toFixed(1) + " " + Y.toFixed(1) + '" style="fill:none;stroke:' + RO + ';stroke-width:4.5;stroke-linecap:round"/><circle cx="' + X.toFixed(1) + '" cy="' + Y.toFixed(1) + '" r="5" style="fill:' + RO + '"/>'; }
+  let x = x1, haut = true, d = "M" + x1 + " 62"; while (x < 314) { const n = Math.min(314, x + pas), f = (n - x) / pas; d += "L" + n.toFixed(1) + " " + (haut ? 62 + h * f : 106 - h * f).toFixed(1); x = n; haut = !haut; if (sort && x > x1 + 3 * pas) break; }
+  s += '<path d="' + d + '" style="fill:none;stroke:' + RO + ";stroke-width:" + (sort ? 1.4 : 4.5) + ";stroke-linejoin:round" + (sort ? ";stroke-dasharray:3 4" : "") + '"/>';
+  s += t(214, 34, sort ? "elle s'échappe" : "réflexion totale", "font-size:17px;fill:" + (sort ? "#141210" : "#0b6e4f")) + t(34, 54, "air") + t(290, 124, "verre", "font-size:13px") + t(160, 146, "limite : 42° avec la perpendiculaire", "font-size:14px");
+  return s;
+}
+function sceneCristal(k) {
+  const L = [1, 0.62, 0][k], V = ["0 V", "2 V", "5 V"][k], t = (x, y, m, st) => '<text class="s" x="' + x + '" y="' + y + '" style="font-size:13px;' + (st || "") + '">' + m + "</text>"; let s = "";
+  const filtre = (x, vertical) => { let o = '<rect x="' + (x - 16) + '" y="58" width="32" height="48" rx="3" style="fill:#e5dcc8;stroke:#141210;stroke-width:2.5"/>'; for (let i = -2; i <= 2; i++) o += vertical ? '<path d="M' + (x + i * 6) + ' 62V102" style="stroke:#141210;stroke-width:1.8"/>' : '<path d="M' + (x - 13) + " " + (82 + i * 9) + "H" + (x + 13) + '" style="stroke:#141210;stroke-width:1.8"/>'; return o; };
+  s += '<path d="M6 82H262" style="stroke:#f2b705;stroke-width:9"/>' + (k === 2 ? '<path d="M222 82H262" style="stroke:#6d624c;stroke-width:9"/>' : "");
+  s += filtre(32, true);
+  for (let i = 0; i < 5; i++) { const x = 70 + i * 31, l = [15, 9, 0][k], a = i * 22.5; s += '<circle cx="' + x + '" cy="82" r="15" style="fill:#eaf2fd;stroke:#141210;stroke-width:1.6"/>' + (l ? '<path d="M' + x + " " + (82 - l + 3) + "V" + (82 + l - 3) + '" transform="rotate(' + a + " " + x + ' 82)" style="stroke:#4b3f8f;stroke-width:7;stroke-linecap:round"/>' : '<circle cx="' + x + '" cy="82" r="4.500" style="fill:#4b3f8f"/>'); }
+  s += filtre(228, false);
+  const g = Math.round(40 + 215 * L); s += '<rect x="262" y="54" width="50" height="56" rx="4" style="fill:rgb(' + g + "," + Math.round(g * .96) + "," + Math.round(g * .82) + ');stroke:#141210;stroke-width:3"/>';
+  s += t(32, 48, "filtre 1") + t(131, 48, "vus de face") + t(228, 48, "filtre 2") + t(287, 128, "le point") + t(132, 126, ["ils tournent d'un quart de tour", "ils commencent à se dresser", "ils se dressent, face à nous"][k]) + '<text x="160" y="26" style="font-size:19px;text-anchor:middle">' + V + "</text>";
+  return s;
+}
+const SCENES_ONDES = {
+  lambda: { depart: "2", faire: (q) => sceneLambda(Number(q)), titre: "Ce qui sort du pot catalytique selon le dosage en air.", dit: { "0": "λ = 0,90 : trop d'essence. Il manque de l'air pour finir de brûler : le monoxyde de carbone et l'essence imbrûlée traversent le pot.", "1": "λ = 0,97 : encore un peu riche. Le pot n'a pas assez de dioxygène pour tout oxyder.", "2": "λ = 1,00 : juste ce qu'il faut d'air. Le pot traite les trois polluants à la fois.", "3": "λ = 1,03 : un peu trop d'air. Le pot ne sait plus défaire les oxydes d'azote.", "4": "λ = 1,10 : mélange pauvre. Peu de monoxyde de carbone, mais presque tous les oxydes d'azote passent." } },
+  anode: { depart: "zinc", faire: (q) => sceneAnode(q), titre: "Une tôle d'acier dans l'eau de mer, seule, avec du zinc, ou avec du cuivre.", dit: { rien: "L'acier seul dans l'eau de mer : le fer cède ses électrons au dioxygène dissous, et part en ions. Il rouille.", zinc: "Le zinc cède ses électrons plus volontiers que le fer : c'est lui qui se dissout. L'acier les reçoit et reste intact.", cuivre: "Le cuivre retient mieux ses électrons que le fer : c'est l'acier qui les fournit, et il rouille plus vite que s'il était seul." } },
+  trempe: { depart: "trempe", faire: (q) => sceneTrempe(q), titre: "Un acier à 0,8 % de carbone, chauffé à 850 °C, puis refroidi de trois façons.", dit: { lent: "Refroidi lentement, l'acier a le temps de se réorganiser : il est tendre, environ 200 HV, et plie sans casser.", trempe: "Plongé dans l'eau, il n'a pas le temps : le carbone reste coincé dans le fer. Très dur, environ 800 HV, mais cassant comme du verre.", revenu: "Réchauffé à 300 °C, il relâche ses tensions : vers 600 HV, et il encaisse de nouveau les chocs." } },
+  rendement: { depart: "1", faire: (q) => sceneRendement(Number(q)), titre: "Le rendement d'une estérification selon la quantité d'alcool.", dit: { "1": "À quantités égales, la réaction s'arrête à 67 %.", "2": "Deux fois plus d'alcool : 85 %. C'est le gain le plus rentable.", "5": "Cinq fois plus : 94 %. Il faudra séparer tout l'alcool en trop.", "10": "Dix fois plus : 97 %. Trois points de gagnés pour deux fois plus d'alcool. Est-ce que ça vaut le coup ?" } },
+  flotteur: { depart: "eau", faire: (q) => sceneFlotteur(q === "sel"), titre: "Quatre plastiques dans l'eau pure, puis dans l'eau salée.", dit: { eau: "Le PP et le PEHD flottent : ils sont moins denses que l'eau. Le PS et le PET coulent.", sel: "Le sel rend l'eau plus dense : le PS remonte. Le PET reste au fond. Deux bains ont suffi pour trier." } },
+  cheveu: { depart: "0", faire: (q) => sceneCheveu(Number(q)), titre: "La permanente, en trois temps.", dit: { "0": "Au départ, les ponts entre deux atomes de soufre relient les chaînes de kératine.", "1": "Le réducteur donne des électrons et des H : chaque pont S–S se coupe en deux S–H. Les chaînes peuvent glisser.", "2": "L'eau oxygénée reprend les H : de nouveaux ponts se forment, là où les chaînes sont maintenant. La boucle tient." } },
+  indicateur: { depart: "2", faire: (q) => sceneIndicateur(Number(q)), titre: "Un titrage, et trois indicateurs colorés.", dit: { "0": "L'hélianthine change de couleur dès les premiers millilitres : on s'arrêterait beaucoup trop tôt.", "1": "Le BBT vire un peu avant l'équivalence. L'erreur est petite, mais réelle.", "2": "La zone de virage encadre le pH de l'équivalence, 8,7 : une seule goutte suffit à changer la couleur." } },
+  aile: { depart: "1", faire: (q) => sceneAile(Number(q)), titre: "Une aile dont on règle l'incidence.", dit: { "0": "Presque à plat : l'aile porte peu, et freine peu. C'est l'allure d'un avion rapide.", "1": "Ici, l'aile porte bien et freine peu : la finesse est la meilleure. C'est là qu'un planeur va le plus loin.", "2": "Encore plus cabrée : la portance est au maximum, mais la traînée grimpe. On se pose ainsi, lentement.", "3": "Trop cabrée : l'air n'arrive plus à suivre le dessus de l'aile. Il se décolle, et la portance s'effondre." } },
+  image: { depart: "16", faire: (q) => sceneImage(Number(q)), titre: "Une image, en plus ou moins de pixels.", dit: { "8": "64 carrés : on devine à peine. Recule ton téléphone, plisse les yeux : ça s'arrange.", "16": "256 carrés : le visage apparaît. Deux fois plus fin dans chaque sens, quatre fois plus de nombres.", "32": "1 024 carrés : les courbes s'adoucissent. Une photo de téléphone en a douze mille fois plus." } },
+  porteuse: { depart: "1", faire: (q) => scenePorteuse(Number(q)), titre: "Une onde porteuse, seule ou modulée.", dit: { "0": "Une onde rapide et régulière. Elle voyage bien, mais elle ne raconte rien.", "1": "AM : on règle la hauteur de l'onde sur le son. Le contour bleu, c'est le message.", "2": "FM : la hauteur ne bouge pas, mais l'onde se serre et s'étire au rythme du son." } },
+  poutre: { depart: "1", faire: (q) => scenePoutre(Number(q)), titre: "Une poutre de bois, posée de trois façons.", dit: { "0": "À plat : toute la matière est près du milieu, là où elle ne sert presque à rien. La planche plie.", "1": "Sur chant : le même bois, loin du milieu. Elle plie neuf fois moins.", "2": "En I : toujours autant de bois, mais rangé là où ça tire et là où ça pousse. Cinq fois mieux encore." } },
+  mach: { depart: "2", faire: (q) => sceneMach(Number(q)), titre: "Un avion et les sons qu'il émet.", dit: { "0": "À l'arrêt : chaque son s'éloigne en rond, également de tous les côtés.", "0.7": "L'avion court après ses propres sons : ils se serrent devant lui.", "1": "Il va aussi vite que le son : tous ses sons s'entassent devant lui.", "2": "Il a dépassé tous ses sons. Leur bord commun forme un cône : quand il passe sur toi, tu entends le bang." } },
+  cristal: { depart: "0", faire: (q) => sceneCristal(Number(q)), titre: "Un point d'écran à cristaux liquides.", dit: { "0": "Sans tension : l'escalier de cristaux tourne la lumière d'un quart de tour. Elle passe le second filtre : point clair.", "1": "Avec un peu de tension, l'escalier se défait. Une part de la lumière est arrêtée : point gris.", "2": "Les cristaux se dressent et ne tournent plus la lumière. Le second filtre l'arrête : point noir." } }
+};
+function brancherLesOndes(c) {
+  const svg = $("dessin-cadre").firstElementChild, S = SCENES_ONDES[c.jeu];
+  if (!S || !svg) return;
+  const montrer = (q) => { svg.querySelector("[data-scene]").innerHTML = S.faire(q); $("tourne").textContent = S.dit[q]; for (const g of svg.querySelectorAll("[data-choix]")) { const ici = g.dataset.choix === q; g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; } };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", S.titre); lesBoutons(svg, montrer); $("tourne").hidden = false; montrer(S.depart);
+}
+function brancherLaFibre(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "fibre" || !svg) return;
+  const A = [25, 35, 41, 43, 55, 70]; let k = 4;
+  const montrer = () => { svg.querySelector("[data-scene]").innerHTML = sceneFibre(A[k]); $("tourne").textContent = k < 2 ? "Le rayon arrive trop droit sur le bord : il sort, en se pliant." : k === 2 ? "41° : il sort encore, mais il rase presque la surface. On est tout près de la limite." : k === 3 ? "43° : juste au-delà de la limite. D'un coup, plus rien ne sort." : "Le bord du verre devient un miroir parfait. Le rayon rebondit, sans rien perdre au passage."; };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un rayon de lumière dans un barreau de verre.");
+  lesBoutons(svg, (q) => { k = Math.max(0, Math.min(5, k + (q === "plus" ? 1 : -1))); montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- La loi de Lenz : un aimant devant une bobine ----------------------------------------------------
+function brancherLAimant(c) {
+  const svg = $("dessin-cadre").firstElementChild;
+  if (c.jeu !== "aimant" || !svg) return;
+  const un = (q) => svg.querySelector(q); let nord = true, geste = "approche";
+  const montrer = () => {
+    const approche = geste === "approche", faceNord = nord === approche;
+    un("[data-aimant]").setAttribute("transform", "translate(" + (approche ? 0 : -14) + " 0)"); un("[data-pole-g]").textContent = nord ? "S" : "N"; un("[data-pole-d]").textContent = nord ? "N" : "S";
+    un("[data-moitie-g]").style.fill = nord ? "#1d5fbf" : "#c62828"; un("[data-moitie-d]").style.fill = nord ? "#c62828" : "#1d5fbf";
+    un("[data-va]").setAttribute("transform", approche ? "" : "rotate(180 64 34)"); un("[data-force]").setAttribute("transform", approche ? "" : "rotate(180 64 122)");
+    un("[data-courant]").setAttribute("transform", faceNord ? "" : "translate(504 0) scale(-1 1)"); un("[data-face]").textContent = faceNord ? "N" : "S"; un("[data-face]").style.fill = faceNord ? "#c62828" : "#1d5fbf";
+    for (const g of svg.querySelectorAll("[data-choix]")) if (g.dataset.choix !== "retourner") { const ici = g.dataset.choix === geste; g.setAttribute("aria-pressed", String(ici)); g.firstElementChild.style.fill = ici ? "#f2b705" : "#fffaf0"; }
+    $("tourne").textContent = approche ? "Le pôle " + (nord ? "nord" : "sud") + " approche : la bobine lui présente un pôle " + (nord ? "nord" : "sud") + ", qui le repousse." : "Le pôle " + (nord ? "nord" : "sud") + " s'éloigne : la bobine lui présente un pôle " + (nord ? "sud" : "nord") + ", qui le retient.";
+  };
+  svg.setAttribute("role", "group"); svg.setAttribute("aria-label", "Un aimant devant une bobine.");
+  lesBoutons(svg, (q) => { if (q === "retourner") nord = !nord; else geste = q; montrer(); }); $("tourne").hidden = false; montrer();
+}
+
+// ---- La maille qu'on tourne -----------------------------------------------------------------
+// Une maille vue sous un angle : ses arêtes, ses liaisons et ses ions, du plus loin au plus proche.
+function dessinDeMaille(m, tour, penche, cx = 100, cy = 100, k = 17.5) {
+  const ct = Math.cos(tour), st = Math.sin(tour), cp = Math.cos(penche), sp = Math.sin(penche), r1 = (n) => Math.round(n * 10) / 10;
+  const vu = (p) => {
+    const [x, y, z] = p.map((v, i) => (v - .5) * m.cotes[i]);
+    const X = x * ct - y * st, P = x * st + y * ct, prof = P * cp - z * sp, g = k * 24 / (24 + prof);
+    return { X: r1(cx + X * g), Y: r1(cy - (z * cp + P * sp) * g), prof, g };
+  };
+  const pieces = [];
+  // Un trait part du bord d'un ion et s'arrête au bord de l'autre, en huit morceaux rangés chacun à sa profondeur.
+  const trait = (a, b, ra, rb, style) => {
+    const long = Math.hypot(...a.map((v, i) => (b[i] - v) * m.cotes[i])), de = ra * .85 / long, a2 = 1 - rb * .85 / long, au = (t) => vu(a.map((v, i) => v + (b[i] - v) * t));
+    for (let n = 0; n < 8; n++) { const A = au(de + (a2 - de) * n / 8), B = au(de + (a2 - de) * (n + 1) / 8); pieces.push([(A.prof + B.prof) / 2, `<path style="${style}" d="M${A.X} ${A.Y}L${B.X} ${B.Y}"/>`]); }
+  };
+  if (!m.sansAretes) for (let axe = 0; axe < 3; axe++) for (const u of [0, 1]) for (const v of [0, 1]) {
+    const a = [u, v], b = [u, v]; a.splice(axe, 0, 0); b.splice(axe, 0, 1);
+    trait(a, b, .5, .5, "stroke:#141210;stroke-width:2;stroke-linecap:round");
+  }
+  const Ca = m.ions.filter((i) => i[0] === "o"), Cl = m.ions.filter((i) => i[0] === "b");
+  for (const c of Ca) for (const l of Cl) if (Math.hypot(...[1, 2, 3].map((i) => (c[i] - l[i]) * m.cotes[i - 1])) < 3) trait(c.slice(1), l.slice(1), .5, .66, "stroke:#8a7f69;stroke-width:4;stroke-linecap:round");
+  for (const [sorte, ...p] of m.ions) {
+    const { X, Y, prof, g } = vu(p), r = r1((sorte === "o" ? .5 : .66) * g);
+    pieces.push([prof, `<circle class="${sorte}" style="stroke-width:2" cx="${X}" cy="${Y}" r="${r}"/><circle cx="${X}" cy="${Y}" r="${r}" fill="url(#p-boule)"/>`]);
+  }
+  return pieces.sort((a, b) => b[0] - a[0]).map((p) => p[1]).join("");
+}
+// Une scène qu'on tourne : un cube coupé par un plan, ou un globe avec deux trajets. Ce qui est derrière est en pointillé, ou pâle.
+function dessinDeScene(m, tour, penche, cx = 100, cy = 100) {
+  const ct = Math.cos(tour), st = Math.sin(tour), cp = Math.cos(penche), sp = Math.sin(penche), k = m.echelle, r1 = (n) => Math.round(n * 10) / 10;
+  const vu = ([x, y, z]) => { const P = x * st + y * ct; return { X: r1(cx + k * (x * ct - y * st)), Y: r1(cy - k * (z * cp + P * sp)), prof: P * cp - z * sp }; };
+  const ligne = (pts) => "M" + pts.map((p) => { const v = vu(p); return v.X + " " + v.Y; }).join("L");
+  const trait = (pts, style) => `<path style="fill:none;stroke-linecap:round;stroke-linejoin:round;${style}" d="${ligne(pts)}"/>`;
+  const rond = (p, coul, r = 5) => { const v = vu(p); return `<circle style="stroke:#141210;stroke-width:2.5" fill="${coul}" cx="${v.X}" cy="${v.Y}" r="${r}"/>`; };
+  if (m.type === "cube") {
+    const vue = (axe, s) => { const n = [0, 0, 0]; n[axe] = s; return vu(n).prof < 0; };
+    let derriere = "", devant = "";
+    for (let axe = 0; axe < 3; axe++) for (const u of [-1, 1]) for (const v of [-1, 1]) {
+      const [i, j] = [0, 1, 2].filter((n) => n !== axe), a = [0, 0, 0], b = [0, 0, 0]; a[axe] = -1; b[axe] = 1; a[i] = b[i] = u; a[j] = b[j] = v;
+      if (vue(i, u) || vue(j, v)) devant += trait([a, b], "stroke:#141210;stroke-width:3.5"); else derriere += trait([a, b], "stroke:#141210;stroke-width:2;stroke-dasharray:5 6");
+    }
+    const S = m.section; let bord = "";
+    S.forEach((p, n) => { const q = S[(n + 1) % S.length], axe = [0, 1, 2].find((i) => p[i] === q[i] && Math.abs(p[i]) === 1), v = vue(axe, p[axe]); bord += trait([p, q], `stroke:#c62828;stroke-width:${v ? 4 : 2.5}${v ? "" : ";stroke-dasharray:5 6"}`); });
+    return derriere + `<path d="${ligne(S)}Z" fill="#f2b705" opacity=".6"/>` + bord + devant + S.map((p) => rond(p, "#fffaf0", 4)).join("");
+  }
+  const sur = (lat, lon) => { const a = lat * Math.PI / 180, b = lon * Math.PI / 180; return [Math.cos(a) * Math.sin(b), -Math.cos(a) * Math.cos(b), Math.sin(a)]; };
+  let fond = "", face = "";
+  // Un trajet se coupe en petits pas : devant, il est franc ; derrière, il est pâle.
+  const trajet = (pts, coul, l) => { for (let n = 1; n < pts.length; n++) { const cache = vu(pts[n]).prof + vu(pts[n - 1]).prof > 0, t = trait([pts[n - 1], pts[n]], `stroke:${coul};stroke-width:${l};opacity:${cache ? .25 : 1}`); if (cache) fond += t; else face += t; } };
+  const pas = (a, b, n, f) => Array.from({ length: n + 1 }, (_, i) => f(a + (b - a) * i / n));
+  for (let lat = -60; lat <= 60; lat += 30) trajet(pas(-180, 180, 36, (l) => sur(lat, l)), "#e8f1fb", 1.2);
+  for (let lon = 0; lon < 180; lon += 30) trajet(pas(-180, 180, 36, (l) => sur(l, lon)), "#e8f1fb", 1.2);
+  const [la, lb] = m.longitudes, A = sur(m.latitude, la), B = sur(m.latitude, lb), w = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]);
+  trajet(pas(la, lb, 24, (l) => sur(m.latitude, l)), "#f2b705", 4.5);
+  trajet(pas(0, 1, 24, (t) => A.map((a, i) => (Math.sin((1 - t) * w) * a + Math.sin(t * w) * B[i]) / Math.sin(w))), "#c62828", 5);
+  const bouts = [["A", A], ["B", B]].map(([nom, p]) => { const v = vu(p), dehors = v.X < cx ? -1 : 1; return (v.prof > 0 ? "" : rond(p, "#fffaf0", 5) + `<text class="s" style="fill:#fff" x="${r1(v.X + dehors * -2)}" y="${r1(v.Y + 21)}">${nom}</text>`); }).join("");
+  return `<circle cx="${cx}" cy="${cy}" r="${k}" fill="url(#p-terre)" stroke="#141210" stroke-width="3"/>` + fond + face + bouts;
+}
+// Une scène de l'espace : un repère, des traits, un plan, une sphère. Ce qui passe derrière le plan est caché par lui.
+function dessinDEspace(m, tour, penche, cx = 100, cy = 92) {
+  const ct = Math.cos(tour), st = Math.sin(tour), cp = Math.cos(penche), sp = Math.sin(penche), k = m.echelle, C = m.centre, r1 = (n) => Math.round(n * 10) / 10;
+  const vu = (q) => { const x = q[0] - C[0], y = q[1] - C[1], z = q[2] - C[2], P = x * st + y * ct; return { X: r1(cx + k * (x * ct - y * st)), Y: r1(cy - k * (z * cp + P * sp)), prof: P * cp - z * sp }; };
+  const moins = (a, b) => a.map((v, i) => v - b[i]), scal = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+  const face = m.face, oeil = [-st * cp, -ct * cp, sp];
+  const cote = (q) => { if (!face) return 1; const s = scal(moins(q, face.pts[0]), face.normale); return Math.abs(s) < .001 ? 1 : s * scal(oeil, face.normale); };
+  let fond = "", devant = "";
+  const poser = (q, t) => { if (cote(q) < 0) fond += t; else devant += t; };
+  for (const [a, b, coul, ep, sorte] of m.traits) {
+    const n = m.pas ?? 18, au = (t) => a.map((v, i) => v + (b[i] - v) * t);
+    for (let i = 0; i < n; i++) { if (sorte === "tirets" && i % 2) continue; const A = vu(au(i / n)), B = vu(au((i + 1) / n)); poser(au((i + .5) / n), `<path style="fill:none;stroke-linecap:round;stroke:${coul};stroke-width:${ep}" d="M${A.X} ${A.Y}L${B.X} ${B.Y}"/>`); }
+    if (sorte === "fleche") { const A = vu(a), B = vu(b), l = Math.hypot(B.X - A.X, B.Y - A.Y); if (l > 9) { const u = (B.X - A.X) / l, v = (B.Y - A.Y) / l, t = 5 + ep; poser(b, `<path fill="${coul}" d="M${r1(B.X + u * 3)} ${r1(B.Y + v * 3)}L${r1(B.X - u * t - v * t * .6)} ${r1(B.Y - v * t + u * t * .6)}L${r1(B.X - u * t + v * t * .6)} ${r1(B.Y - v * t - u * t * .6)}Z"/>`); } }
+  }
+  for (const [q, coul, nom, dx, dy, r, taille] of m.points) { const v = vu(q); if (r !== 0) devant += `<circle style="stroke:#141210;stroke-width:2" fill="${coul}" cx="${v.X}" cy="${v.Y}" r="${r ?? 4.5}"/>`; if (nom) devant += `<text class="s" style="font-size:${taille ?? 14}px;fill:${coul === "#f2b705" || coul === "#fffaf0" ? "#141210" : coul}" x="${r1(v.X + dx)}" y="${r1(v.Y + dy)}">${nom}</text>`; }
+  let boule = "", tour2 = "";
+  if (m.rayon) boule = `<circle cx="${cx}" cy="${cy}" r="${r1(k * m.rayon)}" fill="#cfe0f5" opacity=".75" stroke="#141210" stroke-width="3"/>`;
+  if (m.cercle) for (let i = 0; i < 60; i++) { const q = (t) => { const a = t * Math.PI / 30; return [m.cercle.r * Math.cos(a), m.cercle.r * Math.sin(a), m.cercle.z]; }, A = vu(q(i)), B = vu(q(i + 1)), cache = A.prof + B.prof > 0; if (cache && i % 2) continue; tour2 += `<path style="fill:none;stroke-linecap:round;stroke:#c62828;stroke-width:${cache ? 2 : 4}" d="M${A.X} ${A.Y}L${B.X} ${B.Y}"/>`; }
+  const plan = face ? `<path d="M${face.pts.map((q) => { const v = vu(q); return v.X + " " + v.Y; }).join("L")}Z" fill="#f2b705" opacity=".62"${face.bord === false ? "" : ' stroke="#141210" stroke-width="2.5" stroke-linejoin="round"'}/>` : "";
+  return boule + fond + plan + tour2 + devant;
+}
+function brancherLaMaille(c) {
+  const g = $("dessin-cadre").querySelector("[data-maille]");
+  $("tourne").hidden = !(g && c.maille);
+  if (!g || !c.maille) return;
+  $("tourne").textContent = c.maille.aide ?? AIDE_MAILLE;
+  const svg = g.ownerSVGElement; let [tour, penche] = c.maille.vue, prise = null;
+  svg.style.touchAction = "pan-y"; svg.style.userSelect = "none"; svg.style.webkitUserSelect = "none"; // le doigt qui monte ou descend fait toujours défiler la page
+  svg.tabIndex = 0; svg.setAttribute("aria-label", c.maille.dit ? c.maille.dit + " Les flèches le font tourner." : "La maille de CaCl₂ : un ion calcium à chaque coin et un au centre, deux ions chlorure dedans et quatre sur les faces. Les flèches la font tourner.");
+  const tourner = (dx, dy) => { tour -= dx; penche = Math.max(-.2, Math.min(1.5, penche + dy)); g.innerHTML = (c.maille.type === "espace" ? dessinDEspace : c.maille.type ? dessinDeScene : dessinDeMaille)(c.maille, tour, penche); };
+  svg.addEventListener("pointerdown", (e) => { prise = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
+  svg.addEventListener("pointermove", (e) => { if (!prise) return; tourner((e.clientX - prise[0]) / 110, (e.clientY - prise[1]) / 110); prise = [e.clientX, e.clientY]; });
+  for (const fin of ["pointerup", "pointercancel"]) svg.addEventListener(fin, () => { prise = null; });
+  svg.addEventListener("keydown", (e) => { const pas = { ArrowLeft: [-.15, 0], ArrowRight: [.15, 0], ArrowUp: [0, -.12], ArrowDown: [0, .12] }[e.key]; if (pas) { e.preventDefault(); e.stopPropagation(); tourner(...pas); } });
+}
+
+// ---- Dessiner -------------------------------------------------------------------------------
+function dessinerLaCarte() {
+  const c = carte(); if (!c) return;
+  $("brique").style.setProperty("--ile", c.couleur);
+  const place = $("place"); place.replaceChildren();
+  const fort = document.createElement("b"); fort.textContent = c.ile;
+  place.append(c.discipline + " · ", fort, " · " + etat.lots[etat.lot].classe);
+  $("titre").textContent = c.titre;
+  $("competence").textContent = c.competence;
+  // Le dessin vient de lots.json, un fichier écrit avec la page : on peut le poser tel quel.
+  $("dessin").hidden = !c.dessin; $("sans-dessin").hidden = Boolean(c.dessin);
+  $("dessin-cadre").innerHTML = c.dessin ? '<svg viewBox="0 0 320 200" role="img" aria-label="Le dessin de la carte"></svg>' : "";
+  if (c.dessin) $("dessin-cadre").firstChild.innerHTML = c.dessin;
+  brancherLaMaille(c);
+  brancherLeJeu(c);
+  brancherLeTableau(c);
+  brancherLOeil(c);
+  brancherLeFeu(c);
+  brancherLaToile(c);
+  brancherLaMarche(c);
+  brancherLesPoints(c);
+  brancherLesRectangles(c);
+  brancherLesRacines(c);
+  brancherLaMatrice(c);
+  brancherLeTrain(c);
+  brancherLeVirage(c);
+  brancherLeTriphase(c);
+  brancherLeChampTournant(c);
+  brancherLAimant(c);
+  brancherLeMoteur(c);
+  brancherLIsolant(c);
+  brancherLeFroid(c);
+  brancherLeTube(c);
+  brancherLaDetente(c);
+  brancherLePiston(c);
+  brancherLesOndes(c);
+  brancherLaFibre(c);
+  brancherLeNavire(c);
+  brancherLaLueur(c);
+  brancherLAfm(c);
+  brancherLeTampon(c);
+  brancherLesNoyaux(c);
+  brancherLesMolecules(c);
+  $("regle").textContent = c.regle;
+  $("resume").textContent = c.resume;
+  $("adresse").textContent = c.adresse;
+  const f = $("formule"); f.hidden = !c.formule; f.replaceChildren();
+  if (c.formule) {
+    try { window.katex.render(c.formule, f, { displayMode: true, throwOnError: false }); }
+    catch { f.textContent = c.formule; }
+  }
+  $("pastille").hidden = !c.pastille;
+  if (c.pastille) { $("pastille-texte").textContent = c.pastille.texte; $("pastille-source").textContent = c.pastille.source ? "Source : " + c.pastille.source : "Source à retrouver."; }
+  $("nom-notion").textContent = c.nom; $("cle-notion").textContent = c.notion;
+  const champ = $("remarque");
+  champ.value = etat.brouillons[c.notion] ?? avisDe(c.notion)?.remarque ?? "";
+  $("rang").textContent = (etat.i + 1) + " sur " + cartes().length;
+  $("precedente").disabled = etat.i === 0; $("suivante").disabled = etat.i >= cartes().length - 1;
+  dessinerLesAvis();
+  garder(CLE_PLACE, { lot: etat.lots[etat.lot].id, i: etat.i });
+}
+
+function dessinerLesAvis() {
+  const liste = cartes(), courante = carte();
+  const verdict = courante ? verdictDe(courante) : null;
+  $("correction").hidden = !(courante && aRevoir(courante));
+  $("correction-texte").textContent = courante?.correction?.texte ?? "";
+  for (const b of document.querySelectorAll(".avis button")) { b.setAttribute("aria-pressed", String(b.dataset.avis === verdict)); b.disabled = liste.length === 0; }
+  const surLeDessin = courante ? dessinDe(courante) : null;
+  for (const b of document.querySelectorAll(".avis-dessin button")) b.setAttribute("aria-pressed", String(b.dataset.dessin === surLeDessin));
+  const rail = $("rail"), lignes = $("liste");
+  if (rail.children.length !== liste.length) {
+    rail.replaceChildren(); lignes.replaceChildren();
+    liste.forEach((c, k) => {
+      const li = document.createElement("li"), b = document.createElement("button");
+      b.type = "button"; b.dataset.k = k; li.append(b); rail.append(li);
+      const li2 = document.createElement("li"), b2 = document.createElement("button"), t = document.createElement("span"), r = document.createElement("span"), a = document.createElement("span");
+      b2.type = "button"; b2.dataset.k = k; t.className = "t"; r.className = "r"; a.className = "a";
+      t.append(c.titre, r); b2.append(t, a); li2.append(b2); lignes.append(li2);
+    });
+  }
+  let faites = 0, corrigees = 0, dessinsVus = 0, dessins = 0;
+  liste.forEach((c, k) => {
+    const v = avisDe(c.notion), verdict = verdictDe(c), dit = verdict ? LIBELLES[verdict] : "À lire";
+    if (verdict === "corrigee") corrigees++; else if (verdict) faites++;
+    if (c.dessin) { dessins++; if (dessinDe(c)) dessinsVus++; }
+    const b = rail.children[k].firstChild;
+    if (verdict) b.dataset.avis = verdict; else delete b.dataset.avis;
+    b.setAttribute("aria-label", "Carte " + (k + 1) + ", " + c.titre + " : " + dit);
+    if (k === etat.i) b.setAttribute("aria-current", "true"); else b.removeAttribute("aria-current");
+    const ligne = lignes.children[k].firstChild, a = ligne.lastChild, r = ligne.firstChild.lastChild;
+    a.textContent = dit; if (verdict) a.dataset.avis = verdict; else delete a.dataset.avis;
+    r.textContent = [dessinDe(c) === "a-revoir" && c.dessin ? "Dessin à revoir." : "", v?.remarque ?? ""].filter(Boolean).join(" ");
+  });
+  dessinerLesLots();
+  $("compte").textContent = liste.length ? faites + " sur " + liste.length + " cartes ont un avis" + (corrigees ? " · " + corrigees + (corrigees > 1 ? " corrigées, à revoir" : " corrigée, à revoir") : "") + (dessins ? " · " + dessinsVus + (dessinsVus > 1 ? " dessins vus sur " : " dessin vu sur ") + dessins : "") : "";
+}
+
+function dire(texte, alerte = false) { const p = $("rangement"); p.textContent = texte; p.classList.toggle("alerte", alerte); }
+
+// ---- Se déplacer ----------------------------------------------------------------------------
+function aller(k) {
+  const n = cartes().length; if (!n) return;
+  rangerLaRemarque();
+  etat.i = Math.max(0, Math.min(n - 1, k));
+  dessinerLaCarte();
+  $("brique").scrollIntoView({ block: "start", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+}
+function prochaineSansAvis() {
+  const liste = cartes();
+  for (let pas = 1; pas <= liste.length; pas++) { const k = (etat.i + pas) % liste.length; if (!avisDe(liste[k].notion)?.verdict || aRevoir(liste[k])) return k; }
+  return -1;
+}
+
+// ---- Enregistrer ----------------------------------------------------------------------------
+const files = {}; // une écriture à la fois par fiche
+function envoyer(notion) {
+  const fiche = etat.attente[notion]; if (!fiche || !etat.base || !etat.pret) return;
+  files[notion] = (files[notion] ?? Promise.resolve()).then(async () => {
+    const aEcrire = etat.attente[notion]; if (!aEcrire) return;
+    try {
+      await etat.base.doc("avis/" + notion).set(aEcrire);
+      if (etat.attente[notion] === aEcrire) { etat.avis[notion] = aEcrire; delete etat.attente[notion]; garder(CLE_LOCALE, etat.attente); }
+      dire("Enregistré.");
+    } catch (e) {
+      dire("L'avis n'a pas pu partir. Il reste sur cet appareil ; réessaie, ou copie tes avis en bas de page.", true);
+    }
+  });
+}
+function noter(notion, changement) {
+  const avant = avisDe(notion) ?? { notion, lot: etat.lots[etat.lot].id, verdict: null, remarque: "", dessin: null };
+  const fiche = { ...avant, ...changement, notion, lot: etat.lots[etat.lot].id, quand: new Date().toISOString() };
+  fiche.dessin = fiche.dessin ?? null;
+  if (fiche.verdict === avant.verdict && fiche.remarque === avant.remarque && fiche.dessin === (avant.dessin ?? null) && fiche.revu === avant.revu && fiche.revuDessin === avant.revuDessin) return;
+  etat.attente[notion] = fiche; garder(CLE_LOCALE, etat.attente);
+  dessinerLesAvis();
+  if (etat.base && etat.pret) envoyer(notion);
+  else dire(etat.local ? "Enregistré sur cet appareil seulement. Copie tes avis en bas de page pour les transmettre." : "Gardé sur cet appareil, en attendant la réponse de la base.", etat.local);
+}
+function rangerLaRemarque() {
+  const c = carte(); if (!c) return;
+  const texte = $("remarque").value.trim();
+  delete etat.brouillons[c.notion];
+  if (texte !== (avisDe(c.notion)?.remarque ?? "")) noter(c.notion, { remarque: texte });
+}
+
+// ---- Les gestes -----------------------------------------------------------------------------
+document.querySelector(".avis").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-avis]"); const c = carte(); if (!b || !c) return;
+  const deja = verdictDe(c) === b.dataset.avis;
+  noter(c.notion, { verdict: b.dataset.avis, ...(c.correction ? { revu: c.correction.quand, dessin: dessinDe(c) } : {}), remarque: $("remarque").value.trim() });
+  delete etat.brouillons[c.notion];
+  if (deja) dire("Avis déjà noté. Pour en changer, choisis un autre bouton.");
+  if (b.dataset.avis === "valide") setTimeout(() => { if (carte() === c) continuer(); }, 350);
+  else if (!$("remarque").value.trim()) $("remarque").focus();
+});
+document.querySelector(".avis-dessin").addEventListener("click", (e) => {
+  const b = e.target.closest("button[data-dessin]"); const c = carte(); if (!b || !c) return;
+  const deja = dessinDe(c) === b.dataset.dessin;
+  noter(c.notion, { dessin: b.dataset.dessin, ...(c.correction ? { revuDessin: c.correction.quand } : {}) });
+  if (!deja && b.dataset.dessin === "a-revoir" && !$("remarque").value.trim()) $("remarque").focus();
+});
+$("precedente").addEventListener("click", () => aller(etat.i - 1));
+$("suivante").addEventListener("click", () => aller(etat.i + 1));
+for (const id of ["rail", "liste"]) $(id).addEventListener("click", (e) => { const b = e.target.closest("button[data-k]"); if (b) aller(Number(b.dataset.k)); });
+addEventListener("keydown", (e) => {
+  if (e.target.closest("textarea, select, input")) return;
+  if (e.key === "ArrowLeft") aller(etat.i - 1); else if (e.key === "ArrowRight") aller(etat.i + 1);
+});
+let pause = 0;
+$("remarque").addEventListener("input", () => { const c = carte(); if (!c) return; etat.brouillons[c.notion] = $("remarque").value; clearTimeout(pause); pause = setTimeout(rangerLaRemarque, 1200); });
+$("remarque").addEventListener("blur", () => { clearTimeout(pause); rangerLaRemarque(); });
+// La carte suivante sans avis ; à la fin d'un lot, on ouvre le prochain lot qui en a encore.
+function continuer() {
+  const k = prochaineSansAvis(); if (k >= 0) { aller(k); return; }
+  const n = etat.lots.length;
+  for (let pas = 1; pas < n; pas++) { const m = (etat.lot + pas) % n; if (resteDuLot(etat.lots[m])) { ouvrirLeLot(m); dire("Lot terminé. Voici la suite : " + (etat.lots[m].bouton ?? etat.lots[m].classe) + "."); $("brique").scrollIntoView({ block: "start" }); return; } }
+  dire("Tout est relu, dans tous les lots.");
+}
+const resteDuLot = (lot) => lot.cartes.filter((c) => !avisDe(c.notion)?.verdict || aRevoir(c)).length;
+function ouvrirLeLot(n) {
+  rangerLaRemarque(); etat.lot = n;
+  etat.i = Math.max(0, cartes().findIndex((c) => !avisDe(c.notion)?.verdict || aRevoir(c)));
+  $("rail").replaceChildren(); $("liste").replaceChildren(); nommerLeLot(); dessinerLaCarte();
+}
+function dessinerLesLots() {
+  const zone = $("choix-du-lot"); zone.hidden = etat.lots.length < 2;
+  if (zone.children.length !== etat.lots.length) zone.replaceChildren(...etat.lots.map((l, n) => {
+    const b = document.createElement("button"); b.type = "button"; b.id = "lot-" + l.id; b.dataset.n = n;
+    b.append(l.bouton ?? l.classe, document.createElement("small")); return b;
+  }));
+  etat.lots.forEach((l, n) => { const b = zone.children[n], k = resteDuLot(l); b.setAttribute("aria-pressed", String(n === etat.lot)); b.lastChild.textContent = k ? k + " à relire" : "tout est relu"; });
+}
+$("choix-du-lot").addEventListener("click", (e) => { const b = e.target.closest("button[data-n]"); if (b) ouvrirLeLot(Number(b.dataset.n)); });
+
+$("copier").addEventListener("click", async () => {
+  rangerLaRemarque();
+  const lignes = [];
+  for (const lot of etat.lots) {
+    lignes.push("Lot « " + lot.titre + " »");
+    for (const c of lot.cartes) { const v = avisDe(c.notion); lignes.push("- " + c.notion + " (" + c.titre + ") : " + (v?.verdict ? LIBELLES[verdictDe(c)].toLowerCase() : "pas d'avis") + (c.dessin && dessinDe(c) ? " ; " + DESSINS[dessinDe(c)] : "") + (v?.remarque ? " — " + v.remarque : "")); }
+  }
+  const texte = lignes.join("\n");
+  const zone = $("copie-texte"); zone.value = texte; zone.hidden = false;
+  try { await navigator.clipboard.writeText(texte); $("copie-dit").textContent = "Copié. Colle ce texte dans la conversation."; }
+  catch { zone.focus(); zone.select(); $("copie-dit").textContent = "La copie automatique est refusée ici : sélectionne le texte ci-dessous et copie-le."; }
+});
+
+// ---- La base --------------------------------------------------------------------------------
+async function brancherLaBase() {
+  let base = null;
+  try { base = await (window.claude?.use ? window.claude.use("db") : null); } catch { base = null; }
+  if (!base) { etat.local = true; dire("Tes avis restent sur cet appareil : la page n'a pas accès à sa base ici. Copie-les en bas de page pour les transmettre.", true); return; }
+  etat.base = base;
+  const minuteur = setTimeout(() => dire("Les avis déjà donnés ne sont pas encore arrivés. Tu peux relire ; ce que tu notes est gardé sur cet appareil.", true), 10000);
+  base.collection("avis").onSnapshot((vue) => {
+    const recus = {};
+    for (const d of vue.docs) { const f = d.data(); if (f && typeof f === "object") recus[typeof f.notion === "string" ? f.notion : d.id] = { ...f }; }
+    etat.avis = recus;
+    if (!vue.metadata?.fromCache) {
+      clearTimeout(minuteur);
+      const premiere = !etat.pret; etat.pret = true;
+      if (premiere) { for (const notion of Object.keys(etat.attente)) envoyer(notion); if (!Object.keys(etat.attente).length) dire(""); }
+    }
+    // À la première réponse de la base : si le lot ouvert est fini, on passe au premier qui ne l'est pas.
+    if (etat.pret && !etat.choisi) {
+      etat.choisi = true;
+      const n = etat.lots.findIndex((l) => resteDuLot(l) > 0);
+      if (n >= 0 && resteDuLot(etat.lots[etat.lot]) === 0 && document.activeElement !== $("remarque")) ouvrirLeLot(n);
+    }
+    dessinerLesAvis();
+    const c = carte(), champ = $("remarque");
+    if (c && document.activeElement !== champ && !(c.notion in etat.brouillons)) champ.value = avisDe(c.notion)?.remarque ?? "";
+  }, () => { clearTimeout(minuteur); etat.local = true; etat.pret = false; etat.base = null; dire("La base ne répond plus. Tes avis restent sur cet appareil ; copie-les en bas de page pour les transmettre.", true); });
+}
+
+// ---- Démarrer -------------------------------------------------------------------------------
+function nommerLeLot() {
+  const lot = etat.lots[etat.lot]; if (!lot) return;
+  $("nom-du-lot").textContent = lot.titre + " · " + lot.cartes.length + " cartes";
+}
+async function demarrer(repris = {}) {
+  etat.attente = lire(CLE_LOCALE) ?? {};
+  etat.brouillons = repris.brouillons && typeof repris.brouillons === "object" ? repris.brouillons : {};
+  try {
+    const reponse = await fetch("lots.json"); if (!reponse.ok) throw new Error(String(reponse.status));
+    etat.lots = (await reponse.json()).lots ?? [];
+  } catch { $("nom-du-lot").textContent = "Les cartes n'ont pas pu être chargées. Recharge la page."; return; }
+  if (!etat.lots.length) { $("nom-du-lot").textContent = "Aucun lot à relire pour l'instant."; return; }
+  const place = repris.place ?? lire(CLE_PLACE);
+  const k = etat.lots.findIndex((l) => l.id === place?.lot);
+  if (k >= 0) { etat.lot = k; etat.i = Math.max(0, Math.min(etat.lots[k].cartes.length - 1, Number(place.i) || 0)); }
+  nommerLeLot(); dessinerLaCarte();
+  brancherLaBase();
+}
+// Une nouvelle version de la page recharge tout : on garde la place et la remarque en cours.
+const chaud = window.claude?.hot;
+chaud?.snapshot?.(() => ({ place: etat.lots[etat.lot] ? { lot: etat.lots[etat.lot].id, i: etat.i } : null, brouillons: { ...etat.brouillons } }));
+if (chaud?.ready) chaud.ready((d) => demarrer(d ?? {})); else demarrer(chaud?.data ?? {});
+</script>
+</body>
+</html>

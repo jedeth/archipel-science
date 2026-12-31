@@ -1,0 +1,209 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, métiers : l'atelier, le chantier, la route",
+  "cartes": [
+    {
+      "notion": "moment-d-une-force",
+      "ileProposee": "pousser",
+      "titre": "La clé qui serre",
+      "competence": "Calculer le moment d'une force par rapport à un axe",
+      "regle": "Le moment d'une force dit son efficacité à faire tourner. Il est égal à la force multipliée par le bras de levier, c'est-à-dire la distance entre l'axe et la droite qui porte la force. Il se mesure en newtons mètres. Un couple fait tourner sans pousser ni tirer.",
+      "resume": "On tire à 80 N, perpendiculairement à une clé, à 0,25 m de l'écrou : 80 × 0,25 = 20 N·m. Avec une clé deux fois plus longue, 40 N·m pour le même effort. Si l'on tire dans l'axe du manche, le bras de levier est nul : la force a beau être grande, rien ne tourne.",
+      "adresse": "Une notice donne un couple de serrage. Trop faible, l'écrou se desserre ; trop fort, la vis casse. La clé dynamométrique prévient quand on y est.",
+      "formule": "M=F\\times d",
+      "illustration": "moment-d-une-force",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "vitesse-angulaire",
+      "ileProposee": "roue",
+      "titre": "Un tour, deux vitesses",
+      "competence": "Convertir des tours par minute en radians par seconde et calculer la vitesse d'un point",
+      "regle": "La vitesse angulaire ω est l'angle parcouru par seconde, en radians par seconde. Un tour vaut 2π radians, donc ω = 2π × n ÷ 60 quand n est en tours par minute. Un point situé à la distance R de l'axe va à la vitesse v = R × ω.",
+      "resume": "Un moteur tourne à 1 450 tr/min : ω = 2π × 1 450 ÷ 60 = 152 rad/s. Au bord d'une poulie de 10 cm de rayon, v = 0,10 × 152 = 15 m/s. À mi-rayon, 7,6 m/s. Tous les points font un tour dans le même temps, mais pas le même chemin.",
+      "adresse": "Un disque de meuleuse porte une vitesse de rotation maximale. Monter un disque plus grand sur une machine rapide, c'est faire aller son bord trop vite : il peut éclater.",
+      "formule": "v=R\\times\\omega",
+      "illustration": "vitesse-angulaire",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "transmissions-mecaniques",
+      "ileProposee": "roue",
+      "titre": "Moins vite, mais plus fort",
+      "competence": "Calculer un rapport de transmission",
+      "regle": "Deux roues dentées qui s'engrènent font passer le même nombre de dents : n₁ × Z₁ = n₂ × Z₂. La grande roue tourne moins vite, et son couple est plus grand. Aux pertes près, la puissance est la même des deux côtés.",
+      "resume": "Un pignon de 12 dents tourne à 1 500 tr/min et entraîne une roue de 36 dents : 1 500 × 12 ÷ 36 = 500 tr/min. Trois fois moins vite, mais un couple trois fois plus grand. Les deux roues tournent en sens contraires ; avec une chaîne ou une courroie, elles tournent dans le même sens.",
+      "adresse": "Une vis et son écrou changent une rotation en translation : avec un pas de 2 mm, dix tours font avancer de 20 mm. C'est le principe d'un étau.",
+      "formule": "n_1\\times Z_1=n_2\\times Z_2",
+      "illustration": "transmissions-mecaniques",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "contrainte-deformation",
+      "ileProposee": "ressort",
+      "titre": "La force par millimètre carré",
+      "competence": "Calculer une contrainte et une déformation",
+      "regle": "La contrainte est la force divisée par la section qui la supporte : σ = F ÷ S. En newtons par millimètre carré, on obtient des mégapascals. La déformation est l'allongement divisé par la longueur de départ : ε = Δℓ ÷ ℓ. Elle n'a pas d'unité.",
+      "resume": "Une tige d'acier de 50 mm² de section, tirée à 10 000 N : σ = 10 000 ÷ 50 = 200 N/mm², soit 200 MPa. Longue de 1 m, elle s'allonge de 1 mm environ : ε = 0,001. Une tige deux fois plus grosse, tirée deux fois plus fort, subit la même contrainte.",
+      "adresse": "Pour comparer deux aciers, on ne compare pas des forces mais des contraintes : la limite élastique d'une nuance est la même pour un fil et pour une poutre.",
+      "formule": "\\sigma=\\dfrac{F}{S}\\qquad\\varepsilon=\\dfrac{\\Delta\\ell}{\\ell}",
+      "illustration": "contrainte-deformation",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "vitesse-de-coupe",
+      "ileProposee": "plein",
+      "titre": "Régler le tour",
+      "competence": "Calculer une fréquence de rotation à partir de la vitesse de coupe",
+      "regle": "La vitesse de coupe est la vitesse à laquelle la matière passe devant l'arête de l'outil, en mètres par minute. Pour une pièce de diamètre D, en millimètres, qui fait n tours par minute : Vc = π × D × n ÷ 1 000. On la choisit selon la matière et l'outil, puis on en tire n.",
+      "resume": "On vise 100 m/min sur une pièce de 40 mm de diamètre : n = 1 000 × 100 ÷ (π × 40) = 796, soit 800 tr/min environ. Sur 20 mm, il faut 1 600 tr/min. Avec une avance de 0,2 mm par tour, l'outil progresse alors de 800 × 0,2 = 160 mm par minute.",
+      "adresse": "Trop vite, l'outil chauffe et s'use. Trop lentement, on perd du temps et l'état de surface se dégrade. En dressant une face, le diamètre diminue : un tour à commande numérique accélère tout seul.",
+      "formule": "n=\\dfrac{1\\,000\\times V_c}{\\pi\\times D}",
+      "illustration": "vitesse-de-coupe",
+      "pastille": {
+        "texte": "À partir de 1880, l'Américain Frederick Taylor cherche la meilleure vitesse de coupe. Il y passe vingt-six ans, avec plus de 30 000 essais notés, et réduit en copeaux plus de 350 tonnes de métal. Il publie le tout en 1906.",
+        "source": "American Precision Museum, « Frederick W. Taylor » ; Engineering Magazine, compte rendu de « On the Art of Cutting Metals », université Columbia",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "metrologie-dimensionnelle",
+      "ileProposee": "chute",
+      "titre": "Au dixième, au centième",
+      "competence": "Lire un pied à coulisse et vérifier une tolérance",
+      "regle": "Le pied à coulisse lit les millimètres sur la règle, puis les fractions sur le vernier : on cherche le trait du vernier qui tombe en face d'un trait de la règle. Le micromètre va plus loin, au centième. Une cote est bonne si elle tombe dans l'intervalle de tolérance.",
+      "resume": "Le zéro du vernier est après 23, et son trait 4 est aligné : 23,4 mm. Un plan demande 20 ± 0,05 mm : tout ce qui va de 19,95 à 20,05 est accepté. 19,97 est bon, 20,07 non. Sur un arbre, trop gros se reprend ; trop petit, c'est un rebut.",
+      "adresse": "Une pièce sortie du tour est chaude, donc un peu trop grande. On la laisse refroidir avant de mesurer : la température de référence est 20 °C.",
+      "formule": "19{,}95\\le d\\le 20{,}05",
+      "illustration": "metrologie-dimensionnelle",
+      "pastille": {
+        "texte": "En 1848, Jean-Laurent Palmer, qui fabrique des tubes et du fil à Paris, fait breveter un étrier où l'on compte les tours d'une vis. En atelier, on dit encore « un palmer ».",
+        "source": "Linda Hall Library, « Jean-Laurent Palmer » ; Science Museum Group, « Jean Laurent Palmer »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "equilibre-sous-trois-forces",
+      "ileProposee": "pousser",
+      "titre": "Trois forces, un triangle",
+      "competence": "Déterminer une force inconnue à l'équilibre",
+      "regle": "Un solide soumis à trois forces non parallèles est en équilibre si leurs droites se coupent en un même point, et si les trois flèches, mises bout à bout, se referment en triangle. Deux forces connues suffisent alors pour trouver la troisième.",
+      "resume": "Une lampe de 100 N pend à deux câbles inclinés de 30° sur l'horizontale. Le triangle des forces est équilatéral : chaque câble tire à 100 N, autant que le poids entier. Si les câbles ne font plus que 10°, chacun tire à 100 ÷ (2 × sin 10°) = 288 N.",
+      "adresse": "Une charge levée par deux élingues tire d'autant plus sur chacune que l'angle entre elles est ouvert. C'est pourquoi leur étiquette donne une charge maximale selon l'angle.",
+      "formule": "\\vec{F_1}+\\vec{F_2}+\\vec{F_3}=\\vec 0",
+      "illustration": "equilibre-sous-trois-forces",
+      "pastille": {
+        "texte": "En 1586, le Flamand Simon Stevin imagine un collier de quatorze boules posé sur deux pentes. S'il tournait tout seul, ce serait le mouvement perpétuel, donc il reste immobile. Il en tire la règle des forces sur un plan incliné.",
+        "source": "Linda Hall Library, « Simon Stevin » ; Dictionary of Scientific Biography, « Stevin, Simon »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "centre-de-gravite-et-basculement",
+      "ileProposee": "ressort",
+      "titre": "Tenir ou basculer",
+      "competence": "Prévoir si un objet posé bascule",
+      "regle": "Tout se passe comme si le poids s'appliquait en un point, le centre de gravité G. Un objet posé tient tant que la verticale qui passe par G tombe à l'intérieur de sa base d'appui. Si elle en sort, il bascule.",
+      "resume": "Une armoire de 0,60 m de profondeur a son centre de gravité à 0,70 m du sol. On la penche : elle bascule quand tan α dépasse 0,30 ÷ 0,70, soit 23°. Avec le lourd en bas, G descend à 0,30 m : elle tient jusqu'à 45°.",
+      "adresse": "On charge le bas d'une étagère d'abord, et on n'ouvre pas tous les tiroirs d'un meuble à la fois. Un engin de levage dont la charge est haute se renverse plus facilement en virage.",
+      "formule": "\\tan\\alpha=\\dfrac{\\text{demi-base}}{\\text{hauteur de }G}",
+      "illustration": "centre-de-gravite-et-basculement",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "descente-de-charges",
+      "ileProposee": "ressort",
+      "titre": "Du toit jusqu'au sol",
+      "competence": "Additionner les charges d'un bâtiment et calculer la pression sur le sol",
+      "regle": "Chaque élément d'un bâtiment porte son propre poids et tout ce qui est au-dessus. On additionne donc les charges de haut en bas, jusqu'aux fondations. La semelle les étale : la pression sur le sol est la charge divisée par la surface d'appui.",
+      "resume": "Pour un mètre de mur : 10 kN de toit, 15 de plancher, 25 de mur, soit 50 kN en bas. Une semelle large de 0,50 m appuie sur 0,50 m² : 50 ÷ 0,50 = 100 kPa. Posé sans semelle, le mur de 0,20 m appuierait à 250 kPa. Sur un sol qui en supporte 200, il s'enfoncerait.",
+      "adresse": "Avant d'abattre une cloison, on se demande ce qui repose dessus. Un mur porteur ne s'ouvre qu'avec une étude et une poutre pour reprendre la charge. Le vrai calcul ajoute la neige, le vent et des marges de sécurité.",
+      "formule": "p=\\dfrac{F}{S}",
+      "illustration": "descente-de-charges",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "arrimage-et-chargement",
+      "ileProposee": "pousser",
+      "titre": "Rien ne doit bouger",
+      "competence": "Estimer la force que doit retenir un arrimage",
+      "regle": "Quand un camion freine, sa charge tend à continuer tout droit. Il faut une force pour la ralentir avec lui. La norme européenne demande de retenir 0,8 fois le poids vers l'avant, 0,5 fois vers l'arrière et sur les côtés. On répartit aussi les masses, les plus lourdes en bas.",
+      "resume": "Une caisse de 1 000 kg pèse 10 000 N environ. Vers l'avant, il faut retenir 0,8 × 10 000 = 8 000 N. Si le frottement du plancher en donne 0,3 × 10 000 = 3 000, il manque 5 000 N : aux cales et aux sangles de les fournir.",
+      "adresse": "Un tapis antiglissant augmente le frottement, donc soulage les sangles. Dans une voiture aussi, une valise posée sur la plage arrière continue tout droit au premier choc.",
+      "formule": "F_{\\text{avant}}=0{,}8\\times m\\,g",
+      "illustration": "arrimage-et-chargement",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "distance-d-arret",
+      "ileProposee": "pousser",
+      "titre": "La vitesse se paie au carré",
+      "competence": "Calculer une distance d'arrêt",
+      "regle": "La distance d'arrêt est la somme de deux distances. Pendant le temps de réaction, 1 seconde au mieux, on roule sans freiner : cette distance est proportionnelle à la vitesse. Le freinage, lui, dépend du carré de la vitesse : deux fois plus vite, quatre fois plus long.",
+      "resume": "Sur route sèche, avec un freinage de 7 m/s². À 50 km/h, soit 13,9 m/s : 14 m de réaction et 13,9² ÷ (2 × 7) = 14 m de freinage, 28 m en tout. À 100 km/h : 28 m, puis 55 m, soit 83 m. Le freinage a quadruplé.",
+      "adresse": "Fatigue, alcool, téléphone : le temps de réaction double facilement, et la voiture parcourt 14 m de plus à 50 km/h avant même de freiner. Sur route mouillée, c'est le freinage qui s'allonge.",
+      "formule": "d=v\\,t_r+\\dfrac{v^2}{2a}",
+      "illustration": "distance-d-arret",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "fonctions-logiques-industrielles",
+      "ileProposee": "machine",
+      "titre": "La machine qui décide",
+      "competence": "Traduire un fonctionnement en fonctions logiques",
+      "regle": "Une machine décide avec des informations qui valent 0 ou 1. ET : la sortie vaut 1 si toutes les entrées valent 1. OU : si une au moins vaut 1. NON : la sortie est l'inverse de l'entrée. Une bascule garde en mémoire, un compteur compte, une temporisation attend.",
+      "resume": "On appuie sur Marche, puis on relâche : le moteur doit continuer. On réinjecte donc sa propre sortie : moteur = (Marche OU moteur) ET NON Arrêt. Après une coupure de courant, il ne redémarre pas tout seul : il faut rappuyer. Et si l'on appuie sur les deux boutons, c'est Arrêt qui gagne.",
+      "adresse": "Sur certaines presses, il faut un bouton sous chaque main : main gauche ET main droite, pour qu'aucune ne soit sous l'outil. La sécurité d'une vraie machine passe par des modules spéciaux, jamais par un simple programme.",
+      "formule": "K=(M+K)\\cdot\\overline{A}",
+      "illustration": "fonctions-logiques-industrielles",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "numeration-binaire-hexadecimale",
+      "ileProposee": "machine",
+      "titre": "Compter comme un automate",
+      "competence": "Convertir entre binaire, décimal et hexadécimal",
+      "regle": "En base 2, il n'y a que deux chiffres, et chaque rang vaut le double du précédent : 1, 2, 4, 8, 16… En base 16, on a seize chiffres : de 0 à 9, puis A, B, C, D, E, F, qui valent de 10 à 15. Quatre chiffres binaires en font exactement un seul en base 16.",
+      "resume": "1011 0101 en base 2 : 128 + 32 + 16 + 4 + 1 = 181. Par paquets de quatre : 1011 vaut 11, donc B, et 0101 vaut 5. On écrit B5. Vérification : 11 × 16 + 5 = 181. Huit chiffres binaires, un octet, vont de 0 à 255, donc de 00 à FF.",
+      "adresse": "Les couleurs d'une page web s'écrivent ainsi : FF8000 veut dire rouge 255, vert 128, bleu 0, un orange. Et l'état de huit capteurs tient dans un seul octet.",
+      "formule": "181=(1011\\,0101)_2=(\\text{B5})_{16}",
+      "illustration": "numeration-binaire-hexadecimale",
+      "pastille": {
+        "texte": "En 1703, Leibniz envoie à l'Académie des sciences de Paris une arithmétique qui n'utilise que 0 et 1. Il y reconnaît d'anciennes figures chinoises, faites de traits pleins et de traits brisés, que lui a envoyées le père Bouvet.",
+        "source": "Leibniz, « Explication de l'arithmétique binaire », Académie royale des sciences, 1703 ; Jeremy Norman's History of Information",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "grafcet",
+      "ileProposee": "robot",
+      "titre": "Une étape après l'autre",
+      "competence": "Lire et écrire un GRAFCET simple",
+      "regle": "Un GRAFCET décrit une machine par des étapes, dessinées en carrés, avec leurs actions. Entre deux étapes, une transition porte une condition, la réceptivité. On passe à l'étape suivante si l'étape d'avant est active et si la réceptivité est vraie. L'étape de départ a un double carré.",
+      "resume": "Une perceuse automatique. Étape 0 : attendre. Si « départ ET pièce serrée », étape 1 : percer. Quand le foret est en bas, étape 2 : remonter. Quand il est en haut, retour à 0. Appuyer sur départ pendant le perçage ne fait rien : l'étape 0 n'est pas active.",
+      "adresse": "Un portail, un ascenseur, un lave-linge : on écrit d'abord ce que la machine doit faire, étape par étape, puis on la programme. En panne, on regarde quelle étape est active et quelle condition elle attend.",
+      "formule": "X_1\\cdot\\text{bas}\\Rightarrow X_2",
+      "illustration": "grafcet",
+      "pastille": {
+        "texte": "En 1975, un groupe d'industriels et d'universitaires français, mené par Michel Blanchard, cherche un dessin commun pour décrire les automatismes. Le GRAFCET est présenté en 1977 et devient une norme française en 1982.",
+        "source": "Techniques de l'ingénieur, S7240, « Grafcet » ; université de Lorraine, cours « Grafcet (IEC 60848) »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

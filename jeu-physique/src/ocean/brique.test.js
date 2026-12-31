@@ -13,6 +13,7 @@ import {
 import { NOMS_COURTS } from "../notions/noms-courts.js";
 import katex from "katex";
 import { CARTES } from "./cartes.js";
+import { CARTES_DE_NOTION } from "./cartes-de-notion.js";
 import { ILE } from "./ocean.js";
 import { NOTIONS, LISTE, avantTout } from "../notions/notions.js";
 import { NATURES, NATURE_DE, natureDeLaNotion, SORTES, SORTE_DE, sorteDeLaNotion } from "../notions/sortes.js";
@@ -272,7 +273,10 @@ describe("les voisines : la brique qui entre quand on touche un tenon", () => {
     expect(fonction.talon.fournit).toEqual(["Une fonction"]);
     expect(fonction.talon.phrase).toBe("Cette notion est sur la carte, mais elle n'a pas encore de brique à elle.");
     expect(fonction.talon.reclame.map((t) => t.cle)).toEqual(["proportionnalite"]);
-    const talon = LISTE.find((notion) => notion.talon);
+    // Un talon qui n'a pas de carte de notion : depuis le 31 décembre 2026, tout le lycée a la sienne, et
+    // un talon qui a sa carte validée se montre « à lire », pas en talon.
+    const aSaCarte = new Set(CARTES_DE_NOTION.map((carte) => carte.notion));
+    const talon = LISTE.find((notion) => notion.talon && !aSaCarte.has(notion.cle));
     const declare = briqueDeLaNotion(talon.cle);
     expect(declare.sorte).toBe("talon");
     expect(declare.talon.cle).toBe(talon.cle);

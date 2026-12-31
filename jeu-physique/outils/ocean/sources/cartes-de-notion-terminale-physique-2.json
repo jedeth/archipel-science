@@ -1,0 +1,264 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, physique : l'électricité et le magnétisme",
+  "cartes": [
+    {
+      "notion": "transport-haute-tension",
+      "ileProposee": "alternatif",
+      "titre": "La haute tension perd moins",
+      "competence": "Justifier l'usage de la haute tension",
+      "regle": "Une ligne a une résistance R : elle perd R × I², en chaleur. Pour une même puissance transportée, P = U × I : si l'on double la tension, le courant est divisé par deux, et les pertes par quatre. C'est le transformateur qui permet de monter la tension au départ et de la redescendre à l'arrivée.",
+      "resume": "On simplifie la ligne à un câble de 10 Ω, qui transporte 100 MW. Sous 100 kV : 1 000 A, et 10 × 1 000² = 10 MW perdus, soit 10 %. Sous 400 kV : 250 A, et 0,6 MW perdus. Sous 20 kV, il faudrait 5 000 A : les pertes dépasseraient ce qu'on envoie.",
+      "adresse": "On ne peut pas monter sans fin : l'air finit par conduire, et il faut des pylônes plus hauts. En France, le grand transport se fait à 225 000 et 400 000 V, et il perd entre 2 et 3,5 % de l'énergie.",
+      "formule": "P_{\\text{perdue}}=R\\,\\left(\\dfrac{P}{U}\\right)^2",
+      "illustration": "transport-haute-tension",
+      "pastille": {
+        "texte": "En août 1891, le courant d'une chute d'eau de Lauffen allume les lampes de l'exposition de Francfort, à 175 km. Les trois quarts de l'énergie arrivent. C'est la première longue ligne triphasée.",
+        "source": "Université technique de Darmstadt, G. Neidhöfer, sur Dolivo-Dobrowolsky ; IEEE Milestone, Lauffen-Francfort",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "reseau-triphase",
+      "ileProposee": "alternatif",
+      "titre": "Trois tensions qui se relaient",
+      "competence": "Relier tension simple et tension composée",
+      "regle": "Un alternateur triphasé fournit trois tensions de même valeur, décalées d'un tiers de tour. Entre une phase et le neutre, on a la tension simple, 230 V. Entre deux phases, la tension composée : √3 fois plus, 400 V. À tout instant, la somme des trois tensions simples est nulle.",
+      "resume": "230 V est une valeur efficace : la tension monte en réalité à 230 × √2 = 325 V. Quand la première est à son sommet, 325 V, les deux autres sont à −162,5 V : le total est 0. Entre deux phases : 230 × 1,732 = 398 V, qu'on arrondit à 400.",
+      "adresse": "Si les trois phases sont chargées de la même façon, le fil de neutre ne transporte rien : trois fils suffisent là où il en faudrait six. Et trois bobines ainsi alimentées créent un champ qui tourne : c'est tout le secret des moteurs industriels.",
+      "formule": "U=\\sqrt3\\,V\\qquad v_1+v_2+v_3=0",
+      "illustration": "reseau-triphase",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "redressement-filtrage",
+      "ileProposee": "interrupteur",
+      "titre": "Aplatir le courant",
+      "competence": "Expliquer le rôle d'un redresseur et d'un condensateur",
+      "regle": "Une diode ne laisse passer le courant que dans un sens. Quatre diodes en pont retournent les moitiés négatives : la tension ne change plus de signe, mais elle retombe à zéro cent fois par seconde. Un condensateur se charge aux sommets et se vide entre deux : il bouche les creux.",
+      "resume": "Un transformateur donne 12 V efficaces, soit 17 V au sommet. Deux diodes prennent 0,7 V chacune : il reste 15,6 V. Avec un condensateur de 1 000 µF et un courant de 0,1 A, la tension baisse au plus de I ÷ (2 f C) = 1 V entre deux sommets. Deux fois plus de courant : deux fois plus de creux.",
+      "adresse": "Débranche certains chargeurs : leur lampe reste allumée un instant. C'est le condensateur qui finit de se vider. Dans un vieux téléviseur ou un four à micro-ondes, il garde une charge mortelle : on n'ouvre pas.",
+      "formule": "\\Delta U\\approx\\dfrac{I}{2\\,f\\,C}",
+      "illustration": "redressement-filtrage",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "accelerateur-lineaire",
+      "ileProposee": "charges",
+      "titre": "Pousser une charge, et encore",
+      "competence": "Calculer l'énergie d'une particule accélérée",
+      "regle": "Une particule de charge q qui traverse une tension U gagne une énergie q × U. On la compte en électronvolts : un électron sous 1 V gagne 1 eV. Plutôt qu'une tension énorme, on met des tubes à la suite et on inverse leur tension en rythme : à chaque intervalle, la particule reçoit une nouvelle poussée.",
+      "resume": "Un électron sous 1 000 V gagne 1 000 eV, soit 1,6 × 10⁻¹⁶ J. Sa vitesse : √(2E ÷ m) = 1,9 × 10⁷ m/s, 6 % de celle de la lumière. Après 4 intervalles, l'énergie est 4 fois plus grande, la vitesse 2 fois : les tubes s'allongent comme √n, pour que chaque traversée dure autant.",
+      "adresse": "À l'hôpital, un accélérateur d'un mètre environ lance des électrons sur une cible : les rayons X obtenus soignent des cancers. Près de la vitesse de la lumière, la formule ½mv² ne marche plus, et les tubes gardent la même longueur.",
+      "formule": "\\Delta E_c=q\\,U\\qquad E_n=n\\,q\\,U",
+      "illustration": "accelerateur-lineaire",
+      "pastille": {
+        "texte": "En 1928, le Norvégien Rolf Widerøe fait passer des ions deux fois dans la même tension de 25 kV : ils en sortent avec 50 keV. Son article inspirera à Ernest Lawrence l'idée du cyclotron.",
+        "source": "CERN, école JUAS, P. Bryant, histoire des accélérateurs ; DESY, P. Waloschek, « Life and Work of Rolf Wideröe »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "capteurs-capacitifs",
+      "ileProposee": "charges",
+      "titre": "Un écran qui sent le doigt",
+      "competence": "Expliquer un capteur capacitif",
+      "regle": "Deux plaques conductrices face à face forment un condensateur. Sa capacité grandit avec leur surface, diminue avec leur distance, et dépend de ce qu'il y a entre elles. Un capteur capacitif utilise cela : ce qu'on veut mesurer change la distance, la surface ou l'isolant, donc la capacité.",
+      "resume": "Deux électrodes de 1 cm² séparées par 0,5 mm de verre, de permittivité relative 5 : C = 5 × 8,85 × 10⁻¹² × 10⁻⁴ ÷ 0,0005 = 8,9 pF. Le doigt conduit un peu : posé sur le verre, il attire une part du champ, et la mesure change d'une petite fraction de picofarad. C'est assez.",
+      "adresse": "Avec un gant de laine, l'écran ne sent rien : le doigt est trop loin. Une goutte d'eau, au contraire, le trompe. La même idée donne le niveau d'une cuve sans la toucher, et l'accélération dans un téléphone.",
+      "formule": "C=\\dfrac{\\varepsilon\\,S}{e}",
+      "illustration": "capteurs-capacitifs",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "caracteristique-d-un-panneau-solaire",
+      "ileProposee": "interrupteur",
+      "titre": "Chercher le meilleur point",
+      "competence": "Trouver le point de puissance maximale",
+      "regle": "Un panneau solaire n'est ni une pile, ni une source de courant. Jusqu'à une certaine tension, il donne un courant presque constant ; au-delà, ce courant s'effondre. La puissance U × I est l'aire d'un rectangle sous la courbe : il n'y a qu'un seul point où elle est la plus grande.",
+      "resume": "Un panneau donne 9,7 A en court-circuit et 39 V à vide, mais 0 W dans les deux cas. À 20 V : 9,7 × 20 = 194 W. À 32 V : 9 × 32 = 288 W, le maximum. Sous un soleil de 1 000 W/m², avec 1,7 m² : 288 ÷ 1 700 = 17 % de rendement.",
+      "adresse": "Quand un nuage passe, toute la courbe descend et le meilleur point se déplace. Un petit appareil, dans l'onduleur, le cherche sans arrêt. Et un panneau chaud donne moins : il préfère un grand soleil froid.",
+      "formule": "P=U\\times I\\qquad\\eta=\\dfrac{P_{\\max}}{E\\times S}",
+      "illustration": "caracteristique-d-un-panneau-solaire",
+      "pastille": {
+        "texte": "En 1839, à 19 ans, le Français Edmond Becquerel voit la lumière produire un courant dans une solution. Il faut attendre 1954 pour une vraie pile solaire, en silicium, aux laboratoires Bell : 6 % de rendement.",
+        "source": "American Physical Society, APS News, avril 2009 ; université de technologie de Delft, histoire des cellules solaires",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "couplage-etoile-triangle",
+      "ileProposee": "alternatif",
+      "titre": "Étoile ou triangle",
+      "competence": "Choisir le couplage d'un récepteur triphasé",
+      "regle": "Trois enroulements se branchent de deux façons. En étoile, ils ont un point commun : chacun reçoit la tension simple. En triangle, ils se suivent en boucle : chacun reçoit la tension composée, √3 fois plus grande. À réseau égal, le triangle absorbe donc trois fois plus de puissance.",
+      "resume": "Trois résistances de 40 Ω sur un réseau 230/400 V. En étoile : 230² ÷ 40 = 1 320 W chacune, 4 kW en tout. En triangle : 400² ÷ 40 = 4 000 W chacune, 12 kW en tout. Le courant pris à la ligne est lui aussi trois fois plus fort.",
+      "adresse": "La plaque d'un moteur le dit : « 230/400 V » signifie que chaque enroulement supporte 230 V. Sur le réseau 400 V, on le branche en étoile ; en triangle, il grillerait. Un gros moteur « 400/690 V » démarre souvent en étoile, puis passe en triangle, pour ne pas tirer trop de courant.",
+      "formule": "P_{\\triangle}=3\\,P_{\\text{Y}}",
+      "illustration": "couplage-etoile-triangle",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "compensation-du-reactif",
+      "ileProposee": "alternatif",
+      "titre": "Soulager la ligne",
+      "competence": "Relever un facteur de puissance",
+      "regle": "Un moteur prend du courant pour travailler, et du courant pour créer son champ magnétique, qu'il rend aussitôt. Ce va-et-vient ne fournit rien, mais il charge les fils. Le facteur de puissance, cos φ, le mesure. Un condensateur fait le même va-et-vient à contretemps : placé à côté, il l'échange avec le moteur.",
+      "resume": "Un moteur de 4,6 kW sous 230 V, avec cos φ = 0,70 : I = 4 600 ÷ (230 × 0,70) = 28,6 A. Avec des condensateurs qui amènent cos φ à 0,95 : 21,1 A. Le moteur fait le même travail, et la ligne perd presque deux fois moins de chaleur.",
+      "adresse": "Pour une grosse installation, le distributeur facture ce va-et-vient s'il est trop grand : une armoire de condensateurs se rembourse vite. On ne vise pas 1 exactement : trop de condensateurs créerait le problème inverse.",
+      "formule": "I=\\dfrac{P}{U\\cos\\varphi}\\qquad Q_C=P\\,(\\tan\\varphi-\\tan\\varphi')",
+      "illustration": "compensation-du-reactif",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "schemas-de-liaison-a-la-terre",
+      "ileProposee": "plombs",
+      "titre": "Trois façons d'être à la terre",
+      "competence": "Distinguer les schémas TT, TN et IT",
+      "regle": "La première lettre dit comment est le neutre du transformateur : T, relié à la terre ; I, isolé. La seconde dit à quoi sont reliées les carcasses métalliques des appareils : T, à la terre ; N, au neutre. De là dépend le chemin d'une fuite, donc l'appareil qui la coupe.",
+      "resume": "TT, chez nous : la fuite revient par la terre. Avec 100 Ω en tout, 230 ÷ 100 = 2,3 A : trop peu pour un disjoncteur de 16 A, d'où le différentiel obligatoire. TN : elle revient par un fil, c'est un court-circuit, et le disjoncteur coupe. IT : au premier défaut, presque aucun courant ; une alarme prévient, et l'appareil continue.",
+      "adresse": "Le schéma IT sert là où une coupure serait un danger, comme un bloc opératoire. Mais il faut chercher et réparer le premier défaut tout de suite : le second ferait tout couper. Ce travail est réservé aux personnes habilitées.",
+      "formule": "I_{\\text{fuite}}=\\dfrac{V}{R_{\\text{boucle}}}",
+      "illustration": "schemas-de-liaison-a-la-terre",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "section-des-cables",
+      "ileProposee": "plombs",
+      "titre": "Un fil assez gros",
+      "competence": "Choisir la section d'un câble",
+      "regle": "Un câble trop fin a deux défauts : il chauffe, et il prend une part de la tension. Sa résistance grandit avec la longueur et diminue avec la section. On choisit donc la section d'après le courant et la distance, et le disjoncteur d'après la section : il doit couper avant que le fil souffre.",
+      "resume": "Une prise à 25 m, donc 50 m de cuivre, et 16 A. En 2,5 mm² : R = 0,0175 × 50 ÷ 2,5 = 0,35 Ω. On perd 5,6 V, soit 2,4 %, et 90 W de chaleur le long du câble. En 1,5 mm² : 0,58 Ω, 9,3 V et 149 W. C'est pourquoi un circuit de prises à 20 A demande du 2,5 mm².",
+      "adresse": "Une rallonge laissée enroulée ne peut pas évacuer cette chaleur : elle peut fondre, puis prendre feu. On la déroule entièrement avant d'y brancher un radiateur, et on n'en met pas deux bout à bout.",
+      "formule": "R=\\dfrac{\\rho\\,L}{S}\\qquad\\Delta U=R\\,I",
+      "illustration": "section-des-cables",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "alternateur",
+      "ileProposee": "fer",
+      "titre": "Un aimant qui tourne",
+      "competence": "Relier vitesse de rotation et fréquence",
+      "regle": "Un aimant qui tourne devant une bobine y fait varier le flux magnétique : une tension apparaît, qui change de signe à chaque passage des pôles. Sa fréquence est le nombre de tours par seconde multiplié par le nombre de paires de pôles. Plus on tourne vite, plus elle est grande, et plus la tension est forte.",
+      "resume": "Un seul aimant, deux pôles, 3 000 tours par minute : 50 tours par seconde, donc 50 Hz. Une roue de barrage tourne bien plus lentement, à 100 tours par minute : il lui faut 30 paires de pôles pour donner les mêmes 50 Hz. Tous les alternateurs du réseau tournent en rythme.",
+      "adresse": "Une éolienne, un barrage, une centrale nucléaire ou à gaz : seul change ce qui fait tourner l'aimant. Le panneau solaire est la grande exception. Et sur un vélo, la dynamo à moyeu est en fait un petit alternateur.",
+      "formule": "f=p\\times n\\qquad(n\\ \\text{en tours par seconde})",
+      "illustration": "alternateur",
+      "pastille": {
+        "texte": "En 1832, quelques mois après la découverte de Faraday, Hippolyte Pixii construit pour Ampère une machine à manivelle : un aimant tourne devant une bobine. Son courant change de sens, ce qui gêne : Ampère fait ajouter un commutateur.",
+        "source": "Musée des arts et métiers, « Machine de Pixii » ; National MagLab, « Pixii Machine »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "loi-de-lenz",
+      "ileProposee": "fer",
+      "titre": "Un courant qui résiste",
+      "competence": "Prévoir le sens d'un courant induit",
+      "regle": "Quand le flux magnétique change dans une bobine, un courant y naît. Son sens est toujours celui qui s'oppose au changement. Un pôle nord approche : la bobine lui présente un pôle nord, et le repousse. Il s'éloigne : elle lui présente un pôle sud, et le retient. Il faut donc toujours forcer.",
+      "resume": "Une bobine de 200 spires. Le flux y passe de 0 à 1 milliweber en 0,1 s : la tension est 200 × 0,001 ÷ 0,1 = 2 V. Dix fois plus vite, dix fois plus de tension. Si le courant aidait le mouvement au lieu de le freiner, l'aimant accélérerait tout seul : on aurait de l'énergie pour rien.",
+      "adresse": "Lâche un petit aimant puissant dans un tube de cuivre : il descend au ralenti, sans toucher. Les camions et certains trains freinent ainsi, sans rien qui frotte. À l'arrêt, plus de changement, donc plus de freinage : il faut aussi un vrai frein.",
+      "formule": "e=-N\\,\\dfrac{\\Delta\\Phi}{\\Delta t}",
+      "illustration": "loi-de-lenz",
+      "pastille": {
+        "texte": "Emil Lenz avait fait le tour du monde comme physicien à bord d'un navire russe. En novembre 1833, il énonce sa loi devant l'Académie de Saint-Pétersbourg, deux ans après la découverte de l'induction par Faraday.",
+        "source": "Dictionary of Scientific Biography, « Lenz » ; Physics Today, 2016, « Heinrich Lenz »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "moteur-asynchrone",
+      "ileProposee": "fer",
+      "titre": "Courir après le champ",
+      "competence": "Calculer le glissement d'un moteur asynchrone",
+      "regle": "Trois bobines alimentées en triphasé créent un champ magnétique qui tourne. Le rotor, une simple cage de métal, le voit défiler : des courants y naissent, et le champ les entraîne. Mais il ne le rattrape jamais tout à fait : à la même vitesse, plus rien ne varierait, et la force disparaîtrait. Ce retard est le glissement.",
+      "resume": "Sur le réseau à 50 Hz, avec deux paires de pôles, le champ tourne à 50 × 60 ÷ 2 = 1 500 tours par minute. La plaque du moteur indique 1 440 : le retard est de 60 tours, soit 60 ÷ 1 500 = 4 %. Quand la charge augmente, il ralentit un peu et le courant grandit.",
+      "adresse": "Ni balais, ni aimants, presque rien à user : c'est le moteur des pompes, des ventilateurs, des ascenseurs et des usines. Pour changer sa vitesse, un variateur change la fréquence.",
+      "formule": "g=\\dfrac{n_s-n}{n_s}\\qquad n_s=\\dfrac{60\\,f}{p}",
+      "illustration": "moteur-asynchrone",
+      "pastille": {
+        "texte": "À Turin, Galileo Ferraris fait tourner un cylindre de cuivre avec deux courants décalés dès 1885, mais ne le publie qu'en mars 1888. En mai, Nikola Tesla reçoit ses brevets à New York. Aucun ne connaissait le travail de l'autre.",
+        "source": "Institut de technologie de Karlsruhe, « The invention of the electric motor » ; IEEE Spectrum, « May 1888 »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "moteur-a-courant-continu",
+      "ileProposee": "fer",
+      "titre": "Le couple, c'est le courant",
+      "competence": "Exploiter les équations du moteur à courant continu",
+      "regle": "Un moteur qui tourne est aussi un générateur : il crée une tension E, proportionnelle à sa vitesse, qui s'oppose à celle qu'on lui donne. Le courant est ce qui reste : I = (U − E) ÷ R. Et le couple est proportionnel à ce courant. On règle donc la vitesse avec la tension, et le moteur prend le courant qu'il lui faut.",
+      "resume": "Moteur de 24 V, R = 1 Ω, k = 0,1. Il prend 2 A : E = 24 − 2 = 22 V, donc 22 ÷ 0,1 = 220 rad/s, soit 2 100 tours par minute, avec un couple de 0,1 × 2 = 0,2 N·m. S'il est bloqué, E = 0 : le courant monte à 24 A, et tout part en chaleur.",
+      "adresse": "C'est pourquoi une perceuse sans fil qui coince sent vite le brûlé : on relâche tout de suite. Et c'est pourquoi une voiture électrique peut freiner avec son moteur : si E dépasse U, le courant s'inverse.",
+      "formule": "U=k\\,\\Omega+R\\,I\\qquad C=k\\,I",
+      "illustration": "moteur-a-courant-continu",
+      "pastille": {
+        "texte": "À l'exposition de Vienne, en 1873, on relie par erreur deux dynamos de Zénobe Gramme. La seconde se met à tourner : la machine qui fait du courant est aussi un moteur.",
+        "source": "Nidec, « Gramme's motor » ; Grace's Guide, « Zenobe Gramme »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "moteur-synchrone-et-pas-a-pas",
+      "ileProposee": "fer",
+      "titre": "Un pas après l'autre",
+      "competence": "Calculer une position avec un moteur pas à pas",
+      "regle": "Dans un moteur synchrone, le rotor est un aimant : il s'accroche au champ tournant et tourne exactement à sa vitesse, sans glisser. S'il est trop chargé, il décroche. Le moteur pas à pas en est un cousin : on n'envoie pas un champ qui tourne, mais une suite d'impulsions. À chacune, il avance d'un cran et s'arrête.",
+      "resume": "Un moteur courant fait 200 pas par tour, donc 1,8° par pas. Dans une imprimante 3D, il entraîne une courroie par une roue de 20 dents de 2 mm : 40 mm par tour, donc 0,2 mm par pas. En coupant chaque pas en 16, on atteint 0,0125 mm.",
+      "adresse": "On sait où il est sans rien mesurer : il suffit de compter les impulsions. Mais si on lui demande trop, il en saute, et personne ne le sait. C'est ce qui donne les couches décalées d'une impression ratée.",
+      "formule": "\\theta=N_{\\text{impulsions}}\\times\\alpha\\qquad n=\\dfrac{60\\,f}{p}",
+      "illustration": "moteur-synchrone-et-pas-a-pas",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "haut-parleur-et-microphone",
+      "ileProposee": "fer",
+      "titre": "Parler, écouter, même machine",
+      "competence": "Expliquer la conversion entre son et courant",
+      "regle": "Une bobine légère est collée à un cône, dans le champ d'un aimant. On y fait passer un courant : une force F = B × I × L la pousse, dans un sens puis dans l'autre, et le cône fait vibrer l'air. À l'inverse, si un son fait bouger le cône, une tension e = B × L × v naît dans la bobine : c'est un microphone.",
+      "resume": "Un champ de 1 T, 5 m de fil, un courant de 1 A : la force est de 5 N, bien assez pour un cône de quelques grammes. Dans l'autre sens, une bobine qui bouge à 1 cm par seconde donne 1 × 5 × 0,01 = 50 mV. On l'amplifie ensuite.",
+      "adresse": "Un interphone simple utilise la même pièce pour parler et pour écouter : on appuie sur un bouton pour changer de sens. Branche un vieux casque sur une prise de micro : cela marche, faiblement.",
+      "formule": "F=B\\,I\\,L\\qquad e=B\\,L\\,v",
+      "illustration": "haut-parleur-et-microphone",
+      "pastille": {
+        "texte": "En 1925, Chester Rice et Edward Kellogg, ingénieurs chez General Electric, publient leur haut-parleur : un cône de papier et une bobine mobile. Presque tous ceux d'aujourd'hui en descendent.",
+        "source": "Edison Tech Center, « History and Types of Loudspeakers » ; Mix, sur l'article de Rice et Kellogg de 1925",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chauffer-par-induction-et-micro-ondes",
+      "ileProposee": "fer",
+      "titre": "Chauffer sans flamme",
+      "competence": "Comparer le chauffage par induction et par micro-ondes",
+      "regle": "Sous une plaque à induction, une bobine crée un champ qui change des milliers de fois par seconde. Il fait naître des courants dans le fond de la casserole : c'est elle qui chauffe, pas la plaque. Le four à micro-ondes, lui, envoie des ondes que l'eau des aliments absorbe : ses molécules sont secouées, et l'énergie devient chaleur.",
+      "resume": "250 g d'eau, de 20 à 80 °C : 0,25 × 4 180 × 60 = 63 kJ. Avec 800 W bien absorbés, il faut 78 s. L'onde a une fréquence de 2,45 GHz, donc une longueur de 3 × 10⁸ ÷ 2,45 × 10⁹ = 12 cm : c'est pourquoi le plateau tourne, pour éviter des zones froides et des zones brûlantes.",
+      "adresse": "Un aimant qui colle au fond : la casserole marche à l'induction. Au micro-ondes, pas de métal, ni d'œuf entier. Et une tasse d'eau trop chauffée peut jaillir d'un coup quand on la bouge : on y laisse une cuillère en bois, et on attend.",
+      "formule": "Q=m\\,c\\,\\Delta T=P\\,\\Delta t\\qquad\\lambda=\\dfrac cf",
+      "illustration": "chauffer-par-induction-et-micro-ondes",
+      "pastille": {
+        "texte": "En 1945, Percy Spencer, ingénieur chez Raytheon, travaille près d'un tube de radar et sent fondre la barre chocolatée de sa poche. Il essaie avec du maïs, qui éclate. Le premier four, en 1947, pèse plus de 300 kg.",
+        "source": "American Physical Society, APS News, octobre 2015 ; IEEE Spectrum, « A Brief History of the Microwave Oven »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

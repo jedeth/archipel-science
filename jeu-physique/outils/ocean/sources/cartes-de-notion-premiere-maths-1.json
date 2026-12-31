@@ -1,0 +1,278 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, maths : suites, fonctions, géométrie",
+  "cartes": [
+    {
+      "notion": "modes-de-generation-suite",
+      "ileProposee": "escaliers",
+      "titre": "Fabriquer une suite",
+      "competence": "Calculer les termes d'une suite donnée par une formule ou de proche en proche",
+      "regle": "Une suite associe un nombre u(n) à chaque entier n. On peut la donner par une formule : u(n) = 2n + 1. Ou de proche en proche : un premier terme, et la règle qui fait passer de u(n) à u(n + 1).",
+      "resume": "La formule va droit au but : u(100) = 201, en un calcul. De proche en proche, on part de u(0) = 1, on ajoute 2 à chaque pas, et il faut passer par tous les termes d'avant. Un algorithme ou un dessin peut aussi définir une suite.",
+      "adresse": "Un livret à 3 % d'intérêts, une population d'une année à l'autre, les carreaux d'un motif : on connaît la règle d'un pas, on cherche la suite.",
+      "formule": "u_n=2n+1\\qquad\\begin{cases}u_0=1\\\\u_{n+1}=u_n+2\\end{cases}",
+      "illustration": "modes-de-generation-suite",
+      "pastille": {
+        "texte": "En 1202, dans le Liber abaci, Léonard de Pise, dit Fibonacci, compte des couples de lapins mois après mois. Sa suite se fabrique de proche en proche : chaque terme est la somme des deux précédents.",
+        "source": "MacTutor (université de St Andrews), « Leonardo Pisano Fibonacci » ; Science News, « Fibonacci's Chinese Calendar »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "somme-suite-arithmetique",
+      "ileProposee": "escaliers",
+      "titre": "Un escalier et son double",
+      "competence": "Calculer la somme de termes consécutifs d'une suite arithmétique",
+      "regle": "La somme de termes consécutifs d'une suite arithmétique est le nombre de termes multiplié par la moyenne du premier et du dernier. En particulier : 1 + 2 + … + n = n(n + 1) ÷ 2.",
+      "resume": "On écrit la somme à l'endroit, puis à l'envers dessous. Chaque colonne donne le même total, 1 + n, et il y a n colonnes. On a compté deux fois : on divise par 2. De 1 à 100 : 100 × 101 ÷ 2 = 5 050.",
+      "adresse": "Vingt personnes se serrent toutes la main une fois : 19 + 18 + … + 1 = 19 × 20 ÷ 2 = 190 poignées de main.",
+      "formule": "1+2+\\dots+n=\\dfrac{n(n+1)}{2}",
+      "illustration": "somme-suite-arithmetique",
+      "pastille": {
+        "texte": "On raconte que Gauss, écolier, trouva d'un coup la somme d'une longue liste de nombres. Le récit vient de son ami Sartorius, en 1856, un an après sa mort. « De 1 à 100 » a été ajouté par des auteurs plus tardifs.",
+        "source": "Brian Hayes, « Gauss's Day of Reckoning », American Scientist, mai-juin 2006",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "sens-de-variation-suite",
+      "ileProposee": "escaliers",
+      "titre": "Elle monte ou elle descend ?",
+      "competence": "Étudier le sens de variation d'une suite",
+      "regle": "Une suite est croissante si u(n + 1) ≥ u(n) pour tout n, décroissante si u(n + 1) ≤ u(n) pour tout n. Pour le savoir, on cherche le signe de la différence u(n + 1) − u(n).",
+      "resume": "Pour u(n) = n² − 4n, la différence vaut 2n − 3. Elle est négative pour n = 0 et n = 1, positive à partir de n = 2. La suite descend deux fois, puis elle monte : elle est croissante à partir du rang 2.",
+      "adresse": "Le niveau d'une nappe d'eau relevé chaque mois, le nombre de malades d'une semaine à l'autre : ce qu'on regarde d'abord, c'est le signe de l'écart.",
+      "formule": "u_{n+1}-u_n\\ge 0",
+      "illustration": "sens-de-variation-suite",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "limite-intuitive-suite",
+      "ileProposee": "escaliers",
+      "titre": "Vers quoi va une suite ?",
+      "competence": "Conjecturer la limite d'une suite, si elle en a une",
+      "regle": "Quand n devient très grand, trois cas. Les termes s'approchent d'un nombre, aussi près qu'on veut : c'est la limite. Ou bien ils finissent par dépasser tous les nombres : la limite est +∞ (ou −∞, vers le bas). Ou bien rien de tout cela : pas de limite.",
+      "resume": "1 ÷ n s'approche de 0. n² dépasse n'importe quel nombre. (−1)ⁿ saute sans fin de 1 à −1 : elle ne va nulle part. En première, on l'observe sur les valeurs ; la preuve vient en terminale.",
+      "adresse": "Un médicament pris chaque jour à la même heure : le corps en élimine une part, on en rajoute autant, et la quantité se stabilise. Ce palier est la limite d'une suite.",
+      "formule": "\\lim_{n\\to+\\infty}\\dfrac{1}{n}=0",
+      "illustration": "limite-intuitive-suite",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "signe-du-trinome",
+      "ileProposee": "boite",
+      "titre": "Le signe du trinôme",
+      "competence": "Déterminer le signe d'un trinôme et résoudre une inéquation du second degré",
+      "regle": "Un trinôme ax² + bx + c est du signe de a, sauf entre ses racines quand il en a deux. S'il n'a pas de racine, il est partout du signe de a. S'il n'en a qu'une, il s'annule là, et il est du signe de a ailleurs.",
+      "resume": "Pour x² − 4x + 3, les racines sont 1 et 3, et a = 1 est positif. Le trinôme est donc négatif entre 1 et 3, positif à l'extérieur. La forme factorisée le montre : (x − 1)(x − 3) s'annule en 1 et en 3. L'inéquation x² − 4x + 3 < 0 a pour solutions ]1 ; 3[.",
+      "adresse": "Un ballon lancé suit une parabole : « pendant combien de temps est-il à plus de 2 m de haut ? » est une question sur le signe d'un trinôme.",
+      "formule": "ax^2+bx+c=a(x-x_1)(x-x_2)",
+      "illustration": "signe-du-trinome",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "derivees-de-reference",
+      "ileProposee": "pente",
+      "titre": "Les dérivées à connaître",
+      "competence": "Connaître les dérivées de xⁿ, de 1/x et de √x",
+      "regle": "La dérivée de xⁿ est n × xⁿ⁻¹, pour n entier, n ≥ 1. Celle de 1/x est −1/x², pour x ≠ 0. Celle de √x est 1/(2√x), pour x > 0.",
+      "resume": "Pour x², le taux d'accroissement entre a et a + h vaut 2a + h. Quand h tend vers 0, il reste 2a : la pente vaut 2 à l'abscisse 1, et 3 à l'abscisse 1,5. On fait ce calcul une fois par fonction, et ensuite on se sert du résultat.",
+      "adresse": "Sans frottement, un objet lâché parcourt 4,9 t² mètres en t secondes. La dérivée, 9,8 t, est sa vitesse : 19,6 m/s au bout de 2 secondes.",
+      "formule": "(x^n)'=n\\,x^{n-1}\\quad\\left(\\tfrac1x\\right)'=-\\tfrac{1}{x^2}\\quad(\\sqrt x)'=\\tfrac{1}{2\\sqrt x}",
+      "illustration": "derivees-de-reference",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "derivee-produit-quotient",
+      "ileProposee": "pente",
+      "titre": "Dériver un produit",
+      "competence": "Dériver un produit et un quotient de fonctions",
+      "regle": "Si u et v sont dérivables, la dérivée de u × v est u′v + uv′. Là où v ne s'annule pas, la dérivée de u ÷ v est (u′v − uv′) ÷ v².",
+      "resume": "Un rectangle de côtés u et v s'allonge de du et de dv. Il gagne deux bandes, u dv et v du, et un coin, du dv. Si du et dv sont 10 fois plus petits, les bandes le sont 10 fois, le coin 100 fois : il est du deuxième ordre, on le néglige. On divise par dx : il reste uv′ + u′v.",
+      "adresse": "La recette d'un magasin est un prix multiplié par une quantité. Si le prix monte et que les ventes baissent, le signe de u′v + uv′ dit lequel des deux l'emporte.",
+      "formule": "(uv)'=u'v+uv'\\qquad\\left(\\dfrac uv\\right)'=\\dfrac{u'v-uv'}{v^2}",
+      "illustration": "derivee-produit-quotient",
+      "pastille": {
+        "texte": "Le 11 novembre 1675, Leibniz se demande si d(xy) est égal à dx × dy. Dix jours plus tard, un autre manuscrit donne la bonne règle. L'erreur est naturelle : il l'a envisagée avant toi.",
+        "source": "Florian Cajori, A History of Mathematics, 1893, p. 223",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "approximation-affine",
+      "ileProposee": "pente",
+      "titre": "Tout près, c'est une droite",
+      "competence": "Approcher f(a + h) à l'aide de la tangente en a",
+      "regle": "Si f est dérivable en a, alors pour h proche de 0 : f(a + h) ≈ f(a) + h × f′(a). On remplace la courbe par sa tangente au point d'abscisse a.",
+      "resume": "√4,1 sans calculatrice : la racine de 4 est 2, et la dérivée en 4 vaut 1 ÷ (2 × 2) = 0,25. Donc √4,1 ≈ 2 + 0,1 × 0,25 = 2,025. La vraie valeur est 2,0248…",
+      "adresse": "Trois hausses de 2 % : 1,02³ ≈ 1 + 3 × 0,02 = 1,06. Le calcul exact donne 1,0612. Pour de petits taux, on peut presque additionner.",
+      "formule": "f(a+h)\\approx f(a)+h\\,f'(a)",
+      "illustration": "approximation-affine",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "derivabilite-en-un-point",
+      "ileProposee": "pente",
+      "titre": "Une pointe, deux demi-tangentes",
+      "competence": "Dire si une fonction est dérivable en un point",
+      "regle": "f est dérivable en a si son taux d'accroissement entre a et a + h tend vers un nombre, le même des deux côtés, quand h tend vers 0. En 0, |x| ne l'est pas : le taux vaut −1 à gauche et 1 à droite. √x non plus : le taux y dépasse tous les nombres.",
+      "resume": "Non dérivable ne veut pas dire « sans tangente ». Pour |x|, si x tend vers 0 par valeurs croissantes, le taux vaut −1 : c'est le nombre dérivé à gauche. Par valeurs décroissantes, il vaut 1 : le nombre dérivé à droite. D'où deux demi-tangentes. En 0, √x a une tangente verticale : le taux 1 ÷ √h devient infini, et une verticale n'a pas de pente. Les mots « à gauche » et « à droite » se retrouvent après le bac.",
+      "adresse": "Une balle qui rebondit : dans le modèle le plus simple, sa vitesse change d'un coup au moment du choc, et la courbe de sa hauteur a une pointe.",
+      "formule": "\\dfrac{|0+h|-|0|}{h}=\\begin{cases}1&\\text{si }h>0\\\\-1&\\text{si }h<0\\end{cases}",
+      "illustration": "derivabilite-en-un-point",
+      "pastille": {
+        "texte": "Le 18 juillet 1872, à l'Académie de Berlin, Karl Weierstrass présente une fonction dont la courbe se trace sans lever le crayon, et qui n'est pourtant dérivable en aucun point.",
+        "source": "Johan Thim, Continuous Nowhere Differentiable Functions, 2003 ; J. Calder, « Weierstrass's non-differentiable function », 2014",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "position-relative-courbes",
+      "ileProposee": "boite",
+      "titre": "Laquelle est au-dessus ?",
+      "competence": "Étudier la position relative de deux courbes",
+      "regle": "La courbe de f est au-dessus de celle de g là où f(x) − g(x) est positif, au-dessous là où il est négatif. Les deux courbes se coupent là où la différence s'annule.",
+      "resume": "Pour x² et x + 2, la différence est x² − x − 2 = (x + 1)(x − 2). Elle est négative entre −1 et 2 : c'est là que la parabole passe sous la droite. Aux deux bouts, les courbes se croisent.",
+      "adresse": "Comparer deux tarifs, deux trajectoires, deux placements : on ne compare pas les courbes à l'œil, on étudie le signe de leur écart.",
+      "formule": "f(x)-g(x)>0",
+      "illustration": "position-relative-courbes",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "inegalite-par-etude-de-fonction",
+      "ileProposee": "pente",
+      "titre": "Prouver avec un minimum",
+      "competence": "Démontrer une inégalité en étudiant une fonction",
+      "regle": "Pour démontrer que f(x) ≥ g(x) sur un intervalle, on étudie la fonction d(x) = f(x) − g(x). Si elle a un minimum sur cet intervalle et qu'il est positif ou nul, l'inégalité est vraie partout.",
+      "resume": "Montrer que x³ + 2 ≥ 3x pour tout x ≥ 0 : on pose d(x) = x³ − 3x + 2, de dérivée 3(x² − 1). La fonction descend de 0 à 1, puis monte. Son minimum est d(1) = 0 : elle ne passe jamais sous l'axe.",
+      "adresse": "Une calculatrice teste cent valeurs, jamais toutes. Le tableau de variations, lui, parle de tous les x à la fois : c'est ainsi qu'on démontre que eˣ ≥ x + 1.",
+      "formule": "d(x)=f(x)-g(x)\\ge 0",
+      "illustration": "inegalite-par-etude-de-fonction",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "proprietes-exponentielle",
+      "ileProposee": "boule",
+      "titre": "La somme devient un produit",
+      "competence": "Transformer des écritures avec les propriétés de l'exponentielle",
+      "regle": "Pour tous réels a et b : exp(a + b) = exp(a) × exp(b). On en tire exp(−a) = 1 ÷ exp(a) et exp(a − b) = exp(a) ÷ exp(b). L'exponentielle ne s'annule jamais : elle est toujours strictement positive.",
+      "resume": "C'est la règle des puissances, étendue à tous les réels : e² × e³ = e⁵. Avancer de 3 en haut, c'est multiplier par e³ en bas. Attention : exp(a) + exp(b) ne se simplifie pas.",
+      "adresse": "Deux vitres teintées l'une derrière l'autre : les épaisseurs s'ajoutent, les parts de lumière transmise se multiplient. C'est la signature d'une exponentielle.",
+      "formule": "e^{a+b}=e^a\\times e^b",
+      "illustration": "proprietes-exponentielle",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "exponentielle-et-suites-geometriques",
+      "ileProposee": "boule",
+      "titre": "Entre deux entiers",
+      "competence": "Relier la fonction t ↦ exp(at) et une suite géométrique",
+      "regle": "Pour tout réel a, la suite u(n) = exp(na) est géométrique, de raison exp(a). La fonction t ↦ exp(at) passe par tous ses points et dit ce qui se passe entre eux. Sa dérivée est a × exp(at).",
+      "resume": "Une population double chaque jour : 1, 2, 4, 8. Et au bout d'une demi-journée ? Elle est multipliée par un nombre qui, appliqué deux fois, donne 2 : c'est √2, environ 1,41. La courbe passe par là.",
+      "adresse": "Des intérêts versés une fois par an se comptent avec une suite. Une substance radioactive se désintègre à tout instant : il lui faut une fonction.",
+      "formule": "e^{na}=\\left(e^{a}\\right)^{n}",
+      "illustration": "exponentielle-et-suites-geometriques",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "exponentielle-de-base-a",
+      "ileProposee": "boule",
+      "titre": "Les fonctions aˣ",
+      "competence": "Connaître les fonctions x ↦ aˣ et leur sens de variation",
+      "regle": "Pour a > 0, la fonction x ↦ aˣ prolonge les puissances entières à tous les réels. Elle est croissante si a > 1, décroissante si 0 < a < 1. Elle vaut 1 en 0, et reste toujours strictement positive.",
+      "resume": "Augmenter de 5 % par an, c'est multiplier par 1,05 : 1,05ˣ monte. Perdre 20 % par an, c'est multiplier par 0,8 : 0,8ˣ descend, sans jamais atteindre 0. L'exposant peut être une durée quelconque, même 3 ans et demi.",
+      "adresse": "Une voiture perd 20 % de sa valeur chaque année. Au bout de 3 ans et demi, il en reste 0,8 puissance 3,5 : environ 46 %.",
+      "formule": "a^{x+y}=a^x\\times a^y",
+      "illustration": "exponentielle-de-base-a",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "al-kashi",
+      "ileProposee": "tresor",
+      "titre": "Pythagore sans angle droit",
+      "competence": "Calculer un côté ou un angle d'un triangle quelconque",
+      "regle": "Dans un triangle ABC, avec a = BC, b = AC et c = AB : a² = b² + c² − 2bc × cos Â. Si l'angle en A est droit, son cosinus est nul, et on retrouve le théorème de Pythagore.",
+      "resume": "Deux côtés et l'angle qu'ils forment donnent le troisième côté. Avec 5, 8 et 60° : a² = 25 + 64 − 2 × 5 × 8 × 0,5 = 49, donc a = 7. Dans l'autre sens, trois côtés donnent un angle. Les mêmes données donnent aussi l'aire, avec le sinus : ½ × b × c × sin Â.",
+      "adresse": "Mesurer un étang sans le traverser : depuis un point de la rive, on mesure les distances aux deux bouts et l'angle entre les deux visées.",
+      "formule": "a^2=b^2+c^2-2bc\\cos\\widehat{A}",
+      "illustration": "al-kashi",
+      "pastille": {
+        "texte": "Jamshid al-Kashi, astronome à Samarcande, termine La Clé de l'arithmétique en 1427. En France, le théorème porte son nom. Euclide en donnait déjà une version, sans cosinus, avec des aires.",
+        "source": "MacTutor, « Al-Kashi » (H. K. Strick) ; Wikipedia, « Law of cosines »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "vecteur-normal",
+      "ileProposee": "tresor",
+      "titre": "La flèche perpendiculaire",
+      "competence": "Trouver l'équation d'une droite avec un vecteur normal",
+      "regle": "Un vecteur normal à une droite est un vecteur non nul, orthogonal à sa direction. Dans un repère orthonormé, la droite d'équation ax + by + c = 0 a pour vecteur normal le vecteur (a ; b).",
+      "resume": "La droite passe par A(2 ; 1), de vecteur normal n(1 ; 2). M(x ; y) est sur la droite quand le produit scalaire de AM et de n est nul : 1 × (x − 2) + 2 × (y − 1) = 0, soit x + 2y − 4 = 0.",
+      "adresse": "Dans un jeu en 3D, chaque facette a son vecteur normal : c'est lui qui dit si elle est tournée vers la lampe, et donc si elle est claire ou sombre.",
+      "formule": "\\overrightarrow{AM}\\cdot\\vec n=0",
+      "illustration": "vecteur-normal",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "cercle-de-diametre-ab",
+      "ileProposee": "tresor",
+      "titre": "L'angle droit fait un cercle",
+      "competence": "Reconnaître l'ensemble des points M où MA·MB = 0",
+      "regle": "Les points M du plan pour lesquels le produit scalaire des vecteurs MA et MB est nul sont exactement les points du cercle de diamètre [AB].",
+      "resume": "Soit I le milieu de [AB]. Avec la relation de Chasles, le produit scalaire de MA et MB vaut MI² − IA². Il est nul quand MI = IA : M est alors à la même distance de I que A et B. C'est le cercle.",
+      "adresse": "Trouver le centre d'un disque avec une équerre : on pose le coin sur le bord, et ses deux côtés recoupent le bord aux deux bouts d'un diamètre. On recommence ailleurs : les deux diamètres se croisent au centre.",
+      "formule": "\\overrightarrow{MA}\\cdot\\overrightarrow{MB}=0\\iff MI=\\dfrac{AB}{2}",
+      "illustration": "cercle-de-diametre-ab",
+      "pastille": {
+        "texte": "Selon Diogène Laërce, qui cite l'historienne Pamphila, Thalès aurait été le premier à inscrire un triangle rectangle dans un cercle, et aurait sacrifié un bœuf. D'autres, dit-il, l'attribuent à Pythagore.",
+        "source": "Diogène Laërce, Vies des philosophes, livre I ; MAA, Convergence, sur Thalès",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "condition-necessaire-suffisante",
+      "ileProposee": "robot",
+      "titre": "Ce qu'il faut, ce qui suffit",
+      "competence": "Distinguer condition nécessaire et condition suffisante",
+      "regle": "Si « A implique B » est vraie, A est une condition suffisante pour B, et B est une condition nécessaire pour A. Si la réciproque est vraie aussi, chacune est nécessaire et suffisante : A et B sont équivalentes.",
+      "resume": "Être un carré suffit pour être un rectangle, mais ce n'est pas nécessaire. Être pair est nécessaire pour être divisible par 6, mais ne suffit pas : 4 est pair. Il faut aussi être divisible par 3.",
+      "adresse": "En France, avoir 18 ans est nécessaire pour voter à une élection, mais ne suffit pas : il faut aussi être inscrit sur une liste électorale.",
+      "formule": "A\\Rightarrow B",
+      "illustration": "condition-necessaire-suffisante",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "negation-d-une-proposition",
+      "ileProposee": "robot",
+      "titre": "Dire le contraire",
+      "competence": "Écrire la négation d'une proposition avec « pour tout » ou « il existe »",
+      "regle": "Le contraire de « pour tout x, P(x) est vraie » est « il existe un x pour lequel P(x) est fausse ». Le contraire de « il existe un x pour lequel P(x) est vraie » est « pour tout x, P(x) est fausse ».",
+      "resume": "« Tous les cygnes sont blancs » : le contraire n'est pas « aucun cygne n'est blanc ». C'est « au moins un cygne n'est pas blanc ». Un seul cygne noir suffit.",
+      "adresse": "n² + n + 41 est un nombre premier pour tous les n de 0 à 39. Pour tout n ? Non : pour n = 40, on trouve 1 681 = 41 × 41. Un seul contre-exemple, et la règle tombe.",
+      "formule": "\\text{non}\\,(\\forall x,\\ P(x))\\iff\\exists x,\\ \\text{non}\\,P(x)",
+      "illustration": "negation-d-une-proposition",
+      "pastille": null,
+      "validee": true
+    }
+  ]
+}

@@ -1,0 +1,264 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, physique : la chaleur et le climat",
+  "cartes": [
+    {
+      "notion": "loi-de-stefan-boltzmann",
+      "ileProposee": "chaud",
+      "titre": "Deux fois plus chaud, 16 fois",
+      "competence": "Calculer une puissance rayonnée",
+      "regle": "Tout corps rayonne, même froid, même dans le noir. La puissance émise par mètre carré ne dépend que de sa température absolue et de l'état de sa surface : elle grandit comme T⁴. Si la température, en kelvins, double, la puissance est multipliée par 2 × 2 × 2 × 2 = 16. Et chaque corps reçoit aussi le rayonnement des autres : seul l'écart compte.",
+      "resume": "Un mètre carré de surface sombre à 60 °C, soit 333 K, émet 5,67 × 10⁻⁸ × 333⁴ = 697 W. Mais les murs, à 20 °C, lui renvoient 418 W : il perd 279 W. Le Soleil, à 5 772 K, émet 63 millions de watts par mètre carré.",
+      "adresse": "Ta peau, à 33 °C, perd environ 80 W par mètre carré face à des murs à 20 °C. Près d'une grande vitre glacée, elle perd davantage : tu as froid, même si l'air est bon. Une couverture de survie brillante renvoie ce rayonnement.",
+      "formule": "M=\\sigma\\,T^4\\qquad\\sigma=5{,}67\\times10^{-8}\\ \\text{W}\\cdot\\text{m}^{-2}\\cdot\\text{K}^{-4}",
+      "illustration": "loi-de-stefan-boltzmann",
+      "pastille": {
+        "texte": "En 1879, l'Autrichien Josef Stefan reprend des mesures de John Tyndall : un fil de platine, chauffé de 525 à 1 200 °C, rayonne 11,7 fois plus. En kelvins, puissance 4, on trouve 11,6. Son ancien élève Boltzmann le démontre en 1884.",
+        "source": "MacTutor, université de St Andrews, « Josef Stefan » ; arXiv 2208.06470, histoire du corps noir",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "energie-interne",
+      "ileProposee": "chaud",
+      "titre": "L'énergie cachée des grains",
+      "competence": "Appliquer le premier principe",
+      "regle": "Un corps immobile a pourtant de l'énergie : celle de ses atomes, qui s'agitent et s'attirent. On la nomme énergie interne, U. On ne sait pas la compter en entier, mais on connaît ses variations. Il y a deux façons de la changer : donner de la chaleur Q, ou fournir un travail W.",
+      "resume": "Chauffer 1 L d'eau de 20 à 100 °C : ΔU = 1 × 4 180 × 80 = 334 kJ. Avec la même énergie, on soulèverait ce litre d'eau à 34 km de haut. L'agitation des grains cache donc des quantités énormes, sans que rien ne bouge à nos yeux.",
+      "adresse": "Gonfle un pneu de vélo : le bas de la pompe chauffe. Tu n'as pas mis de flamme, tu as poussé : c'est du travail. Compte positivement ce que le corps reçoit, négativement ce qu'il cède.",
+      "formule": "\\Delta U=W+Q\\qquad\\Delta U=m\\,c\\,\\Delta T",
+      "illustration": "energie-interne",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "resistance-thermique",
+      "ileProposee": "chaud",
+      "titre": "La loi d'Ohm de la chaleur",
+      "competence": "Calculer un flux thermique",
+      "regle": "La chaleur passe du chaud vers le froid, comme un courant. L'écart de température joue le rôle de la tension, le flux Φ, en watts, celui de l'intensité. La résistance thermique, en kelvins par watt, dit combien la paroi freine. Traversées l'une après l'autre, les résistances s'ajoutent.",
+      "resume": "Une vitre simple de 1,5 m², avec 20 °C dedans et 0 °C dehors. Le verre, 4 mm : 0,003 K/W, presque rien. Les deux fines couches d'air qui collent à la vitre : 0,113 K/W. En tout 0,116, et Φ = 20 ÷ 0,116 = 172 W. Avec un bon double vitrage : 33 W.",
+      "adresse": "C'est l'air immobile qui isole : dans la laine, la plume, le double vitrage. Dès qu'il bouge, il emporte la chaleur : souffle sur ta soupe. Un pull plein de vent ne tient plus chaud ; un coupe-vent par-dessus le répare.",
+      "formule": "\\Phi=\\dfrac{\\Delta T}{R_{th}}\\qquad R_{th}=\\dfrac{e}{\\lambda\\,S}",
+      "illustration": "resistance-thermique",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "loi-de-newton-refroidissement",
+      "ileProposee": "chaud",
+      "titre": "Le café qui tiédit",
+      "competence": "Modéliser un refroidissement",
+      "regle": "Plus un corps est chaud par rapport à la pièce, plus il refroidit vite. La vitesse de refroidissement est proportionnelle à l'écart de température. C'est une équation différentielle, dont la solution est une exponentielle : l'écart est divisé par le même nombre à chaque durée égale.",
+      "resume": "Un café à 80 °C, une pièce à 20 °C, et une constante de temps τ de 30 min. L'écart de départ est 60 °C. Après 30 min, il en reste 37 % : 22 °C, donc le café est à 42 °C. Il passe à 60 °C au bout de 30 × ln(60 ÷ 40) = 12 min.",
+      "adresse": "Tu ne bois ton café que dans dix minutes ? Mets le lait froid tout de suite : moins chaud, le mélange perd moins vite, et il sera plus chaud à la fin que si tu avais attendu. La loi est bonne pour de petits écarts ; à très haute température, le rayonnement la dépasse.",
+      "formule": "T(t)=T_{ext}+(T_0-T_{ext})\\,e^{-t/\\tau}",
+      "illustration": "loi-de-newton-refroidissement",
+      "pastille": {
+        "texte": "En 1701 paraît à Londres, sans nom d'auteur, une échelle des degrés de chaleur. C'est Newton : il chronomètre un bloc de fer rougi qui refroidit, pour connaître des températures trop hautes pour son thermomètre.",
+        "source": "Académie des sciences de l'Oklahoma, R. Sayre, 1962 ; U. Grigull, Heat and Mass Transfer, 1984",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "rechauffement-climatique",
+      "ileProposee": "air",
+      "titre": "La couverture s'épaissit",
+      "competence": "Expliquer le réchauffement climatique",
+      "regle": "Le Soleil chauffe le sol, et le sol rayonne en infrarouge. Certains gaz, vapeur d'eau, CO₂, méthane, laissent passer la lumière mais absorbent une part de cet infrarouge et en renvoient vers le sol. C'est l'effet de serre. Il est naturel ; en brûlant charbon, pétrole et gaz, nous l'augmentons.",
+      "resume": "Pour équilibrer les 238 W/m² qu'elle absorbe, la Terre doit rayonner autant : cela correspond à −18 °C. Au sol, il fait en moyenne +15 °C : 33 °C dus à l'effet de serre. Le CO₂ est passé de 280 ppm environ avant l'industrie à 425,6 ppm en 2025, et le réchauffement dû à l'humain a atteint 1,37 °C.",
+      "adresse": "Météo ou climat ? Un jour froid ne dit rien du climat, qui est une moyenne sur trente ans. Et le trou dans la couche d'ozone est un autre problème. Ces chiffres sont mis à jour chaque année : regarde la date quand tu en cites un.",
+      "formule": "T=\\left(\\dfrac{238}{\\sigma}\\right)^{1/4}=255\\ \\text{K}",
+      "illustration": "rechauffement-climatique",
+      "pastille": {
+        "texte": "En 1856, l'Américaine Eunice Foote met des gaz au soleil dans des cylindres de verre : c'est le CO₂ qui chauffe le plus. Elle en conclut qu'une atmosphère plus riche en CO₂ donnerait une Terre plus chaude. Trois ans plus tard, John Tyndall le mesure sans connaître son travail.",
+        "source": "Physics Today, M. Shapiro, 2021 ; American Institute of Physics, S. Weart. Chiffres de 2025 : Indicators of Global Climate Change 2025, ESSD, juin 2026",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "conductance-thermique-paroi",
+      "ileProposee": "chaud",
+      "titre": "Combien d'isolant ?",
+      "competence": "Calculer l'isolation d'une paroi",
+      "regle": "Pour comparer des parois, on compte la résistance par mètre carré : R = e ÷ λ, l'épaisseur divisée par la conductivité. Plus R est grand, mieux on est isolé. On additionne les couches, y compris l'air collé aux deux faces : 0,17 en tout. L'inverse, U = 1 ÷ R, donne les watts perdus par mètre carré et par degré.",
+      "resume": "Un mur de 20 cm de béton, λ = 2 : R = 0,10 + 0,17 = 0,27. Pour 100 m² et 20 °C d'écart : 7 400 W. Avec 10 cm d'isolant, λ = 0,035 : R = 3,13, et 640 W. Les 5 premiers centimètres font déjà gagner 6 200 W ; les 5 suivants, 540 seulement.",
+      "adresse": "En 2026, une rénovation d'ampleur aidée demande R = 3,7 au moins pour un mur isolé par l'intérieur, soit 13 cm de cette laine. On isole aussi pour le confort : sans isolant, le mur est à 10 °C et semble souffler du froid. Et on prévoit une ventilation.",
+      "formule": "R=\\sum\\dfrac{e_i}{\\lambda_i}+R_{si}+R_{se}\\qquad\\Phi=\\dfrac{S\\,\\Delta T}{R}",
+      "illustration": "conductance-thermique-paroi",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "forcage-et-retroactions",
+      "ileProposee": "air",
+      "titre": "Ce qui pousse, ce qui amplifie",
+      "competence": "Distinguer forçage et rétroaction",
+      "regle": "Un forçage est une poussée venue du dehors : plus de CO₂, un volcan, un Soleil plus vif. On le mesure en watts par mètre carré. Une rétroaction est une réponse du climat, qui agit en retour. Plus chaud, l'air garde plus de vapeur d'eau, un gaz à effet de serre : cela amplifie. Plus chaude, la Terre rayonne davantage : cela freine.",
+      "resume": "Doubler le CO₂ : un forçage de 3,9 W/m². Si le seul frein était le rayonnement, 3,2 W/m² par degré, la Terre gagnerait 3,9 ÷ 3,2 = 1,2 °C. Les amplifications ramènent ce frein vers 1,3 : on trouve 3 °C. C'est la meilleure estimation du GIEC, avec une fourchette probable de 2,5 à 4 °C.",
+      "adresse": "« Rétroaction positive » ne veut pas dire « bonne nouvelle » : positif signifie qui amplifie. Tu en connais une : le micro trop près du haut-parleur, qui siffle. Le climat, lui, ne s'emballe pas ainsi, car le frein reste le plus fort.",
+      "formule": "\\Delta T=\\dfrac{\\Delta F}{\\lambda}\\qquad\\Delta F_{2\\times CO_2}\\approx3{,}9\\ \\text{W}\\cdot\\text{m}^{-2}",
+      "illustration": "forcage-et-retroactions",
+      "pastille": {
+        "texte": "En 1896, le Suédois Svante Arrhenius cherche la cause des âges glaciaires. Au bout d'un très long calcul, il estime que doubler le CO₂ réchaufferait la Terre de 5 à 6 °C : trop, mais déjà le bon sens.",
+        "source": "American Institute of Physics, S. Weart, « The Carbon Dioxide Greenhouse Effect ». Valeurs actuelles : GIEC, 6e rapport, groupe I, chapitre 7",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "conversion-photothermique",
+      "ileProposee": "chaud",
+      "titre": "Du soleil dans la douche",
+      "competence": "Calculer l'énergie d'un chauffe-eau solaire",
+      "regle": "Un capteur solaire thermique ne fait pas d'électricité : il chauffe de l'eau. Une plaque noire absorbe presque toute la lumière, et chauffe. Des tubes collés dessous emportent la chaleur. Une vitre laisse entrer la lumière et retient l'air chaud ; un isolant protège l'arrière.",
+      "resume": "4 m² de capteurs, une belle journée à 5 kWh par mètre carré, un rendement de 50 % : 4 × 5 × 0,5 = 10 kWh. Pour un ballon de 200 L : ΔT = 36 000 000 ÷ (200 × 4 180) = 43 °C. L'eau, arrivée à 15 °C, monte à 58 °C.",
+      "adresse": "Laisse un tuyau d'arrosage noir au soleil : la première eau qui sort peut brûler. C'est le même capteur, sans vitre. En hiver, il faut un appoint. Et un panneau photovoltaïque, avec 20 % de rendement environ, fait autre chose : de l'électricité.",
+      "formule": "\\eta=\\dfrac{m\\,c\\,\\Delta T}{E\\times S}",
+      "illustration": "conversion-photothermique",
+      "pastille": {
+        "texte": "En 1767, le Genevois Horace-Bénédict de Saussure expose au soleil des boîtes de verre emboîtées, sur un fond noir. À l'intérieur, le thermomètre dépasse la température de l'eau bouillante : 109 °C.",
+        "source": "Pennsylvania State University, cours EME 810 ; université de technologie de Delft, histoire de l'énergie solaire",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "moteur-a-quatre-temps",
+      "ileProposee": "chaud",
+      "titre": "Quatre temps, deux tours",
+      "competence": "Décrire le cycle d'un moteur à essence",
+      "regle": "Dans chaque cylindre, le piston fait quatre courses. Admission : il descend et aspire air et essence. Compression : il remonte et serre le mélange. Une étincelle l'enflamme. Détente : le gaz brûlant le repousse vers le bas, c'est le seul temps moteur. Échappement : il remonte et chasse les gaz brûlés.",
+      "resume": "Quatre courses font deux tours de vilebrequin. À 3 000 tours par minute, soit 50 par seconde, un cylindre explose donc 25 fois par seconde. Avec quatre cylindres décalés, il y a une poussée à chaque demi-tour. Le reste du temps, c'est l'élan du volant qui entraîne le piston.",
+      "adresse": "Pourquoi serrer le mélange ? Plus on comprime, plus la détente rend de travail. En théorie, comprimer 10 fois donne 60 % de rendement ; en vrai, une voiture à essence atteint 35 à 40 % au mieux, bien moins en ville. Le reste part en chaleur, par le radiateur et l'échappement.",
+      "formule": "\\eta_{\\text{idéal}}=1-\\dfrac{1}{a^{\\,\\gamma-1}}",
+      "illustration": "moteur-a-quatre-temps",
+      "pastille": {
+        "texte": "En 1862, le Français Alphonse Beau de Rochas décrit les quatre temps dans un mémoire, sans construire de moteur. En 1876, l'Allemand Nikolaus Otto en fait un qui marche. Dix ans après, on ressort le mémoire du Français, et Otto perd son brevet.",
+        "source": "Encyclopædia Universalis, « Nikolaus Otto » ; engrXiv, C. Naaktgeboren, transcription du mémoire de 1862 ; Techno-Science",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "point-de-rosee",
+      "ileProposee": "eau",
+      "titre": "Quand l'air est plein d'eau",
+      "competence": "Déterminer un point de rosée",
+      "regle": "L'air contient de la vapeur d'eau, invisible. Plus il est chaud, plus il peut en garder. Si on le refroidit sans rien retirer, il arrive un moment où il est plein : c'est le point de rosée. Plus froid encore, l'eau en trop se dépose en gouttes, sur tout ce qui est assez froid.",
+      "resume": "À 20 °C, un mètre cube d'air peut garder 17,2 g de vapeur. Avec 50 % d'humidité, il en contient 8,6 g. Or 8,6 g, c'est tout ce qu'il peut garder à 9 °C : voilà son point de rosée. Une vitre à 5 °C se couvre de buée ; un mur à 15 °C reste sec.",
+      "adresse": "Tes lunettes s'embuent quand tu rentres, pas quand tu sors. Dans un logement, on aère, même l'hiver : l'air froid du dehors contient peu d'eau, et il en emporte une fois réchauffé. Un mur mal isolé, plus froid, moisit dans les coins.",
+      "formule": "p_{\\text{vapeur}}=H_R\\times p_{\\text{sat}}(T)=p_{\\text{sat}}(T_{\\text{rosée}})",
+      "illustration": "point-de-rosee",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "circuit-frigorifique",
+      "ileProposee": "chaud",
+      "titre": "Un liquide qui fait la navette",
+      "competence": "Expliquer un circuit frigorifique",
+      "regle": "Un liquide qui bout prend de la chaleur ; une vapeur qui se condense la rend. Le circuit joue là-dessus, avec la pression. Détendu, le fluide bout à très basse température et refroidit le frigo. Comprimé, il se condense bien plus chaud, et cède sa chaleur dehors. Puis il recommence.",
+      "resume": "Avec de l'isobutane : à 0,7 bar, il bout à −20 °C ; à 5,3 bar, il se condense à 40 °C. Pour 100 J retirés du frigo, le compresseur en dépense par exemple 50. La grille de derrière rend donc 100 + 50 = 150 J à la cuisine. Sur les quatre organes, un seul consomme de l'électricité : le compresseur. Les trois cartes suivantes ouvrent les autres.",
+      "adresse": "On ne « fabrique » pas du froid : on déplace de la chaleur. Laisse la porte du frigo ouverte, et la cuisine chauffe. Dégage la grille arrière, sinon il travaille plus. Et on ne perce jamais ce circuit : l'isobutane s'enflamme.",
+      "formule": "Q_{\\text{chaud}}=Q_{\\text{froid}}+W",
+      "illustration": "circuit-frigorifique",
+      "pastille": {
+        "texte": "En 1834, l'Américain Jacob Perkins dépose à Londres le brevet d'une machine à glace en circuit fermé. L'idée venait d'Oliver Evans, qui l'avait décrite en 1805 sans la construire.",
+        "source": "American Society of Mechanical Engineers, monument historique n° 274 ; ASHRAE, chronologie du froid",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "evaporateur",
+      "ileProposee": "chaud",
+      "titre": "Bouillir à moins vingt",
+      "competence": "Relier pression et température d'ébullition",
+      "regle": "Un liquide ne bout pas toujours à la même température : la pression décide. Moins on appuie dessus, plus il bout froid. Dans l'évaporateur, la pression est basse : le fluide bout à −20 °C. Or le frigo est à 5 °C : il est plus chaud que le fluide ! La chaleur passe donc du frigo au fluide, comme de la flamme à la casserole.",
+      "resume": "L'isobutane bout à −20 °C sous 0,7 bar, à 0 °C sous 1,6 bar, à 20 °C sous 3 bar et à 40 °C sous 5,3 bar. Dans le frigo, l'écart est de 25 °C : tout bout vite, et chaque gramme qui passe emporte 230 J. À 3 bar, le fluide serait plus chaud que le frigo : il ne bouillirait plus, et ne refroidirait rien.",
+      "adresse": "L'eau fait pareil : elle bout à 100 °C au bord de la mer, à 85 °C environ au sommet du mont Blanc, et plus chaud dans une cocotte. Dans le frigo, l'évaporateur est la plaque froide du fond, celle où coulent des gouttes.",
+      "formule": "Q_{\\text{froid}}=m\\,(h_{\\text{sortie}}-h_{\\text{entrée}})",
+      "illustration": "evaporateur",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "compresseur-et-condenseur",
+      "ileProposee": "chaud",
+      "titre": "Serrer pour pouvoir rendre",
+      "competence": "Expliquer le rôle du compresseur",
+      "regle": "La vapeur qui sort du frigo a pris de la chaleur, mais elle est glacée : à −20 °C, elle ne peut rien donner à une cuisine à 25 °C. Le compresseur la serre. Sa pression monte, et avec elle la température où elle redevient liquide : 40 °C. Cette fois, elle est plus chaude que la cuisine. Elle se condense dans la grille, et lui rend tout.",
+      "resume": "De 0,7 à 5,3 bar, la vapeur s'échauffe, comme dans une pompe à vélo : elle sort vers 60 °C. Elle rend d'abord cet excès, puis se condense à 40 °C. Pour 100 J pris au frigo, il faut au moins 32 J de travail ; avec les frottements et les pertes, disons 50. La cuisine reçoit les deux : 150 J.",
+      "adresse": "La grille noire derrière le frigo, ou ses côtés sur un modèle récent : c'est le condenseur, et il est tiède. S'il fait 45 °C dans la pièce, le fluide à 40 °C ne peut plus rien y céder : le compresseur doit monter plus haut en pression, et consomme plus.",
+      "formule": "Q_{\\text{chaud}}=Q_{\\text{froid}}+W",
+      "illustration": "compresseur-et-condenseur",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "detendeur",
+      "ileProposee": "chaud",
+      "titre": "Le mystère du détendeur",
+      "competence": "Expliquer le refroidissement par détente",
+      "regle": "Le fluide arrive liquide, à 40 °C, sous forte pression. Le détendeur n'est qu'un passage très étroit. De l'autre côté, la pression est faible, et là, à 40 °C, le liquide est bien trop chaud pour rester liquide : une partie se met à bouillir d'un coup. Pour bouillir, il faut de la chaleur. Personne n'en donne : elle la prend au reste du liquide, qui se refroidit.",
+      "resume": "Cela continue jusqu'à ce que le fluide soit à la température d'ébullition de sa nouvelle pression : −20 °C. À ce moment, 38 % est devenu vapeur. Les 62 % encore liquides, glacés, partent bouillir dans l'évaporateur. Aucun moteur, aucune chaleur reçue ou cédée : l'énergie n'a pas changé, elle s'est partagée autrement.",
+      "adresse": "Une bombe de déodorant devient froide pendant qu'on s'en sert : le liquide y bout, et prend la chaleur à ce qui reste. Dans un frigo, le détendeur est souvent un simple tube de cuivre, de moins d'un millimètre de trou et de quelques mètres de long. C'est lui qu'on entend siffler ou gargouiller.",
+      "formule": "h_{\\text{sortie}}=h_{\\text{entrée}}\\qquad x=\\dfrac{h_{\\text{entrée}}-h_{\\text{liquide}}}{L}\\approx0{,}38",
+      "illustration": "detendeur",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "coefficient-de-performance",
+      "ileProposee": "chaud",
+      "titre": "Un payé, trois reçus",
+      "competence": "Calculer un coefficient de performance",
+      "regle": "Une pompe à chaleur est un frigo retourné : elle refroidit le dehors et chauffe la maison. Elle ne crée pas d'énergie, elle en déplace. Son coefficient de performance, ou COP, est la chaleur livrée divisée par l'électricité consommée. Un radiateur électrique a un COP de 1 ; une pompe à chaleur, souvent 3 ou 4.",
+      "resume": "Pour 1 kWh d'électricité, elle prend 2 kWh à l'air du dehors et en livre 3 : COP = 3. La limite dépend des températures, en kelvins. De 7 °C à 35 °C : 308 ÷ 28 = 11 au mieux. De 7 °C à 55 °C : 328 ÷ 48 = 6,8. Les vraies machines font deux à trois fois moins.",
+      "adresse": "Moins l'écart est grand, mieux elle marche : elle aime les planchers chauffants tièdes et les grands radiateurs, dans une maison bien isolée. Un COP annoncé vaut pour une température précise : demande celui de toute la saison. Les 2 kWh de plus n'apparaissent pas par magie : l'air du dehors les a perdus.",
+      "formule": "COP=\\dfrac{Q_{\\text{chaud}}}{W}\\le\\dfrac{T_c}{T_c-T_f}",
+      "illustration": "coefficient-de-performance",
+      "pastille": {
+        "texte": "En 1852, lord Kelvin propose de chauffer les maisons avec une telle machine. En 1856, l'ingénieur autrichien Peter von Rittinger tente la première application : économiser le bois des salines en réutilisant la chaleur de la vapeur.",
+        "source": "ASHRAE, chronologie du froid ; K. Wirobal, res montanarum n° 57, 2017",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chaudiere-a-condensation",
+      "ileProposee": "chaud",
+      "titre": "La chaleur cachée des fumées",
+      "competence": "Expliquer un rendement supérieur à 100 %",
+      "regle": "Brûler du gaz produit de l'eau, sous forme de vapeur. Cette vapeur emporte de l'énergie : celle qu'il a fallu pour qu'elle soit gazeuse. Une chaudière ordinaire la laisse filer. Une chaudière à condensation refroidit les fumées avec l'eau froide qui revient des radiateurs : la vapeur redevient liquide, et rend sa chaleur.",
+      "resume": "CH₄ + 2 O₂ → CO₂ + 2 H₂O : pour 16 g de méthane, 36 g d'eau, donc 2,25 kg par kilo de gaz. On récupère au mieux 11 % de plus. Un rendement affiché de 105 % n'est pas magique : il est compté sans cette vapeur. En comptant tout, 105 ÷ 111 = 95 %.",
+      "adresse": "Elle ne condense que si l'eau revient à moins de 55 °C environ : règle-la trop chaud, et tu perds l'avantage. L'eau récoltée est acide, elle part aux égouts par un tuyau en plastique. Et le gaz reste une énergie fossile : 2,75 kg de CO₂ par kilo de méthane.",
+      "formule": "PCS=PCI+m_{\\text{eau}}\\,L_{\\text{vap}}\\qquad\\dfrac{PCS}{PCI}\\approx1{,}11",
+      "illustration": "chaudiere-a-condensation",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "soudage-a-l-arc",
+      "ileProposee": "fer",
+      "titre": "Un éclair pour coller l'acier",
+      "competence": "Calculer l'énergie d'une soudure",
+      "regle": "Entre l'électrode et l'acier, l'air devient un plasma : un gaz si chaud qu'il conduit. Ce petit éclair permanent fond le bord des deux pièces, qui se mélangent puis durcissent ensemble. Juste à côté, l'acier n'a pas fondu, mais il a chauffé puis refroidi vite : sa structure a changé. C'est la zone affectée par la chaleur.",
+      "resume": "25 V et 150 A : 3 750 W, dont 80 % environ passent dans la pièce. À 5 mm par seconde, chaque millimètre de cordon reçoit 0,8 × 3 750 ÷ 5 = 600 J. Trop peu : les bords ne fondent pas. Trop : la pièce se déforme, et la zone abîmée s'élargit.",
+      "adresse": "Un gaz ou l'enrobage de l'électrode chasse l'air, qui rendrait la soudure cassante. On ne regarde jamais un arc sans masque, même de loin : ses ultraviolets brûlent l'œil en quelques secondes, et la douleur ne vient que des heures après.",
+      "formule": "E=\\dfrac{\\eta\\,U\\,I}{v}",
+      "illustration": "soudage-a-l-arc",
+      "pastille": {
+        "texte": "En 1881, Nikolaï Benardos soude des plaques de batterie avec un arc électrique, à Paris. Avec Stanisław Olszewski, il fait breveter le procédé sous le nom d'Elektrogefest : l'Héphaïstos électrique, du dieu grec des forgerons.",
+        "source": "Institut polytechnique de Kyiv, « Benardos » ; TWI, « The History of Welding »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

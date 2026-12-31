@@ -1,0 +1,183 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, maths : hasard, données, espace",
+  "cartes": [
+    {
+      "notion": "variable-aleatoire",
+      "ileProposee": "des",
+      "titre": "Un nombre tiré au sort",
+      "competence": "Déterminer la loi d'une variable aléatoire",
+      "regle": "Une variable aléatoire X associe un nombre à chaque issue d'une expérience aléatoire. Sa loi donne chaque valeur possible et sa probabilité. La somme de ces probabilités vaut 1.",
+      "resume": "On lance deux pièces, et X compte les piles. Quatre issues équiprobables, mais trois valeurs seulement : 2, 1 ou 0. Les issues « pile, face » et « face, pile » donnent toutes les deux X = 1. Donc P(X = 1) = ½, et P(X = 0) = P(X = 2) = ¼.",
+      "adresse": "Un assureur ne sait pas quel accident arrivera. Il s'intéresse à un nombre, ce que l'année lui coûtera, et à la loi de ce nombre.",
+      "formule": "P(X=x_1)+\\dots+P(X=x_n)=1",
+      "illustration": "variable-aleatoire",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "epreuves-independantes",
+      "ileProposee": "des",
+      "titre": "On multiplie les chances",
+      "competence": "Calculer une probabilité pour deux épreuves indépendantes",
+      "regle": "Deux épreuves sont indépendantes quand le résultat de l'une ne change pas les chances de l'autre. La probabilité d'obtenir a puis b est alors P(a) × P(b).",
+      "resume": "Un dé, puis une pièce : 6 × 2 = 12 couples de même probabilité. Un seul est (6 ; pile), et 1/6 × 1/2 = 1/12. Tirer deux cartes en remettant la première : indépendant. Sans la remettre : la seconde dépend de la première.",
+      "adresse": "Deux sauvegardes qui ont chacune 1 chance sur 100 de lâcher : les perdre ensemble, c'est 1 chance sur 10 000. À une condition : ne pas les ranger dans la même pièce, sinon un incendie prend les deux.",
+      "formule": "P\\big((a\\,;b)\\big)=P(a)\\times P(b)",
+      "illustration": "epreuves-independantes",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "probabilites-totales",
+      "ileProposee": "des",
+      "titre": "Sommer les chemins",
+      "competence": "Utiliser la formule des probabilités totales",
+      "regle": "Si un événement peut arriver par plusieurs chemins qui s'excluent et couvrent tous les cas, sa probabilité est la somme des probabilités de ces chemins. Le long d'un chemin, on multiplie.",
+      "resume": "La machine A fait 60 % des pièces, dont 2 % de défauts ; la machine B fait les 40 % restants, dont 5 % de défauts. P(défaut) = 0,6 × 0,02 + 0,4 × 0,05 = 0,012 + 0,020 = 0,032. Soit 3,2 % : entre 2 % et 5 %, comme toute moyenne pondérée.",
+      "adresse": "Dans un dépistage, les tests positifs arrivent par deux chemins : les malades bien repérés, et les bien-portants signalés à tort.",
+      "formule": "P(D)=P(A)\\,P_A(D)+P(\\overline A)\\,P_{\\overline A}(D)",
+      "illustration": "probabilites-totales",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "epreuve-de-bernoulli",
+      "ileProposee": "des",
+      "titre": "Succès ou échec",
+      "competence": "Modéliser une répétition d'épreuves de Bernoulli par un arbre",
+      "regle": "Une épreuve de Bernoulli n'a que deux issues : le succès, de probabilité p, et l'échec, de probabilité 1 − p. Quand on la répète de façon indépendante, un chemin avec k succès et m échecs a pour probabilité pᵏ × (1 − p)ᵐ.",
+      "resume": "Une joueuse réussit 7 lancers francs sur 10. Sur trois lancers, le chemin « succès, succès, échec » a pour probabilité 0,7 × 0,7 × 0,3 = 0,147. Trois chemins donnent exactement deux succès : 3 × 0,147 = 0,441.",
+      "adresse": "Une pièce est bonne ou défectueuse, un message arrive ou se perd : dès qu'une question se répond par oui ou par non, c'est une épreuve de Bernoulli.",
+      "formule": "p\\times p\\times(1-p)",
+      "illustration": "epreuve-de-bernoulli",
+      "pastille": {
+        "texte": "Jacques Bernoulli meurt en 1705 sans avoir publié son grand livre sur le hasard. Ars Conjectandi, « l'art de conjecturer », paraît en 1713 grâce à son neveu Nicolas. On y trouve la première loi des grands nombres.",
+        "source": "MAA, Convergence, « Jacob Bernoulli's Ars Conjectandi » ; M. Mattmüller, Historia Mathematica 41, 2014",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "linearite-de-l-esperance",
+      "ileProposee": "des",
+      "titre": "L'espérance d'une somme",
+      "competence": "Utiliser la linéarité de l'espérance",
+      "regle": "L'espérance d'une somme est la somme des espérances : E(X + Y) = E(X) + E(Y). Et pour deux nombres a et b : E(aX + b) = a × E(X) + b. C'est vrai même si X et Y dépendent l'une de l'autre.",
+      "resume": "Un dé a pour espérance 3,5. Dix dés : 35, sans dresser la moindre liste. Plus surprenant : la face du dessus et celle du dessous sont liées, leur somme vaut toujours 7. Et 3,5 + 3,5 = 7 : la formule marche quand même.",
+      "adresse": "Le coût moyen d'un chantier est la somme des coûts moyens de ses postes, même si un retard sur l'un entraîne un retard sur l'autre.",
+      "formule": "E(aX+b)=a\\,E(X)+b",
+      "illustration": "linearite-de-l-esperance",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "konig-huygens",
+      "ileProposee": "des",
+      "titre": "La variance en deux moyennes",
+      "competence": "Calculer une variance avec la formule de König-Huygens",
+      "regle": "La variance est la moyenne des carrés des écarts à la moyenne. Elle se calcule aussi ainsi : la moyenne des carrés, moins le carré de la moyenne.",
+      "resume": "X vaut 1 ou 5, une chance sur deux. Sa moyenne est 3, et chaque écart vaut 2 : la variance est 4. Par la formule : la moyenne des carrés est (1 + 25) ÷ 2 = 13, le carré de la moyenne est 9, et 13 − 9 = 4. L'écart type est √4 = 2.",
+      "adresse": "Un capteur qui mesure sans arrêt ne peut pas tout garder. Il lui suffit de tenir trois nombres : combien de mesures, leur somme, la somme de leurs carrés. La variance s'en déduit.",
+      "formule": "V(X)=E(X^2)-\\big(E(X)\\big)^2",
+      "illustration": "konig-huygens",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "jeu-equitable",
+      "ileProposee": "des",
+      "titre": "À qui profite le jeu ?",
+      "competence": "Dire si un jeu est équitable",
+      "regle": "On note G le gain du joueur : ce qu'il reçoit, moins sa mise. Le jeu est équitable si l'espérance de G est nulle. Si elle est négative, le joueur perd en moyenne ; si elle est positive, il gagne en moyenne.",
+      "resume": "On mise 2 €, et un 6 rapporte 10 €. Le gain est 8 € une fois sur six, −2 € cinq fois sur six : E(G) = (8 − 10) ÷ 6 ≈ −0,33 €. Chaque partie coûte 33 centimes en moyenne. Pour être équitable, le 6 devrait rapporter 12 €.",
+      "adresse": "À la roulette, miser 1 € sur rouge fait gagner 1 € 18 fois sur 37 : l'espérance est −1/37, presque 3 centimes de perte par partie. Aucune façon de jouer ne change ce signe.",
+      "formule": "E(G)=0",
+      "illustration": "jeu-equitable",
+      "pastille": {
+        "texte": "En 1654, Pascal et Fermat cherchent par lettres comment partager l'argent d'une partie interrompue. En 1657, Huygens en tire le premier traité sur le calcul des chances.",
+        "source": "APS News, juillet 2009, « Pascal's Letters to Fermat on the Problem of Points » ; université de Leyde, histoire de la statistique, XVIIe siècle",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "moyenne-d-echantillon",
+      "ileProposee": "des",
+      "titre": "L'entonnoir du hasard",
+      "competence": "Estimer l'écart entre une moyenne observée et l'espérance",
+      "regle": "On répète n fois, de façon indépendante, une expérience d'espérance μ et d'écart type σ. La moyenne observée s'approche de μ quand n grandit. Dans environ 95 % des cas, pour n assez grand, l'écart est inférieur à 2σ ÷ √n.",
+      "resume": "Pour un dé, μ = 3,5 et σ ≈ 1,71. Avec 100 lancers, 2σ ÷ √n ≈ 0,34 : la moyenne tombe presque toujours entre 3,16 et 3,84. Avec 400 lancers, l'écart est divisé par 2, pas par 4. Dix fois plus de précision demande cent fois plus de lancers.",
+      "adresse": "Un sondage de 1 000 personnes tirées au sort est précis à 3 points près environ. Pour descendre à 1 point, il en faudrait à peu près 10 000.",
+      "formule": "|m-\\mu|\\le\\dfrac{2\\sigma}{\\sqrt n}",
+      "illustration": "moyenne-d-echantillon",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "ajustement-affine",
+      "ileProposee": "tresor",
+      "titre": "Une droite pour un nuage",
+      "competence": "Résumer un nuage de points par une droite, interpoler et extrapoler",
+      "regle": "Le point moyen G d'un nuage a pour coordonnées la moyenne des x et la moyenne des y. Une droite d'ajustement passe au plus près des points ; celle des moindres carrés passe toujours par G. Lire entre les points, c'est interpoler ; au-delà, extrapoler.",
+      "resume": "Pour (1 ; 2), (2 ; 4), (3 ; 5), (4 ; 4) et (5 ; 5), le point moyen est G(3 ; 4), et la droite des moindres carrés est y = 0,6x + 2,2. Pour x = 2,5, on lit 3,7 : c'est raisonnable. Pour x = 50, la droite répond aussi, mais plus rien ne la soutient.",
+      "adresse": "Un enfant qui prend 6 cm par an ne mesurera pas 3 m à 40 ans. La droite était bonne sur le nuage ; c'est d'en sortir qui est risqué.",
+      "formule": "\\bar y=a\\,\\bar x+b",
+      "illustration": "ajustement-affine",
+      "pastille": {
+        "texte": "En 1805, Legendre publie la méthode des moindres carrés à la fin d'un livre sur les orbites des comètes. Gauss affirme en 1809 qu'il s'en servait depuis 1795 : la dispute est restée célèbre.",
+        "source": "MacTutor, notice Legendre (Biographical Encyclopedia of Astronomers) ; S. Stigler, « Gauss and the Invention of Least Squares », 1981",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "section-d-un-solide",
+      "ileProposee": "maquette",
+      "titre": "Trancher un solide",
+      "competence": "Construire la section d'un solide par un plan",
+      "regle": "La section d'un solide par un plan est la figure que la coupe laisse voir. Pour un solide à faces planes, chaque face traversée donne un côté : la section est un polygone. Un plan coupe deux faces parallèles selon deux segments parallèles.",
+      "resume": "Un cube coupé parallèlement à une face donne un carré ; parallèlement à une arête seulement, un rectangle. Par les milieux de six arêtes bien choisies, le plan traverse les six faces : la section est un hexagone régulier. Jamais plus de six côtés : le cube n'a que six faces.",
+      "adresse": "Le scanner d'un hôpital montre le corps en tranches, et une imprimante 3D fabrique un objet section après section.",
+      "formule": "c=\\dfrac{a\\sqrt2}{2}",
+      "illustration": "section-d-un-solide",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "plus-court-chemin-sur-la-sphere",
+      "ileProposee": "tresor",
+      "titre": "Le plus court sur la Terre",
+      "competence": "Calculer la longueur du plus court chemin entre deux points du globe",
+      "regle": "Sur une sphère, le plus court chemin entre deux points suit un grand cercle : un cercle qui a le même centre que la sphère. Sa longueur est R × α, où α est l'angle au centre, en radians.",
+      "resume": "A et B sont sur le 45ᵉ parallèle, à 90° de longitude l'un de l'autre. L'angle au centre vaut 60°, soit π/3 : la distance est 6 371 × π/3 ≈ 6 670 km. En suivant le parallèle, on ferait 7 080 km. Un parallèle n'est pas un grand cercle, sauf l'équateur.",
+      "adresse": "Sur une carte plate, un vol de Paris à Los Angeles semble faire un détour vers le Groenland. Sur un globe, on voit que c'est le chemin le plus direct.",
+      "formule": "\\ell=R\\times\\alpha",
+      "illustration": "plus-court-chemin-sur-la-sphere",
+      "pastille": {
+        "texte": "En 1537, le Portugais Pedro Nunes montre qu'un navire qui garde le même cap ne suit pas un grand cercle : sa route s'enroule en spirale vers le pôle.",
+        "source": "Irish Times, 2017, « From sailing on a rhumb to flying on a geodesic » ; MacTutor, notice Nunes (Dictionary of Scientific Biography)",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "topographie",
+      "ileProposee": "mesure",
+      "titre": "Niveler un terrain",
+      "competence": "Calculer une différence d'altitude avec un niveau et une mire",
+      "regle": "Le niveau donne une visée horizontale. On lit la hauteur de cette visée sur une mire, une grande règle posée en A, puis en B. L'altitude de B est celle de A, plus la lecture en A, moins la lecture en B.",
+      "resume": "On lit 1,82 m en A et 0,57 m en B. La ligne de visée est la même : là où on lit moins, le sol est plus haut. B est donc 1,82 − 0,57 = 1,25 m au-dessus de A. Pour un sommet qu'on ne peut pas atteindre, on mesure une distance et un angle, et la tangente donne la hauteur.",
+      "adresse": "Couler une dalle bien plate, donner sa pente à une canalisation, implanter une maison : aucun chantier ne commence sans ces mesures.",
+      "formule": "H_B=H_A+\\ell_A-\\ell_B",
+      "illustration": "topographie",
+      "pastille": {
+        "texte": "En 1617, le Néerlandais Snellius publie sa mesure de la Terre. De clocher en clocher, il a tendu des triangles entre Alkmaar et Bergen-op-Zoom, distantes d'environ 130 km.",
+        "source": "MacTutor, notice Snel (Dictionary of Scientific Biography) ; Encyclopædia Universalis, « Snell van Royen »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

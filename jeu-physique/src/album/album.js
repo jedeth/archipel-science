@@ -28,6 +28,11 @@
   Elle n'est pas comptée parmi les îles commencées.
 
   À LIRE. aLire(classe, lecture) donne les cartes pas encore lues de la classe de l'enfant, par île d'accueil.
+  Une classe qui a ses parcours (jusqu'à la seconde) prend les notions que ses parcours laissent sans étape ;
+  la première et la terminale n'ont pas de parcours : elles prennent les cartes par le CYCLE de leur notion
+  (31 décembre 2026 ; sans cela, 296 cartes validées n'étaient à lire pour personne).
+  PLUS LOIN QUE MA CLASSE. plusLoinQueMaClasse(classe, lecture) donne les cartes des classes d'après, par
+  classe puis par île : la curiosité n'est pas limitée par le niveau, la classe reste ce qu'on voit d'abord.
 
   Rien ici ne change la progression : on la lit.
 */
@@ -37,7 +42,8 @@ import { rangeesDeLIle, ileToutEnBriques, estUneBrique } from "../ocean/brique.j
 import { SANS_LECTURE, cartesDeNotionVisibles } from "../ocean/carte-de-notion.js";
 import { avantTout } from "../notions/notions.js";
 import { trousDuParcours } from "../parcours/index.js";
-import { parcoursDeLaClasse } from "../seance/aujourdhui.js";
+import { CYCLES, cycleDeLaClasse, parcoursDeLaClasse } from "../seance/aujourdhui.js";
+import { NOTIONS } from "../notions/notions.js";
 
 /**
  * L'ordre des sections : celui du catalogue (l'ordre où les îles ont été écrites).
@@ -109,6 +115,36 @@ export function monAlbum(traverses = [], lecture = SANS_LECTURE) {
   };
 }
 
+// Les classes du lycée, telles qu'« À lire » les nomme, et les cycles de notions que chacune réunit.
+// La terminale réunit le tronc et les maths expertes (« TleX »).
+const CLASSES_DU_LYCEE = [
+  { cle: "2de", nom: "Seconde", cycles: ["2de"] },
+  { cle: "1re", nom: "Première", cycles: ["1re"] },
+  { cle: "Tle", nom: "Terminale", cycles: ["Tle", "TleX"] },
+];
+const cycleDeLaCarte = (carte) => NOTIONS[carte.notion]?.cycle ?? null;
+
+/** Les cartes rangées par île d'accueil, dans l'ordre du catalogue : [{ cle, nom, couleur, cartes }]. */
+function parIle(cartes) {
+  return ILES.map((ile) => ({ cle: ile.cle, nom: ile.nom, couleur: ile.couleur, cartes: cartes.filter((carte) => carte.ileProposee === ile.cle) }))
+    .filter((ile) => ile.cartes.length > 0);
+}
+
+/**
+ * Cette carte est-elle de la classe ? Reçoit : la classe (« 2nde », « Tle »…), jamais null.
+ * Une classe qui a des parcours : les notions que ses parcours laissent sans étape. Sinon (la première,
+ * la terminale) : les notions du cycle de la classe.
+ */
+function estDeLaClasse(classe) {
+  const parcours = parcoursDeLaClasse(classe);
+  if (parcours.length > 0) {
+    const trous = new Set(parcours.flatMap(trousDuParcours));
+    return (carte) => trous.has(carte.notion);
+  }
+  const cycles = CLASSES_DU_LYCEE.find((c) => c.cle === cycleDeLaClasse(classe))?.cycles ?? [];
+  return (carte) => cycles.includes(cycleDeLaCarte(carte));
+}
+
 /**
  * Les cartes de notion à lire : celles de la classe, pas encore lues, rangées par île d'accueil.
  * Reçoit : la classe telle que l'appli la donne (« 2nde »), ou null (un parent, le jeu ouvert seul :
@@ -116,8 +152,23 @@ export function monAlbum(traverses = [], lecture = SANS_LECTURE) {
  * Renvoie : [{ cle, nom, couleur, cartes }], dans l'ordre du catalogue ; une liste vide s'il n'y a rien.
  */
 export function aLire(classe, lecture = SANS_LECTURE) {
-  const deLaClasse = classe === null ? null : new Set(parcoursDeLaClasse(classe).flatMap(trousDuParcours));
-  const cartes = cartesDeNotionVisibles(lecture).filter((carte) => !lecture.lues.includes(carte.notion) && (deLaClasse === null || deLaClasse.has(carte.notion)));
-  return ILES.map((ile) => ({ cle: ile.cle, nom: ile.nom, couleur: ile.couleur, cartes: cartes.filter((carte) => carte.ileProposee === ile.cle) }))
-    .filter((ile) => ile.cartes.length > 0);
+  const deLaClasse = classe === null ? () => true : estDeLaClasse(classe);
+  return parIle(cartesDeNotionVisibles(lecture).filter((carte) => !lecture.lues.includes(carte.notion) && deLaClasse(carte)));
+}
+
+/**
+ * « Plus loin que ma classe » : les cartes pas encore lues des classes d'APRÈS celle de l'enfant.
+ * Reçoit : la classe, ou null ; la lecture.
+ * Renvoie : [{ cle, nom, iles: [{ cle, nom, couleur, cartes }] }], de la seconde à la terminale ; une liste
+ *           vide pour qui n'a pas de classe (« À lire » lui montre déjà tout) et pour la terminale.
+ */
+export function plusLoinQueMaClasse(classe, lecture = SANS_LECTURE) {
+  if (classe === null) return [];
+  const deLaClasse = estDeLaClasse(classe);
+  const rang = CYCLES.indexOf(cycleDeLaClasse(classe));
+  const cartes = cartesDeNotionVisibles(lecture).filter((carte) => !lecture.lues.includes(carte.notion) && !deLaClasse(carte));
+  return CLASSES_DU_LYCEE
+    .filter((c) => CYCLES.indexOf(c.cycles[0]) > rang)
+    .map((c) => ({ cle: c.cle, nom: c.nom, iles: parIle(cartes.filter((carte) => c.cycles.includes(cycleDeLaCarte(carte)))) }))
+    .filter((c) => c.iles.length > 0);
 }
