@@ -65,7 +65,7 @@
     position: fixed;          /* reste en place même si la page défile */
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--hauteur-de-la-visite, 0px);   /* au-dessus d'une visite guidée : ses boutons étaient cachés */
     z-index: 8;               /* au-dessus de la page et de l'ascenseur (6), sous la fiche d'origine (10) */
     /* Pas plus large qu'un téléphone, et centré sur un grand écran. */
     max-width: 520px;

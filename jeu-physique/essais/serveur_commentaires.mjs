@@ -41,7 +41,9 @@ fs.writeFileSync(path.join(dossierData, "comptes.json"), JSON.stringify([
   { identifiant: "demo-essai", hachage, role: "parent", famille: "demo", superAdmin: true },
   // Le même, mais élève : la porte s'ouvre quand même (c'est la famille qui compte, pas le rôle),
   // et le dernier arrêt dit alors que la page du parent n'est pas pour ce compte.
-  { identifiant: "demo-eleve-essai", hachage, role: "eleve", famille: "demo" },
+  // Relecteur, comme le vrai compte « test » : c'est lui qui voit la visite ET le bouton « Commenter
+  // l'écran » en même temps (31/12/2026 : l'un masquait l'autre, et aucun compte d'essai n'avait les deux).
+  { identifiant: "demo-eleve-essai", hachage, role: "eleve", famille: "demo", relecteur: true },
 ], null, 2), { mode: 0o600 });
 
 // Trois fils : un qui attend Claude Code, un qui attend Jérôme, un réglé (qui ne doit pas paraître).
