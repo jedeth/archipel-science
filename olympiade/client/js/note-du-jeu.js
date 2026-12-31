@@ -38,6 +38,21 @@
 export const PREFIXE_DE_LA_NOTE_DU_JEU = 'jeu-physique:hote:';
 
 /**
+ * La note de visite (30/12/2026), posée par la page du parent pour emmener Jérôme dans le
+ * jeu, au premier arrêt de la visite des nouveautés. Elle ne porte que des clés de
+ * nouveautés — aucune donnée d'enfant — mais elle s'efface aux mêmes moments, pour une
+ * raison simple : sur un téléphone partagé, une note oubliée lancerait une visite guidée
+ * dans la figure de l'enfant qui se connecte ensuite.
+ *
+ * LA FILE DE RELECTURE (« jeu-physique:relecture: ») N'EST PAS DANS CETTE LISTE, et c'est
+ * voulu : une remarque tapée hors réseau attend son tour, et une déconnexion ne la jette pas.
+ */
+export const PREFIXE_DE_LA_NOTE_DE_VISITE = 'jeu-physique:visite:';
+
+/** Tous les débuts de nom que l'on efface. */
+const PREFIXES_A_EFFACER = [PREFIXE_DE_LA_NOTE_DU_JEU, PREFIXE_DE_LA_NOTE_DE_VISITE];
+
+/**
  * Efface la note du jeu de sciences.
  * Reçoit : un carnet (un Storage : length, key, removeItem) ; par défaut celui du
  *          navigateur. Les tests en passent un faux.
@@ -54,7 +69,7 @@ export function oublierLaNoteDuJeu(carnet) {
     const notes = [];
     for (let rang = 0; rang < pages.length; rang += 1) {
       const nom = pages.key(rang);
-      if (typeof nom === 'string' && nom.startsWith(PREFIXE_DE_LA_NOTE_DU_JEU)) notes.push(nom);
+      if (typeof nom === 'string' && PREFIXES_A_EFFACER.some((debut) => nom.startsWith(debut))) notes.push(nom);
     }
     for (const nom of notes) pages.removeItem(nom);
   } catch { /* tant pis : la carte relira le compte à sa prochaine ouverture */ }

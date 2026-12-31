@@ -22,6 +22,19 @@
   que chaque module de la copie ne demande que des modules de la copie.
 */
 
+/*
+  LES FICHIERS DE dist QUI NE SUIVENT PAS DANS LA COPIE.
+    sw.js                     la copie elle-même : elle ne se garde pas dedans ;
+    index-d-apparition.json   l'index d'apparition (30/12/2026, visite guidée T5). Il dit, pour
+                              chacune des ~2 200 clés du jeu, la version où elle est apparue :
+                              près de cent kilo-octets. SEUL LE SERVEUR LE LIT, pour compter ce
+                              qui est paru depuis le repère de Jérôme, sur sa page à lui. Le
+                              garder dans la copie le ferait télécharger PAR CHAQUE ENFANT, sur
+                              un téléphone, pour une page qu'il ne verra jamais.
+  version.json, lui, reste : le jeu lit sa propre version hors ligne.
+*/
+const RESTENT_SUR_LE_SERVEUR = new Set(["sw.js", "index-d-apparition.json"]);
+
 // Les débuts d'adresse qui n'entrent jamais dans la copie.
 export const ADRESSES_INTERDITES = ["/api/", "/connexion", "/parent", "/apercu/"];
 
@@ -65,7 +78,9 @@ function adresseDansCommun(chemin) {
 export function dresserLaListe({ jeu = [], appli = [], commun = [] }) {
   const liste = [];
   for (const fichier of jeu.map(verifier)) {
-    if (fichier.chemin !== "sw.js") liste.push({ chemin: "/jeu-physique/" + fichier.chemin, empreinte: fichier.empreinte });
+    if (!RESTENT_SUR_LE_SERVEUR.has(fichier.chemin)) {
+      liste.push({ chemin: "/jeu-physique/" + fichier.chemin, empreinte: fichier.empreinte });
+    }
   }
   // Dans l'appli et les modules communs, on ne vérifie que ce qui entre dans la copie : un
   // fichier de passage (.DS_Store, une sauvegarde d'éditeur) ne fait pas échouer le build.

@@ -256,6 +256,11 @@ const ROUTES_QUI_NE_REGLENT_RIEN = new Set([
   // Les fils ouverts de la relecture (30/12/2026) : elle LIT un fichier à part, data/commentaires/,
   // et ne touche à aucune progression.
   'get /api/parent/commentaires',
+  // LE REPÈRE DE LA VISITE GUIDÉE (30/12/2026). Il écrit, mais dans data/parents/<parent>.json, un
+  // fichier à lui : la progression d'un enfant n'est pas touchée. C'est voulu — le repère est un
+  // réglage du PARENT sur lui-même, pas sur un enfant, et il ne voyage pas avec une progression.
+  // Le GET en fait partie : il pose le repère la première fois (décision 13), et rien d'autre.
+  'get /api/parent/nouveautes', 'post /api/parent/nouveautes/vu',
   'get /api/parent/devoirs/:eleve', 'post /api/parent/devoirs/:eleve', 'put /api/parent/devoirs/:eleve/:id', 'delete /api/parent/devoirs/:eleve/:id',
   // Ces deux-là réécrivent la progression, mais gardent les réglages (essai juste au-dessus, et la remise à
   // neuf, qui repart d'une progression vierge, est le seul « tout oublier » voulu : outils/compte.js).

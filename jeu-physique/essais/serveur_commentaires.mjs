@@ -15,7 +15,9 @@ import { createRequire } from "node:module";
 
 const ICI = path.dirname(fileURLToPath(import.meta.url));
 const OLYMPIADE = path.resolve(ICI, "../../olympiade");
-const PORT = 3997;
+// Le port se règle par l'environnement (30/12/2026) : deux bancs peuvent alors tourner à la suite
+// sans se disputer le même port — celui de la relecture et celui de la visite guidée.
+const PORT = Number(process.env.PORT) || 3997;
 
 const dossierData = process.argv[2];
 const motDePasse = process.env.MDP_ESSAI;
@@ -34,6 +36,12 @@ fs.writeFileSync(path.join(dossierData, "comptes.json"), JSON.stringify([
   { identifiant: "parent-essai", hachage, role: "parent", famille: "essai", superAdmin: true, relecteur: true },
   { identifiant: "relecteur-essai", hachage, role: "eleve", famille: "essai", relecteur: true },
   { identifiant: "eleve-essai", hachage, role: "eleve", famille: "essai" },
+  // LA FAMILLE DE DÉMONSTRATION (30/12/2026, visite guidée) : c'est elle, et elle seule, qui ouvre
+  // la porte « une visite au choix ». Parent, pour que le dernier arrêt du tour mène quelque part.
+  { identifiant: "demo-essai", hachage, role: "parent", famille: "demo", superAdmin: true },
+  // Le même, mais élève : la porte s'ouvre quand même (c'est la famille qui compte, pas le rôle),
+  // et le dernier arrêt dit alors que la page du parent n'est pas pour ce compte.
+  { identifiant: "demo-eleve-essai", hachage, role: "eleve", famille: "demo" },
 ], null, 2), { mode: 0o600 });
 
 // Trois fils : un qui attend Claude Code, un qui attend Jérôme, un réglé (qui ne doit pas paraître).

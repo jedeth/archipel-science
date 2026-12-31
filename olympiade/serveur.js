@@ -34,12 +34,16 @@ import { lireLesChapitres, chapitreParCle } from '../commun/chapitres-du-moment.
 import { lesReglagesDe, remettreLesReglages } from './outils/reglages-du-parent.js';
 import { comptesVisiblesPar, peutVoir } from './outils/familles.js';
 import { estRelecteur } from './outils/relecture.js';
+import { laVisiteAuChoixEstOuverte } from './outils/visite.js';
+import { repereParDefaut, repereLisible, marquerVues, avancerLaVersion } from './outils/repere-du-parent.js';
+import { laPlanche } from './outils/planche.js';
+import { NOUVEAUTES, visiteDesNouveautes } from '../commun/nouveautes.js';
 import {
   ENTETE_DES_COMMENTAIRES, erreurDeLEnvoi as erreurDunEnvoiDeCommentaires,
   deposer as deposerDesCommentaires, tousLesFils,
 } from './outils/fichier-des-commentaires.js';
 import { avancement, competencesAdmises, libelleDevoir } from './client/js/devoirs.js';
-import { lireLaVersionDuJeu, verifierLaCopie } from './outils/copie-du-jeu.js';
+import { lireLaVersionDuJeu, verifierLaCopie, lireLIndexDApparition } from './outils/copie-du-jeu.js';
 import { ecrireLaRemiseANeuf } from './outils/compte.js';
 import { confirmationValable } from './client/js/repartir-de-zero.js';
 import {
@@ -230,6 +234,11 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   const dossierDevoirs = path.join(dossierData, 'devoirs');
   fs.mkdirSync(dossierDevoirs, { recursive: true, mode: 0o700 });
   const cheminDevoirs = (eleve) => path.join(dossierDevoirs, `${eleve}.json`);
+  // LE REPÈRE DE CHAQUE PARENT (30/12/2026, visite guidée T4) : où il en est de ses nouveautés.
+  // Un fichier par parent, deux champs, écrit par DEUX routes et rien d'autre (outils/repere-du-parent.js).
+  const dossierReperes = path.join(dossierData, 'parents');
+  fs.mkdirSync(dossierReperes, { recursive: true, mode: 0o700 });
+  const cheminRepere = (parent) => path.join(dossierReperes, `${parent}.json`);
   // Le journal du jeu de sciences (chantier 3) : un fichier par enfant, une ligne par fait.
   const dossierJournal = path.join(dossierData, 'journal');
   fs.mkdirSync(dossierJournal, { recursive: true, mode: 0o700 });
@@ -717,6 +726,77 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
   });
   app.post('/apercu/:eleve/api/journal', (req, res) => res.status(403).json({ erreur: 'Seul un élève dépose son journal.' }));
 
+  /*
+    LE REPÈRE DU PARENT (30/12/2026, visite guidée T4) : deux routes, et deux seulement.
+
+    GET lit, et POSE LE REPÈRE S'IL N'EN A PAS — à la version servie (décision 13 de la
+    conception). Oui, une lecture écrit, une fois : sans cela la première planche annoncerait
+    toutes les îles et 835 notions, et surtout le défaut serait à nouveau « la version du jour » à
+    chaque ouverture, si bien qu'aucune mise en ligne ne serait jamais comptée. Ce qui est écrit
+    ne contient aucune donnée d'enfant : une version et une liste vide.
+
+    POST /vu est LE SEUL geste qui avance la version. C'est la règle du 25/12/2026, « le serveur
+    est maître des réglages du parent », née d'un vrai dégât : une copie plus ancienne de la page
+    effaçait la lecture à voix haute et le chapitre du moment. Un repère que le dépôt d'une
+    progression ferait avancer ferait disparaître l'avis SANS QUE PERSONNE N'AIT RIEN VU.
+
+    La garde est celle, partagée, de /api/parent : un élève reçoit 403 avant d'arriver ici.
+  */
+  const lireLeRepere = (parent) => {
+    const chemin = cheminRepere(parent);
+    const version = lireLaVersionDuJeu(dossierJeu)?.commit ?? null;
+    if (!fs.existsSync(chemin)) {
+      const neuf = repereParDefaut(version);
+      ecrireAtomique(chemin, JSON.stringify(neuf));
+      return neuf;
+    }
+    return repereLisible(fs.readFileSync(chemin, 'utf8'), version);
+  };
+
+  app.get('/api/parent/nouveautes', (req, res) => {
+    const repere = lireLeRepere(req.session.identifiant);
+    // Les nouveautés que le repère n'a pas marquées vues, la plus récente d'abord, quatre au plus.
+    const visite = visiteDesNouveautes(NOUVEAUTES, repere.nouveautesVues);
+    // LA PLANCHE : ce qui est apparu dans le jeu depuis le repère. L'index est relu à chaque
+    // appel — c'est une page ouverte une fois par jour, et un index relu est un index à jour
+    // après une mise en ligne, sans redémarrer le serveur.
+    const index = lireLIndexDApparition(dossierJeu);
+    /*
+      L'AVIS SE TAIT SUR UNE COPIE EN ÉCART (plan T6, « mieux muet que menteur »).
+      verifierLaCopie compare la copie hors ligne du jeu aux fichiers de l'appli. En écart, le jeu
+      servi N'EST PAS celui qu'on vient d'assembler : il n'a pas été recompilé avec cette version.
+      Le repère, lui, parle de la version servie. Compter « depuis le repère » annoncerait alors
+      des nouveautés que personne ne peut voir, ou en cacherait qui sont là. Une planche fausse
+      est pire qu'une planche absente : elle se croit.
+      LES NOUVEAUTÉS, ELLES, RESTENT : elles ne se comptent pas, elles se nomment, et leurs clés
+      ne dépendent d'aucune version. Taire tout serait taire plus que nécessaire.
+    */
+    const copie = dossierJeu ? verifierLaCopie({ dossierJeu, client: CLIENT, commun: COMMUN }) : { etat: 'sans-copie' };
+    const planche = copie.etat === 'ecart'
+      ? { ...laPlanche(null, repere), raisonDuSilence: 'copie-en-ecart' }
+      : laPlanche(index, repere);
+    res.json({
+      vuJusquAuCommit: repere.vuJusquAuCommit,
+      versionServie: lireLaVersionDuJeu(dossierJeu)?.commit ?? null,
+      nouveautes: visite.arrets,
+      restent: visite.restent,
+      // Les noms des îles et les porteurs voyagent AVEC la planche : la page lie chaque chose à
+      // l'île qui la porte, et n'a pas à connaître le catalogue du jeu pour cela.
+      planche: { ...planche, nomsDesIles: index?.nomsDesIles ?? {}, porteurs: index?.porteurs ?? {} },
+    });
+  });
+
+  app.post('/api/parent/nouveautes/vu', lirePetitCorps, (req, res) => {
+    // Les clés viennent du navigateur : marquerVues n'avale que des chaînes, et ignore le reste
+    // plutôt que de refuser — une nouveauté qu'on ne sait pas nommer n'a pas à faire échouer les
+    // autres. Rien d'étranger n'entre donc dans le fichier.
+    const repere = lireLeRepere(req.session.identifiant);
+    const version = lireLaVersionDuJeu(dossierJeu)?.commit ?? null;
+    const apres = avancerLaVersion(marquerVues(repere, req.body?.cles), version);
+    ecrireAtomique(cheminRepere(req.session.identifiant), JSON.stringify(apres));
+    res.json(apres);
+  });
+
   app.get('/api/parent/eleves', (req, res) => {
     // Les enfants de sa famille seulement (le super admin : tous les élèves du serveur).
     // La classe aussi : l'aperçu montre au parent l'écran de l'enfant, onglets compris.
@@ -1135,6 +1215,13 @@ export function creerApplication({ dossierData, secret, nomAppProvisoire = 'Alg�
     // ancienne ne doit rien pouvoir en déduire.
     if (estRelecteur(lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant))) {
       reponse.relecteur = true;
+    }
+    // La porte « une visite au choix » (30/12/2026, visite guidée T3). Comme le droit de relecture
+    // juste au-dessus : le serveur tranche — il est seul à connaître les familles — et le champ est
+    // ABSENT quand la porte est fermée, jamais « false ». Le jeu ne doit rien pouvoir déduire du
+    // silence, et un élève n'a pas à apprendre le nom de la famille d'un autre.
+    if (laVisiteAuChoixEstOuverte(lireComptes(cheminComptes).find((c) => c.identifiant === req.session.identifiant))) {
+      reponse.visiteAuChoix = true;
     }
     // Un parent sans code d'application : sa page le lui rappelle en rouge.
     if (req.session.role === 'parent') {

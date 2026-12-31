@@ -29,6 +29,23 @@
     <p id="avertissement-totp" class="bandeau-alerte" role="alert" hidden>Ton compte n’a pas encore de code d’application : depuis un appareil inconnu, le mot de passe seul suffit à entrer. Active-le dans le terminal : <code>sudo docker compose exec algebre node outils/compte.js totp <span id="avertissement-compte"></span></code></p>
     <p id="vide" hidden>Aucun compte élève pour l’instant : crée-les avec <code>outils/compte.js</code>.</p>
 
+    <!-- L'AVIS (30/12/2026, visite guidée T6) : ce qui a changé dans le jeu depuis la dernière
+         fois que Jérôme a dit « vu ». Il ne paraît QUE s'il a quelque chose à dire — une section
+         qui dit « rien de neuf » chaque jour cesse d'être lue, et le jour où elle dira quelque
+         chose, personne ne regardera. Il ne dépend d'aucun enfant choisi : il parle du JEU.
+         Il se tait aussi quand la copie hors ligne est en écart : mieux muet que menteur. -->
+    <section id="avis" hidden>
+      <h2>Depuis ta dernière visite</h2>
+      <ul id="avis-planche" class="liste-sobre"></ul>
+      <div id="avis-nouveautes" hidden>
+        <h3>Ce qui est nouveau</h3>
+        <ul id="avis-nouveautes-liste" class="liste-sobre"></ul>
+        <p id="avis-restent" class="note" hidden></p>
+        <p><button type="button" id="avis-visiter">Me le montrer dans le jeu</button></p>
+      </div>
+      <p><button type="button" id="avis-vu" class="secondaire">J’ai vu</button></p>
+    </section>
+
     <!-- LE TABLEAU DE BORD (19/12/2026, V2-F) : en tête de l'onglet de chaque enfant, sa semaine en
          trois chiffres, où il en est, et ce qu'il a croisé en construction. Calculé par
          tableau-de-bord.js, écrit par rendreTableau (parent.js). L'inventaire d'avant suit, replié. -->

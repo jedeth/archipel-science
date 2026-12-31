@@ -108,3 +108,22 @@ export function lireLaVersionDuJeu(dossierJeu) {
     return null;
   }
 }
+
+/**
+ * Lit l'index d'apparition écrit par l'assemblage du jeu (30/12/2026, visite guidée T5).
+ * Reçoit : le dossier du jeu servi (dist), ou null.
+ * Renvoie : { versions, apparitions, porteurs, nomsDesIles }, ou NULL s'il n'y en a pas, ou s'il
+ *           est illisible. Null veut dire « je ne sais pas » : la planche se taira plutôt que de
+ *           compter depuis le début du monde. Mieux muet que menteur.
+ * Ne lève jamais : ni un jeu assemblé sans dépôt git, ni un fichier tronqué ne doivent faire
+ * tomber la page du parent.
+ */
+export function lireLIndexDApparition(dossierJeu) {
+  if (!dossierJeu) return null;
+  try {
+    const lu = JSON.parse(fs.readFileSync(path.join(dossierJeu, 'index-d-apparition.json'), 'utf8'));
+    return Array.isArray(lu?.versions) ? lu : null;
+  } catch {
+    return null;
+  }
+}
