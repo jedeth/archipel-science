@@ -44,6 +44,9 @@ fs.writeFileSync(path.join(dossierData, "comptes.json"), JSON.stringify([
   // Relecteur, comme le vrai compte « test » : c'est lui qui voit la visite ET le bouton « Commenter
   // l'écran » en même temps (31/12/2026 : l'un masquait l'autre, et aucun compte d'essai n'avait les deux).
   { identifiant: "demo-eleve-essai", hachage, role: "eleve", famille: "demo", relecteur: true },
+  // (31/12/2026) D'autres élèves d'essai, pour un banc qui en a besoin sans changer ceux des autres :
+  // COMPTES_EN_PLUS='[{"identifiant":"lili-essai","classe":"CE2"}]' (etabli.py). Même mot de passe, famille « essai ».
+  ...JSON.parse(process.env.COMPTES_EN_PLUS || "[]").map((c) => ({ identifiant: c.identifiant, hachage, role: "eleve", famille: "essai", classe: c.classe, ...(c.relecteur === true ? { relecteur: true } : {}) })),
 ], null, 2), { mode: 0o600 });
 
 // Trois fils : un qui attend Claude Code, un qui attend Jérôme, un réglé (qui ne doit pas paraître).

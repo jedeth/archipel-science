@@ -120,6 +120,19 @@ describe("l'item de l'écran où l'on est (le filet du § 4.1)", () => {
     expect(itemDeLEcran({ ecran: "accueil", dansUnEpisode: false, vue: "liste" })).toBe("ecran:liste");
   });
 
+  it("dit sur quel établi des modèles on est (31/12/2026)", () => {
+    // Un seul écran du jeu pour trois établis : sans cela, les trois remarques porteraient le même nom.
+    expect(itemDeLEcran({ ecran: "etabli", dansUnEpisode: true, vue: "auto", etabli: "canon" })).toBe("ecran:etabli-canon");
+    expect(itemDeLEcran({ ecran: "etabli", dansUnEpisode: true, vue: "auto", etabli: "electrons" })).toBe("ecran:etabli-electrons");
+    // Sur le sommaire, ou si l'écran n'a pas encore dit où il est : l'écran commun.
+    expect(itemDeLEcran({ ecran: "etabli", dansUnEpisode: true, vue: "auto", etabli: null })).toBe("ecran:etabli");
+    expect(itemDeLEcran({ ecran: "etabli", dansUnEpisode: true, vue: "auto" })).toBe("ecran:etabli");
+    // Une clé qui n'a pas la forme d'une clé ne fabrique pas un nom que le serveur refuserait.
+    expect(itemDeLEcran({ ecran: "etabli", dansUnEpisode: true, vue: "auto", etabli: "a b:c" })).toBe("ecran:etabli");
+    // L'établi à l'écran ne change rien au nom d'une étape ordinaire.
+    expect(itemDeLEcran({ ecran: "ep1", dansUnEpisode: true, vue: "auto", etabli: "canon" })).toBe("etape:ep1");
+  });
+
   it("rend null sur un écran qu'on n'a pas nommé, plutôt qu'un nom inventé", () => {
     // Un commentaire rangé sous un nom que le serveur refuse serait perdu en silence, et
     // Jérôme croirait avoir commenté.

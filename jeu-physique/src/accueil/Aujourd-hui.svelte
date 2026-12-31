@@ -53,6 +53,7 @@
   import { devoirAMontrer, comptesGardes } from "../lib/devoirs.js";
   import { adresseDeRetour, lienPourQuitterLeJeu } from "../lib/retour.js";
   import Interrupteur from "../relecture/Interrupteur.svelte";
+  import RaccourciDeLEtabli from "../etabli/RaccourciDeLEtabli.svelte";
 
   // « ← Ma page » quand le parent regarde l'écran de l'enfant (l'aperçu, 25/12/2026) ; null sinon.
   const quitter = lienPourQuitterLeJeu(adresseDeRetour(window.location.search));
@@ -149,6 +150,9 @@
       <!-- L'interrupteur du mobilier de relecture (30/12/2026) : l'autre écran d'accueil le
            porte aussi, sinon Jérôme devrait passer par « Les portes » pour l'atteindre. -->
       <Interrupteur />
+      <!-- L'établi des modèles (31/12/2026), en relecture : ce raccourci n'existe que pour un compte
+           relecteur, interrupteur allumé. Un enfant ne le voit pas. -->
+      <RaccourciDeLEtabli {auOuvrir} />
       {#if !seance.finie}
         <p class="ligne">Trois étapes : commence par celle qui est en avant, ou choisis. Rien n'est obligatoire.</p>
       {/if}

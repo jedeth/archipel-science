@@ -25,6 +25,7 @@
   import { EPISODE } from "../carte/episodes.js";
   import { lienPourQuitterLeJeu } from "../lib/retour.js";
   import Interrupteur from "../relecture/Interrupteur.svelte";
+  import RaccourciDeLEtabli from "../etabli/RaccourciDeLEtabli.svelte";
 
   let { auSeance, seance = true, programme = null, auExplorer, auEntrainer, auReviser, auOuvrir, dernier = null, retour = null, auAujourdhui = null } = $props();
   let titreDuDernier = $derived(dernier && EPISODE[dernier] ? EPISODE[dernier].titre : null);
@@ -39,6 +40,9 @@
          un compte relecteur, et ne retire aucun droit : il masque le mobilier sur CET
          appareil, pour relire le parcours tel que l'enfant le voit. -->
     <Interrupteur />
+    <!-- L'établi des modèles (31/12/2026), en relecture : ce raccourci n'existe que pour un compte
+         relecteur, interrupteur allumé. Un enfant ne le voit pas. -->
+    <RaccourciDeLEtabli {auOuvrir} />
     <p>Des îles pour comprendre, des séries pour s'entraîner, des cartes pour retenir.</p>
   </header>
 
