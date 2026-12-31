@@ -100,7 +100,9 @@
 <style>
   /* La pastille de la salle d'arcade : posée sur le monde, en bas à droite, au-dessus de la bande opaque
      d'Android (safe-area). La calculatrice, en bas à gauche, ne vit que dans les écrans de jeu. */
-  .arcade { position: fixed; right: 16px; bottom: calc(16px + max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px))); z-index: 20; display: inline-flex; align-items: center; gap: 8px;
+  /* z-index 7 : sous « Cet appareil est-il à toi ? » (8), dont elle recouvrait le « Non » au téléphone, et sous
+     la recherche (20). */
+  .arcade { position: fixed; right: 16px; bottom: calc(16px + max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px))); z-index: 7; display: inline-flex; align-items: center; gap: 8px;
     min-height: 48px; padding: 0 16px; border: 2px solid #101a33; border-radius: 24px; background: #233a6b; color: #ffe27a;
     font: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); cursor: pointer; }
   .arcade span { color: #fff; }

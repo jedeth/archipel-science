@@ -779,11 +779,16 @@
   .porte-de-la-visite {
     position: fixed;
     left: 10px;
-    bottom: calc(10px + env(safe-area-inset-bottom));
-    z-index: 40;
+    /* Au-dessus de la question de l'appareil, dont elle recouvrait le « Oui ». */
+    bottom: calc(10px + max(env(safe-area-inset-bottom), var(--hauteur-de-la-question, 0px)));
+    z-index: 7;
     display: grid;
     gap: 6px;
     justify-items: start;
+  }
+  /* La pastille de la calculatrice occupe le même coin dans les exercices : on se pose au-dessus. */
+  :global(body:has([data-outil-calculatrice])) .porte-de-la-visite {
+    bottom: calc(72px + env(safe-area-inset-bottom));
   }
   .porte-de-la-visite .visite-au-choix {
     font: inherit;

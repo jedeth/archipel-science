@@ -319,6 +319,45 @@ try:
         page.screenshot(path=str(CAPTURES / "visite-flottants-calculatrice.png"))
         contexte.close()
 
+        print("11. HORS VISITE : RIEN NE RECOUVRE LA QUESTION DE L'APPAREIL, NI LA RECHERCHE")
+        # Vu sur les captures du pas 10 (31/12/2026) : dans l'océan, au téléphone, « Salle d'arcade »
+        # recouvrait le « Non » de « Cet appareil est-il à toi ? ». Un enfant sur un appareil neuf le voit.
+        TOUCHABLE = """(e) => { const r = e.getBoundingClientRect();
+          return [0.2, 0.5, 0.8].every((x) => [0.2, 0.5, 0.8].every((y) => {
+            const dessus = document.elementFromPoint(r.left + r.width * x, r.top + r.height * y);
+            return e.contains(dessus); })); }"""
+        contexte, page = entrer("demo-eleve-essai")
+        page.set_viewport_size({"width": 384, "height": 694})
+        for adresse in ("#portes", "#carte", "#ocean"):
+            page.evaluate("(a) => { location.hash = a; }", adresse)
+            page.wait_for_timeout(600)
+            boutons = page.locator("section.question button")
+            verifier(f"{adresse} : la question a ses deux boutons", boutons.count() == 2, boutons.count())
+            for rang in range(boutons.count()):
+                b = boutons.nth(rang)
+                verifier(f"{adresse} : « {b.inner_text()} » est touchable partout", b.evaluate(TOUCHABLE))
+            verifier(f"{adresse} : « Visite » aussi", page.locator("button.visite-au-choix").evaluate(TOUCHABLE))
+            page.screenshot(path=str(CAPTURES / f"question-{adresse[1:]}.png"))
+        page.locator("section.question button", has_text="Non").click(timeout=3000)
+        page.wait_for_timeout(300)
+        arcade = page.locator("button.arcade")
+        verifier("la question partie, « Salle d'arcade » est touchable partout",
+                 arcade.count() == 1 and arcade.evaluate(TOUCHABLE), arcade.count())
+        page.locator("button", has_text="Chercher").first.click()
+        page.wait_for_timeout(500)
+        verifier("« Salle d'arcade » ne passe pas devant la recherche",
+                 arcade.count() == 0 or not arcade.evaluate("""(e) => { const r = e.getBoundingClientRect();
+                   return e.contains(document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2)); }"""))
+        page.screenshot(path=str(CAPTURES / "question-recherche.png"))
+        # Dans un exercice, « Visite » et la calculatrice partagent le coin de gauche.
+        page.goto(JEU + "#portes"); page.reload(); page.wait_for_timeout(1000)
+        page.locator("button", has_text="Le repère").last.click()
+        page.wait_for_selector("button.pastille", timeout=5000)
+        for nom, choix in (("la calculatrice", "button.pastille"), ("« Visite »", "button.visite-au-choix")):
+            verifier(f"dans un exercice, {nom} est touchable partout", page.locator(choix).evaluate(TOUCHABLE))
+        page.screenshot(path=str(CAPTURES / "question-exercice.png"))
+        contexte.close()
+
         verifier("aucune erreur de page", erreurs == [], erreurs[:3])
         nav.close()
 finally:
