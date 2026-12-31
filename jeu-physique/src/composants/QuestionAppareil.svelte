@@ -29,6 +29,15 @@
   // alors éteints, pour qu'un doigt impatient ne réponde pas deux fois.
   let enCours = $state(false);
 
+  // La hauteur de la question, mesurée : « Visite » (App.svelte), qui vit dans le même coin, se pose
+  // au-dessus au lieu de recouvrir « Oui » ou d'être cachée (31/12/2026). Elle part avec la question.
+  let hauteur = $state(0);
+  $effect(() => {
+    const racine = document.documentElement;
+    racine.style.setProperty("--hauteur-de-la-question", `${hauteur}px`);
+    return () => racine.style.removeProperty("--hauteur-de-la-question");
+  });
+
   // Le joueur répond oui. Ne reçoit rien, ne renvoie rien.
   async function repondreOui() {
     enCours = true;
@@ -42,7 +51,7 @@
 </script>
 
 <!-- role="dialog" : un lecteur d'écran annonce une question à laquelle il faut répondre. -->
-<section class="question" role="dialog" aria-labelledby="question-appareil-titre">
+<section class="question" bind:offsetHeight={hauteur} role="dialog" aria-labelledby="question-appareil-titre">
   <p class="titre" id="question-appareil-titre">Cet appareil est-il à toi ?</p>
   <p>
     Tu es connecté avec le compte <strong>{compte}</strong>.
