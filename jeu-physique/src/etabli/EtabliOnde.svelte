@@ -27,6 +27,7 @@
   import Marches from "./Marches.svelte";
   import Demontre from "./Demontre.svelte";
   import { ONDE, QUESTIONS, NOMBRES, GESTES, AMORTIS, RAPPELS, FREQUENCE, MODE_MAX, DEPART, DIT, LIBELLES } from "./contenu-onde.js";
+  import { voirLaScene } from "./voir.js";
   import { preparerLOnde, avancerLOnde, sauterLOnde, lireLOnde, preuvesDeLOnde, horlogeDeLOnde, dessinDeLOnde, RALENTI, PAS_CALME } from "./lecture-onde.js";
   import { dessinerLaChaine, dessinerLaResonance, dessinerLaTrace } from "./dessin-onde.js";
   import { calme } from "./calme.js";
@@ -114,9 +115,9 @@
   <Choix nom={LIBELLES.amorti} options={AMORTIS} valeur={reglages.amorti} auChoisir={(amorti) => regler({ amorti })} />
   <Choix nom={LIBELLES.rappel} options={RAPPELS} valeur={reglages.rappel} auChoisir={(rappel) => regler({ rappel })} />
   <div class="lancer c2">
-    <button type="button" class="bouton-principal" onclick={basculer}>{bouton}</button>
+    <button type="button" class="bouton-principal" onclick={(e) => { if (!joue) voirLaScene(e.currentTarget); basculer(); }}>{bouton}</button>
     <button type="button" class="bouton-secondaire" onclick={rafraichir}>{LIBELLES.depart}</button>
-    {#if reglages.geste === "vibreur"}<button type="button" class="bouton-secondaire large" onclick={sauter}>{LIBELLES.sauter}</button>{/if}
+    {#if reglages.geste === "vibreur"}<button type="button" class="bouton-secondaire large" onclick={(e) => { voirLaScene(e.currentTarget); sauter(); }}>{LIBELLES.sauter}</button>{/if}
   </div>
 </Carte>
 

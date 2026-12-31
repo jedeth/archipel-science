@@ -312,6 +312,28 @@ try:
                 page.locator("main.etabli button", has_text="Au départ").click(); page.wait_for_timeout(250)
                 verifier(t + "électrons : « Au départ » remet tout à zéro", image(page) == avant and lancer.inner_text() == "Lancer" and "Temps du modèle : 0,00 fs." in page.inner_text("main.etabli"))
                 contexte.close()
+            # LE DESSIN REVIENT À L'ÉCRAN QUAND ON LANCE (remarque de Jérôme, 31/12) : le bouton est plus d'un écran sous le dessin.
+            for taille in TAILLES:
+                contexte, page = entrer("parent-essai", taille, "etabli-canon")
+                VU = "() => { const r = document.querySelector('main.etabli canvas').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; }"
+                def lancer_et_voir(nom, bouton):
+                    bouton.scroll_into_view_if_needed(); page.wait_for_timeout(200)
+                    cache = not page.evaluate(VU)
+                    bouton.click(); page.wait_for_timeout(1200)
+                    verifier(f"{taille[0]} px, {nom} : le dessin était hors de l'écran, il y revient en entier quand on lance", cache and page.evaluate(VU))
+                lancer_et_voir("canon, « Tirer »", page.locator("main.etabli button.bouton-principal"))
+                aller(page, "etabli-onde")
+                lancer_et_voir("onde, « Lâcher »", page.locator("main.etabli button.bouton-principal"))
+                page.locator("main.etabli button.bouton-principal").scroll_into_view_if_needed(); page.wait_for_timeout(300)
+                page.locator("main.etabli button.bouton-principal").click(); page.wait_for_timeout(600)
+                verifier(f"{taille[0]} px, onde : « Pause » ne fait pas défiler, le bouton reste sous le doigt", not page.evaluate(VU) and page.locator("main.etabli button.bouton-principal").inner_text() == "Reprendre")
+                page.locator("main.etabli section").first.locator("button").nth(4).click(); page.wait_for_timeout(300)
+                lancer_et_voir("onde, vibreur, « Mettre en marche »", page.locator("main.etabli button.bouton-principal"))
+                lancer_et_voir("onde, vibreur, « Sauter 1 s du modèle »", page.locator("main.etabli button", has_text="Sauter 1 s du modèle"))
+                aller(page, "etabli-electrons"); page.locator("main.etabli nav button").nth(2).click(); page.wait_for_timeout(300)
+                page.locator("main.etabli button.choix", has_text="un puits").click(); page.wait_for_timeout(200)
+                lancer_et_voir("électrons, « Lancer »", page.locator("main.etabli button.bouton-principal"))
+                contexte.close()
             # MOINS D'ANIMATIONS : rien ne bouge tout seul.
             contexte, page = entrer("parent-essai", adresse="etabli-canon", reduced_motion="reduce")
             avant = image(page); page.locator("main.etabli button.bouton-principal").click(); page.wait_for_timeout(700)

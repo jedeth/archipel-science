@@ -26,6 +26,7 @@
   import Marches from "./Marches.svelte";
   import Demontre from "./Demontre.svelte";
   import { CANON, QUESTIONS, SOLS, PESANTEURS, MONTAGNES, VITESSE, DEPART, NOTE_DES_MONTAGNES, DIT, LIBELLES } from "./contenu-canon.js";
+  import { voirLaScene } from "./voir.js";
   import { lireLeCanon, horlogeDuCanon, dureeDuVol, FILM } from "./lecture-canon.js";
   import { dessinerLeCanon } from "./dessin-canon.js";
   import { calme } from "./calme.js";
@@ -77,7 +78,7 @@
   <Choix nom={LIBELLES.montagne} options={MONTAGNES} valeur={reglages.h} note={NOTE_DES_MONTAGNES} auChoisir={(h) => regler({ h })} />
   <Curseur nom={LIBELLES.vitesse} dite={lu.vitesseDite} min={VITESSE.min / 1000} max={VITESSE.max / 1000} pas={VITESSE.pas / 1000} valeur={reglages.v / 1000}
            moins={LIBELLES.moins} plus={LIBELLES.plus} auRegler={(v) => regler({ v: Math.round(v * 10) * 100 })} />
-  <div class="lancer"><button type="button" class="bouton-principal" onclick={tirer}>{LIBELLES.lancer}</button></div>
+  <div class="lancer"><button type="button" class="bouton-principal" onclick={(e) => { voirLaScene(e.currentTarget); tirer(); }}>{LIBELLES.lancer}</button></div>
 </Carte>
 
 <Carte titre={LIBELLES.hypotheses}>
