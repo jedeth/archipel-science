@@ -1,0 +1,160 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, physique : le signal et les matériaux",
+  "cartes": [
+    {
+      "notion": "image-numerique",
+      "ileProposee": "paquet",
+      "titre": "Une image faite de nombres",
+      "competence": "Calculer le poids d'une image",
+      "regle": "Une image numérique est un tableau de petits carrés, les pixels. Chacun est décrit par trois nombres, de 0 à 255 : la part de rouge, de vert et de bleu. (0, 0, 0) est noir, (255, 255, 255) est blanc. Le poids de l'image, en octets, est donc le nombre de pixels multiplié par 3.",
+      "resume": "Avec 256 valeurs par couleur, on obtient 256³ = 16,8 millions de teintes. Une photo de 4 000 × 3 000 pixels, 12 millions, pèse 36 Mo. Compressée, elle tombe à 3 ou 4 Mo : le JPEG regroupe ce que l'œil distingue mal. Ce qu'il jette est perdu ; le PNG, lui, ne jette rien.",
+      "adresse": "Agrandir une petite image n'ajoute aucun détail : on ne fait qu'étaler les carrés, ou inventer entre eux. Et enregistrer dix fois le même JPEG l'abîme dix fois. Garde l'original, et travaille sur une copie.",
+      "formule": "\\text{poids}=L\\times H\\times3\\ \\text{octets}",
+      "illustration": "image-numerique",
+      "pastille": {
+        "texte": "En 1957, l'Américain Russell Kirsch pose sur un tambour tournant la photo de son fils Walden, trois mois. L'ordinateur en fait 176 × 176 points, noirs ou blancs : la première image numérique.",
+        "source": "NIST, « First Digital Image » ; NPR, 2020 ; Guinness World Records",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chaine-de-transmission",
+      "ileProposee": "paquet",
+      "titre": "Du message au message",
+      "competence": "Calculer une durée de transmission",
+      "regle": "Pour envoyer un message, il faut un émetteur, qui le transforme en signal ; un canal, câble, fibre ou air, qui l'affaiblit et y ajoute du bruit ; un récepteur, qui retrouve le message. Avec des 0 et des 1, le récepteur n'a qu'une question à trancher, haut ou bas : tant que le bruit reste petit, il remet tout au propre.",
+      "resume": "Le débit se compte en bits par seconde. Un octet vaut 8 bits : une photo de 36 Mo fait 288 Mbit. À 100 Mbit/s, il faut 288 ÷ 100 = 2,9 s. Le piège : les fichiers se mesurent en octets, les débits en bits. Diviser 36 par 100 donnerait huit fois trop peu.",
+      "adresse": "Si un film en ligne se fige, l'un des maillons est trop lent, et c'est lui qui fixe le débit de toute la chaîne. Teste près de ta box, puis au fond du couloir : tu sauras si le coupable est le Wi-Fi.",
+      "formule": "\\Delta t=\\dfrac{N_{\\text{bits}}}{D}",
+      "illustration": "chaine-de-transmission",
+      "pastille": {
+        "texte": "En 1794, Claude Chappe relie Paris à Lille par quinze tours : sur chacune, des bras articulés forment un signe, que la tour suivante recopie à la lunette. Le premier signe traverse 230 km en neuf minutes.",
+        "source": "History of Information, « The Optical Telegraph » ; Encyclopædia Universalis, « Télégraphe optique »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "propagation-libre-ou-guidee",
+      "ileProposee": "rayon",
+      "titre": "Par l'air, le cuivre ou le verre",
+      "competence": "Choisir un support de transmission",
+      "regle": "Dans l'air, une onde radio part librement : elle atteint tout le monde, même en mouvement, mais elle s'étale et faiblit vite, et les murs la gênent. Guidée dans un câble de cuivre, elle reste concentrée, mais elle chauffe le métal. Dans une fibre, la lumière va très loin, avec un débit immense. On choisit selon la distance, le débit et le mouvement.",
+      "resume": "Dans l'air libre, deux fois plus loin, c'est quatre fois moins de puissance reçue. Dans un câble de réseau en cuivre, il reste environ 1 % du signal après 100 m. Dans une fibre qui perd 0,2 dB par kilomètre, il faut 100 km pour perdre autant : 0,2 × 100 = 20 dB, soit 1 %.",
+      "adresse": "Ta maison les combine : la fibre jusqu'à la box, un câble vers l'ordinateur fixe, le Wi-Fi pour le téléphone. Pour jouer en ligne sans à-coups, le câble reste le plus sûr.",
+      "formule": "A_{dB}=10\\log\\dfrac{P_{\\text{entrée}}}{P_{\\text{sortie}}}=\\alpha\\times L",
+      "illustration": "propagation-libre-ou-guidee",
+      "pastille": {
+        "texte": "Le 16 août 1858, la reine Victoria félicite le président des États-Unis par le premier câble posé au fond de l'Atlantique. Ses 98 mots mettent 16 heures à passer. Quelques semaines plus tard, le câble est mort.",
+        "source": "IEEE Spectrum, « The First Transatlantic Telegraph Cable Was a Bold, Beautiful Failure » ; The Henry Ford",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "onde-porteuse",
+      "ileProposee": "tambour",
+      "titre": "Faire voyager un son",
+      "competence": "Distinguer modulation d'amplitude et de fréquence",
+      "regle": "Un son a une fréquence trop basse pour partir directement en onde radio. On prend donc une onde rapide et régulière, la porteuse, et on la modifie au rythme du son. En AM, on change sa hauteur ; en FM, sa fréquence. Le récepteur fait le chemin inverse. Chaque station a sa porteuse : c'est ce qu'on choisit en tournant le bouton.",
+      "resume": "Une antenne efficace mesure environ un quart de la longueur d'onde. À 1 000 Hz : λ = 3 × 10⁸ ÷ 1 000 = 300 km, donc une antenne de 75 km ! Sur une porteuse de 100 MHz : λ = 3 m, et 75 cm suffisent. De plus, deux stations sur deux porteuses différentes ne se mélangent pas.",
+      "adresse": "Un orage crépite en AM, presque pas en FM : la foudre change la hauteur de l'onde, pas son rythme. Le Wi-Fi et la 5G font la même chose que la radio : ils modulent une porteuse, à 2,4 ou 3,5 milliards d'oscillations par seconde.",
+      "formule": "\\lambda=\\dfrac cf\\qquad\\ell_{\\text{antenne}}\\approx\\dfrac\\lambda4",
+      "illustration": "onde-porteuse",
+      "pastille": {
+        "texte": "Le 23 décembre 1900, sur une île du Maryland, Reginald Fessenden parle dans un micro : à 1,6 km de là, on l'entend. Le son est mauvais, mais c'est la première voix portée par la radio.",
+        "source": "L'Encyclopédie canadienne, « Reginald Fessenden » ; National Park Service",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chaine-du-son",
+      "ileProposee": "tambour",
+      "titre": "Ni trop faible, ni trop fort",
+      "competence": "Régler les niveaux d'une chaîne audio",
+      "regle": "Le micro change le son en une tension minuscule. L'amplificateur la multiplie. L'enceinte la rend au son. À chaque étape, le signal doit rester entre deux limites : trop faible, il se noie dans le bruit de fond ; trop fort, l'appareil ne peut plus suivre et coupe les sommets. C'est la saturation : un son dur, abîmé pour de bon.",
+      "resume": "Un micro donne 10 mV, l'enceinte demande 20 V : il faut multiplier par 2 000. En décibels : 20 × log(2 000) = 66 dB. Les gains en décibels s'ajoutent d'un appareil à l'autre. Et + 3 dB, c'est deux fois plus de puissance ; pour paraître deux fois plus fort, il en faut dix fois plus, soit + 10 dB.",
+      "adresse": "On règle dans l'ordre : d'abord le gain du micro, sur le passage le plus fort, sans jamais toucher le rouge ; le volume de la salle ensuite. Si cela siffle, le micro entend l'enceinte : éloigne-le. Au-dessus de 85 dB, l'oreille s'use : bouchons en concert.",
+      "formule": "G_{dB}=20\\log\\dfrac{U_2}{U_1}",
+      "illustration": "chaine-du-son",
+      "pastille": {
+        "texte": "Dans les années 1920, les ingénieurs du téléphone comptaient les pertes en « miles de câble ». En 1928, les laboratoires Bell adoptent une unité neuve, un dixième de « bel », du nom de Graham Bell : le décibel.",
+        "source": "W. H. Martin, Bell System Technical Journal, 1929 ; TECnology Hall of Fame",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "module-d-young",
+      "ileProposee": "ressort",
+      "titre": "La raideur d'une matière",
+      "competence": "Utiliser le module d'Young",
+      "regle": "Tire sur un fil : il s'allonge un peu. L'allongement dépend du fil, plus ou moins long, plus ou moins gros. Pour comparer les matières, on rapporte la force à la section, c'est la contrainte σ ; et l'allongement à la longueur, c'est la déformation ε. Leur rapport, E, ne dépend plus que de la matière. C'est le module d'Young.",
+      "resume": "Un fil d'acier de 2 m et de 1 mm de diamètre porte 10 kg. Contrainte : 98 N ÷ 0,785 mm² = 125 MPa. Avec E = 210 GPa : ε = 125 ÷ 210 000 = 0,0006, soit 1,2 mm. En aluminium, 70 GPa : 3,6 mm. En nylon, 3 GPa : 83 mm.",
+      "adresse": "Raide ne veut pas dire solide : le verre est aussi raide que l'aluminium, mais il casse. Les cordes d'escalade sont peu raides exprès, pour arrêter la chute en douceur. Une corde d'acier briserait le grimpeur.",
+      "formule": "\\sigma=E\\,\\varepsilon\\qquad\\dfrac FS=E\\,\\dfrac{\\Delta L}{L}",
+      "illustration": "module-d-young",
+      "pastille": {
+        "texte": "Le nom est un peu injuste. Leonhard Euler a l'idée dès 1727, l'Italien Giordano Riccati mesure l'acier et le laiton en 1782, et Thomas Young n'en parle qu'en 1807.",
+        "source": "iMechanica, d'après C. Truesdell ; Mechanics in Engineering, 2023, sur l'histoire du module d'élasticité",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "poutre-en-flexion",
+      "ileProposee": "pousser",
+      "titre": "Pourquoi des poutres en I",
+      "competence": "Expliquer la forme d'une poutre",
+      "regle": "Quand une poutre plie, son dessus se raccourcit, il est comprimé ; son dessous s'allonge, il est tendu. Entre les deux, une ligne ne change pas de longueur : la fibre neutre. La matière qui s'y trouve ne sert presque à rien. Il faut donc en mettre loin du milieu, en haut et en bas : c'est la forme en I.",
+      "resume": "Une pièce de bois de 5 × 15 cm, longue de 3 m, porte 100 kg en son milieu. Posée à plat : 33 mm de flèche. Posée sur chant : 3,6 mm, neuf fois moins, car la hauteur compte au cube. La même quantité de bois en forme de I, haute de 25 cm : 0,7 mm.",
+      "adresse": "Voilà pourquoi les solives d'un plancher sont posées debout, et pourquoi un os, un bambou et un cadre de vélo sont creux. Pour faire passer un tuyau, on perce une poutre au milieu de sa hauteur, jamais en haut ni en bas, et on demande avant.",
+      "formule": "f=\\dfrac{F\\,L^3}{48\\,E\\,I}\\qquad I=\\dfrac{b\\,h^3}{12}",
+      "illustration": "poutre-en-flexion",
+      "pastille": {
+        "texte": "En 1638, Galilée se demande quand casse une poutre scellée dans un mur. Il croit que toute la section est tirée, et se trompe d'un facteur 3. En 1713, Antoine Parent place enfin la fibre neutre au bon endroit.",
+        "source": "D. Jenkins, « The history of the theory of beam bending », d'après J. Heyman ; Cambridge University Press",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "beton-arme",
+      "ileProposee": "pousser",
+      "titre": "Le béton pousse, l'acier tire",
+      "competence": "Expliquer le rôle des armatures",
+      "regle": "Le béton supporte très bien qu'on l'écrase, très mal qu'on le tire : dix fois moins. Or, dans une poutre chargée, le bas est tiré. Sans rien, il se fend et la poutre tombe. On noie donc des barres d'acier là où ça tire. Le béton prend la compression, l'acier la traction, et ils adhèrent l'un à l'autre.",
+      "resume": "Un béton courant : 30 MPa en compression, 3 MPa en traction. L'acier des armatures : 500 MPa. Une barre de 16 mm, 2 cm², peut tirer 100 kN : dix tonnes. Autre chance : les deux se dilatent presque pareil, 10 et 12 millionièmes par degré, donc ils ne se décollent pas l'été.",
+      "adresse": "Les barres vont en bas au milieu d'une poutre, mais en haut au-dessus d'un poteau ou d'un balcon, car là, c'est le dessus qui est tiré. L'acier doit être couvert de quelques centimètres : s'il rouille, il gonfle et fait éclater le béton. Une tache brune et une fissure se signalent.",
+      "formule": "F_{\\text{acier}}=\\sigma\\times S",
+      "illustration": "beton-arme",
+      "pastille": {
+        "texte": "Joseph Lambot construit une barque en ciment et fil de fer en 1848. En 1867, le jardinier Joseph Monier fait breveter des bacs à fleurs du même genre : ses pots cassaient. Il finira par des réservoirs et des ponts.",
+        "source": "Association française de génie civil, B. Lemoine, 2023 ; université de Nantes, EPOTEC, chronologie du béton armé",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "materiaux-composites",
+      "ileProposee": "pousser",
+      "titre": "Des fibres dans une colle",
+      "competence": "Estimer la raideur d'un composite",
+      "regle": "Un composite marie deux matières. Des fibres très raides et très fines, de verre ou de carbone, portent l'effort. Une résine, la matrice, les tient ensemble, les protège et passe la charge de l'une à l'autre. L'ensemble est léger et raide, mais seulement dans le sens des fibres : on empile donc des couches croisées.",
+      "resume": "Du carbone à 230 GPa, 60 % du volume, dans une résine à 3 GPa : dans le sens des fibres, 0,6 × 230 + 0,4 × 3 = 139 GPa. C'est moins que l'acier, 210, mais la masse volumique est de 1,6 g/cm³ au lieu de 7,8. À masse égale, il est trois fois plus raide. En travers, il est dix fois plus souple.",
+      "adresse": "Le bois est un composite : on le fend dans un sens, pas dans l'autre. Le torchis, terre et paille, aussi. Un vélo en carbone qui a pris un coup peut être cassé dedans sans que rien ne se voie. Et on sait encore mal recycler ces matériaux : les fibres et la résine se séparent difficilement.",
+      "formule": "E_{\\parallel}=V_f\\,E_f+(1-V_f)\\,E_m",
+      "illustration": "materiaux-composites",
+      "pastille": {
+        "texte": "En 1958, dans l'Ohio, Roger Bacon cherche la température où le graphite fond. Au fond de son appareil, il trouve des poils de carbone dix fois plus fins qu'un cheveu, et bien plus solides que l'acier.",
+        "source": "National Inventors Hall of Fame, « Roger Bacon » ; American Institute of Chemical Engineers, 2022",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

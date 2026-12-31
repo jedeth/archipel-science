@@ -127,7 +127,7 @@ function prerequisDe(etape) {
 
 // Les cycles, du premier au dernier ; et celui de la classe de l'enfant (le primaire et une classe
 // inconnue : le cycle 3, le plus bas qu'une étape du jeu vise).
-const CYCLES = ["C2", "C3", "C4", "2de", "1re", "Tle", "TleX", "U1", "U2", "U3"];
+export const CYCLES = ["C2", "C3", "C4", "2de", "1re", "Tle", "TleX", "U1", "U2", "U3"];
 const CYCLE_DE_LA_CLASSE = { CP: "C2", CE1: "C2", CE2: "C2", CM1: "C3", CM2: "C3", "6e": "C3", "5e": "C4", "4e": "C4", "3e": "C4", "2nde": "2de", "2de": "2de", "1re": "1re", Tle: "Tle" };
 export const cycleDeLaClasse = (classe) => CYCLE_DE_LA_CLASSE[classe] ?? "C3";
 

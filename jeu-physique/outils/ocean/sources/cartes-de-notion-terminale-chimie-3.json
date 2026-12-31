@@ -1,0 +1,211 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, chimie : l'air, l'énergie, les métaux",
+  "cartes": [
+    {
+      "notion": "cycle-du-carbone",
+      "ileProposee": "carbone",
+      "titre": "Le carbone fait le tour",
+      "competence": "Lire le cycle du carbone",
+      "regle": "Le carbone ne disparaît jamais : il change de réservoir. L'air, les plantes et les sols, l'océan, les roches. Les plantes le prennent à l'air ; la respiration et les feux le rendent. Ces échanges s'équilibraient. En brûlant charbon, pétrole et gaz, on remet dans l'air un carbone resté sous terre pendant des millions d'années.",
+      "resume": "L'air contient 2,13 Gt de carbone par ppm de CO₂ : à 420 ppm, 895 Gt. On en ajoute environ 11 Gt par an. La moitié reste dans l'air, soit 5,5 Gt : 5,5 / 2,13 = 2,6 ppm de plus chaque année. L'autre moitié part dans les plantes et dans l'océan, qui s'acidifie.",
+      "adresse": "Attention aux unités : 1 t de carbone fait 44 / 12 = 3,67 t de CO₂. Planter des arbres aide, mais une forêt rend son carbone le jour où elle brûle. Le carbone fossile, lui, mettrait des milliers d'années à retourner sous terre.",
+      "formule": "1\\ \\text{ppm de CO}_2\\leftrightarrow2{,}13\\ \\text{Gt de carbone}",
+      "illustration": "cycle-du-carbone",
+      "pastille": {
+        "texte": "En mars 1958, Charles David Keeling installe son appareil en haut du Mauna Loa, à Hawaï, loin de toute usine. D'abord une surprise : la courbe monte et descend chaque année, au rythme des forêts du Nord. Puis l'évidence : d'année en année, elle monte.",
+        "source": "American Physical Society, APS News, février 2025 ; History.com, « The Keeling Curve »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "ozone",
+      "ileProposee": "air",
+      "titre": "Le parasol à 25 km",
+      "competence": "Expliquer le rôle de la couche d'ozone",
+      "regle": "Entre 15 et 35 km d'altitude, les ultraviolets cassent des molécules de dioxygène, O₂. Chaque atome libéré s'accroche à un autre O₂ : cela fait de l'ozone, O₃. L'ozone absorbe à son tour les ultraviolets B, ceux qui brûlent la peau, et se recasse. Il se fait et se défait sans cesse ; l'énergie des rayons finit en chaleur.",
+      "resume": "Casser O₂ demande 498 kJ/mol, soit 5,2 eV par molécule. Il faut donc un photon de longueur d'onde 1 240 / 5,2 = 240 nm au plus : un ultraviolet C. Toute la couche, ramenée à la pression du sol, ne ferait que 3 mm d'épaisseur.",
+      "adresse": "Un seul atome de chlore, venu d'un vieux gaz de frigo, détruit des milliers de molécules d'ozone : il ressort intact à chaque fois, c'est un catalyseur. Ces gaz sont interdits, et le trou se referme lentement. Près du sol, c'est l'inverse : l'ozone est un polluant, qui irrite les poumons.",
+      "formule": "O_2\\xrightarrow{\\ UV\\ }2\\,O\\qquad O+O_2\\rightarrow O_3",
+      "illustration": "ozone",
+      "pastille": {
+        "texte": "En mai 1985, trois Britanniques, Farman, Gardiner et Shanklin, publient ce que leur station de Halley, en Antarctique, mesure depuis des années : chaque printemps, l'ozone s'effondre. Deux ans plus tard, le protocole de Montréal est signé.",
+        "source": "Nature, 2019, « The discovery of the Antarctic ozone hole » ; UK Research and Innovation, « The story behind the discovery of the ozone hole »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "empreinte-carbone",
+      "ileProposee": "douzaine",
+      "titre": "Combien de CO₂ par kWh ?",
+      "competence": "Calculer le CO₂ émis par une combustion",
+      "regle": "L'équation de combustion dit combien de CO₂ sort pour chaque gramme brûlé : chaque atome de carbone du combustible repart dans une molécule de CO₂. On divise ensuite par l'énergie libérée. Plus un combustible contient d'hydrogène par rapport au carbone, moins il émet pour la même chaleur.",
+      "resume": "Méthane : CH₄ + 2 O₂ → CO₂ + 2 H₂O. 16 g donnent 44 g : 2,75 kg de CO₂ par kilo, pour 13,9 kWh. Soit 2,75 / 13,9 = 0,20 kg de CO₂ par kWh. Essence : 0,25 kg par kWh. Charbon : 0,40 kg par kWh. Une voiture à 6 L aux 100 km : 6 × 2,3 kg = 14 kg de CO₂.",
+      "adresse": "L'empreinte complète compte aussi ce qu'il a fallu pour extraire, raffiner et transporter : les chiffres officiels sont donc un peu plus hauts. L'électricité n'émet rien là où on l'utilise ; tout dépend de la façon dont on l'a produite. Et le bois ? Il rend le CO₂ que l'arbre avait pris, si la forêt repousse.",
+      "formule": "\\frac{m_{CO_2}}{E}=\\frac{n_C\\times44}{M\\times PCI}",
+      "illustration": "empreinte-carbone",
+      "pastille": {
+        "texte": "Qui a rendu célèbre l'expression « empreinte carbone » ? Une compagnie pétrolière. En 2004, BP met en ligne un calculateur pour que chacun compte la sienne. Des chercheurs y voient une façon de renvoyer la responsabilité vers les particuliers. L'outil reste utile, si l'on sait d'où il vient.",
+        "source": "WBUR, On Point, 2023, entretien avec G. Supran ; Grist, « Footprint fantasy »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "fluides-frigorigenes",
+      "ileProposee": "chaud",
+      "titre": "Le gaz du frigo, trois époques",
+      "competence": "Comparer des fluides frigorigènes",
+      "regle": "Un bon fluide de frigo doit bouillir vers −25 °C, ne pas brûler, ne pas empoisonner. Les CFC cochaient tout, mais leur chlore détruit l'ozone : interdits. Les HFC, sans chlore, épargnent l'ozone, mais ce sont de puissants gaz à effet de serre : on les retire à leur tour. Restent des fluides qui réchauffent très peu : l'isobutane, le propane, le CO₂.",
+      "resume": "Le pouvoir de réchauffement, ou PRG, compare 1 kg de gaz à 1 kg de CO₂, sur cent ans. R-12 : 10 900. R-134a : 1 430. Isobutane : 3. Une clim de voiture qui perd ses 500 g de R-134a : 0,5 kg × 1 430 = 715 kg de CO₂, autant que 5 000 km de route.",
+      "adresse": "Voilà pourquoi on ne perce jamais un vieux frigo : il va en déchèterie, où le gaz est récupéré. Ton frigo récent contient de l'isobutane, 50 g à peine. Il brûle : c'est le prix à payer, et la raison de l'étiquette à flamme collée au dos.",
+      "formule": "m_{\\text{éq. }CO_2}=m\\times PRG",
+      "illustration": "fluides-frigorigenes",
+      "pastille": {
+        "texte": "En 1930, devant les chimistes américains réunis en congrès, Thomas Midgley présente son nouveau gaz pour frigos. Pour montrer qu'il n'est ni toxique ni inflammable, il en respire une bouffée et souffle une bougie avec. Personne n'imagine alors ce qu'il fera à l'ozone.",
+        "source": "Smithsonian Magazine, « One man invented two of the deadliest substances » ; History.com, « Thomas Midgley »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "dosage-air-carburant",
+      "ileProposee": "recette",
+      "titre": "15 kg d'air pour 1 kg d'essence",
+      "competence": "Calculer un dosage air-carburant",
+      "regle": "Pour brûler entièrement, l'essence a besoin d'une quantité exacte d'air : c'est le dosage stœchiométrique. Trop d'essence, mélange riche : il reste du monoxyde de carbone et de l'essence imbrûlée. Trop d'air, mélange pauvre : la flamme fabrique des oxydes d'azote. On note λ le rapport entre l'air admis et l'air qu'il faudrait.",
+      "resume": "Octane : C₈H₁₈ + 12,5 O₂ → 8 CO₂ + 9 H₂O. Pour 114 g d'octane, il faut 12,5 × 32 = 400 g de dioxygène. L'air en contient 23,2 % en masse : 400 / 0,232 = 1 720 g d'air. Soit 1 720 / 114 = 15,1 g d'air par gramme d'octane. Pour l'essence du commerce : 14,7.",
+      "adresse": "Le pot catalytique traite les trois polluants à la fois, mais seulement si λ reste entre 0,99 et 1,01. Une sonde dans l'échappement mesure le dioxygène qui reste, et le calculateur corrige l'injection plusieurs fois par seconde. Un moteur ne tourne jamais dans un local fermé : le monoxyde de carbone tue sans odeur.",
+      "formule": "\\lambda=\\frac{m_{\\text{air admis}}}{m_{\\text{air stœchiométrique}}}",
+      "illustration": "dosage-air-carburant",
+      "pastille": {
+        "texte": "À l'automne 1976, Volvo vend en Californie la première voiture à sonde lambda, mise au point avec Bosch. Aux essais officiels, les polluants sont si bas que les contrôleurs croient d'abord leur appareil en panne.",
+        "source": "Volvo Cars, « 30 years of Volvo's revolutionary Lambda sensor », 2006 ; Auto Świat, « Sonda lambda »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "methanisation",
+      "ileProposee": "carbone",
+      "titre": "Du fumier au gaz de ville",
+      "competence": "Écrire le bilan d'une méthanisation",
+      "regle": "Dans une cuve fermée, sans air, tiède, des bactéries mangent le fumier, les épluchures, les boues. Elles travaillent à la chaîne : les unes découpent, d'autres font des acides, les dernières font du méthane. Il sort un gaz, le biogaz, moitié méthane, moitié CO₂ environ, et un reste liquide, le digestat, qui sert d'engrais.",
+      "resume": "Pour un sucre : C₆H₁₂O₆ → 3 CH₄ + 3 CO₂. 180 g donnent 3 mol de méthane, soit 3 × 24 = 72 L. Pour 1 kg : 400 L de méthane, et autant de CO₂. À 10 kWh par mètre cube de méthane : 0,4 m³ × 10 kWh/m³ = 4 kWh.",
+      "adresse": "Épuré, le biogaz devient du biométhane, qu'on injecte dans le réseau. Son carbone vient de plantes qui l'avaient pris à l'air : il ne s'ajoute pas au cycle. Mais le méthane réchauffe 28 fois plus que le CO₂ : une cuve qui fuit annule le bénéfice. Et dans une fosse, ce gaz asphyxie et explose : on n'y descend jamais.",
+      "formule": "C_6H_{12}O_6\\rightarrow3\\,CH_4+3\\,CO_2",
+      "illustration": "methanisation",
+      "pastille": {
+        "texte": "Été 1776, sur le lac Majeur. Depuis sa barque, Alessandro Volta remue la vase avec un bâton : des bulles montent. Il les recueille, et découvre que ce gaz brûle. Il l'appelle « air inflammable des marais ». C'est le méthane.",
+        "source": "Musée Galilée, Florence, « Methane » ; alessandrovolta.it, « Methane »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "anode-sacrificielle",
+      "ileProposee": "rouille",
+      "titre": "Le zinc se sacrifie",
+      "competence": "Choisir un métal pour protéger l'acier",
+      "regle": "Deux métaux qui se touchent dans l'eau salée forment une pile. Celui qui cède le plus facilement ses électrons se dissout : c'est l'anode. L'autre reçoit les électrons et reste intact. On visse donc sur l'acier un bloc d'un métal plus réducteur que le fer, zinc ou magnésium : il se ronge à sa place.",
+      "resume": "Les potentiels le disent : zinc −0,76 V, fer −0,44 V, cuivre +0,34 V. Le zinc protège le fer ; le cuivre le ferait rouiller plus vite. Durée : 1 kg de zinc cède 1 000 / 65,4 × 2 = 30,6 mol d'électrons, soit 2,95 millions de coulombs. À 0,1 A : 2,95 × 10⁷ s, environ 11 mois.",
+      "adresse": "Coques de bateaux, chauffe-eau, tuyaux enterrés : tous ont leur anode, qu'on remplace quand elle est rongée. Un chauffe-eau dont l'anode a disparu se perce en quelques années. Et on ne fixe pas une tôle d'acier avec des vis en cuivre ou en laiton sous la pluie : c'est l'acier qui paierait.",
+      "formule": "Zn\\rightarrow Zn^{2+}+2\\,e^-\\qquad Q=n_{e^-}\\times F",
+      "illustration": "anode-sacrificielle",
+      "pastille": {
+        "texte": "En 1824, Humphry Davy cherche à sauver le cuivre qui double les coques des navires de guerre. Il y fixe des blocs de fer ou de zinc : le cuivre ne se ronge plus. Mais les algues et les coquillages, que le cuivre empoisonnait, s'y accrochent. La marine renonce.",
+        "source": "Institute of Corrosion, « 200 years on: Sir Humphry Davy and cathodic protection » ; Wikipedia, « Cathodic protection »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "electrosynthese",
+      "ileProposee": "rouille",
+      "titre": "Compter les électrons utiles",
+      "competence": "Calculer un rendement faradique",
+      "regle": "L'électrolyse force une réaction qui ne se ferait pas seule : le courant apporte les électrons. La loi de Faraday dit combien de matière on peut espérer : chaque mole d'électrons, 96 500 C, fait sa part de produit. Mais des électrons se perdent dans des réactions parasites. Le rendement faradique est la part de ceux qui ont vraiment servi.",
+      "resume": "Aluminium : Al³⁺ + 3 e⁻ → Al. Une cuve à 300 000 A, pendant 24 h : Q = 300 000 A × 86 400 s = 2,6 × 10¹⁰ C, soit 269 000 mol d'électrons. Au mieux 89 500 mol d'aluminium, 2 420 kg. On en récolte 2 300 kg : rendement 95 %. Sous 4,2 V, cela coûte 13 kWh par kilo.",
+      "adresse": "Voilà pourquoi les usines d'aluminium s'installent près des barrages, et pourquoi recycler une canette économise l'essentiel de cette énergie. On fabrique de la même façon le chlore, la soude, l'eau de Javel, le zinc, et le dihydrogène à partir de l'eau.",
+      "formule": "m=\\eta_F\\times\\frac{I\\,t}{z\\,F}\\times M",
+      "illustration": "electrosynthese",
+      "pastille": {
+        "texte": "En 1886, deux hommes nés la même année, 1863, trouvent le même procédé sans se connaître : l'Américain Charles Hall et le Français Paul Héroult. Avant eux, l'aluminium valait plus que l'or ; Napoléon III en réservait les couverts à ses invités de marque.",
+        "source": "Science History Institute, « Paul Héroult and Charles M. Hall » et « Aluminum: Common Metal, Uncommon Past »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "accumulateurs",
+      "ileProposee": "rouille",
+      "titre": "Des ampères-heures en réserve",
+      "competence": "Calculer la capacité et l'énergie d'un accumulateur",
+      "regle": "Une pile s'use ; un accumulateur se recharge. En décharge, une réaction chimique pousse les électrons dans le circuit. En charge, le courant du secteur force la réaction à l'envers. Sa capacité se compte en ampères-heures : 1 Ah, c'est 1 A pendant 1 h, soit 3 600 C. Son énergie est la capacité multipliée par la tension.",
+      "resume": "Batterie de voiture, au plomb : 12 V et 60 Ah, donc 12 × 60 = 720 Wh. Elle pèse 15 kg : 48 Wh par kilo. Ton téléphone, au lithium : 4 Ah sous 3,85 V, soit 15,4 Wh pour 60 g : environ 260 Wh par kilo. Ces 4 Ah font 14 400 C, donc 0,15 mol d'électrons : 1 g de lithium fait la navette.",
+      "adresse": "Le plomb est lourd mais donne d'énormes courants : il démarre encore les moteurs. Le lithium, le plus léger des métaux, a pris tout le reste. Une batterie gonflée, percée ou qui chauffe peut s'enflammer : on arrête de la charger. Et aucune ne va à la poubelle : on la rapporte en magasin.",
+      "formule": "Q=I\\times t\\qquad E=Q\\times U",
+      "illustration": "accumulateurs",
+      "pastille": {
+        "texte": "En 1899, le Suédois Waldemar Jungner invente l'accumulateur au nickel et au cadmium. L'année suivante, il tourne dans Stockholm en voiture électrique : 148 km sans recharger, un record. Edison, qui travaille sur une batterie voisine, lui fait un long procès, et le gagne.",
+        "source": "Sveriges Radio, Vetenskapsradion, 2020 ; Wikipedia, « Waldemar Jungner »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "pile-a-combustible",
+      "ileProposee": "rouille",
+      "titre": "L'hydrogène qui fait du courant",
+      "competence": "Expliquer une pile à combustible",
+      "regle": "C'est une pile qu'on ne recharge pas : on la nourrit. D'un côté arrive du dihydrogène, qui abandonne ses électrons. Ils font le tour par le circuit : c'est le courant. Les ions H⁺, eux, traversent une membrane. De l'autre côté, ils retrouvent les électrons et le dioxygène de l'air : il se forme de l'eau. Rien ne brûle.",
+      "resume": "H₂ → 2 H⁺ + 2 e⁻ : 1 kg de dihydrogène, 496 mol, libère 992 mol d'électrons, soit 9,6 × 10⁷ C. La pile idéale donnerait 1,23 V ; en service, 0,7 V : 9,6 × 10⁷ C × 0,7 V = 67 MJ, soit 18,6 kWh. De quoi rouler 100 km. Il sort 9 kg d'eau.",
+      "adresse": "L'échappement ne rejette que de l'eau. Mais le dihydrogène, il faut le fabriquer : aujourd'hui surtout à partir de gaz naturel, ce qui émet du CO₂. Par électrolyse de l'eau, il n'est propre que si l'électricité l'est. Et on perd de l'énergie à chaque étape : il sert là où les batteries pèsent trop.",
+      "formule": "H_2+\\tfrac12\\,O_2\\rightarrow H_2O\\qquad E=n_{e^-}\\,F\\,U",
+      "illustration": "pile-a-combustible",
+      "pastille": {
+        "texte": "En 1839, William Grove, juriste gallois, montre qu'on peut faire du courant avec du dihydrogène et du dioxygène. L'idée dort plus d'un siècle. Francis Bacon la réveille à Cambridge, et la NASA l'embarque vers la Lune : la pile d'Apollo donne le courant, et l'eau que boivent les astronautes.",
+        "source": "Université de Cambridge, département de génie chimique ; American Physical Society, APS News, 2019",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "passivation-et-traitements-de-surface",
+      "ileProposee": "rouille",
+      "titre": "Une peau qui protège le métal",
+      "competence": "Expliquer une protection de surface",
+      "regle": "L'aluminium s'oxyde en un instant, et pourtant il ne rouille pas : sa couche d'oxyde est mince, dure, et colle au métal. Elle l'isole de l'air. C'est la passivation. La rouille du fer fait l'inverse : elle gonfle, s'écaille, et laisse passer. Alors on aide le fer : on l'habille de zinc, ou on lui mélange du chrome, qui fait sa propre peau.",
+      "resume": "La peau naturelle de l'aluminium fait quelques nanomètres. L'anodisation la fait pousser par électrolyse jusqu'à 15 µm, des milliers de fois plus. Sur 1 dm², cela demande 2 600 C : à 1,5 A, 28 minutes. La galvanisation dépose 70 µm de zinc ; il en part 1,5 µm par an : 70 / 1,5 = 47 ans.",
+      "adresse": "Un acier devient inoxydable dès 10,5 % de chrome : rayé, sa peau se refait seule. Mais l'eau de Javel et le sel finissent par la percer : on rince l'inox après la mer. Une glissière d'autoroute est galvanisée ; un cadre de fenêtre, un boîtier de téléphone sont anodisés, et la couche, poreuse, prend la teinture.",
+      "formule": "2\\,Al+3\\,H_2O\\rightarrow Al_2O_3+6\\,H^++6\\,e^-",
+      "illustration": "passivation-et-traitements-de-surface",
+      "pastille": {
+        "texte": "En 1913, à Sheffield, Harry Brearley cherche un acier pour des canons de fusil qui s'usent moins. Il y met 12,8 % de chrome. Pour l'examiner, il veut l'attaquer à l'acide, comme d'habitude : l'acier résiste. Sheffield, ville des couteaux, comprend vite quoi en faire.",
+        "source": "Grace's Guide to British Industrial History, « Harry Brearley » ; Wikipedia, « Harry Brearley »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "acier-fonte-et-traitements-thermiques",
+      "ileProposee": "chaud",
+      "titre": "Fer, acier, fonte : le carbone",
+      "competence": "Relier carbone, chaleur et dureté",
+      "regle": "Tout se joue sur un peu de carbone glissé entre les atomes de fer. Presque pas : du fer, mou. Jusqu'à 2,1 % : de l'acier, solide et qui plie. Au-delà : de la fonte, dure, facile à couler, mais cassante. Ensuite, la chaleur : chauffé au rouge puis plongé dans l'eau, l'acier est figé dans une forme très dure. C'est la trempe.",
+      "resume": "Un acier à 0,8 % : 1 kg contient 8 g de carbone, 0,67 mol, pour 17,8 mol de fer. Un atome de carbone pour 27 de fer suffit à tout changer. Trempé, sa dureté passe d'environ 200 HV à 800 HV, sur l'échelle Vickers, mais il casse comme du verre. Un revenu à 300 °C lui rend de la souplesse, vers 600 HV.",
+      "adresse": "Un tournevis, une lame, un ressort sont trempés puis revenus : durs, sans être fragiles. Une plaque d'égout, un vieux radiateur, une cocotte sont en fonte : moulés, lourds, et qui cassent net sous le marteau. Une poutre est en acier doux, à 0,2 % de carbone : elle plie avant de rompre, et prévient.",
+      "formule": "\\%C=\\frac{m_C}{m_{\\text{alliage}}}\\times100",
+      "illustration": "acier-fonte-et-traitements-thermiques",
+      "pastille": {
+        "texte": "Longtemps, personne ne sait ce qui sépare le fer de l'acier. En 1786, trois savants français, Vandermonde, Berthollet et Monge, montrent que fer, acier et fonte ne diffèrent que par leur carbone. La même année, à Dijon, Guyton de Morveau arrive seul à la même conclusion.",
+        "source": "Dictionary of Scientific Biography, « Guyton de Morveau » ; Annales des mines, 1826",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

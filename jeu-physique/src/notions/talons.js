@@ -85,7 +85,7 @@ export const TALONS_MATHS = [
   //   loi · Tle « convergence des suites monotones bornées » (démonstration : croissante non majorée)
   ["suite-arithmetico-geometrique", "La suite arithmético-géométrique : le capital qui rapporte et qu'on ponctionne", "suites", "Tle", ["suite-geometrique", "suite-recurrence"]],
   //   objet · Tle complémentaires « suites arithmético-géométriques, solution constante puis solution générale »
-  ["limite-fonction-asymptote", "Limites d'une fonction et asymptotes : la courbe qui s'approche sans toucher", "analyse", "Tle", ["limite-suite", "courbe-d-une-fonction"]],
+  ["limite-fonction-asymptote", "Limites d'une fonction et asymptotes : la courbe qui s'approche autant qu'on veut", "analyse", "Tle", ["limite-suite", "courbe-d-une-fonction"]],
   //   objet · Tle « limites de fonctions et asymptotes »
   ["croissances-comparees", "Les croissances comparées : l'exponentielle gagne toujours", "fonctions", "Tle", ["fonction-exponentielle", "logarithme", "limite-fonction-asymptote"]],
   //   loi · Tle « croissances comparées » (démonstration attendue)
@@ -243,7 +243,7 @@ export const TALONS_MATHS = [
   //   objet · 1re 2026 « intuition de la limite : finie, infinie, absence de limite »
   ["approximation-affine", "L'approximation affine : tout près de a, la courbe se confond avec sa tangente", "analyse", "1re", ["nombre-derive", "tangente"]],
   //   loi · 1re 2026 « approximation linéaire de f(a + h) » · Newton et Leibniz, années 1670
-  ["derivabilite-en-un-point", "Une pointe n'a pas de tangente : la valeur absolue en 0, la racine carrée en 0", "analyse", "1re", ["nombre-derive", "fonction-valeur-absolue", "fonction-cube-racine"]],
+  ["derivabilite-en-un-point", "Continue, mais pas dérivable : la valeur absolue en 0, la racine carrée en 0", "analyse", "1re", ["nombre-derive", "fonction-valeur-absolue", "fonction-cube-racine"]],
   //   loi · 1re 2026 « dérivabilité de la valeur absolue en 0 ; √x non dérivable en 0 »
   ["position-relative-courbes", "Laquelle des deux courbes est au-dessus : le signe de la différence", "fonctions", "1re", ["tableau-de-signes", "signe-derivee"]],
   //   opération · 1re 2026 « position relative de courbes »
@@ -987,6 +987,12 @@ export const TALONS_PHYSIQUE = [
   //   objet · enseignements techniques du bâtiment et du génie climatique
   ["circuit-frigorifique", "Le circuit du froid : évaporer pour prendre la chaleur, comprimer pour la rendre", "thermique", "Tle", ["energie-changement-d-etat", "premier-principe"]],
   //   loi · bac pro technicien du froid ; STL Tle « pompe à chaleur, machine frigorifique » · Perkins, 1834 ; Carré, 1859
+  ["evaporateur", "L'évaporateur : bouillir à −20 °C pour prendre la chaleur du frigo", "thermique", "Tle", ["circuit-frigorifique", "energie-changement-d-etat"]],
+  //   objet · demandé par Jérôme le 31 décembre 2026, pour ouvrir le frigo : une carte par organe
+  ["compresseur-et-condenseur", "Le compresseur et le condenseur : serrer la vapeur pour qu'elle rende sa chaleur à la cuisine", "thermique", "Tle", ["circuit-frigorifique", "energie-changement-d-etat"]],
+  //   objet · demandé par Jérôme le 31 décembre 2026, pour ouvrir le frigo : une carte par organe
+  ["detendeur", "Le détendeur : un passage étroit, la pression tombe, une part du liquide bout et refroidit le reste", "thermique", "Tle", ["circuit-frigorifique", "energie-changement-d-etat"]],
+  //   objet · demandé par Jérôme le 31 décembre 2026, pour ouvrir le frigo : une carte par organe
   ["coefficient-de-performance", "Le coefficient de performance : une pompe à chaleur rend plus de chaleur qu'elle ne consomme d'électricité", "thermique", "Tle", ["circuit-frigorifique", "rendement-energetique"]],
   //   objet · STL Tle « coefficient de performance »
   ["chaudiere-a-condensation", "La chaudière à condensation : reprendre la chaleur cachée dans la vapeur des fumées", "thermique", "Tle", ["pouvoir-calorifique", "energie-changement-d-etat", "combustion-equation"]],

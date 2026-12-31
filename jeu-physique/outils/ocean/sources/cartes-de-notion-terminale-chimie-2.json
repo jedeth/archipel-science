@@ -1,0 +1,211 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, chimie : les molécules et les matières",
+  "cartes": [
+    {
+      "notion": "amines-amides",
+      "ileProposee": "carbone",
+      "titre": "Trois familles de plus",
+      "competence": "Reconnaître une amine, un amide, un halogénoalcane",
+      "regle": "Dans une molécule organique, un petit groupe d'atomes décide du caractère. Un azote sur la chaîne : une amine. Un azote collé à un C=O : un amide. Un chlore, un brome, un iode ou un fluor : un halogénoalcane. Attention au C=O : c'est lui qui sépare l'amine de l'amide.",
+      "resume": "CH₃–NH₂ est la méthanamine : une base, son pKa vaut 10,6. CH₃–CO–NH₂ est l'éthanamide : presque aucun caractère basique, car le C=O retient les électrons de l'azote. CH₃–CH₂–Cl est le chloroéthane, et sa liaison C–Cl est le point faible où les réactions attaquent.",
+      "adresse": "L'odeur du poisson vient d'une amine. Un filet de citron, acide, la change en ion, qui ne s'évapore plus : l'odeur disparaît. Les amides, eux, sont solides : ils tiennent le nylon, le Kevlar et toutes tes protéines.",
+      "formule": "R{-}NH_2\\qquad R{-}CO{-}NH_2\\qquad R{-}X",
+      "illustration": "amines-amides",
+      "pastille": {
+        "texte": "En 1849, Adolphe Wurtz présente à l'Académie des sciences des corps tout neufs : de l'ammoniac où un petit morceau de carbone et d'hydrogène a pris la place d'un hydrogène. Ce sont les premières amines de ce genre.",
+        "source": "Le Moyne College, Wurtz, Comptes rendus, 1849 ; rapport de l'Académie des sciences, 20 août 1849",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "categories-de-reactions",
+      "ileProposee": "carbone",
+      "titre": "Échanger, ajouter, enlever",
+      "competence": "Reconnaître la catégorie d'une réaction",
+      "regle": "Trois gestes suffisent pour classer beaucoup de réactions. Substitution : un groupe en remplace un autre. Addition : une double liaison s'ouvre, et deux morceaux s'accrochent. Élimination : l'inverse, deux morceaux partent et une double liaison se forme.",
+      "resume": "C₂H₄ + HCl → C₂H₅Cl : deux molécules en donnent une seule, c'est une addition. C₂H₅Cl + HO⁻ → C₂H₅OH + Cl⁻ : HO a pris la place de Cl, substitution. C₂H₅OH → C₂H₄ + H₂O : une molécule en donne deux et une double liaison apparaît, élimination.",
+      "adresse": "La même molécule peut faire deux choses. Avec de la soude, un halogénoalcane se substitue ou s'élimine ; chauffer favorise l'élimination. Le chimiste choisit la température et le solvant pour pousser du bon côté.",
+      "formule": "C{=}C+A{-}B\\;\\underset{\\text{élimination}}{\\overset{\\text{addition}}{\\rightleftarrows}}\\;A{-}C{-}C{-}B",
+      "illustration": "categories-de-reactions",
+      "pastille": {
+        "texte": "En 1869, dans sa thèse, Vladimir Markovnikov remarque une régularité : quand HCl s'ajoute sur une double liaison, l'hydrogène va sur le carbone qui en a déjà le plus. On ne saura l'expliquer que bien plus tard.",
+        "source": "Chemistry – A European Journal, 2019, « Markovnikov's rule » ; Foundations of Chemistry, 2002",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chimie-verte",
+      "ileProposee": "balance",
+      "titre": "Ne rien jeter, ou presque",
+      "competence": "Calculer une économie d'atomes",
+      "regle": "Une synthèse propre se juge avant même d'entrer au labo. L'économie d'atomes dit quelle part de la masse des réactifs finit dans le produit. Le reste fera des déchets, même si tout marche parfaitement. On cherche aussi moins d'étapes, moins de solvants, moins de chauffage.",
+      "resume": "L'ibuprofène pèse 206 g/mol. Ancien procédé, 6 étapes : 515 g/mol de réactifs, donc 206 / 515 = 40 %. Pour 1 kg, au moins 1,5 kg de déchets. Nouveau procédé, 3 étapes : 206 / 268 = 77 %, et 0,3 kg de déchets.",
+      "adresse": "Ne la confonds pas avec le rendement. Le rendement dit si la réaction a bien marché ; l'économie d'atomes, si elle était bien choisie. Un catalyseur aide aux deux : il sert mille fois, et ne finit pas à la poubelle.",
+      "formule": "EA=\\frac{M_{\\text{produit}}}{\\sum M_{\\text{réactifs}}}",
+      "illustration": "chimie-verte",
+      "pastille": {
+        "texte": "En 1997, l'agence américaine de l'environnement récompense une nouvelle façon de faire l'ibuprofène : trois étapes au lieu de six, toutes avec un catalyseur. Presque tous les atomes servent.",
+        "source": "Agence américaine de l'environnement (EPA), prix de chimie verte 1997 ; CultureSciences-Chimie, ENS",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "squelettes-insatures-et-cycliques",
+      "ileProposee": "carbone",
+      "titre": "Doubles liaisons et anneaux",
+      "competence": "Compter les insaturations d'une molécule",
+      "regle": "Une chaîne ouverte, sans double liaison, porte le plus d'hydrogènes possible : elle est saturée. Chaque double liaison en coûte deux. Fermer la chaîne en anneau en coûte deux aussi. Compter les hydrogènes qui manquent, c'est donc déjà deviner la forme.",
+      "resume": "Avec 6 carbones, le maximum est 2 × 6 + 2 = 14 H. C₆H₁₂ : il en manque 2, donc 1 insaturation, une double liaison ou un cycle. C₆H₆ : il en manque 8, donc 4 insaturations. C'est le benzène : un cycle et trois doubles liaisons.",
+      "adresse": "Une huile a des doubles liaisons, qui coudent ses chaînes : elles s'empilent mal, et l'huile reste liquide. Le beurre en a moins, il est solide. Quant au benzène, ses six liaisons sont toutes pareilles : c'est pourquoi on dessine un rond. Il est cancérogène, et remplacé partout où l'on peut.",
+      "formule": "i=\\frac{2\\,n_C+2-n_H}{2}",
+      "illustration": "squelettes-insatures-et-cycliques",
+      "pastille": {
+        "texte": "Faraday isole le benzène en 1825, mais personne n'en connaît la forme. En 1865, August Kekulé propose un anneau. Vingt-cinq ans après, il raconte l'avoir vu en rêve : un serpent qui se mord la queue. Certains historiens en doutent.",
+        "source": "Angewandte Chemie, 2015, A. Rocke ; Royal Institution, « Benzene at 200 »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "protection-de-fonction",
+      "ileProposee": "cadenas",
+      "titre": "Le capuchon du chimiste",
+      "competence": "Expliquer la protection d'une fonction",
+      "regle": "Une molécule a deux fonctions, et le réactif attaque les deux, ou la mauvaise. Alors on met un capuchon sur celle qu'on veut garder : on la change en un groupe qui ne réagit pas. On fait la réaction, puis on retire le capuchon. C'est du ruban de masquage, à l'échelle des atomes.",
+      "resume": "Cela coûte deux étapes de plus. Si chaque étape rend 90 %, protéger, réagir, libérer donne 0,9³ = 73 %. On l'accepte quand, sans capuchon, on n'aurait qu'un mélange. Un bon capuchon se pose facilement, tient pendant la réaction, et s'enlève sans rien casser.",
+      "adresse": "Une protéine ne se fabrique pas autrement au laboratoire. Un acide aminé a un bout acide et un bout amine : sans protection, ils s'accrochent dans tous les ordres. Avec, on choisit qui se lie à qui, une perle à la fois.",
+      "formule": "\\eta_{\\text{total}}=\\eta_1\\times\\eta_2\\times\\eta_3",
+      "illustration": "protection-de-fonction",
+      "pastille": {
+        "texte": "En 1932, Max Bergmann et Leonidas Zervas trouvent un capuchon pour l'azote des acides aminés : il part avec un peu d'hydrogène, sans abîmer la chaîne. La fabrication des peptides peut commencer pour de bon.",
+        "source": "Springer, « Peptide Synthesis », 1970 ; Wikipedia, « Leonidas Zervas »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "optimisation-d-une-synthese",
+      "ileProposee": "labo",
+      "titre": "Pousser une réaction",
+      "competence": "Optimiser le rendement et la vitesse",
+      "regle": "Deux questions différentes. Aller plus vite : chauffer, concentrer, ajouter un catalyseur. Aller plus loin, quand la réaction s'arrête à un équilibre : mettre un réactif en excès, ou retirer un produit à mesure qu'il se forme. Un catalyseur accélère, mais ne change pas l'arrivée.",
+      "resume": "Un acide et un alcool donnent un ester et de l'eau, avec K = 4. Pour 1 mol d'acide et 1 mol d'alcool, on obtient 0,67 mol d'ester : 67 %. Avec 2 mol d'alcool, 85 %. Avec 10 mol, 97 %. Chaque point de plus coûte de plus en plus cher.",
+      "adresse": "On met en excès le réactif le moins cher, et le plus facile à enlever ensuite. Ou bien on chasse l'eau en la distillant : la réaction n'a plus de quoi revenir en arrière. Chauffer, lui, ne pousse plus loin que si la réaction absorbe de la chaleur.",
+      "formule": "K=\\frac{[\\text{ester}]\\,[\\text{eau}]}{[\\text{acide}]\\,[\\text{alcool}]}",
+      "illustration": "optimisation-d-une-synthese",
+      "pastille": {
+        "texte": "À partir de 1909, chez BASF, Alwin Mittasch cherche un catalyseur pour l'ammoniac : des milliers d'essais, mélange après mélange. Le gagnant est du fer, sali d'un peu de potassium, de calcium et d'aluminium. On l'emploie encore.",
+        "source": "Institut de technologie de Karlsruhe (KIT), 2025 ; Wikipedia, « Alwin Mittasch »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "saponification",
+      "ileProposee": "labo",
+      "titre": "De la graisse au savon",
+      "competence": "Écrire et exploiter une saponification",
+      "regle": "Une graisse, c'est trois longues chaînes attachées à un petit porteur, le glycérol. La soude coupe les trois attaches. Chaque chaîne repart avec un bout chargé : c'est du savon, une tête qui aime l'eau, une queue qui aime le gras. Cette réaction est lente, mais totale.",
+      "resume": "La stéarine, une graisse, pèse 891 g/mol, et il faut 3 NaOH, soit 3 × 40 = 120 g. Pour 1 kg de graisse : 1 000 × 120 / 891 = 135 g de soude. On obtient 1 000 × 3 × 306 / 891 = 1 030 g de savon, et 103 g de glycérol.",
+      "adresse": "Chaque huile a son propre chiffre, et l'artisan met un peu moins de soude que le calcul : le savon reste doux. La soude brûle la peau et peut rendre aveugle : gants, lunettes, et on la verse dans l'eau, jamais l'inverse. C'est une affaire d'adultes.",
+      "formule": "\\text{graisse}+3\\,NaOH\\rightarrow\\text{glycérol}+3\\,\\text{savon}",
+      "illustration": "saponification",
+      "pastille": {
+        "texte": "En 1811, on confie à Michel-Eugène Chevreul un savon à analyser. Il y verse un acide, et des acides gras remontent. Douze ans de travail lui donnent la clé des graisses, et des bougies qui ne sentent plus le suif.",
+        "source": "American Oil Chemists' Society, « Michel-Eugène Chevreul » ; Université de Lille, « Who was Chevreul? »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "mise-en-forme-des-plastiques",
+      "ileProposee": "chaud",
+      "titre": "Fondre, pousser, refroidir",
+      "competence": "Choisir un procédé de mise en forme",
+      "regle": "Un thermoplastique ramollit à chaud et durcit à froid, autant de fois qu'on veut. On peut donc l'injecter dans un moule froid, une brique de jeu ; le pousser à travers un trou, un tuyau ; ou poser une feuille chaude sur une forme, un pot de yaourt. Un thermodurcissable, lui, durcit une fois pour toutes.",
+      "resume": "Chauffer 10 g de plastique de 20 à 220 °C, à 2 J par gramme et par degré : 10 × 2 × 200 = 4 000 J, soit 4 kJ. Le refroidissement est le plus long, et il va comme le carré de l'épaisseur : environ 8 s pour 2 mm, donc 32 s pour 4 mm.",
+      "adresse": "Voilà pourquoi les objets en plastique ont des parois minces, renforcées par des nervures. Cherche sur une brique ou un bouchon le petit point rond : c'est là que le plastique est entré. En refroidissant, la pièce rétrécit de 1 à 2 % : le moule est donc taillé un peu trop grand.",
+      "formule": "t_{\\text{refroid.}}\\propto e^2",
+      "illustration": "mise-en-forme-des-plastiques",
+      "pastille": {
+        "texte": "Au dix-neuvième siècle, un marchand de billards promet 10 000 dollars à qui remplacera l'ivoire. John Hyatt, imprimeur, met au point le celluloïd, puis la première machine à injecter. La récompense, il ne l'a jamais touchée.",
+        "source": "Smithsonian, « Celluloid Billiard Ball » ; Wikipedia, « John Wesley Hyatt »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "identifier-les-plastiques",
+      "ileProposee": "tri",
+      "titre": "Trier avec un verre d'eau",
+      "competence": "Reconnaître un plastique",
+      "regle": "Tous les plastiques se ressemblent, mais pas leur masse volumique. On les plonge dans un liquide : moins dense, il flotte ; plus dense, il coule. En changeant de liquide, on les sépare un par un. Les centres de tri le font en grand, et ajoutent un regard infrarouge.",
+      "resume": "Eau pure, 1,00 g/cm³ : le PP (0,90 g/cm³) et le PEHD (0,95 g/cm³) flottent. Eau très salée, 1,15 g/cm³ : le PS (1,05 g/cm³) remonte. Le PET (1,38 g/cm³) reste au fond. Un éclat de 2,76 g pour 2,0 cm³ ? 1,38 g/cm³ : du PET.",
+      "adresse": "Bouteille en PET, bouchon en PEHD : une fois broyés, un bain d'eau les sépare. Le numéro dans le triangle dit seulement la matière, pas si elle sera recyclée. Et on n'essaie pas la flamme chez soi : le PVC, en brûlant, dégage du chlorure d'hydrogène, toxique.",
+      "formule": "\\rho=\\frac mV\\qquad\\rho_{\\text{objet}}<\\rho_{\\text{liquide}}\\Rightarrow\\text{il flotte}",
+      "illustration": "identifier-les-plastiques",
+      "pastille": {
+        "texte": "Le numéro dans le triangle date de 1988. L'industrie américaine du plastique le crée pour aider à trier. Mais ses flèches font croire à tout le monde que l'objet se recycle : la norme les a depuis remplacées par un triangle plein.",
+        "source": "ASTM International, « Modernizing the Resin Identification Code » ; Trellis, « The history of plastic resin identification codes »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "proteines",
+      "ileProposee": "briques",
+      "titre": "Un collier d'acides aminés",
+      "competence": "Former une liaison peptidique",
+      "regle": "Le bout acide d'un acide aminé s'accroche au bout amine du suivant. Une molécule d'eau s'en va, et il reste une liaison CO–NH : la liaison peptidique, un amide. On recommence des centaines de fois. L'ordre des perles décide de la façon dont le collier se replie, et sa forme décide de son métier.",
+      "resume": "Glycine, 75 g/mol, et alanine, 89 g/mol : 75 + 89 − 18 = 146 g/mol. L'ordre compte : Gly-Ala n'est pas Ala-Gly. Avec 20 acides aminés, une chaîne de 100 perles peut s'écrire de 20¹⁰⁰, soit environ 10¹³⁰ façons. L'Univers observable n'a que 10⁸⁰ atomes environ.",
+      "adresse": "Digérer, c'est l'inverse : tes enzymes remettent l'eau et coupent le collier. Cuire un œuf ne coupe rien : la chaîne se déplie et s'emmêle, le blanc devient opaque. Cela s'appelle dénaturer, et on ne peut pas revenir en arrière.",
+      "formule": "M=\\sum M_{\\text{acides aminés}}-(n-1)\\,M_{H_2O}",
+      "illustration": "proteines",
+      "pastille": {
+        "texte": "Bruce Merrifield met onze mois à assembler cinq acides aminés. Il a alors une idée : attacher le premier à une bille de plastique, et faire défiler les autres. En 1969, il fabrique ainsi une enzyme de 124 perles. Prix Nobel en 1984.",
+        "source": "Université Rockefeller, « Robert Bruce Merrifield » ; Université d'État du Michigan, « Merrifield »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "medicament",
+      "ileProposee": "douzaine",
+      "titre": "Ce qu'il y a dans un comprimé",
+      "competence": "Distinguer principe actif et excipients",
+      "regle": "Dans un comprimé, ce qui soigne s'appelle le principe actif ; il y en a parfois deux. Le reste, ce sont les excipients : ils donnent du volume, collent la poudre, la font fondre au bon endroit, masquent un goût. Un médicament générique a le même principe actif, à la même dose ; ses excipients peuvent changer.",
+      "resume": "Un comprimé pèse 600 mg et contient 500 mg de principe actif : 500 / 600 = 83 %. Il reste 100 mg d’excipients, soit 17 %. La forme change la vitesse : un sirop est déjà dissous, un comprimé doit d'abord se défaire.",
+      "adresse": "Sur la boîte, lis le nom du principe actif, écrit sous la marque. Deux boîtes de marques différentes peuvent contenir le même : les prendre ensemble double la dose sans qu'on le sache. En cas de doute, on demande au pharmacien. Un comprimé à enrobage spécial ne s'écrase pas.",
+      "formule": "w=\\frac{m_{\\text{principe actif}}}{m_{\\text{comprimé}}}",
+      "illustration": "medicament",
+      "pastille": {
+        "texte": "En 1763, le pasteur Edward Stone écrit que la poudre d'écorce de saule fait tomber la fièvre. En 1897, chez Bayer, on transforme sa molécule pour ménager l'estomac : c'est l'aspirine. Felix Hoffmann la signe ; Arthur Eichengrün dira l'avoir dirigé.",
+        "source": "Science History Institute, « Aspirin » ; Office allemand des brevets (DPMA), « Aspirin »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "chimie-du-cheveu",
+      "ileProposee": "rouille",
+      "titre": "Friser, c'est de la chimie",
+      "competence": "Expliquer une permanente par l'oxydoréduction",
+      "regle": "Un cheveu est fait de kératine, de longues protéines tenues entre elles par des ponts de deux atomes de soufre. Pour friser, on enroule le cheveu et on le réduit : les ponts S–S s'ouvrent en S–H. Les chaînes glissent. On oxyde alors : de nouveaux ponts se ferment, ailleurs, et la boucle tient.",
+      "resume": "Ouvrir un pont demande 2 électrons : RS–SR + 2 H⁺ + 2 e⁻ → 2 RS–H. L'eau oxygénée les reprend : H₂O₂ + 2 H⁺ + 2 e⁻ → 2 H₂O. Bilan de la fixation : 2 RS–H + H₂O₂ → RS–SR + 2 H₂O. Une molécule d'eau oxygénée par pont.",
+      "adresse": "Mouiller et sécher ne touche que des liaisons faibles : à la première pluie, tout est à refaire. La coloration ouvre d'abord les écailles avec une base, puis fabrique la couleur dedans. Elle peut provoquer une allergie grave : on suit la notice, et on fait l'essai sur la peau 48 h avant.",
+      "formule": "RS{-}SR+2\\,H^++2\\,e^-\\rightleftharpoons2\\,RS{-}H",
+      "illustration": "chimie-du-cheveu",
+      "pastille": {
+        "texte": "À Londres, en 1906, le coiffeur Karl Nessler montre sa permanente à ses confrères : du borax et des tubes chauffés à l'électricité. Ses premiers essais avaient brûlé les cheveux du modèle. La version à froid arrive dans les années 1930.",
+        "source": "Taylor & Francis, chapitre « Permanent hair waving » ; Wikipedia, « Karl Nessler » et « Perm (hairstyle) »",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

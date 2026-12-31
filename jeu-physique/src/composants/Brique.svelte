@@ -88,10 +88,13 @@
 -->
 <script>
   import "../polices/polices-brique.css";
+  import "../polices/polices-chimiodex.css";   // « Atkinson Hyperlegible » : les mots des dessins de notion
   import Formule from "./Formule.svelte";
   import Molecule3D from "./Molecule3D.svelte";
   import { LARGEUR as LARGEUR_DU_VOLUME, HAUTEUR as HAUTEUR_DU_VOLUME } from "../lib/molecule-3d.js";
   import { modelesDuVolume } from "../ocean/volume.js";
+  import { dessinAutonome } from "../ocean/dessin-de-notion.js";
+  import { dessinsDeNotion, demanderLesDessinsDeNotion } from "../ocean/dessins-de-notion.svelte.js";
   import { ILE, formeDeLaCarte } from "../ocean/ocean.js";
   import { hote } from "../lib/hote.svelte.js";
   import {
@@ -117,8 +120,26 @@
   let enSilhouette = $derived(etat === "silhouette");
   // LA CARTE GRISE (26 décembre 2026, ocean/carte-de-notion.js) : une notion qu'on lit avant de pouvoir la
   // jouer. Sans couleur, mais le papier, le trait plein et tout le texte : on ne la confond pas avec un
-  // talon (fond gris, pointillé, « ? »). Elle n'a pas de dessin : sa formule, ou le signe de sa nature.
+  // talon (fond gris, pointillé, « ? »).
   let grise = $derived(etat === "lue" || etat === "a-lire");
+  /*
+    LE DESSIN D'UNE CARTE DE NOTION (31 décembre 2026). La carte nomme son dessin (« illustration »), et
+    c'est la brique qui va le chercher : aucun écran n'a à le lui passer. Les dessins arrivent à la
+    demande (ocean/dessins-de-notion.svelte.js) ; le temps qu'ils arrivent, le cadre reste vide, et s'ils
+    n'arrivent pas, la brique montre ce qu'elle montrait avant eux : la formule, ou le signe de la nature.
+    Sans « illustration », c'est aussi la formule ou le signe. La formule se lit toujours au verso.
+    À LIRE, le dessin a ses couleurs ; LUE (dans l'album, pas encore jouée), il les perd comme la carte.
+  */
+  const pose = $props.id();
+  let illustration = $derived(grise && carte?.illustration ? carte.illustration : null);
+  $effect(() => { if (illustration !== null) demanderLesDessinsDeNotion(); });
+  // Qui a demandé moins d'animations à son appareil reçoit le dessin à l'arrêt (trois dessins bougent).
+  const moinsDAnimations = typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches === true;
+  let contenuDeLIllustration = $derived(illustration === null ? null : dessinsDeNotion.de(illustration));
+  let dessinDeNotion = $derived(contenuDeLIllustration === null ? null
+    : dessinAutonome(contenuDeLIllustration, dessinsDeNotion.degrades, pose, { sansAnimation: moinsDAnimations }));
+  // Le dessin est demandé et n'est pas encore là : on n'affiche pas la formule pour la remplacer aussitôt.
+  let attendLeDessin = $derived(illustration !== null && !dessinsDeNotion.prets && !dessinsDeNotion.echec);
   let mentionDeLecture = $derived(etat === "lue" ? "lue, pas encore jouée" : "à lire");
   // La largeur à l'écran, mesurée : pour taille="auto", elle choisit entre la vignette et la petite.
   // Tant qu'elle n'est pas mesurée (0), on part de la vignette : c'est le cas le plus courant.
@@ -216,12 +237,16 @@
     }
   }
 
+  // La carte, par sa clé : l'album rend un objet neuf à chaque lecture pour la même carte, et une mesure
+  // n'a pas à repartir pour autant (31 décembre 2026 : 150 cartes lues remesurées à chaque carte refermée).
+  let cleDeLaCarte = $derived(carte?.etape ?? carte?.notion ?? null);
+
   // La formule du recto d'une carte grise : la plus grosse possible, réduite tant qu'elle déborde de son cadre.
   let cadreDeLaFormule = $state();
   $effect(() => {
     const cadre = cadreDeLaFormule;
     if (!cadre) return;
-    carte?.notion; vignette;
+    cleDeLaCarte; vignette;
     // Centrée, une formule trop large déborde des DEUX côtés, et scrollWidth ne voit que la droite : on compare
     // la largeur de la formule elle-même à celle du cadre. (Pas getBoundingClientRect : une brique qui se
     // retourne y est écrasée.)
@@ -254,7 +279,11 @@
   $effect(() => {
     const boite = boiteDuVerso;
     if (!boite) return;
-    carte?.etape; carte?.notion; taille;   // lus pour que ce bloc se relance quand la carte ou la taille change
+    // Le verso d'une carte grise en vignette, que rien ne retourne, ne se mesure pas : personne ne le voit, et
+    // chaque mesure oblige le navigateur à remettre la page en place. Un élève de terminale en a jusqu'à 169
+    // dans son album (31 décembre 2026). Les cartes d'étape gardent leur réglage d'avant.
+    if (grise && vignette && !retournable && !retournee) return;
+    cleDeLaCarte; taille;   // lus pour que ce bloc se relance quand la carte ou la taille change
     const ajuster = () => { if (boite.clientHeight > 0) ajusterLeVerso(boite); };
     ajuster();
     const observateur = new ResizeObserver(ajuster);
@@ -382,6 +411,11 @@
                 </div>
               {/each}
             </div>
+          {:else if dessinDeNotion !== null}
+            <!-- Le dessin de la carte de notion, dans ses couleurs (celles de la relecture de Jérôme). -->
+            <div class="dessin-de-notion" data-dessin-de-notion={illustration} style:--k-dessin={ile?.couleur ?? GRIS_DU_TALON.trait} aria-hidden="true">{@html dessinDeNotion}</div>
+          {:else if attendLeDessin}
+            <div class="dessin-de-notion en-attente" data-dessin-de-notion-attendu={illustration} aria-hidden="true"></div>
           {:else if grise}
             <div class="cadre-de-la-formule" bind:this={cadreDeLaFormule}>
               {#if carte.formule}<Formule latex={carte.formule} bloc />{:else}<span class="inconnue" aria-hidden="true">{nature?.icone ?? ""}</span>{/if}
@@ -706,6 +740,48 @@
     overflow: hidden;
   }
   .cadre-de-la-formule :global(.katex-display) { margin: 0; }
+  /*
+    LE DESSIN D'UNE CARTE DE NOTION (31 décembre 2026)
+    ==================================================
+    Posé par {@html}, comme les autres : d'où :global(…). Les mêmes lettres que les figures des cartes
+    d'étape, peintes comme sur l'ancienne carte (CarteDeLOcean.svelte) et non en deux couleurs : c'est
+    ainsi que Jérôme les a relus, un par un, et plusieurs portent leurs propres couleurs.
+    Le cadre garde la proportion du dessin (320 × 200) : rien n'est rogné, sur un téléphone non plus.
+  */
+  .dessin-de-notion {
+    flex: 1;
+    min-height: 0;
+    display: grid;
+    place-items: center;
+    border-radius: calc(22 * var(--u));
+    background: #fffaf0;
+    overflow: hidden;
+    --k: var(--k-dessin);
+  }
+  .dessin-de-notion.en-attente { min-height: calc(180 * var(--u)); background: var(--k-pale); }
+  .dessin-de-notion :global(svg) { display: block; width: 100%; height: 100%; }
+  /* Lue, pas encore jouée : le dessin perd ses couleurs avec la carte. */
+  .brique[data-etat="lue"] .dessin-de-notion { filter: grayscale(1); }
+  /* PAS DE BOUTON MORT : 40 dessins portent des boutons (<g data-choix="…">) qui ne répondent pas encore.
+     Ils restent dans le dessin, avec tous leurs « data-… », pour la tranche des dessins qui se jouent. */
+  .dessin-de-notion :global([data-choix]) { display: none; }
+  .dessin-de-notion :global(.e) { fill: none; stroke: #141210; stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+  .dessin-de-notion :global(.t) { fill: none; stroke: #141210; stroke-width: 2; stroke-linecap: round; }
+  .dessin-de-notion :global(.d) { fill: none; stroke: #141210; stroke-width: 3; stroke-dasharray: 7 7; stroke-linecap: round; }
+  .dessin-de-notion :global(.q) { fill: none; stroke: #cdbf9f; stroke-width: 2; }
+  .dessin-de-notion :global(.a) { fill: none; stroke: var(--k); stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; }
+  .dessin-de-notion :global(.f) { fill: var(--k); stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
+  .dessin-de-notion :global(.o) { fill: #f2b705; stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
+  .dessin-de-notion :global(.w) { fill: #fffaf0; stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
+  .dessin-de-notion :global(.b) { fill: #9bd0ee; stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
+  .dessin-de-notion :global(.g) { fill: #cfc6b4; stroke: #141210; stroke-width: 4; stroke-linejoin: round; }
+  .dessin-de-notion :global(.n) { fill: #141210; }
+  .dessin-de-notion :global(.m) { fill: none; stroke: #4b3f8f; stroke-width: 3; stroke-dasharray: 6 7; stroke-linecap: round; }
+  .dessin-de-notion :global(.h) { fill: var(--k); stroke: var(--k); stroke-width: 3; stroke-linejoin: round; }
+  .dessin-de-notion :global(text) { font-family: "Atkinson Hyperlegible", Verdana, "DejaVu Sans", sans-serif; font-weight: 700; font-size: 21px; fill: #141210; text-anchor: middle; }
+  .dessin-de-notion :global(text.G) { font-size: 30px; }
+  .dessin-de-notion :global(text.W) { fill: #ffffff; }
+  .dessin-de-notion :global(text.s) { font-size: 16px; }
   /* Ce qu'une carte grise dit à la place des étoiles. */
   .mention { flex: none; padding: 0 calc(12 * var(--u)); border: max(1px, calc(2.5 * var(--u))) solid var(--gris); border-radius: 999px; font-weight: 700; color: var(--encre-brique); }
   .vignette .mention { flex: 1; font-size: max(11px, calc(50 * var(--u))); line-height: 1.35; text-align: center; white-space: nowrap; }

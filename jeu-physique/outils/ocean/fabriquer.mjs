@@ -150,14 +150,42 @@ export function aLaFrancaise(texte) {
   peut avoir sa carte de résumé, qu'on lit. Elle est attachée à la CLÉ DE LA NOTION : ni étape, ni numéro.
   Ses sources sont des fichiers de données (JSON), pas des morceaux de l'ébauche.
     - « validee » : false tant que Jérôme ne l'a pas relue ; un enfant ne la voit pas ;
-    - « illustration » : vide pour l'instant ; le recto montre la formule, ou le signe de la nature ;
+    - « illustration » : la clé de son dessin, ou null ; sans dessin, le recto montre la formule, ou le signe
+      de la nature. LA CARTE NOMME SON DESSIN, ELLE NE LE PORTE PAS (V3-ARCHITECTURE.md § 4.1) : les dessins
+      sont dans dessins-de-notion-<lot>.json, et la fabrique les écrit dans LEUR fichier, dessins-de-notion.js,
+      que le jeu ne charge qu'à la demande (31 décembre 2026 : près de 1 Mo, jamais avec les textes) ;
     - une pastille dont « verifiee » n'est pas true N'ENTRE PAS dans le jeu : personne ne peut la voir.
   Le jour où une étape est construite pour la notion, on retire sa carte d'ici (carte-de-notion.test.js y oblige).
 */
-const SOURCES_DES_CARTES_DE_NOTION = ["cartes-de-notion-seconde-2026.json"];
+// Les lots, dans l'ordre où les cartes entrent dans le jeu. Chaque lot a deux fichiers :
+// cartes-de-notion-<lot>.json (les textes) et dessins-de-notion-<lot>.json (clé → l'intérieur du SVG).
+export const LOTS_DES_CARTES_DE_NOTION = [
+  "seconde-2026",
+  "premiere-maths-1", "premiere-maths-2", "premiere-physique-1", "premiere-physique-2", "premiere-chimie-1",
+  "premiere-metiers-1", "premiere-metiers-2", "premiere-metiers-3", "premiere-metiers-4",
+  "terminale-maths-1", "terminale-maths-2", "terminale-maths-3", "maths-expertes-1",
+  "terminale-physique-1", "terminale-physique-2", "terminale-physique-3", "terminale-physique-4", "terminale-physique-5", "terminale-physique-6",
+  "terminale-chimie-1", "terminale-chimie-2", "terminale-chimie-3",
+];
+const SOURCES_DES_CARTES_DE_NOTION = LOTS_DES_CARTES_DE_NOTION.map((lot) => `cartes-de-notion-${lot}.json`);
+/** Les cartes d'un lot, telles que sa source les écrit. */
+export function cartesDeNotionDuLot(lot) {
+  return JSON.parse(readFileSync(join(SOURCES, `cartes-de-notion-${lot}.json`), "utf8")).cartes;
+}
 /** Les cartes de notion telles que les sources les écrivent, avant la typographie. */
 export function cartesDeNotionDesSources() {
   return SOURCES_DES_CARTES_DE_NOTION.flatMap((f) => JSON.parse(readFileSync(join(SOURCES, f), "utf8")).cartes);
+}
+/** Les dessins des cartes de notion : { clé → l'intérieur du SVG }, tous lots réunis, dans l'ordre des lots. */
+export function dessinsDeNotionDesSources() {
+  const dessins = {};
+  for (const lot of LOTS_DES_CARTES_DE_NOTION) {
+    for (const [cle, dessin] of Object.entries(JSON.parse(readFileSync(join(SOURCES, `dessins-de-notion-${lot}.json`), "utf8")))) {
+      if (cle in dessins) throw new Error(`deux dessins pour « ${cle} » (lot ${lot})`);
+      dessins[cle] = dessin;
+    }
+  }
+  return dessins;
 }
 /** Une carte de notion telle que le jeu la lit. Reçoit : la carte des sources. */
 export function fabriquerUneCarteDeNotion(c) {
@@ -174,8 +202,8 @@ export function fabriquerUneCarteDeNotion(c) {
 const ecrire = (valeur) => JSON.stringify(valeur);
 
 /*
-  Fabrique le contenu des quatre fichiers.
-  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…", "cartes-de-notion.js": "…" }
+  Fabrique le contenu des cinq fichiers.
+  Renvoie : { "catalogue.js": "…", "cartes.js": "…", "figures.js": "…", "cartes-de-notion.js": "…", "dessins-de-notion.js": "…" }
 */
 export function fabriquer() {
   const e = lireLEbauche();
@@ -275,7 +303,17 @@ export function fabriquer() {
     "\n// Une carte par notion, sans étape ni numéro. « validee » : relue par Jérôme ; sinon elle est « en relecture ».\n" +
     liste("CARTES_DE_NOTION", cartesDeNotionDesSources().map(fabriquerUneCarteDeNotion));
 
-  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins, "cartes-de-notion.js": deNotion };
+  // Les dessins des cartes de notion, À PART de leurs textes : le jeu ne les charge qu'à la demande
+  // (ocean/dessins-de-notion.svelte.js). Les dégradés y sont redits : une carte de notion peut s'afficher
+  // sur un écran qui n'a pas chargé figures.js.
+  const dessinsDeNotion =
+    "/*\n  LES DESSINS DES CARTES DE NOTION. Chaque dessin tient dans un cadre de 320 sur 200.\n\n  FICHIER FABRIQUÉ : ne pas le retoucher à la main. Il est écrit par\n  outils/ocean/fabriquer.mjs à partir des fichiers dessins-de-notion-….json de outils/ocean/sources.\n  Pour changer quelque chose : corriger la source, puis relancer la fabrique.\n\n  Jamais importé avec les textes : il pèse près de 1 Mo. Voir ocean/dessins-de-notion.svelte.js.\n*/\n" +
+    "\n// Les dégradés que les dessins appellent par leur nom, les mêmes que ceux de figures.js.\n" +
+    `export const DEGRADES = ${ecrire(readFileSync(join(SOURCES, "degrades.svg"), "utf8").split("\n").map((l) => l.trim()).join(""))};\n` +
+    "\n// Le dessin de chaque carte, rangé sous la clé que la carte nomme (« illustration »).\n" +
+    `export const DESSINS_DE_NOTION = {\n${Object.entries(dessinsDeNotionDesSources()).map(([k, d]) => `  ${ecrire(k)}: ${ecrire(d)},\n`).join("")}};\n`;
+
+  return { "catalogue.js": catalogue, "cartes.js": textes, "figures.js": dessins, "cartes-de-notion.js": deNotion, "dessins-de-notion.js": dessinsDeNotion };
 }
 
 // Lancé comme un programme (et non lu par le test) : on écrit les fichiers.

@@ -1,0 +1,239 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, physique : mesures, champs, énergie, ondes, lumière",
+  "cartes": [
+    {
+      "notion": "incertitude-type",
+      "ileProposee": "chute",
+      "titre": "De combien je peux me tromper",
+      "competence": "Évaluer une incertitude-type et écrire un résultat de mesure",
+      "regle": "L'incertitude-type u(x) dit de combien une valeur mesurée peut raisonnablement s'écarter. Type A : on répète n mesures, on calcule leur écart type s, et u = s ÷ √n. Type B : une seule mesure, et on se sert de ce qu'on sait de l'instrument.",
+      "resume": "Neuf chronométrages : la moyenne est 2,04 s, l'écart type 0,12 s. Donc u = 0,12 ÷ √9 = 0,04 s. On écrit T = 2,04 s, avec u(T) = 0,04 s. La théorie annonce 2,01 s ? L'écart vaut 0,75 fois u : la mesure et la théorie sont compatibles.",
+      "adresse": "Une limite de vitesse, une prise de sang, un pèse-personne : avant de dire que deux valeurs diffèrent, on compare leur écart à l'incertitude.",
+      "formule": "u(\\overline{x})=\\dfrac{s}{\\sqrt n}",
+      "illustration": "incertitude-type",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "lignes-de-champ",
+      "ileProposee": "charges",
+      "titre": "Dessiner l'invisible",
+      "competence": "Représenter et lire une carte de champ",
+      "regle": "Une ligne de champ est en chaque point tangente au champ, et orientée comme lui. Autour de charges électriques immobiles, les lignes partent des charges positives et arrivent aux négatives. Là où elles se resserrent, le champ est plus intense.",
+      "resume": "Entre une charge + et une charge −, les lignes sont serrées : le champ y est fort. Une charge d'essai positive serait poussée dans le sens des flèches. Deux lignes ne se croisent jamais : au croisement, le champ aurait deux directions à la fois.",
+      "adresse": "La limaille de fer autour d'un aimant dessine les lignes du champ magnétique. Une carte météo fait pareil avec le vent.",
+      "formule": "\\vec F=q\\,\\vec E",
+      "illustration": "lignes-de-champ",
+      "pastille": {
+        "texte": "Michael Faraday, qui se servait peu des équations, voit dans la limaille des « lignes de force ». En 1852, il se demande si elles existent vraiment dans l'espace. Maxwell mettra cette idée en équations.",
+        "source": "NASA, « Magnetic Field Lines — History » ; encyclopedia.com, « Faraday, Michael »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "champ-de-gravitation",
+      "ileProposee": "ciel",
+      "titre": "La pesanteur s'étend partout",
+      "competence": "Calculer le champ de gravitation d'un astre",
+      "regle": "Un astre de masse M crée en tout point, à la distance d de son centre, un champ de gravitation dirigé vers lui, de valeur G × M ÷ d². Une masse m placée là subit la force m × g.",
+      "resume": "Au sol, d est le rayon de la Terre : on trouve 9,8 N/kg. À deux rayons du centre, quatre fois moins ; à trois rayons, neuf fois moins. À 400 km d'altitude, il reste 8,7 N/kg : la Station spatiale n'a pas quitté la pesanteur.",
+      "adresse": "Les astronautes de la Station flottent parce qu'ils tombent en même temps qu'elle, en tournant autour de la Terre. Pas parce que la gravitation aurait disparu.",
+      "formule": "\\mathcal G=\\dfrac{G\\,M}{d^2}",
+      "illustration": "champ-de-gravitation",
+      "pastille": {
+        "texte": "En 1687, Newton compare une pierre et la Lune, 60 fois plus loin du centre de la Terre. Si la force est en 1/d², la Lune doit tomber 60 × 60 = 3 600 fois moins vite. Les nombres concordent.",
+        "source": "N. Kollerstrom, « Newton's two Moon-tests » ; NASA, « Newton's theory of Universal Gravitation »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "theoreme-energie-cinetique",
+      "ileProposee": "pousser",
+      "titre": "Le travail change la vitesse",
+      "competence": "Utiliser le théorème de l'énergie cinétique",
+      "regle": "Entre deux instants, l'énergie cinétique ½ m v² d'un objet varie d'une quantité égale à la somme des travaux de toutes les forces qu'il subit. Un travail positif l'accélère, un travail négatif le freine.",
+      "resume": "Une voiture de 1 000 kg roule à 20 m/s : ½ × 1 000 × 20² = 200 000 J. Des freins de 8 000 N doivent reprendre tout cela : 200 000 ÷ 8 000 = 25 m. À 40 m/s, l'énergie est quatre fois plus grande : il faut 100 m.",
+      "adresse": "La zone déformable d'une voiture allonge la distance d'arrêt. Pour la même énergie, une distance dix fois plus grande, c'est une force moyenne dix fois plus petite.",
+      "formule": "\\Delta E_c=\\sum W(\\vec F)",
+      "illustration": "theoreme-energie-cinetique",
+      "pastille": {
+        "texte": "En 1740, Émilie du Châtelet défend le carré de la vitesse contre ceux qui s'en tiennent à m × v. Elle s'appuie sur une expérience de 's Gravesande : une bille lâchée deux fois plus vite s'enfonce quatre fois plus dans l'argile.",
+        "source": "APS News, décembre 2008, « Birth of Émilie du Châtelet » ; université d'Otago, Early Modern Experimental Philosophy, « du Châtelet »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "forces-conservatives",
+      "ileProposee": "pousser",
+      "titre": "Peu importe le chemin",
+      "competence": "Reconnaître une force conservative et utiliser l'énergie potentielle",
+      "regle": "Une force est conservative si son travail entre deux points ne dépend pas du chemin suivi. C'est le cas du poids : W = m g (zA − zB). On peut alors lui associer une énergie potentielle. Les frottements, eux, ne sont pas conservatifs.",
+      "resume": "Une randonneuse de 70 kg monte de 300 m, tout droit ou par les lacets. Le travail de son poids est le même : −70 × 9,81 × 300, environ −206 000 J. Le frottement, lui, travaille davantage quand le chemin est plus long.",
+      "adresse": "Un wagonnet sans moteur ne remonte jamais plus haut que son point de départ. Les frottements prennent leur part, et chaque bosse est un peu plus basse que la précédente.",
+      "formule": "W_{AB}(\\vec P)=m\\,g\\,(z_A-z_B)",
+      "illustration": "forces-conservatives",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "intensite-debit-de-charges",
+      "ileProposee": "circuit",
+      "titre": "Compter les charges",
+      "competence": "Relier l'intensité du courant au débit de charges",
+      "regle": "L'intensité est la charge électrique qui traverse une section du fil, divisée par la durée. Un ampère, c'est un coulomb par seconde. Dans un métal, ce sont des électrons qui se déplacent, en sens inverse du courant.",
+      "resume": "Un chargeur débite 2 A pendant une heure : 2 × 3 600 = 7 200 coulombs. Les électrons, eux, avancent en général de moins d'un millimètre par seconde. La lampe s'allume pourtant tout de suite : ils se mettent en marche presque ensemble, tout le long du fil.",
+      "adresse": "Une batterie de 5 000 mAh peut fournir 5 A pendant une heure, ou 0,5 A pendant dix heures : c'est une réserve de 18 000 coulombs.",
+      "formule": "I=\\dfrac{\\Delta Q}{\\Delta t}",
+      "illustration": "intensite-debit-de-charges",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "generateur-reel",
+      "ileProposee": "circuit",
+      "titre": "Une pile n'est pas parfaite",
+      "competence": "Modéliser une source réelle de tension",
+      "regle": "Une source réelle se comporte comme une source idéale, de tension E, en série avec une résistance interne r. La tension à ses bornes vaut U = E − r × I : plus on lui demande de courant, plus elle baisse.",
+      "resume": "Une pile de 4,5 V a une résistance interne de 1,5 Ω. Sans rien brancher, on lit 4,5 V. Quand elle débite 1 A, elle en perd 1,5 × 1 = 1,5 à l'intérieur : il reste 3,0 V. La droite se trace avec deux mesures ; sa pente donne r.",
+      "adresse": "Au démarrage d'une voiture, les phares faiblissent. Avec 200 A et 0,01 Ω de résistance interne, la batterie perd 2 V d'un coup.",
+      "formule": "U=E-r\\,I",
+      "illustration": "generateur-reel",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "bilan-de-puissance-d-un-circuit",
+      "ileProposee": "circuit",
+      "titre": "Où passe la puissance",
+      "competence": "Faire le bilan de puissance d'un circuit",
+      "regle": "La puissance fournie par la source est égale à la somme des puissances reçues par tous les autres dipôles, résistance interne comprise. Pour chacun, P = U × I ; dans une résistance, cela fait R × I².",
+      "resume": "La pile de 4,5 V débite 1 A : la source fournit 4,5 W. Sa résistance interne en garde 1,5 × 1² = 1,5 W, et la pile chauffe. La lampe reçoit les 3,0 W qui restent. Rien ne s'est perdu en route : 4,5 = 3,0 + 1,5.",
+      "adresse": "Un chargeur tiède, c'est de la puissance qui n'arrive pas au téléphone. Le bilan dit laquelle, et combien.",
+      "formule": "E\\,I=R\\,I^2+r\\,I^2",
+      "illustration": "bilan-de-puissance-d-un-circuit",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "rendement-energetique",
+      "ileProposee": "circuit",
+      "titre": "Ce qu'on récupère",
+      "competence": "Calculer le rendement d'un convertisseur",
+      "regle": "Le rendement est le quotient de l'énergie utile par l'énergie fournie. Il est compris entre 0 et 1 : ce qui manque n'a pas disparu, il est parti ailleurs, le plus souvent en chaleur. Pour une chaîne, on multiplie les rendements.",
+      "resume": "Un chargeur rend 90 J sur 100, puis une batterie en rend 80 %. En tout : 0,9 × 0,8 = 0,72. Sur 100 J pris à la prise, 72 arrivent. Ajouter un maillon ne peut que faire baisser le total.",
+      "adresse": "Comparer une voiture électrique et une voiture à essence, c'est comparer deux chaînes entières, de la centrale ou du puits jusqu'aux roues.",
+      "formule": "\\eta=\\dfrac{E_{\\text{utile}}}{E_{\\text{fournie}}}",
+      "illustration": "rendement-energetique",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "retard-d-une-onde",
+      "ileProposee": "vague",
+      "titre": "L'onde arrive plus tard",
+      "competence": "Exploiter le retard d'une onde",
+      "regle": "Une onde progressive qui part de S reproduit en M le même signal, plus tard. Ce retard est τ = d ÷ v, où d est la distance SM et v la vitesse de l'onde. Si l'onde ne s'amortit pas, le signal garde sa forme.",
+      "resume": "On voit l'éclair, et on compte trois secondes avant le tonnerre : 340 × 3 = 1 020 m. L'orage est à un kilomètre environ. La lumière a aussi un retard, mais il est ici de trois millionièmes de seconde.",
+      "adresse": "Un séisme envoie deux ondes, l'une plus rapide que l'autre. L'écart entre leurs arrivées donne la distance du foyer ; trois stations suffisent pour situer l'épicentre.",
+      "formule": "\\tau=\\dfrac{d}{v}",
+      "illustration": "retard-d-une-onde",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "longueur-d-onde",
+      "ileProposee": "vague",
+      "titre": "La période dans l'espace",
+      "competence": "Relier longueur d'onde, vitesse et fréquence",
+      "regle": "La longueur d'onde λ est la distance que parcourt une onde périodique pendant une période T : λ = v × T, ou v ÷ f. C'est aussi la plus petite distance entre deux points qui vibrent en même temps de la même façon.",
+      "resume": "Le la du diapason vibre à 440 Hz. Dans l'air, à 340 m/s : 340 ÷ 440 = 0,77 m. Dans l'eau, le son va à 1 500 m/s environ : 3,4 m. La fréquence n'a pas changé, c'est toujours un la ; c'est la vitesse qui a changé, et λ avec elle.",
+      "adresse": "Les ondes d'un four à micro-ondes mesurent 12 cm. Les trous de la grille de la porte font un ou deux millimètres : la lumière passe, elles non.",
+      "formule": "\\lambda=v\\,T=\\dfrac{v}{f}",
+      "illustration": "longueur-d-onde",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "relation-de-conjugaison",
+      "ileProposee": "rayon",
+      "titre": "Où se forme l'image ?",
+      "competence": "Utiliser la relation de conjugaison d'une lentille mince",
+      "regle": "Pour une lentille mince convergente, on compte les distances avec un signe, depuis le centre O, positives dans le sens de la lumière. L'image A′ d'un point A de l'axe vérifie : 1/OA′ = 1/f′ + 1/OA.",
+      "resume": "Un objet est à 30 cm devant une lentille de focale 20 cm : OA = −30. Donc 1/OA′ = 1/20 − 1/30 = 1/60 : l'image est à 60 cm derrière. Le grandissement vaut 60 ÷ (−30) = −2 : elle est deux fois plus grande, et renversée.",
+      "adresse": "Quand un appareil photo fait le point, il déplace sa lentille jusqu'à ce que l'image tombe exactement sur le capteur.",
+      "formule": "\\dfrac{1}{\\overline{OA'}}-\\dfrac{1}{\\overline{OA}}=\\dfrac{1}{f'}",
+      "illustration": "relation-de-conjugaison",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "synthese-soustractive",
+      "ileProposee": "rayon",
+      "titre": "Enlever des couleurs",
+      "competence": "Expliquer la couleur d'un objet ou d'un mélange d'encres",
+      "regle": "Un objet éclairé absorbe une partie de la lumière et renvoie le reste : sa couleur, c'est ce reste. Une encre cyan absorbe le rouge, une magenta le vert, une jaune le bleu. Superposer des encres, c'est enlever plusieurs couleurs à la lumière blanche.",
+      "resume": "Du jaune sur du cyan : le jaune enlève le bleu, le cyan enlève le rouge, il reste le vert. Les trois ensemble enlèvent presque tout : c'est du noir. La couleur dépend aussi de l'éclairage : une tomate rouge sous une lumière verte paraît noire.",
+      "adresse": "Une imprimante travaille avec du cyan, du magenta, du jaune et du noir. Un écran, lui, part du noir et ajoute des lumières : c'est la synthèse additive.",
+      "formule": "\\text{blanc}-\\text{bleu}-\\text{rouge}=\\text{vert}",
+      "illustration": "synthese-soustractive",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "vision-des-couleurs",
+      "ileProposee": "rayon",
+      "titre": "Trois cônes pour tout voir",
+      "competence": "Expliquer la perception des couleurs par la trichromie",
+      "regle": "Au fond de l'œil, trois sortes de cônes réagissent surtout au bleu, au vert ou au rouge. La couleur que l'on voit vient de la comparaison de leurs trois réponses.",
+      "resume": "Une lumière de 580 nm excite les cônes « vert » et « rouge » : on voit du jaune. Un écran n'a pas de point jaune. Il allume du vert et du rouge côte à côte, les cônes répondent pareil, et le cerveau voit du jaune. Deux lumières différentes, une seule couleur.",
+      "adresse": "Dans les formes les plus courantes de daltonisme, les cônes « vert » ou « rouge » manquent ou sont décalés : certains rouges et certains verts se confondent.",
+      "formule": "\\text{vert}+\\text{rouge}\\rightarrow\\text{jaune}",
+      "illustration": "vision-des-couleurs",
+      "pastille": {
+        "texte": "En mai 1861, à Londres, Maxwell projette trois photos en noir et blanc d'un même ruban écossais, à travers un filtre rouge, un vert et un bleu. Superposées, elles redonnent les couleurs.",
+        "source": "Victoria and Albert Museum, « Tartan Ribbon » ; MacTutor, « James Clerk Maxwell — The Great Unknown », ch. 5",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "spectre-electromagnetique",
+      "ileProposee": "rayon",
+      "titre": "De la radio aux gamma",
+      "competence": "Situer les domaines du spectre électromagnétique",
+      "regle": "Ondes radio, micro-ondes, infrarouge, lumière visible, ultraviolet, rayons X et gamma sont de même nature. Dans le vide, tous vont à 3,00 × 10⁸ m/s. Ils ne diffèrent que par leur fréquence ν, donc par leur longueur d'onde λ = c ÷ ν.",
+      "resume": "Une radio FM émet à 100 MHz : λ = 3 × 10⁸ ÷ 10⁸ = 3 m. La lumière visible tient entre 400 et 800 nm environ, une bande minuscule. Vers les petites longueurs d'onde, chaque photon porte plus d'énergie : les X et les gamma peuvent abîmer les cellules.",
+      "adresse": "Le télescope James Webb regarde surtout dans l'infrarouge : il voit à travers des nuages de poussière qui arrêtent la lumière visible.",
+      "formule": "\\lambda=\\dfrac{c}{\\nu}",
+      "illustration": "spectre-electromagnetique",
+      "pastille": {
+        "texte": "En 1800, William Herschel mesure la température des couleurs du Soleil étalées par un prisme. Il place un thermomètre au-delà du rouge, là où l'on ne voit rien : c'est lui qui chauffe le plus. L'infrarouge est découvert.",
+        "source": "NASA, « Discovering the Electromagnetic Spectrum » ; IPAC/Caltech, « Herschel Discovers Infrared Light »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "loi-de-wien",
+      "ileProposee": "chaud",
+      "titre": "Plus chaud, plus bleu",
+      "competence": "Utiliser la loi de Wien",
+      "regle": "Un corps chaud rayonne à toutes les longueurs d'onde, avec un maximum pour l'une d'elles. Cette longueur d'onde est inversement proportionnelle à la température T, en kelvins : λmax × T = 2,90 × 10⁻³ m·K.",
+      "resume": "La surface du Soleil est à 5 800 K environ : 2,90 × 10⁻³ ÷ 5 800 = 5,0 × 10⁻⁷ m, soit 500 nm, en pleine lumière visible. Une étoile à 4 200 K a son maximum à 690 nm : elle paraît orangée. Le bleu est plus chaud que le rouge, au contraire des robinets.",
+      "adresse": "Notre corps, à 310 K, rayonne surtout vers 9,4 micromètres, dans l'infrarouge. C'est ce que voit une caméra thermique.",
+      "formule": "\\lambda_{\\max}\\times T=2{,}90\\times10^{-3}\\ \\text{m}\\cdot\\text{K}",
+      "illustration": "loi-de-wien",
+      "pastille": {
+        "texte": "Wilhelm Wien énonce sa loi en 1893, et reçoit le prix Nobel de physique en 1911. Il manquait encore la forme de toute la courbe : en la cherchant, Planck ouvrira la porte des quanta.",
+        "source": "NobelPrize.org, « Wilhelm Wien », faits et biographie",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

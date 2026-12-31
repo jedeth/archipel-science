@@ -404,7 +404,7 @@ const SORTES_DU_CATALOGUE_V3_V4 = {
     "audition", "debit-sanguin-et-tension-arterielle", "chaine-de-transmission", "propagation-libre-ou-guidee", "ultraviolets-et-peau", "accumulateurs",
     "pile-a-combustible", "verres-et-ceramiques", "pigments-et-peintures", "fluides-frigorigenes", "glucides", "lipides",
     "proteines", "emulsions", "antiseptiques-et-desinfectants", "medicament", "chimie-du-cheveu", "potabilite-de-l-eau",
-    "engrais", "chimie-des-sols", "methanisation", "relation-d-ordre", "courbes-parametrees", "sous-espaces-et-somme-directe",
+    "engrais", "chimie-des-sols", "methanisation", "evaporateur", "compresseur-et-condenseur", "detendeur", "relation-d-ordre", "courbes-parametrees", "sous-espaces-et-somme-directe",
     "projecteurs-et-symetries", "variables-aleatoires-discretes", "fonction-gamma", "applications-lineaires-continues", "formes-lineaires-et-dualite", "formes-quadratiques",
     "geometrie-affine", "loi-normale", "couples-de-variables-aleatoires", "espaces-de-banach", "sous-varietes", "geodesiques",
     "tribus-et-mesures", "espaces-lp", "series-de-laurent", "distributions", "espaces-hermitiens", "groupes-quotients",

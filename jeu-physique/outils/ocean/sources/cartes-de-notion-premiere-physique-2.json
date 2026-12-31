@@ -1,0 +1,239 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, physique : énergie, sons, Terre et ciel, mesure",
+  "cartes": [
+    {
+      "notion": "energies-stocks-flux",
+      "ileProposee": "eau",
+      "titre": "Le réservoir et la rivière",
+      "competence": "Distinguer énergies de stock et énergies de flux",
+      "regle": "Une énergie de stock est une réserve : charbon, pétrole, gaz, uranium. Ce qu'on y prend ne se refait pas à notre échelle de temps. Une énergie de flux arrive sans cesse : soleil, vent, eau. Elle est renouvelable si on n'en prend pas plus que ce qui arrive.",
+      "resume": "En deux heures, la Terre reçoit du Soleil plus d'énergie que l'humanité n'en consomme en un an. Mais ce flux est étalé, et il varie. Le stock est l'inverse : concentré, prêt quand on veut, et limité. Le bois est un flux si on replante, un stock si on rase.",
+      "adresse": "Un pays qui passe du pétrole au vent échange un problème contre un autre : non plus « combien reste-t-il ? », mais « comment tenir quand il n'y a pas de vent ? ».",
+      "formule": "P=\\dfrac{E}{\\Delta t}",
+      "illustration": "energies-stocks-flux",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "chaine-energetique",
+      "ileProposee": "circuit",
+      "titre": "Suivre l'énergie à la trace",
+      "competence": "Représenter une chaîne énergétique et calculer son rendement",
+      "regle": "Une chaîne énergétique suit l'énergie d'une source à un usage, à travers des convertisseurs. À chaque étape, l'énergie qui entre est égale à celle qui sort, pertes comprises. Le rendement de la chaîne est le produit des rendements.",
+      "resume": "100 J de gaz donnent 40 J d'électricité dans une centrale. Le réseau en livre 90 %, soit 36 J. La lampe en change 30 % en lumière : 10,8 J. Le reste a chauffé l'air, la rivière et les fils. En tout : 0,4 × 0,9 × 0,3 = 0,108.",
+      "adresse": "Pour économiser, on commence par le bout de la chaîne : 1 J de lumière de moins, ici, c'est plus de 9 J de gaz en moins.",
+      "formule": "\\eta=\\eta_1\\times\\eta_2\\times\\eta_3",
+      "illustration": "chaine-energetique",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "gamme-musicale",
+      "ileProposee": "tambour",
+      "titre": "Des fractions qui chantent",
+      "competence": "Relier intervalles musicaux et rapports de fréquences",
+      "regle": "Un intervalle entre deux notes est un rapport de fréquences, pas une différence. L'octave est le rapport 2, la quinte 3/2, la quarte 4/3. Monter d'un intervalle puis d'un autre, c'est multiplier les rapports.",
+      "resume": "Une quinte au-dessus du la 440 : 440 × 3/2 = 660 Hz, un mi. Douze quintes de suite donnent 129,7 ; sept octaves donnent 128. Presque pareil, mais pas tout à fait. La gamme tempérée partage l'octave en douze rapports égaux, de 1,059 environ : le mi du piano est à 659,3 Hz.",
+      "adresse": "Un piano et un logiciel de musique suivent la gamme tempérée. Un chœur sans instrument glisse souvent vers les rapports simples.",
+      "formule": "\\dfrac{f_{\\text{mi}}}{f_{\\text{la}}}=\\dfrac32",
+      "illustration": "gamme-musicale",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "corde-vibrante",
+      "ileProposee": "vague",
+      "titre": "Ce qui accorde une corde",
+      "competence": "Relier la fréquence d'une corde à sa longueur, sa tension et sa masse",
+      "regle": "La fréquence fondamentale d'une corde vaut f = (1 ÷ 2L) × √(T ÷ μ), où L est sa longueur, T sa tension et μ sa masse par mètre. Plus courte, plus tendue ou plus légère, elle sonne plus aigu.",
+      "resume": "La corde de la d'une guitare vibre à 110 Hz. On la pince au milieu : sa longueur est divisée par 2, sa fréquence doublée, 220 Hz, une octave plus haut. Avec la tension seule, il faudrait tirer quatre fois plus fort, à cause de la racine carrée.",
+      "adresse": "Les cordes graves d'une guitare sont entourées d'un fil de métal : plus lourdes, elles sonnent grave sans être longues ni molles.",
+      "formule": "f=\\dfrac{1}{2L}\\sqrt{\\dfrac{T}{\\mu}}",
+      "illustration": "corde-vibrante",
+      "pastille": {
+        "texte": "En 1636, dans Harmonie universelle, le père Marin Mersenne donne la règle : fréquence inversement proportionnelle à la longueur, proportionnelle à la racine carrée de la tension.",
+        "source": "MacTutor, « Marin Mersenne » ; A. Papadopoulos, « Galilei and Huygens: Music and science » (arXiv)",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "ondes-longitudinales-et-transversales",
+      "ileProposee": "vague",
+      "titre": "Dans quel sens ça vibre",
+      "competence": "Distinguer onde longitudinale et onde transversale",
+      "regle": "Une onde est longitudinale quand la matière vibre dans la direction où l'onde avance, comme le son. Elle est transversale quand la matière vibre perpendiculairement, comme une corde qu'on secoue. Dans les deux cas, la matière reste sur place : seule l'onde avance.",
+      "resume": "Dans le son, l'air se serre et se desserre, tranche après tranche. Sur la corde, chaque point monte et descend. Un ressort long permet les deux : on le comprime, ou on le secoue de côté.",
+      "adresse": "Un séisme envoie des ondes P, longitudinales, et des ondes S, transversales. Les S ne traversent pas les liquides : leur absence de l'autre côté du globe a révélé le noyau liquide de la Terre.",
+      "formule": "v=\\dfrac{d}{\\Delta t}",
+      "illustration": "ondes-longitudinales-et-transversales",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "numerisation-du-son",
+      "ileProposee": "tambour",
+      "titre": "Un son en nombres",
+      "competence": "Expliquer l'échantillonnage et la quantification d'un son",
+      "regle": "Numériser un son, c'est mesurer le signal à intervalles réguliers (échantillonner), puis arrondir chaque mesure à un niveau permis (quantifier). Il faut échantillonner à plus de deux fois la plus haute fréquence à garder.",
+      "resume": "On entend jusqu'à 20 000 Hz : il faut plus de 40 000 mesures par seconde. Le CD en prend 44 100, sur 16 bits, soit 65 536 niveaux, et pour deux voies. Cela fait 44 100 × 16 × 2 = 1,4 million de bits par seconde, et 32 Mo environ pour trois minutes.",
+      "adresse": "Le MP3 divise ce poids par dix environ, en jetant surtout ce que l'oreille n'entendrait pas, comme un son faible caché par un son fort.",
+      "formule": "f_e>2\\,f_{\\max}",
+      "illustration": "numerisation-du-son",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "audition",
+      "ileProposee": "tambour",
+      "titre": "Protéger son oreille",
+      "competence": "Relier niveau sonore, durée d'exposition et risque auditif",
+      "regle": "L'oreille humaine entend de 20 à 20 000 Hz environ. Dans l'oreille interne, des cellules ciliées changent les vibrations en signaux nerveux. Elles sont peu nombreuses, et celles qu'un bruit trop fort détruit ne repoussent pas.",
+      "resume": "Ajouter 3 décibels, c'est doubler l'intensité du son. Pour la même dose, on divise donc la durée par deux : 8 heures à 80 dB, 4 heures à 83, 2 heures à 86, et un quart d'heure à 95 dB. Au-delà de cette dose par jour, l'oreille est en danger. Un sifflement après un concert est un signal d'alerte.",
+      "adresse": "Baisser un casque de 3 dB s'entend à peine, et double la durée d'écoute pour la même dose. Si un sifflement ou une oreille bouchée persiste après un bruit fort, on consulte rapidement.",
+      "formule": "L=10\\log\\dfrac{I}{I_0}",
+      "illustration": "audition",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "heliocentrisme",
+      "ileProposee": "ciel",
+      "titre": "Le Soleil au centre",
+      "competence": "Présenter les arguments en faveur de l'héliocentrisme",
+      "regle": "Dans le modèle géocentrique de Ptolémée, tout tourne autour de la Terre immobile. Dans le modèle héliocentrique de Copernic, la Terre est une planète : elle tourne sur elle-même et autour du Soleil. Un modèle se juge à ce qu'il permet de prévoir.",
+      "resume": "Si Vénus restait entre la Terre et le Soleil, comme chez Ptolémée, on n'en verrait jamais que des croissants. Or la lunette montre aussi une Vénus presque pleine, et plus petite : elle est alors de l'autre côté du Soleil. Vénus tourne donc autour de lui.",
+      "adresse": "On dit encore « le Soleil se lève ». Ce n'est pas une faute : vu du sol, c'est vrai. Tout dépend du référentiel qu'on choisit.",
+      "formule": "\\text{Terre : 1 tour en }365{,}25\\text{ jours}",
+      "illustration": "heliocentrisme",
+      "pastille": {
+        "texte": "En 1610, Galilée pointe sa lunette vers le ciel : des lunes tournent autour de Jupiter, et Vénus a des phases. Cela ruine Ptolémée, mais pas encore Tycho Brahe, dont le modèle gardait la Terre immobile.",
+        "source": "Museo Galileo, « Phases of Venus » ; université d'Oxford, Cabinet, « The phases of Venus, 1610-23 »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "triangulation-meridien",
+      "ileProposee": "mesure",
+      "titre": "Mesurer la Terre en triangles",
+      "competence": "Calculer une longueur par triangulation",
+      "regle": "On mesure au sol un seul côté, la base, puis des angles, de sommet en sommet. Dans chaque triangle, la loi des sinus donne les autres côtés : a ÷ sin A = b ÷ sin B = c ÷ sin C. Chaque côté calculé sert de base au triangle suivant.",
+      "resume": "Une base de 12 km, des angles de 60° et 70° à ses deux bouts : le troisième vaut 50°. Le côté opposé à l'angle de 60° mesure 12 × sin 60° ÷ sin 50° = 13,6 km. On n'a pas eu à le parcourir.",
+      "adresse": "Avant le GPS, toutes les cartes de France reposaient sur un réseau de triangles. Des bornes et des repères le rappellent encore sur les sommets.",
+      "formule": "\\dfrac{a}{\\sin\\widehat A}=\\dfrac{b}{\\sin\\widehat B}=\\dfrac{c}{\\sin\\widehat C}",
+      "illustration": "triangulation-meridien",
+      "pastille": {
+        "texte": "De 1792 à 1798, en pleine Révolution, Delambre et Méchain mesurent le méridien de Dunkerque à Barcelone. Le mètre en sort : un dix-millionième du quart du méridien. En 1799, il devient une règle de platine.",
+        "source": "Observatoire de Paris, « Le mètre, mesure républicaine » ; Springer, International Journal on Geomathematics, 2023",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "distance-a-l-horizon",
+      "ileProposee": "mesure",
+      "titre": "Jusqu'où voit-on ?",
+      "competence": "Calculer la distance à l'horizon",
+      "regle": "Le regard qui touche l'horizon est tangent à la Terre, donc perpendiculaire au rayon. Le théorème de Pythagore donne d² = (R + h)² − R². Quand la hauteur h est petite devant le rayon R, il reste d ≈ √(2 R h).",
+      "resume": "Au bord de la mer, les yeux à 1,70 m : √(2 × 6 371 000 × 1,70) = 4 650 m, moins de 5 km. À 100 m de haut, 36 km. Pour voir deux fois plus loin, il faut monter quatre fois plus haut.",
+      "adresse": "Un bateau qui s'éloigne disparaît par la coque d'abord, puis par les voiles. Un guetteur en haut du mât voyait arriver les autres bien avant le pont.",
+      "formule": "d=\\sqrt{(R+h)^2-R^2}\\approx\\sqrt{2Rh}",
+      "illustration": "distance-a-l-horizon",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "age-de-la-terre",
+      "ileProposee": "coeur",
+      "titre": "L'âge de la Terre",
+      "competence": "Présenter les méthodes de datation de la Terre",
+      "regle": "On a estimé l'âge de la Terre par plusieurs voies : l'épaisseur des sédiments, la durée de refroidissement, puis la radioactivité. Aujourd'hui, on retient 4,55 milliards d'années environ. Une méthode ne vaut que ce que valent ses hypothèses.",
+      "resume": "Kelvin calcule le refroidissement d'un globe solide : quelques dizaines à quelques centaines de millions d'années. Son calcul est bon, son modèle non : l'intérieur de la Terre bouge et transporte la chaleur. L'uranium 238, lui, se change en plomb avec une demi-vie de 4,5 milliards d'années.",
+      "adresse": "Darwin avait besoin de temps, beaucoup de temps, pour l'évolution. Kelvin lui en refusait. La radioactivité lui a donné raison, après sa mort.",
+      "formule": "N(t)=\\dfrac{N_0}{2^{\\,t/T}}",
+      "illustration": "age-de-la-terre",
+      "pastille": {
+        "texte": "En 1956, Clair Patterson trouve 4,55 milliards d'années avec le plomb de météorites. Ses échantillons étaient sans cesse souillés par le plomb de l'air : il passera des années à combattre l'essence au plomb.",
+        "source": "C. Patterson, « Age of meteorites and the earth », 1956 ; University of Chicago Magazine, « Immeasurable »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "equivalence-masse-energie",
+      "ileProposee": "coeur",
+      "titre": "Le Soleil maigrit",
+      "competence": "Utiliser la relation entre masse et énergie",
+      "regle": "Quand un système au repos perd de l'énergie, sa masse diminue : E = m × c², avec c = 3,00 × 10⁸ m/s. Comme c² est immense, un tout petit peu de masse correspond à une énergie énorme.",
+      "resume": "Le noyau d'hélium est 0,7 % plus léger que les quatre noyaux d'hydrogène qui le forment : cette différence part en énergie. Le Soleil rayonne 3,8 × 10²⁶ W. En divisant par c², on trouve plus de 4 milliards de kilogrammes perdus chaque seconde.",
+      "adresse": "À ce rythme, le Soleil n'a perdu ainsi que 0,03 % de sa masse depuis sa naissance. Il a encore de quoi briller cinq milliards d'années environ.",
+      "formule": "E=m\\,c^2",
+      "illustration": "equivalence-masse-energie",
+      "pastille": {
+        "texte": "En 1920, Aston vient de mesurer que l'hélium est un peu trop léger. Eddington rapproche ce nombre de la formule d'Einstein, publiée en 1905 : les étoiles brilleraient en changeant l'hydrogène en hélium. Il avait raison.",
+        "source": "H. Kragh, « Before Bethe: Early Ideas of the Sun's Generation of Energy » (arXiv) ; J. Bahcall, « How the Sun Shines »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "irradiance",
+      "ileProposee": "ciel",
+      "titre": "Des watts par mètre carré",
+      "competence": "Calculer une puissance reçue à partir de l'irradiance",
+      "regle": "L'irradiance est la puissance du rayonnement reçue par unité de surface, en watts par mètre carré. Au-dessus de l'atmosphère, face au Soleil, elle vaut environ 1 360 W/m². Au sol, par beau temps, 1 000 W/m² au plus, ou presque.",
+      "resume": "Un panneau de 1,7 m² face au soleil de midi reçoit 1 000 × 1,7 = 1 700 W. Avec un rendement de 20 %, il fournit 340 W. Sous un ciel couvert, l'irradiance tombe vers 100 ou 200 W/m² : la puissance suit.",
+      "adresse": "La puissance écrite sur un panneau, en « watts-crête », est celle qu'il fournit sous 1 000 W/m², à 25 °C. En vrai, il l'atteint rarement.",
+      "formule": "E=\\dfrac{P}{S}",
+      "illustration": "irradiance",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "puissance-solaire-et-latitude",
+      "ileProposee": "ciel",
+      "titre": "Pourquoi il fait plus chaud là",
+      "competence": "Expliquer l'effet de l'inclinaison des rayons solaires",
+      "regle": "Un même faisceau de lumière éclaire une surface d'autant plus grande qu'il arrive incliné. La puissance reçue par mètre carré de sol vaut E₀ × cos θ, où θ est l'angle entre les rayons et la verticale.",
+      "resume": "Au zénith, θ = 0° : le sol reçoit tout. À 60°, cos θ = 0,5 : le même faisceau s'étale sur une surface double, et chaque mètre carré reçoit deux fois moins. C'est pourquoi il fait plus chaud à midi qu'au matin, en été qu'en hiver, sous les tropiques qu'aux pôles.",
+      "adresse": "On incline les panneaux solaires pour ramener θ près de zéro. En France, pour l'année entière, une pente de 30 à 35° vers le sud est un bon compromis.",
+      "formule": "E=E_0\\cos\\theta",
+      "illustration": "puissance-solaire-et-latitude",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "systeme-international",
+      "ileProposee": "geants",
+      "titre": "Sept unités pour tout mesurer",
+      "competence": "Utiliser les unités du Système international",
+      "regle": "Le Système international a sept unités de base : la seconde, le mètre, le kilogramme, l'ampère, le kelvin, la mole et la candela. Toutes les autres s'en déduisent : 1 newton est 1 kg·m/s². Chaque unité de base est définie à partir d'une constante de la nature.",
+      "resume": "Vérifier les unités, c'est repérer une erreur avant même de calculer. Une énergie est en kg·m²/s² : ½ m v² convient, m × v non. Et une formule qui ajoute des mètres à des secondes est fausse, quoi qu'elle raconte.",
+      "adresse": "En 1999, la sonde Mars Climate Orbiter a été perdue : une équipe comptait en unités anglo-saxonnes, l'autre en unités du Système international.",
+      "formule": "1\\ \\text{N}=1\\ \\text{kg}\\cdot\\text{m}\\cdot\\text{s}^{-2}",
+      "illustration": "systeme-international",
+      "pastille": {
+        "texte": "Jusqu'au 20 mai 2019, le kilogramme était un cylindre de platine et d'iridium gardé près de Paris. Il est désormais défini par la constante de Planck : on peut le retrouver partout, sans l'objet.",
+        "source": "NIST, « Introduction: Redefining the World's Measurement System » ; Physics World, 17 mai 2019",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "justesse-et-fidelite",
+      "ileProposee": "chute",
+      "titre": "Viser juste, viser groupé",
+      "competence": "Distinguer justesse et fidélité d'une mesure",
+      "regle": "Des mesures sont fidèles quand elles sont proches les unes des autres : l'erreur aléatoire est petite. Elles sont justes quand leur moyenne est proche de la vraie valeur : l'erreur systématique est petite. L'une ne garantit pas l'autre.",
+      "resume": "Une balance mal réglée affiche 20 g de trop, à chaque fois : elle est fidèle, pas juste. Répéter la mesure n'y change rien, il faut la régler. Un chronomètre déclenché à la main est l'inverse : la moyenne de nombreux essais corrige en grande partie.",
+      "adresse": "Avant de peser, on vérifie le zéro. Avant un dosage, on étalonne. Ces gestes chassent l'erreur que la répétition ne voit pas.",
+      "formule": "\\text{erreur}=\\text{mesure}-\\text{valeur vraie}",
+      "illustration": "justesse-et-fidelite",
+      "pastille": null,
+      "validee": true
+    }
+  ]
+}

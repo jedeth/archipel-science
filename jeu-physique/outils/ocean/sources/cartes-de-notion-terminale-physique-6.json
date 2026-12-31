@@ -1,0 +1,211 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, physique : l'énergie, les fluides, la matière de près",
+  "cartes": [
+    {
+      "notion": "stockage-de-l-energie",
+      "ileProposee": "rouille",
+      "titre": "Mettre l'énergie de côté",
+      "competence": "Comparer des moyens de stockage",
+      "regle": "L'électricité ne se garde pas telle quelle : à chaque instant, on doit en produire autant qu'on en consomme. Pour en garder, on la change de forme : de l'eau remontée derrière un barrage, une réaction chimique dans une batterie, de l'hydrogène, un volant qui tourne. À l'aller comme au retour, on en perd.",
+      "resume": "Garder 1 kWh : 3,7 m³ d'eau remontés de 100 m, car m g h = 3 670 × 9,81 × 100 = 3,6 MJ. Ou 6 kg de batterie. Ou 30 g d'hydrogène. Mais on récupère environ 80 % avec l'eau, 90 % avec la batterie, 30 % seulement avec l'hydrogène, qu'il faut fabriquer, comprimer, puis reconvertir.",
+      "adresse": "Chacun a son métier : le volant pour quelques secondes, la batterie pour quelques heures, le barrage pour quelques jours, l'hydrogène peut-être pour une saison. En France, la centrale de Grand'Maison pompe l'eau quand l'électricité abonde, et la relâche le soir : 1 800 MW en trois minutes.",
+      "formule": "E=m\\,g\\,h\\qquad\\eta=\\dfrac{E_{\\text{rendue}}}{E_{\\text{stockée}}}",
+      "illustration": "stockage-de-l-energie",
+      "pastille": {
+        "texte": "En 1859, Gaston Planté roule deux feuilles de plomb séparées par un linge et les plonge dans l'acide. Sa pile a une qualité neuve : on peut la recharger. Il y en a encore une, à peine changée, sous le capot de bien des voitures.",
+        "source": "National MagLab, « Planté Battery » ; EDF, « Les stations de transfert d'énergie par pompage »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "unites-d-energie",
+      "ileProposee": "mesure",
+      "titre": "Joule, kilowattheure et tep",
+      "competence": "Convertir des énergies",
+      "regle": "Le joule est l'unité officielle, mais il est tout petit : lever une pomme d'un mètre. Chaque métier a donc la sienne. Le kilowattheure, sur la facture : la consommation d'un appareil de 1 000 W pendant une heure. La kilocalorie, sur les paquets de gâteaux. La tonne équivalent pétrole, ou tep, pour un pays.",
+      "resume": "1 kWh = 1 000 W × 3 600 s = 3,6 millions de joules. 1 kcal = 4 184 J. 1 tep = 42 milliards de joules, soit 11 630 kWh. Une journée de nourriture, 2 000 kcal, fait 8,4 MJ, soit 2,3 kWh : autant que deux ou trois cycles de lave-linge.",
+      "adresse": "Ne confonds pas kW et kWh : le premier est un débit, le second une quantité, comme les litres par minute et les litres. « Cet appareil consomme 2 kW par heure » ne veut rien dire. Et avant de comparer deux nombres, mets-les dans la même unité.",
+      "formule": "E=P\\times\\Delta t\\qquad1\\ \\text{kWh}=3{,}6\\times10^6\\ \\text{J}",
+      "illustration": "unites-d-energie",
+      "pastille": {
+        "texte": "James Joule, fils de brasseur, fait tourner des palettes dans un seau d'eau avec des poids qui tombent. L'eau s'échauffe un tout petit peu. En 1849, il en tire le prix d'une calorie en travail : 4,2 de nos joules.",
+        "source": "American Physical Society, APS News, juin 2015 ; université de Virginie, M. Fowler, « Joule and the Conservation of Energy »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "energie-massique-et-volumique",
+      "ileProposee": "rouille",
+      "titre": "Léger ou petit, il faut choisir",
+      "competence": "Comparer des réserves d'énergie",
+      "regle": "Une réserve d'énergie se juge deux fois : combien par kilo, et combien par litre. L'hydrogène est champion du premier, 33 kWh par kilo, mais c'est un gaz : même comprimé 700 fois, il prend beaucoup de place. L'essence est bonne aux deux. La batterie est loin derrière, aux deux.",
+      "resume": "Un plein de 50 L d'essence pèse 38 kg et contient 450 kWh. Le moteur en perd les trois quarts : 110 kWh arrivent aux roues. Une batterie de 60 kWh pèse 375 kg, et en rend 51. À énergie utile égale, la batterie pèse donc une vingtaine de fois plus que l'essence.",
+      "adresse": "Voilà pourquoi les voitures électriques sont lourdes, et pourquoi un avion de ligne à batteries reste hors de portée. Une batterie de téléphone percée ou gonflée peut prendre feu : on ne la charge plus, et on la porte en déchèterie.",
+      "formule": "e_m=\\dfrac Em\\qquad e_V=\\dfrac EV",
+      "illustration": "energie-massique-et-volumique",
+      "pastille": {
+        "texte": "Dans les années 1970, Stanley Whittingham fait une batterie au lithium : puissante, mais elle explose. John Goodenough double sa tension en 1980 ; en 1985, Akira Yoshino la rend sûre. Elle est vendue dès 1991. Prix Nobel de chimie 2019 pour les trois.",
+        "source": "Académie royale des sciences de Suède, prix Nobel de chimie 2019",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "courbes-de-couple-et-de-puissance",
+      "ileProposee": "pousser",
+      "titre": "À quoi sert la boîte de vitesses",
+      "competence": "Lire les courbes d'un moteur",
+      "regle": "Le couple est la force avec laquelle le moteur tourne ; la puissance, ce couple multiplié par la vitesse de rotation. Un moteur à essence a son meilleur couple à mi-régime, et sa plus grande puissance plus haut. À très bas régime, il n'a presque rien : il cale. La boîte de vitesses échange de la vitesse contre du couple.",
+      "resume": "150 N·m à 4 000 tours par minute, soit 419 rad/s : P = 150 × 419 = 63 kW. À 5 300 tours, le couple est descendu à 133 N·m, mais P = 133 × 555 = 74 kW, le maximum. En première, la boîte et le pont divisent la vitesse par 13 : aux roues, 150 × 13 × 0,9 = 1 750 N·m.",
+      "adresse": "En côte, on rétrograde : le moteur tourne plus vite, et les roues reçoivent plus de couple. Un moteur électrique, lui, donne son couple maximal dès l'arrêt : une seule vitesse lui suffit. C'est pourquoi un vélo électrique démarre si bien.",
+      "formule": "P=C\\times\\Omega\\qquad C_{\\text{roue}}=\\eta\\,k\\,C_{\\text{moteur}}",
+      "illustration": "courbes-de-couple-et-de-puissance",
+      "pastille": {
+        "texte": "Le 29 avril 1899, près de Paris, Camille Jenatzy atteint 105,88 km/h dans une torpille sur roues, la Jamais Contente. C'est la première voiture à dépasser 100 km/h, et elle est électrique.",
+        "source": "Irish Times, « Jenatzy – breaking the 100km barrier » ; Musée national de la voiture, Compiègne, cité par Automobile Club d'Italia",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "trainee-et-portance",
+      "ileProposee": "air",
+      "titre": "Ce que l'air fait payer",
+      "competence": "Calculer une traînée",
+      "regle": "L'air pousse sur tout ce qui avance. On sépare cette force en deux : la traînée, vers l'arrière, qui freine ; la portance, perpendiculaire au mouvement, qui soulève une aile ou plaque une voiture de course. Toutes deux grandissent comme le carré de la vitesse. La forme compte énormément, surtout l'arrière.",
+      "resume": "Une voiture : ½ ρ S Cx v², avec S × Cx = 0,65 m². À 130 km/h, soit 36,1 m/s : 0,5 × 1,2 × 0,65 × 36,1² = 509 N. À 110 km/h : 364 N, 28 % de moins. La puissance contre l'air, à 130 : 509 × 36,1 = 18 kW.",
+      "adresse": "À vélo, au-dessus de 20 km/h, l'essentiel de l'effort part dans l'air : roule derrière quelqu'un, et tu le sens. Un coffre de toit coûte cher en carburant, même vide. Une queue bien fuselée compte plus qu'un nez pointu : regarde les poissons.",
+      "formule": "F=\\tfrac12\\,\\rho\\,S\\,C\\,v^2",
+      "illustration": "trainee-et-portance",
+      "pastille": {
+        "texte": "En 1799, dans le Yorkshire, George Cayley grave sur un disque d'argent les forces qui s'exercent sur une aile, portance et traînée bien séparées, et au dos un avion avec sa queue. C'est cent quatre ans avant les frères Wright.",
+        "source": "Université Monash, « Sir George Cayley » ; Historic UK, « The Father of Aeronautics »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "stabilite-du-navire",
+      "ileProposee": "eau",
+      "titre": "Pourquoi un bateau se redresse",
+      "competence": "Prévoir la stabilité d'un navire",
+      "regle": "Deux forces tiennent un bateau : son poids, appliqué en G, et la poussée de l'eau, appliquée au centre de la partie immergée. Quand il penche, sa forme sous l'eau change : la poussée glisse du côté penché. Sa ligne d'action coupe l'axe du bateau en un point, le métacentre M. Si M est au-dessus de G, le bateau se redresse. Sinon, il chavire.",
+      "resume": "Une barge large de 4 m, enfoncée de 1 m : la poussée est à 0,5 m du fond, et M est 4² ÷ (12 × 1) = 1,33 m plus haut, à 1,83 m. Avec G à 1,20 m : GM = 0,63 m, elle est stable. On empile des caisses sur le pont, G monte à 2 m : elle se retourne.",
+      "adresse": "La largeur compte au carré : un catamaran est très stable. Dans une barque, on reste assis : debout, c'est toi qui fais monter G. Et l'eau qui court librement au fond d'un bateau est un danger, car elle se jette du côté qui penche.",
+      "formule": "GM=KB+\\dfrac{B^2}{12\\,T}-KG",
+      "illustration": "stabilite-du-navire",
+      "pastille": {
+        "texte": "Le 10 août 1628, le Vasa, fierté du roi de Suède, quitte Stockholm. Au bout de 1 300 m, une petite rafale le couche : trop de poids en haut. Il faut attendre 1746 pour que Pierre Bouguer nomme et calcule le métacentre.",
+        "source": "H. Nowacki et L. Ferreiro, conférence STAB 2003 ; SimScale, « Why The Swedish Vasa Ship Sank »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "atmosphere-standard-et-altimetrie",
+      "ileProposee": "air",
+      "titre": "La pression dit l'altitude",
+      "competence": "Déduire une altitude d'une pression",
+      "regle": "La pression de l'air est le poids de tout l'air qui est au-dessus. Quand on monte, il en reste moins : la pression baisse, vite d'abord, puis plus lentement. Pour que tous les avions parlent la même langue, on a fixé une atmosphère modèle : 1 013,25 hPa et 15 °C au niveau de la mer, puis 6,5 °C de moins tous les kilomètres.",
+      "resume": "Près de la mer, on perd 1 hPa tous les 8 m environ. À 1 500 m : 846 hPa. À 5 500 m, la moitié. En haut du mont Blanc : 554 hPa et −16 °C dans le modèle. Au sommet de l'Everest : 314 hPa, moins d'un tiers.",
+      "adresse": "L'altimètre d'un avion n'est qu'un baromètre gradué en mètres. Si le temps change, il se trompe : une chute de 10 hPa le fait lire 80 m trop haut. Le pilote le recale donc avant d'atterrir. Beaucoup de téléphones ont aussi un baromètre : compte tes étages.",
+      "formule": "p(z)=1\\,013\\left(1-\\dfrac{0{,}0065\\,z}{288}\\right)^{5{,}26}",
+      "illustration": "atmosphere-standard-et-altimetrie",
+      "pastille": {
+        "texte": "Blaise Pascal, malade, est à Paris. Le 19 septembre 1648, son beau-frère Florin Périer monte au puy de Dôme avec un tube de mercure, pendant qu'un moine en surveille un autre en bas. En haut, le mercure est plus bas : l'air pèse.",
+        "source": "Linda Hall Library, « Florin Périer » ; Whipple Museum, Cambridge",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "tube-de-pitot",
+      "ileProposee": "air",
+      "titre": "Mesurer le vent de sa course",
+      "competence": "Calculer une vitesse avec un tube de Pitot",
+      "regle": "Un petit tube est pointé vers l'avant. Dans le trou de face, l'air vient buter et s'arrête : la pression y monte. Par les trous de côté, l'air glisse sans s'arrêter : on y lit la pression ordinaire. L'écart entre les deux ne dépend que de la vitesse et de la densité de l'air. C'est le compteur de vitesse des avions.",
+      "resume": "Un écart de 1 500 Pa, près du sol, avec ρ = 1,225 kg/m³ : v = √(2 × 1 500 ÷ 1,225) = 49,5 m/s, soit 178 km/h. Attention à la racine : pour une vitesse double, l'écart est quatre fois plus grand.",
+      "adresse": "En altitude, l'air est moins dense : le cadran indique moins que la vitesse vraie, et le pilote corrige. Un tube bouché par du givre, un insecte ou une housse oubliée donne une vitesse fausse : on le chauffe, et on l'inspecte avant chaque vol.",
+      "formule": "v=\\sqrt{\\dfrac{2\\,(p_{\\text{totale}}-p_{\\text{statique}})}{\\rho}}",
+      "illustration": "tube-de-pitot",
+      "pastille": {
+        "texte": "Le 12 novembre 1732, Henri Pitot présente à l'Académie des sciences un tube de verre coudé. Plongé dans la Seine, l'ouverture face au courant, l'eau y monte d'autant plus que la rivière va vite.",
+        "source": "La Houille blanche, 1966, texte de Pitot de 1732 ; Dictionary of Scientific Biography, « Pitot »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "finesse-et-decrochage",
+      "ileProposee": "air",
+      "titre": "Planer loin, sans décrocher",
+      "competence": "Exploiter la polaire d'une aile",
+      "regle": "Plus une aile est cabrée face à l'air, plus elle porte : cet angle est l'incidence. Mais elle freine aussi davantage. La finesse, portance divisée par traînée, dit combien de mètres on avance en perdant un mètre. Au-delà de 15° environ, l'air ne suit plus le dessus de l'aile : il décolle, et la portance s'écroule. C'est le décrochage.",
+      "resume": "Avec un coefficient de portance de 1 et un de traînée de 0,045 : finesse 22. De 1 000 m de haut, sans vent, on plane 22 km. Un bon planeur dépasse 50, un avion de ligne tourne autour de 17, un parapente autour de 9, une brique vaut presque 0.",
+      "adresse": "Un avion peut décrocher à n'importe quelle vitesse : c'est l'angle qui compte. Le remède surprend : il faut pousser sur le manche, baisser le nez, et rendre son angle à l'aile. Tirer pour remonter aggrave tout.",
+      "formule": "f=\\dfrac{C_z}{C_x}=\\dfrac{\\text{distance}}{\\text{hauteur perdue}}",
+      "illustration": "finesse-et-decrochage",
+      "pastille": {
+        "texte": "Le 23 juillet 1983, un Boeing 767 tombe en panne sèche à 12 500 m : on avait compté le carburant en livres au lieu de kilos. Le commandant Pearson, pilote de planeur, le fait planer avec une finesse d'environ 12 et le pose à Gimli. Tout le monde est vivant.",
+        "source": "Federal Aviation Administration, « Air Canada Flight 143 » ; AOPA, « The Gimli Glider »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "luminescence",
+      "ileProposee": "rayon",
+      "titre": "Rendre la lumière autrement",
+      "competence": "Distinguer fluorescence et phosphorescence",
+      "regle": "Certaines matières absorbent une lumière et en rendent une autre. Un photon ultraviolet donne son énergie à un électron ; une part se perd en chaleur, et le photon rendu en a moins : il est visible. Si la matière rend tout de suite, c'est la fluorescence. Si elle garde l'énergie et la rend goutte à goutte, c'est la phosphorescence.",
+      "resume": "Un photon absorbé à 365 nm a 1 240 ÷ 365 = 3,4 eV. Celui qui ressort, vert, à 520 nm, en a 2,4 : 1 eV est parti en chaleur. La fluorescence s'arrête en quelques milliardièmes de seconde. Une étoile de plafond brille encore après des minutes, parfois des heures.",
+      "adresse": "Un gilet fluo paraît plus vif que le jour, car il rend en vert-jaune de l'ultraviolet que tu ne vois pas ; la nuit, dans les phares, ce sont ses bandes argentées qui servent. Les billets, les lessives et l'eau tonique brillent sous une lampe ultraviolette. On ne la regarde jamais en face.",
+      "formule": "E=\\dfrac{1\\,240}{\\lambda}\\quad(E\\text{ en eV},\\ \\lambda\\text{ en nm})",
+      "illustration": "luminescence",
+      "pastille": {
+        "texte": "En 1852, George Stokes promène un tube de quinine dans les couleurs d'un prisme. Au-delà du violet, là où l'on ne voit rien, il s'illumine en bleu. La lumière rendue a toujours une longueur d'onde plus grande : c'est sa loi.",
+        "source": "Florida State University, « George Gabriel Stokes » ; Biographical Encyclopedia of Astronomers",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "microscope-a-force-atomique",
+      "ileProposee": "geants",
+      "titre": "Toucher les atomes",
+      "competence": "Expliquer un microscope à force atomique",
+      "regle": "Pas de lumière ici : on touche. Une pointe très fine est fixée au bout d'une minuscule lame souple, dont un laser surveille le pli. Il faut ensuite déplacer l'échantillon dessous, de moins d'un atome à la fois. Aucune vis n'en est capable : on le pose sur une pièce piézoélectrique, cousine du quartz des montres, qui s'allonge ou se courbe quand on lui applique une tension.",
+      "resume": "Une tension x fait glisser l'échantillon ; une tension z le monte ou le baisse, pour que la lame garde toujours le même pli. C'est cette tension z qui dessine le relief. Si la pièce bouge de 1 nm par volt, un atome de 0,3 nm se franchit avec 0,3 V, et 10 mV déplacent de 0,01 nm. La lame, elle, appuie à peine : F = 0,1 N/m × 1 nm = 0,1 nN.",
+      "adresse": "Sans la piézoélectricité, ce microscope n'existerait pas : c'est elle qui change des volts en fractions d'atome, dans les trois directions. Il voit ce que le microscope électronique supporte mal, une cellule vivante dans l'eau ou un isolant. Mais il est lent, et une pointe émoussée dessine des bosses qui n'existent pas.",
+      "formule": "F=k\\,x\\qquad\\Delta\\ell=d\\times U",
+      "illustration": "microscope-a-force-atomique",
+      "pastille": {
+        "texte": "En 1985, Gerd Binnig, allongé sur un canapé, voit la machine dans les motifs du plafond. Le premier modèle : une feuille d'or, et au bout, un éclat de diamant pris sur la pointe d'un tourne-disque.",
+        "source": "American Physical Society, « Atomic Force Microscope » ; Physics World, « Christoph Gerber », 2016",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "imagerie-medicale",
+      "ileProposee": "coeur",
+      "titre": "Quatre façons de voir dedans",
+      "competence": "Choisir une technique d'imagerie",
+      "regle": "Les rayons X traversent la chair et sont arrêtés par les os : on lit leur ombre. L'échographie écoute des échos. La scintigraphie fait l'inverse d'une radio : on injecte un traceur un peu radioactif, et on regarde d'où sort le rayonnement. L'IRM aligne les noyaux d'hydrogène de l'eau avec un aimant géant, puis les écoute répondre à une onde radio.",
+      "resume": "Rayons X : 3 cm d'os laissent passer environ 20 % du faisceau, 3 cm de muscle, 55 %. IRM : dans un aimant de 1,5 T, l'hydrogène répond à 42,6 × 1,5 = 64 MHz. Scintigraphie : le technétium perd la moitié de son activité en 6 h ; après 24 h, il en reste 1 ÷ 2⁴ = 6 %.",
+      "adresse": "Une fracture ? Radio. Un bébé, un cœur qui bat ? Échographie. Un genou, un cerveau ? IRM. Un os qui travaille trop ? Scintigraphie. Rayons X et traceurs irradient un peu : on les fait quand c'est utile, et on signale une grossesse. À l'IRM, on signale tout métal dans le corps.",
+      "formule": "I=I_0\\,e^{-\\mu x}\\qquad f=42{,}6\\times B",
+      "illustration": "imagerie-medicale",
+      "pastille": {
+        "texte": "En décembre 1895, Wilhelm Röntgen fait l'image de la main de sa femme : on voit ses os et son alliance. En 1914, Marie Curie équipe des camions de rayons X et part aux blessés. La première IRM d'un corps humain date de 1977.",
+        "source": "Musée allemand Röntgen ; American Registry of Radiologic Technologists ; Vanderbilt University Medical Center",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

@@ -1,0 +1,217 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, physique : la mesure, le mouvement et les forces",
+  "cartes": [
+    {
+      "notion": "incertitude-composee",
+      "ileProposee": "chute",
+      "titre": "Des doutes qui se combinent",
+      "competence": "Calculer l'incertitude d'un résultat calculé",
+      "regle": "Quand un résultat se calcule à partir de deux mesures indépendantes, leurs incertitudes se combinent comme les côtés d'un triangle rectangle. Pour une somme ou une différence, on combine les incertitudes elles-mêmes. Pour un produit ou un quotient, on combine les incertitudes en pourcentage.",
+      "resume": "U = 6,00 V à 0,05 près, soit 0,83 %. I = 0,120 A à 0,002 près, soit 1,67 %. R = U ÷ I = 50,0 Ω. Son incertitude : √(0,83² + 1,67²) = 1,86 %, donc 0,9 Ω. On n'additionne pas 0,83 et 1,67 : il est rare que les deux erreurs soient grandes et dans le même sens.",
+      "adresse": "Le plus grand des deux doutes l'emporte. Ici, acheter un meilleur voltmètre ne servirait presque à rien : c'est l'ampèremètre qu'il faut changer.",
+      "formule": "\\dfrac{u(R)}{R}=\\sqrt{\\left(\\dfrac{u(U)}{U}\\right)^2+\\left(\\dfrac{u(I)}{I}\\right)^2}",
+      "illustration": "incertitude-composee",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "comparer-a-la-reference",
+      "ileProposee": "chute",
+      "titre": "Loin, ou pas loin ?",
+      "competence": "Comparer un résultat à une valeur de référence",
+      "regle": "Pour juger un écart avec la valeur de référence, on le compte en incertitudes : z = |mesure − référence| ÷ u. Au lycée, on retient souvent la limite 2. Au-dessous, le résultat est compatible. Au-dessus, il ne l'est pas : on a mal estimé l'incertitude, ou quelque chose fausse la mesure.",
+      "resume": "On mesure g = 9,7 m/s², à 0,1 près. L'écart avec 9,81 est 0,11, soit 1,1 incertitude : compatible. Un autre groupe trouve 9,5, à 0,1 près : 3,1 incertitudes. Il y a une erreur à chercher : une longueur mal prise, un chronomètre lancé trop tard.",
+      "adresse": "Un écart de 3 % n'est ni bon ni mauvais en soi. Avec une incertitude de 5 %, il ne veut rien dire ; avec 0,1 %, c'est peut-être une découverte.",
+      "formule": "z=\\dfrac{|x-x_{\\text{réf}}|}{u(x)}",
+      "illustration": "comparer-a-la-reference",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "referentiel-galileen",
+      "ileProposee": "pousser",
+      "titre": "D'où l'on regarde",
+      "competence": "Reconnaître un référentiel galiléen",
+      "regle": "Un référentiel est l'objet par rapport auquel on décrit un mouvement. Il est galiléen si un objet qui n'est soumis à rien, ou à des forces qui se compensent, y reste immobile ou va tout droit à vitesse constante. Un train qui roule droit et régulièrement en est un, à très peu près. Un train qui freine, non.",
+      "resume": "On lâche une bille dans un train qui avance à 2 m/s. Elle tombe d'environ 1,20 m en 0,5 s. Vue du train, elle tombe à la verticale. Vue du quai, elle avance de 1 m en tombant. Si le train freine à 4 m/s² pendant la chute, il n'avance que de 0,5 m : la bille touche le sol 0,5 m trop en avant.",
+      "adresse": "Dans un bus qui freine, personne ne te pousse vers l'avant : c'est ton corps qui continue. Pour une expérience de classe, le sol suffit comme référentiel galiléen. Pour un cyclone, il faut compter avec la rotation de la Terre.",
+      "formule": "\\sum\\vec F=\\vec 0\\ \\Longleftrightarrow\\ \\vec v=\\overrightarrow{\\text{constante}}",
+      "illustration": "referentiel-galileen",
+      "pastille": {
+        "texte": "En 1851, Léon Foucault suspend un long pendule, d'abord à l'Observatoire de Paris, puis au Panthéon. Le plan des oscillations tourne lentement : c'est la salle qui tourne, avec la Terre.",
+        "source": "J. Sommeria, « Foucault et la rotation de la Terre », Comptes rendus de l'Académie des sciences, 2017",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "centre-de-masse",
+      "ileProposee": "pousser",
+      "titre": "Un point qui résume tout",
+      "competence": "Appliquer la loi de Newton à un système",
+      "regle": "Le centre de masse d'un système est la moyenne des positions, chacune comptée avec sa masse. Quoi que fassent les morceaux, ce point se déplace comme si toute la masse y était, et que toutes les forces extérieures s'y appliquaient. Les forces internes, elles, ne changent rien à son mouvement.",
+      "resume": "Deux boules, de 3 kg et de 1 kg, aux bouts d'une tige légère de 80 cm. Le centre de masse est à 1 × 80 ÷ 4 = 20 cm de la plus lourde. On lance le tout en le faisant tourner : chaque boule a une trajectoire compliquée, mais ce point suit une simple parabole.",
+      "adresse": "En l'air, un plongeur se groupe, se déplie et vrille, mais rien de tout cela ne change l'endroit où son centre de masse entrera dans l'eau. C'est décidé au moment où ses pieds quittent le plongeoir.",
+      "formule": "M\\,\\vec a_G=\\sum\\vec F_{\\text{ext}}",
+      "illustration": "centre-de-masse",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "frottement-solide-ou-fluide",
+      "ileProposee": "pousser",
+      "titre": "Deux façons de freiner",
+      "competence": "Choisir un modèle de frottement",
+      "regle": "Entre deux solides secs, la force de frottement dépend de la nature des surfaces et de la force qui les presse, presque pas de la vitesse ni de l'aire de contact. Dans un fluide, elle dépend beaucoup de la vitesse : comme v quand on va très lentement, comme v² pour un vélo ou une voiture.",
+      "resume": "Une caisse de 10 kg sur du bois, coefficient 0,3 : 0,3 × 98 = 29 N, qu'on la tire vite ou lentement. Un cycliste, lui, reçoit de l'air une force de 19 N à 5 m/s, et de 75 N à 10 m/s : deux fois plus vite, quatre fois plus de force, et huit fois plus de puissance.",
+      "adresse": "C'est pourquoi un parachutiste finit par tomber à vitesse constante : l'air pousse de plus en plus, jusqu'à compenser son poids. Avec un frottement solide, cela n'arriverait jamais.",
+      "formule": "f_{\\text{solide}}=\\mu\\,N\\qquad f_{\\text{fluide}}=\\dfrac12\\,\\rho\\,C_x\\,S\\,v^2",
+      "illustration": "frottement-solide-ou-fluide",
+      "pastille": {
+        "texte": "Dès 1493, Léonard de Vinci note que le frottement double quand la charge double. Ses carnets restent inconnus. Guillaume Amontons retrouve la loi en 1699, et Coulomb la précise à la fin du XVIIIᵉ siècle.",
+        "source": "I. Hutchings, « Leonardo da Vinci's studies of friction », université de Cambridge, 2016 ; Friction, 2015, sur Coulomb et Amontons",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "adherence",
+      "ileProposee": "pousser",
+      "titre": "Ce que les pneus peuvent donner",
+      "competence": "Déterminer si un véhicule adhère",
+      "regle": "Pour freiner, accélérer ou tourner, une voiture n'a que ses pneus : c'est la route qui la pousse. Cette force ne peut pas dépasser μ fois la force qui presse le pneu au sol. Au-delà, il glisse. L'accélération possible est donc au plus μ × g, quelle que soit la masse, et elle se partage entre freiner et tourner.",
+      "resume": "Un virage de 60 m de rayon demande une accélération v² ÷ R. À 50 km/h : 3,2 m/s² ; à 70 : 6,3 ; à 90 : 10,4. Une route sèche permet environ 0,8 × 9,81 = 7,8 ; une route mouillée, 3,9. À 70 km/h, on passe donc sur le sec, et on sort sur le mouillé.",
+      "adresse": "On freine avant le virage, pas dedans : les pneus ne peuvent pas tout donner à la fois. Et sous la pluie, la distance de freinage double : c'est la vitesse qu'il faut baisser, avant d'en avoir besoin.",
+      "formule": "a\\le\\mu\\,g\\qquad\\dfrac{v^2}{R}\\le\\mu\\,g",
+      "illustration": "adherence",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "mouvement-uniformement-accelere",
+      "ileProposee": "chute",
+      "titre": "1, 3, 5, 7…",
+      "competence": "Exploiter les équations d'un mouvement uniformément accéléré",
+      "regle": "Si l'accélération est constante, la vitesse augmente d'autant à chaque seconde : v = a t + v₀. La position est une primitive de la vitesse : x = ½ a t² + v₀ t + x₀. Partie de l'arrêt, une bille parcourt une distance qui grandit comme le carré du temps.",
+      "resume": "Avec a = 2 m/s², sans vitesse au départ : v = 2t et x = t². Après 1, 2, 3 et 4 secondes : 1, 4, 9 et 16 m. D'une seconde à l'autre, elle fait 1, puis 3, puis 5, puis 7 m : les nombres impairs. À 4 s, elle va à 8 m/s.",
+      "adresse": "Une voiture qui passe de 0 à 100 km/h en 10 s a une accélération moyenne de 2,8 m/s². Si elle était constante, il lui faudrait 139 m de route.",
+      "formule": "v=a\\,t+v_0\\qquad x=\\dfrac12\\,a\\,t^2+v_0\\,t+x_0",
+      "illustration": "mouvement-uniformement-accelere",
+      "pastille": {
+        "texte": "Pour étudier la chute, trop rapide pour ses instruments, Galilée la ralentit : il fait rouler des billes de bronze sur une planche inclinée et mesure le temps en pesant de l'eau qui coule. Il publie la loi du carré en 1638.",
+        "source": "NOVA (PBS), D. Sobel, « Galileo's Place in Science » ; Two New Sciences, 1638",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "repere-de-frenet",
+      "ileProposee": "roue",
+      "titre": "Le long, et vers le centre",
+      "competence": "Utiliser le repère de Frenet",
+      "regle": "Pour un mouvement sur une courbe, on attache le repère à l'objet : un axe le long de la trajectoire, l'autre vers l'intérieur du virage. L'accélération se coupe alors en deux. La première part, dv/dt, change la valeur de la vitesse. La seconde, v² ÷ R, change sa direction.",
+      "resume": "Une voiture à 72 km/h, soit 20 m/s, dans un virage de 100 m de rayon : 20² ÷ 100 = 4 m/s² vers le centre. Elle freine en même temps à 3 m/s², vers l'arrière. En tout : √(3² + 4²) = 5 m/s². À vitesse constante, il ne resterait que les 4 : tourner, c'est accélérer.",
+      "adresse": "Sur un manège, on ne va ni plus vite ni moins vite, et pourtant on sent une force. Pour un satellite sur une orbite circulaire, tout est dans la seconde part : la gravitation ne change que la direction.",
+      "formule": "\\vec a=\\dfrac{dv}{dt}\\,\\vec u_t+\\dfrac{v^2}{R}\\,\\vec u_n",
+      "illustration": "repere-de-frenet",
+      "pastille": {
+        "texte": "Jean Frédéric Frenet, fils d'un perruquier de Périgueux, a l'idée d'attacher un repère à chaque point d'une courbe dans sa thèse, à Toulouse, en 1847. Joseph Serret y arrive de son côté.",
+        "source": "MacTutor, « Jean Frédéric Frenet » ; Journal de mathématiques pures et appliquées, 1852",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "couple-et-puissance-en-rotation",
+      "ileProposee": "roue",
+      "titre": "Fort, ou vite",
+      "competence": "Relier couple, vitesse de rotation et puissance",
+      "regle": "Le couple dit avec quelle force on fait tourner : c'est la force multipliée par le rayon, en newtons-mètres. La puissance est le couple multiplié par la vitesse angulaire, en radians par seconde. Une même puissance peut donc venir d'un grand couple qui tourne lentement, ou d'un petit qui tourne vite.",
+      "resume": "Un moteur fournit 150 N·m à 3 000 tours par minute. ω = 3 000 × 2π ÷ 60 = 314 rad/s. P = 150 × 314 = 47 000 W, soit 47 kW, ou 64 chevaux. À 6 000 tours, 75 N·m donnent la même puissance.",
+      "adresse": "Sur un vélo, on change de vitesse pour cela : en côte, on veut du couple à la roue et on accepte d'aller moins vite. Les jambes, elles, donnent toujours à peu près la même puissance.",
+      "formule": "P=C\\times\\omega\\qquad\\omega=\\dfrac{2\\pi\\,n}{60}",
+      "illustration": "couple-et-puissance-en-rotation",
+      "pastille": {
+        "texte": "Dans les années 1780, James Watt veut vendre ses machines à vapeur à ceux qui emploient des chevaux. Il estime le travail d'un cheval de moulin et en fait une unité : le cheval-vapeur.",
+        "source": "The Henry Ford, « Horse Power » ; Popular Science, « What is a horsepower? », 2018",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "moteur-charge",
+      "ileProposee": "roue",
+      "titre": "Échanger la vitesse",
+      "competence": "Choisir un réducteur pour entraîner une charge",
+      "regle": "Un moteur électrique tourne vite, avec peu de couple. Un réducteur divise la vitesse par un rapport k et multiplie le couple par k, moins ce que mangent les frottements. La puissance, elle, n'augmente jamais : ce qu'on gagne en force, on le perd en vitesse.",
+      "resume": "Un moteur donne 2 N·m à 1 500 tours par minute : 314 W. Avec un réducteur de rapport 10 et un rendement de 90 %, on a 18 N·m à 150 tours par minute : 283 W. Sur un tambour de 5 cm de rayon, cela tire 18 ÷ 0,05 = 360 N : de quoi monter 36 kg à 0,79 m/s.",
+      "adresse": "La perceuse a deux vitesses pour cela : lente pour visser, rapide pour percer. Et une poulie avec sa courroie fait le même travail, en silence, et patine si tout se bloque.",
+      "formule": "C_{\\text{sortie}}=\\eta\\,k\\,C_{\\text{moteur}}\\qquad n_{\\text{sortie}}=\\dfrac{n_{\\text{moteur}}}{k}",
+      "illustration": "moteur-charge",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "point-de-fonctionnement",
+      "ileProposee": "roue",
+      "titre": "Là où tout s'équilibre",
+      "competence": "Déterminer un point de fonctionnement",
+      "regle": "Un moteur ne choisit pas sa vitesse tout seul. Son couple dépend de la vitesse, et celui que la charge réclame aussi. Le système se stabilise là où les deux courbes se croisent. Si le moteur donne plus que la charge ne demande, il accélère ; s'il donne moins, il ralentit.",
+      "resume": "Un moteur dont la vitesse à vide est 1 500 tours par minute entraîne un treuil qui demande 12 N·m : il tourne à 1 456. On accroche une charge plus lourde, 28 N·m : il descend à 1 385, et le courant augmente. Si la charge dépasse le couple maximal, il cale.",
+      "adresse": "La même idée sert pour une pompe et son tuyau, une pile et sa lampe, un panneau solaire et son appareil : deux courbes, un croisement.",
+      "formule": "C_{\\text{moteur}}(n)=C_{\\text{charge}}(n)",
+      "illustration": "point-de-fonctionnement",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "centrage-d-un-aeronef",
+      "ileProposee": "air",
+      "titre": "Charger sans déséquilibrer",
+      "competence": "Calculer la position du centre de gravité d'un avion",
+      "regle": "Chaque masse à bord a une distance à un point de référence. Le centre de gravité est la somme des masses multipliées par leurs distances, divisée par la masse totale. Il doit tomber dans une zone fixée par le constructeur. Trop en arrière, l'avion devient instable ; trop en avant, il est dur à cabrer.",
+      "resume": "Un petit avion imaginaire : à vide, 600 kg à 0,30 m ; l'équipage, 160 kg à 0,40 m ; le carburant, 80 kg à 1,00 m ; les bagages, 40 kg à 1,20 m. Les produits : 180 + 64 + 80 + 48 = 372. On divise par 880 kg : 0,42 m. La zone va de 0,20 à 0,56 : c'est bon.",
+      "adresse": "On refait le calcul pour l'arrivée, réservoirs presque vides, car le centre bouge pendant le vol. Dans un avion de ligne, on demande parfois à des passagers de changer de place, pour cette raison.",
+      "formule": "x_G=\\dfrac{\\sum m_i\\,x_i}{\\sum m_i}",
+      "illustration": "centrage-d-un-aeronef",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "propulsion-par-reaction",
+      "ileProposee": "air",
+      "titre": "Jeter l'air en arrière",
+      "competence": "Calculer une poussée à partir d'un débit d'air",
+      "regle": "Une hélice ou un réacteur prend de l'air devant et le rejette plus vite derrière. L'air est poussé vers l'arrière, l'avion est poussé vers l'avant : ce sont les actions réciproques. La poussée est le débit d'air, en kilogrammes par seconde, multiplié par la vitesse gagnée.",
+      "resume": "À 60 m/s, une hélice brasse 200 kg d'air par seconde et le rejette 20 m/s plus vite : 4 000 N. Un réacteur en prend 20, rejetés 200 m/s plus vite : 4 000 N aussi. Mais l'air reçoit 280 kW dans le premier cas et 640 dans le second, pour 240 utiles. Mieux vaut pousser beaucoup d'air doucement.",
+      "adresse": "C'est pourquoi les réacteurs d'avions de ligne sont devenus si larges : une grande soufflante pousse surtout de l'air froid. Une fusée, elle, emporte tout ce qu'elle jette : elle marche donc dans le vide.",
+      "formule": "F=D_m\\,(v_{\\text{sortie}}-v_{\\text{avion}})",
+      "illustration": "propulsion-par-reaction",
+      "pastille": {
+        "texte": "Le Britannique Frank Whittle dépose un brevet de turboréacteur en 1930, mais on le croit peu. En Allemagne, Hans von Ohain fait voler le sien le premier, le 27 août 1939.",
+        "source": "Université de Cambridge, « A Simplified Chronology of Early Turbojet Development » ; Air & Space Forces Magazine, 2006",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "satellite-geostationnaire",
+      "ileProposee": "ciel",
+      "titre": "Immobile à 3 km par seconde",
+      "competence": "Établir les caractéristiques d'une orbite géostationnaire",
+      "regle": "Un satellite paraît immobile dans le ciel s'il tourne comme la Terre : même sens, même durée, dans le plan de l'équateur. La troisième loi de Kepler ne laisse alors qu'un seul rayon possible. On ne peut pas en placer un au-dessus de Paris : il doit tourner autour du centre de la Terre.",
+      "resume": "La Terre fait un tour sur elle-même en 23 h 56 min, soit 86 164 s. On trouve r = 42 164 km depuis le centre, donc 35 786 km d'altitude, près de six rayons terrestres. La vitesse : 2πr ÷ T = 3,07 km/s. Un signal met 0,24 s à monter et redescendre.",
+      "adresse": "Une parabole de télévision est vissée une fois pour toutes, parce que le satellite ne bouge pas. En France, elle vise le sud. Le GPS, lui, utilise des orbites plus basses, et ses satellites défilent.",
+      "formule": "r=\\sqrt[3]{\\dfrac{G\\,M\\,T^2}{4\\pi^2}}",
+      "illustration": "satellite-geostationnaire",
+      "pastille": {
+        "texte": "En octobre 1945, Arthur C. Clarke, futur auteur de science-fiction célèbre, propose trois satellites sur cette orbite pour relayer la radio partout. Le premier, Syncom 3, est lancé en 1964.",
+        "source": "NASA, « Beyond the Ionosphere », SP-4217 ; Union internationale des télécommunications, histoire de l'UIT",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}

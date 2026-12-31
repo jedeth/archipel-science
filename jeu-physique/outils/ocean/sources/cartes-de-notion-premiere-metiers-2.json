@@ -1,0 +1,183 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Première, métiers : l'électricité, la chaleur, les matériaux",
+  "cartes": [
+    {
+      "notion": "protection-electrique",
+      "ileProposee": "plombs",
+      "titre": "Couper avant l'accident",
+      "competence": "Dire quel appareil protège de quoi",
+      "regle": "Le disjoncteur et le fusible protègent les fils : ils coupent quand l'intensité est trop grande. Le différentiel protège les personnes : il compare le courant qui part et celui qui revient, et coupe si l'écart dépasse 30 mA. La prise de terre offre un chemin au courant qui fuit.",
+      "resume": "Deux radiateurs de 2 300 W sur une même prise : 10 + 10 = 20 A. Le disjoncteur de 16 A finit par couper. Une fuite : 2,00 A partent, 1,96 reviennent. Les 40 mA manquants passent ailleurs, peut-être par quelqu'un : le différentiel coupe. Mais si l'on touche les deux fils à la fois, tout le courant revient : ni l'un ni l'autre ne le voit.",
+      "adresse": "Le bouton « Test » d'un différentiel crée une petite fuite : s'il ne coupe pas, il faut le remplacer. Et un fusible qui saute se remplace par le même, jamais par un plus gros.",
+      "formule": "I_{\\text{fuite}}=I_{\\text{part}}-I_{\\text{revient}}",
+      "illustration": "protection-electrique",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "risques-electriques",
+      "ileProposee": "circuit",
+      "titre": "Le courant dans le corps",
+      "competence": "Relier tension, résistance du corps et danger",
+      "regle": "C'est l'intensité qui traverse le corps qui blesse, et la durée compte autant qu'elle. À 10 mA, les muscles se contractent : on ne peut plus lâcher. À 25 mA, on ne respire plus. À 40 mA pendant quelques secondes, le cœur peut se dérégler. On parle d'électrisation, et d'électrocution si la personne meurt.",
+      "resume": "Sous 230 V, avec un corps de 2 000 Ω environ : I = 230 ÷ 2 000 = 0,115 A, soit 115 mA. C'est bien assez pour tuer. La peau mouillée résiste moins, donc laisse passer davantage. Au-delà de 50 V en alternatif, on considère qu'une tension peut tuer.",
+      "adresse": "Quelqu'un reste accroché à un fil : on ne le touche pas. On coupe d'abord le courant, au disjoncteur ou en débranchant, puis on appelle le 15, le 18 ou le 112. Avant de toucher à une installation, on coupe et on vérifie.",
+      "formule": "I=\\dfrac{U}{R}",
+      "illustration": "risques-electriques",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "convention-generateur-recepteur",
+      "ileProposee": "circuit",
+      "titre": "Donner ou recevoir",
+      "competence": "Dire si un dipôle fournit ou reçoit de la puissance",
+      "regle": "Dans un générateur, le courant sort par la borne +. Dans un récepteur, il y entre. En convention récepteur, on dessine les flèches de U et de I en sens contraires : alors P = U × I est la puissance reçue. Si le calcul la donne négative, c'est que le dipôle en fournit.",
+      "resume": "Une batterie de 12 V débite 5 A : elle fournit 12 × 5 = 60 W. On la branche au chargeur : le courant de 5 A entre maintenant par le +, et elle reçoit 60 W. C'est le même objet. En convention récepteur, on écrit I = −5 A dans le premier cas, et P = −60 W.",
+      "adresse": "Une voiture électrique qui freine fait tourner son moteur en générateur : le courant s'inverse, et la batterie récupère une partie de l'énergie.",
+      "formule": "P=U\\times I",
+      "illustration": "convention-generateur-recepteur",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "valeur-moyenne-d-un-signal",
+      "ileProposee": "alternatif",
+      "titre": "Allumé un quart du temps",
+      "competence": "Calculer la valeur moyenne d'un signal périodique",
+      "regle": "La valeur moyenne d'un signal est la hauteur du rectangle qui a la même aire que lui sur une période. C'est sa composante continue. Ce qui reste quand on l'enlève est la composante alternative, dont la moyenne est nulle.",
+      "resume": "Un signal vaut 12 V pendant un quart de la période, puis 0 : sa moyenne est 12 × 0,25 = 3 V. S'il reste allumé les trois quarts du temps : 9 V. La tension du secteur, elle, est autant positive que négative : sa moyenne est nulle. Elle chauffe pourtant un radiateur : c'est une autre valeur, la valeur efficace, qui en rend compte.",
+      "adresse": "On règle ainsi la vitesse d'un petit moteur ou l'éclat d'une DEL : on coupe et on rallume très vite, plus ou moins longtemps. Sur un multimètre, la position « continu » lit la valeur moyenne.",
+      "formule": "\\langle u\\rangle=\\alpha\\times E",
+      "illustration": "valeur-moyenne-d-un-signal",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "champ-d-une-bobine",
+      "ileProposee": "aimant",
+      "titre": "Un aimant qu'on allume",
+      "competence": "Calculer le champ magnétique à l'intérieur d'une bobine longue",
+      "regle": "Un courant qui passe dans une bobine crée un champ magnétique. À l'intérieur d'une bobine longue, il est presque uniforme, et proportionnel à l'intensité et au nombre de spires par mètre : B = μ₀ × N × I ÷ ℓ, avec μ₀ = 4π × 10⁻⁷. Si l'on inverse le courant, les pôles s'échangent.",
+      "resume": "Une bobine de 500 spires, longue de 25 cm, parcourue par 2 A : B = 4π × 10⁻⁷ × 500 × 2 ÷ 0,25 = 0,005 T, soit 5 millitesla. C'est cent fois le champ de la Terre environ. À 4 A, le double. Un noyau de fer l'augmente encore beaucoup.",
+      "adresse": "Une gâche électrique, un relais, une électrovanne : une bobine attire une pièce de fer quand le courant passe, et un ressort la ramène quand il s'arrête.",
+      "formule": "B=\\mu_0\\,\\dfrac{N}{\\ell}\\,I",
+      "illustration": "champ-d-une-bobine",
+      "pastille": {
+        "texte": "En 1820, à Paris, Arago aimante des aiguilles d'acier en les plaçant dans un fil enroulé en hélice, sur une idée d'Ampère. C'est Ampère qui donne à cette bobine le nom de solénoïde.",
+        "source": "Annales des mines, 1820 ; Encyclopædia Universalis, « Ampère, l'inventeur »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "hydroelectricite",
+      "ileProposee": "ressort",
+      "titre": "L'eau tombe, la lampe s'allume",
+      "competence": "Calculer la puissance d'une chute d'eau",
+      "regle": "L'eau retenue en hauteur a de l'énergie de position. En descendant dans une conduite, elle prend de la pression et de la vitesse, et fait tourner une turbine, qui entraîne un alternateur. La puissance dépend du débit Q et de la hauteur H : P = ρ × g × Q × H, multipliée par le rendement.",
+      "resume": "10 m³ d'eau par seconde, c'est 10 000 kg. Ils descendent de 100 m : 10 000 × 9,81 × 100 = 9,8 millions de joules par seconde, soit 9,8 MW. Avec un rendement de 90 %, on obtient 8,8 MW. Deux fois plus haut avec deux fois moins d'eau : la même puissance.",
+      "adresse": "Un barrage démarre en quelques minutes : on le garde pour les heures où tout le monde allume. Certains remontent l'eau la nuit, avec l'électricité en trop, pour la relâcher ensuite.",
+      "formule": "P=\\eta\\,\\rho\\,g\\,Q\\,H",
+      "illustration": "hydroelectricite",
+      "pastille": {
+        "texte": "En 1869, à Lancey, près de Grenoble, le papetier Aristide Bergès capte une chute de 200 mètres pour entraîner les machines de son usine. Il parle de « houille blanche » : une énergie tirée de la montagne, comme d'autres tirent le charbon de la mine.",
+        "source": "Presses universitaires de Grenoble, L. André, « Aristide Bergès, une vie d'innovateur » ; Bureau international des expositions, « Aristide Bergès »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "pouvoir-calorifique",
+      "ileProposee": "chaud",
+      "titre": "Ce que vaut un kilo à brûler",
+      "competence": "Calculer l'énergie libérée par une combustion",
+      "regle": "Le pouvoir calorifique est l'énergie que libère un kilogramme de combustible en brûlant complètement. Il s'exprime en mégajoules par kilogramme. On le dit inférieur (PCI) si la vapeur d'eau part avec les fumées, supérieur (PCS) si on récupère la chaleur qu'elle rend en se condensant.",
+      "resume": "Le bois sec donne 15 MJ/kg environ, l'essence 44. Une maison a besoin de 45 MJ pour la soirée : il faut brûler 45 ÷ 15 = 3 kg de bois. Mais si le poêle a un rendement de 75 %, il en faut 3 ÷ 0,75 = 4 kg. Du bois humide donne bien moins : une part de la chaleur sert à évaporer son eau.",
+      "adresse": "Une chaudière à condensation récupère la chaleur de la vapeur. L'hydrogène donne 120 MJ par kilogramme, mais ce kilogramme occupe 11 m³ : tout le problème est de le stocker.",
+      "formule": "Q=m\\times\\text{PCI}",
+      "illustration": "pouvoir-calorifique",
+      "pastille": {
+        "texte": "En 1783, Lavoisier et Laplace mesurent la chaleur d'une réaction avec de la glace : ils la font se produire dans une enceinte entourée de glace, et pèsent l'eau de fonte.",
+        "source": "IUPAC, Pure and Applied Chemistry, 1987, sur le « Mémoire sur la chaleur » ; université d'Aix-Marseille, « Inventions fondatrices de la calorimétrie »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "thermometres",
+      "ileProposee": "chaud",
+      "titre": "Prendre la température",
+      "competence": "Choisir un capteur de température et exploiter sa courbe",
+      "regle": "Un capteur change la température en une grandeur qu'on sait mesurer. La sonde platine : sa résistance augmente presque en ligne droite. La thermistance : la sienne varie beaucoup, mais pas en ligne droite. Le thermocouple : deux métaux soudés donnent une petite tension. La caméra : elle lit le rayonnement infrarouge.",
+      "resume": "Une sonde Pt100 vaut 100 Ω à 0 °C, et gagne 0,385 Ω par degré. On mesure 107,7 Ω : (107,7 − 100) ÷ 0,385 = 20 °C. Un thermocouple de type K donne 41 millionièmes de volt par degré, environ : 4,1 mV entre une soudure à 100 °C et l'autre à 0.",
+      "adresse": "Dans un four, un thermocouple, qui supporte plus de 1 000 °C. Dans une chambre froide, une sonde platine, plus exacte. Dans un thermostat bon marché, une thermistance. Sur une armoire électrique sous tension, une caméra, qui ne touche rien.",
+      "formule": "R=R_0\\,(1+a\\,\\theta)",
+      "illustration": "thermometres",
+      "pastille": {
+        "texte": "En 1821, Thomas Seebeck chauffe la jonction de deux métaux différents, et une aiguille aimantée voisine dévie. Il croit à du magnétisme ; c'est un courant électrique. Le thermocouple en sortira.",
+        "source": "CRC Press, chapitre sur les thermocouples ; Platinum Metals Review, 1964, « The Early History of the Thermocouple »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "conductivite-thermique",
+      "ileProposee": "chaud",
+      "titre": "Ce qui arrête la chaleur",
+      "competence": "Calculer le flux de chaleur à travers une paroi",
+      "regle": "La conductivité thermique λ dit si un matériau laisse passer la chaleur. À travers une paroi, la puissance perdue est λ × S × ΔT ÷ e : elle grandit avec la surface et l'écart de température, et diminue avec l'épaisseur. Un bon isolant a un λ petit : le plus souvent, il emprisonne de l'air.",
+      "resume": "Un mur de 10 m², 20 °C dedans, 0 °C dehors. En béton de 20 cm, λ = 1,7 : 1,7 × 10 × 20 ÷ 0,20 = 1 700 W. En laine de verre de 10 cm, λ = 0,035 : 70 W. Vingt-quatre fois moins, et deux fois moins épais. En vrai, l'air le long du mur freine aussi : le béton nu laisse plutôt passer 700 W, et la laine 66.",
+      "adresse": "Le métal d'une chaise paraît plus froid que son bois, à la même température : il prend plus vite la chaleur de la main. Et une laine de verre mouillée n'isole plus : l'eau a remplacé l'air.",
+      "formule": "\\Phi=\\dfrac{\\lambda\\,S\\,\\Delta T}{e}",
+      "illustration": "conductivite-thermique",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "autocuiseur",
+      "ileProposee": "chaud",
+      "titre": "Cuire à 120 degrés",
+      "competence": "Relier pression et température d'ébullition",
+      "regle": "La température d'ébullition de l'eau dépend de la pression : plus on appuie sur le liquide, plus il doit être chaud pour bouillir. À la pression de l'air au niveau de la mer, 100 °C. Dans une cocotte-minute, à deux bars, 120 °C. En altitude, moins de 100.",
+      "resume": "Une réaction de cuisson va en gros deux fois plus vite tous les 10 °C : à 120 °C, quatre fois plus vite qu'à 100. Le couvercle doit tenir : avec un bar de plus dedans que dehors, un disque de 22 cm reçoit 100 000 × 0,038 = 3 800 N, le poids de près de 390 kg. On ne force donc jamais l'ouverture.",
+      "adresse": "Un autoclave stérilise les instruments d'un hôpital de la même façon : de la vapeur sous pression, à 121 ou 134 °C, tue des microbes qui survivent à l'eau bouillante.",
+      "formule": "F=p\\times S",
+      "illustration": "autocuiseur",
+      "pastille": {
+        "texte": "En 1679, à Londres, Denis Papin montre à la Royal Society une marmite fermée qui ramollit les os. Il l'équipe d'une soupape de sûreté : la même idée protégera plus tard les machines à vapeur.",
+        "source": "Dictionary of Scientific Biography, « Papin, Denis » ; Comptes rendus de l'Académie des sciences, Mécanique, 2024",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "familles-de-materiaux",
+      "ileProposee": "tri",
+      "titre": "Quatre familles de matériaux",
+      "competence": "Classer un matériau et justifier un choix par ses propriétés",
+      "regle": "Les métaux conduisent la chaleur et le courant, et se déforment avant de casser. Les céramiques et les verres sont durs, résistent à la chaleur, mais cassent d'un coup. Les polymères sont légers et isolants, mais craignent la chaleur. Un composite en associe deux : des fibres pour la résistance, une matrice pour les tenir.",
+      "resume": "Un litre d'acier pèse 7,8 kg, un litre de verre 2,5, un composite carbone-époxy 1,6, du polyéthylène 0,95. Pour choisir, on ne regarde pas une seule propriété : le verre est dur, mais une poêle en verre casserait au premier choc.",
+      "adresse": "Regarde une casserole : le fond en métal, pour conduire ; le manche en polymère, pour ne pas se brûler ; parfois une plaque de vitrocéramique dessous, qui supporte d'être chauffée puis refroidie d'un coup.",
+      "formule": "\\rho=\\dfrac{m}{V}",
+      "illustration": "familles-de-materiaux",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "cycle-de-vie-d-un-materiau",
+      "ileProposee": "chaud",
+      "titre": "De la mine à la poubelle",
+      "competence": "Comparer des solutions sur tout leur cycle de vie",
+      "regle": "Un objet a un effet sur l'environnement à chaque étape : extraire la matière, la transformer, transporter, utiliser, puis jeter ou recycler. L'analyse du cycle de vie additionne tout, pour un même service rendu. Ce qui est bon à une étape peut coûter cher à une autre.",
+      "resume": "Produire un kilogramme d'aluminium depuis le minerai demande 186 MJ. À partir d'aluminium usagé, 5 % de cette énergie suffisent : 186 × 0,05 = 9 MJ. Une canette de 13 g : 2,4 MJ contre 0,12. Il faut encore qu'elle arrive dans le bon bac.",
+      "adresse": "Un sac réutilisable demande plus de matière qu'un sac jetable : il ne devient meilleur qu'après un certain nombre d'usages. La question utile est donc : combien de fois va-t-il servir ?",
+      "formule": "E_{\\text{totale}}=E_{\\text{extraire}}+E_{\\text{fabriquer}}+E_{\\text{utiliser}}+E_{\\text{fin de vie}}",
+      "illustration": "cycle-de-vie-d-un-materiau",
+      "pastille": null,
+      "validee": true
+    }
+  ]
+}

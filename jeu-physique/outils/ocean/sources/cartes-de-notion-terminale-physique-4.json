@@ -1,0 +1,190 @@
+{
+  "ecrit": "2026-12-31",
+  "par": "claude.ai",
+  "programme": "Terminale, physique : les ondes et l'optique",
+  "cartes": [
+    {
+      "notion": "attenuation-acoustique",
+      "ileProposee": "tambour",
+      "titre": "Arrêter le bruit, ou l'écho",
+      "competence": "Distinguer absorption et isolation",
+      "regle": "Un son qui touche une paroi se partage : une part repart, une part se perd dedans, une part passe. Absorber, c'est renvoyer moins, pour supprimer l'écho dans la pièce : il faut du mou, de la mousse, des rideaux. Isoler, c'est laisser passer moins vers le voisin : il faut du lourd, et de l'étanche. Ce ne sont pas les mêmes matériaux.",
+      "resume": "80 dB d'un côté, 40 dB de l'autre : la paroi affaiblit de 40 dB, elle ne laisse passer qu'un dix-millième de l'énergie. Pour l'écho, on calcule sa durée : dans une salle de 200 m³ qui absorbe comme 10 m² de fenêtre ouverte, 0,16 × 200 ÷ 10 = 3,2 s. Avec 50 m² : 0,64 s, et on comprend l'orateur.",
+      "adresse": "Des boîtes à œufs au mur n'arrêtent pas la musique du voisin : elles sont trop légères. Et un mur épais ne sert à rien si le son passe sous la porte : l'air qui fuit emporte le bruit. On bouche d'abord les fentes.",
+      "formule": "R=10\\log\\dfrac{P_{\\text{reçue}}}{P_{\\text{transmise}}}\\qquad T_r=\\dfrac{0{,}16\\,V}{A}",
+      "illustration": "attenuation-acoustique",
+      "pastille": {
+        "texte": "En 1895, à Harvard, on ne comprend rien dans un amphithéâtre tout neuf : le son y traîne 5 secondes. Le jeune Wallace Sabine y porte des coussins la nuit, chronomètre l'écho, et trouve sa loi. Un corps humain vaut environ six coussins.",
+        "source": "American Physical Society, APS News, janvier 2011 ; Linda Hall Library, « Wallace Clement Sabine »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "quartz-et-piezoelectricite",
+      "ileProposee": "ressort",
+      "titre": "Un cristal qui bat la mesure",
+      "competence": "Expliquer l'effet piézoélectrique",
+      "regle": "Serre certains cristaux, comme le quartz : une tension apparaît entre leurs faces. Fais l'inverse, applique une tension : ils se déforment. C'est l'effet piézoélectrique. Taillé en minuscule diapason, un quartz vibre à une fréquence qui ne dépend presque que de sa forme. Un circuit entretient cette vibration, et la compte.",
+      "resume": "Le quartz d'une montre vibre 32 768 fois par seconde. Ce n'est pas un hasard : c'est 2¹⁵. Quinze circuits qui divisent par deux, à la suite, donnent exactement un battement par seconde. S'il se trompe de 10 millionièmes, la montre dérive de 26 s par mois.",
+      "adresse": "Le briquet qui claque et l'allume-gaz : un petit marteau frappe un cristal, et des milliers de volts font une étincelle. À l'inverse, la sonde d'une échographie fait vibrer un cristal pour envoyer des ultrasons, puis écoute avec le même.",
+      "formule": "f=\\dfrac{32\\,768}{2^{15}}=1\\ \\text{Hz}",
+      "illustration": "quartz-et-piezoelectricite",
+      "pastille": {
+        "texte": "En 1880, à Paris, Pierre Curie, 21 ans, et son frère Jacques pressent des cristaux et mesurent une tension. En 1927, aux laboratoires Bell, Warren Marrison et Joseph Horton en tirent la première horloge à quartz.",
+        "source": "American Physical Society, APS News, mars 2014 ; Guinness World Records, « First quartz clock »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "nombre-de-mach",
+      "ileProposee": "air",
+      "titre": "Plus vite que son propre bruit",
+      "competence": "Utiliser le nombre de Mach",
+      "regle": "Un avion envoie du son dans toutes les directions, à la vitesse du son. Le nombre de Mach est sa vitesse divisée par celle du son. En dessous de 1, ses bruits le précèdent. Au-dessus, il les laisse derrière lui : ils se rejoignent sur un cône, l'onde de choc. Quand ce cône passe sur toi, tu entends un bang.",
+      "resume": "La vitesse du son dépend de la température : 343 m/s à 20 °C, 295 m/s à −56 °C, là où volent les avions de ligne. À Mach 2, le cône s'ouvre de 30° de chaque côté : sin α = 1 ÷ 2. Le Concorde volait à Mach 2,02 : 2,02 × 295 = 596 m/s, soit 2 150 km/h.",
+      "adresse": "Le bang ne se produit pas « au moment où l'avion passe le mur » : il l'accompagne tout le long du vol, et chacun l'entend quand le cône arrive à lui. Le claquement d'un fouet est un petit bang : sa pointe dépasse la vitesse du son.",
+      "formule": "M=\\dfrac{v}{c}\\qquad\\sin\\alpha=\\dfrac1M",
+      "illustration": "nombre-de-mach",
+      "pastille": {
+        "texte": "En 1886, à la demande du physicien Ernst Mach, Peter Salcher photographie une balle de fusil et son onde de choc, à la lumière d'une étincelle. Le 14 octobre 1947, Chuck Yeager vole à Mach 1,06 dans une fusée orange.",
+        "source": "History of Information, Mach et Salcher ; AAAS, « Breaking the Sound Barrier » ; NASA, SP-4219",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "echographie",
+      "ileProposee": "tambour",
+      "titre": "Écouter l'écho du corps",
+      "competence": "Calculer une distance par écho",
+      "regle": "La sonde envoie une courte salve d'ultrasons. À chaque frontière entre deux tissus, une part revient en écho, le reste continue. Le retard de l'écho donne la profondeur ; sa force dit si les deux tissus sont très différents. Des centaines de lignes côte à côte dessinent une image.",
+      "resume": "Dans le corps, le son va à 1 540 m/s. Un écho revient après 130 µs : il a fait 0,20 m, aller et retour, donc la frontière est à 10 cm. Entre graisse et muscle, 0,8 % de l'énergie revient ; entre muscle et os, 42 %. Entre l'air et la peau, 99,9 % : rien n'entrerait.",
+      "adresse": "C'est pourquoi on met du gel : il chasse l'air. Et c'est pourquoi on voit mal derrière un os, ou dans les poumons. Les ultrasons ne sont pas des rayons X : c'est un son, que l'on peut utiliser pour surveiller une grossesse.",
+      "formule": "d=\\dfrac{v\\,\\Delta t}{2}\\qquad R=\\left(\\dfrac{Z_1-Z_2}{Z_1+Z_2}\\right)^2",
+      "illustration": "echographie",
+      "pastille": {
+        "texte": "À Glasgow, le médecin Ian Donald emprunte un appareil qui cherche les défauts des soudures de chaudières. Il l'essaie sur des tumeurs, des kystes, et un steak. Avec l'ingénieur Tom Brown, il publie les premières images en 1958.",
+        "source": "National Museums Scotland ; université de Glasgow, « Marking 50 Years of Ultrasound »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "fibre-optique",
+      "ileProposee": "rayon",
+      "titre": "La lumière prisonnière",
+      "competence": "Utiliser la réflexion totale",
+      "regle": "Un rayon qui passe du verre à l'air se plie et s'écarte de la perpendiculaire. Plus il arrive en biais, plus il sort en rasant la surface. Au-delà d'un angle limite, il ne peut plus sortir : tout est réfléchi, sans perte. Dans un fil de verre, la lumière rebondit ainsi d'un bord à l'autre, et suit les courbes.",
+      "resume": "Entre un verre d'indice 1,5 et l'air : sin i = 1 ÷ 1,5, donc 42°. Une vraie fibre a un cœur d'indice 1,48 dans une gaine d'indice 1,46 : la limite est de 81°, seuls les rayons très rasants sont guidés. Une bonne fibre perd 0,2 dB par kilomètre : après 15 km, il reste encore la moitié de la lumière.",
+      "adresse": "Presque tout ce qui traverse les océans passe par des fibres posées au fond, pas par satellite. La lumière y met 5 ms pour 1 000 km. À l'hôpital, l'endoscope regarde dans l'estomac par le même chemin. On ne regarde jamais le bout d'une fibre branchée : son laser est invisible, et il brûle l'œil.",
+      "formule": "\\sin i_{\\text{lim}}=\\dfrac{n_2}{n_1}",
+      "illustration": "fibre-optique",
+      "pastille": {
+        "texte": "En 1841, à Genève, Jean-Daniel Colladon enferme la lumière dans un jet d'eau : elle suit la courbe du jet. En 1966, Charles Kao calcule qu'un verre assez pur porterait la voix à des kilomètres. Prix Nobel 2009.",
+        "source": "IEEE Spectrum, « The Rich Tapestry of Fiber Optics » ; Nature Photonics, 2016, sur l'article de Kao et Hockham",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "grossissement",
+      "ileProposee": "rayon",
+      "titre": "Voir sous un plus grand angle",
+      "competence": "Calculer un grossissement",
+      "regle": "Un objet paraît grand quand il occupe un grand angle dans l'œil. La Lune est immense, mais loin : une petite pièce au bout du bras la cache. Un instrument ne rapproche rien : il fait arriver la lumière sous un angle plus grand. Le grossissement est le rapport des deux angles, avec et sans l'instrument.",
+      "resume": "La Lune fait un angle de 0,5°. Dans une lunette dont l'objectif a 900 mm de focale et l'oculaire 25 mm, G = 900 ÷ 25 = 36 : on la voit sous 18°. Avec des jumelles « 8 × 42 », G = 8, et 42 mm est le diamètre de l'objectif.",
+      "adresse": "Grossir trop ne sert à rien : l'image devient floue et sombre, comme une photo trop agrandie. On compte au mieux 2 fois le diamètre en millimètres. Et jamais le Soleil dans une lunette ou des jumelles sans filtre prévu pour : on perd l'œil en un instant.",
+      "formule": "G=\\dfrac{\\alpha'}{\\alpha}=\\dfrac{f_{\\text{objectif}}}{f_{\\text{oculaire}}}",
+      "illustration": "grossissement",
+      "pastille": {
+        "texte": "À l'été 1609, la première lunette de Galilée grossit 3 fois. À la fin de l'année, il en a une qui grossit une vingtaine de fois. Le 7 janvier 1610, il voit des points près de Jupiter : ce sont des lunes.",
+        "source": "Museo Galileo, Florence ; université d'Oxford, Cabinet, « Galileo's first telescopes » ; Stelvision",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "temperature-de-couleur",
+      "ileProposee": "rayon",
+      "titre": "Chaude ou froide, la lumière ?",
+      "competence": "Lire l'étiquette d'une lampe",
+      "regle": "Un métal qu'on chauffe devient rouge, puis orange, puis blanc, puis bleuté. On décrit donc la couleur d'une lampe par la température, en kelvins, d'un corps qui brillerait de la même couleur. Attention au piège : une lumière dite « chaude », orangée, correspond à une température plus basse qu'une lumière « froide », bleutée.",
+      "resume": "2 700 K : la vieille ampoule à filament. 6 500 K : un ciel couvert. Une LED n'est pas chaude à ce point : elle imite la couleur. Un second nombre, l'indice de rendu des couleurs, sur 100, dit si les couleurs paraissent vraies. Bonne lampe : 80 et plus ; pour un peintre ou un dentiste, 95.",
+      "adresse": "Deux chaussettes, noire et bleu marine, se confondent sous une mauvaise lampe. Avant d'acheter un tissu ou une peinture, regarde-les à la lumière du jour. Le soir, une lumière chaude et douce gêne moins l'endormissement qu'une lumière bleutée.",
+      "formule": "\\lambda_{\\max}=\\dfrac{2{,}9\\times10^{-3}}{T}",
+      "illustration": "temperature-de-couleur",
+      "pastille": null,
+      "validee": true
+    },
+    {
+      "notion": "imagerie-scientifique-des-oeuvres",
+      "ileProposee": "rayon",
+      "titre": "Ce que le tableau cache",
+      "competence": "Choisir un rayonnement pour analyser une œuvre",
+      "regle": "Un tableau est un empilement : toile, dessin, ébauche, peinture, vernis. L'œil voit le dessus. L'ultraviolet fait briller les vieux vernis : une retouche récente y fait une tache sombre. L'infrarouge traverse bien des peintures, et le dessin au charbon apparaît. Les rayons X traversent tout, sauf le blanc de plomb et les clous.",
+      "resume": "Énergie d'un photon : E = h c ÷ λ. Infrarouge, 1 000 nm : 1,2 eV. Ultraviolet, 365 nm : 3,4 eV. Rayons X, 0,05 nm : 25 000 eV. Une radiographie montre les atomes lourds, comme ceux du plomb, de numéro 82 ; le carbone, de numéro 6, y est transparent.",
+      "adresse": "On découvre ainsi les repentirs du peintre, les faux, les toiles réutilisées, sans prélever un grain de peinture. La police scientifique et les banques font la même chose avec les billets : passe-en un sous une lampe ultraviolette.",
+      "formule": "E=\\dfrac{h\\,c}{\\lambda}",
+      "illustration": "imagerie-scientifique-des-oeuvres",
+      "pastille": {
+        "texte": "Sous un carré d'herbe peint par Van Gogh à Paris en 1887 dormait un visage de femme. En 2008, à Hambourg, des rayons X font briller, point par point, le mercure et l'antimoine des pigments : on en a même retrouvé les couleurs, à peu près.",
+        "source": "DESY, Hambourg, « Visualizing a Lost Painting by Vincent van Gogh » ; université de Delft",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "cristaux-liquides",
+      "ileProposee": "rayon",
+      "titre": "Un store pour la lumière",
+      "competence": "Expliquer un écran à cristaux liquides",
+      "regle": "Un cristal liquide coule comme un liquide, mais ses molécules, longues comme des allumettes, restent alignées. Entre deux filtres polarisants croisés, on les dispose en escalier tournant : elles font tourner la lumière d'un quart de tour, et elle passe. Une tension les dresse : la lumière ne tourne plus, le second filtre l'arrête.",
+      "resume": "Sans les cristaux, deux filtres croisés arrêtent tout : la part transmise est cos² θ, et cos² 90° = 0. Un écran « Full HD » compte 1 920 × 1 080 points, chacun fait d'un rouge, d'un vert et d'un bleu : 6,2 millions de petits stores, réglés 60 fois par seconde.",
+      "adresse": "Ces écrans ne font pas de lumière : une lampe éclaire par-derrière, tout le temps. C'est pourquoi leur noir est un peu gris. Regarde un écran avec des lunettes de soleil polarisantes et penche la tête : il s'éteint. Un écran OLED, lui, fabrique sa lumière point par point.",
+      "formule": "I=I_0\\,\\cos^2\\theta",
+      "illustration": "cristaux-liquides",
+      "pastille": {
+        "texte": "En 1888, le botaniste autrichien Friedrich Reinitzer chauffe un produit tiré de carottes. Il fond à 145,5 °C en un liquide trouble, qui ne devient clair qu'à 178,5 °C. Un corps qui fond deux fois : c'était un nouvel état de la matière.",
+        "source": "arXiv 2209.07743 ; Kent State University, « What Are Liquid Crystals? »",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "loupe-et-microscope",
+      "ileProposee": "rayon",
+      "titre": "Jusqu'où peut-on voir petit ?",
+      "competence": "Calculer un grossissement et une limite",
+      "regle": "Une loupe permet de regarder un objet de très près sans que l'image soit floue. Le microscope en met deux à la suite : l'objectif fait une première image agrandie, l'oculaire la regarde comme une loupe. Les agrandissements se multiplient. Mais la lumière est une onde : deux détails trop proches se mélangent, quel que soit l'agrandissement.",
+      "resume": "Une loupe de 5 cm de focale : 25 ÷ 5 = 5 fois. Un objectif × 40 et un oculaire × 10 : 400 fois. La limite : λ ÷ (2 × ouverture). Pour de la lumière verte, 0,55 µm, et le meilleur objectif, d'ouverture 1,4 : 0,2 µm. Une bactérie de 1 µm se voit ; un virus de 0,1 µm, non.",
+      "adresse": "Au-delà de 1 000 fois, un microscope de lycée agrandit du flou. Pour voir plus petit, il faut une onde plus courte : c'est le microscope électronique. Et on commence toujours par l'objectif le plus faible, sinon on ne trouve rien, et on casse la lame.",
+      "formule": "G=\\dfrac{25\\ \\text{cm}}{f}\\qquad d_{\\min}=\\dfrac{\\lambda}{2\\,ON}",
+      "illustration": "loupe-et-microscope",
+      "pastille": {
+        "texte": "Vers 1670, le drapier hollandais Antoni van Leeuwenhoek taille des lentilles qui grossissent jusqu'à 270 fois, et voit le premier des bactéries, prises sur des dents. En 1873, Ernst Abbe montre qu'il y a une limite.",
+        "source": "American Physical Society, APS News, mars 2004 ; Nature Milestones in Light Microscopy, 2009",
+        "verifiee": true
+      },
+      "validee": true
+    },
+    {
+      "notion": "miroirs-et-telescope",
+      "ileProposee": "rayon",
+      "titre": "Un miroir pour voir loin",
+      "competence": "Expliquer le principe du télescope",
+      "regle": "Un miroir creux rassemble la lumière. Des rayons venus de très loin, parallèles, se croisent en un point : le foyer, à mi-chemin entre le miroir et le centre de sa sphère. L'image s'y forme, et on la regarde avec une petite loupe, l'oculaire. Un télescope sert moins à grossir qu'à récolter de la lumière.",
+      "resume": "Un miroir de rayon 2 m : f = 1 m. Avec un oculaire de 25 mm, G = 1 000 ÷ 25 = 40. Un miroir de 200 mm de diamètre reçoit (200 ÷ 6)² = 1 100 fois plus de lumière que la pupille, large de 6 mm la nuit : des étoiles invisibles apparaissent.",
+      "adresse": "Pourquoi pas une lentille ? Elle plie un peu plus le bleu que le rouge, et borde les étoiles de couleurs. Un miroir renvoie toutes les couleurs pareil, et on peut le soutenir par-derrière : celui du télescope James Webb a 6,5 m de large.",
+      "formule": "f=\\dfrac R2\\qquad G=\\dfrac{f_{\\text{miroir}}}{f_{\\text{oculaire}}}",
+      "illustration": "miroirs-et-telescope",
+      "pastille": {
+        "texte": "En 1668, Isaac Newton fond, polit et monte lui-même un miroir de moins de 4 cm. Son télescope tient dans la main, 16 cm de long, et grossit une quarantaine de fois. En 1672, il est élu à la Royal Society.",
+        "source": "American Institute of Physics, « The First Reflecting Telescopes » ; Royal Society, notice de l'instrument de 1671",
+        "verifiee": true
+      },
+      "validee": true
+    }
+  ]
+}
