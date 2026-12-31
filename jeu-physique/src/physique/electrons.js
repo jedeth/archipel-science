@@ -24,7 +24,7 @@ import { unPas } from "./pas-a-pas.js";
 export const H = 6.62607015e-34;       // constante de Planck, en J·s
 export const M = 9.1093837015e-31;     // masse de l'électron, en kg
 export const E = 1.602176634e-19;      // charge élémentaire, en C
-export const D = 0.215;                // écart entre deux rangées d'atomes du nickel, en nm (donné de mémoire, voir la note du Projet)
+export const D = 0.215;                // écart entre deux rangées d'atomes, en nm : celui de la face (111) du cristal de nickel (arXiv 1307.6049)
 export const HBAR = 0.6582119569;      // ħ, en eV·fs
 export const HB2M = 0.0380998;         // ħ²/(2m) pour l'électron, en eV·nm²
 

@@ -21,8 +21,10 @@ import {
 
 const CASE = 0.025, CASES = 320, LARGEUR = 0.4, DEPART = 1.5;        // nm
 const K = nombreDOnde(2);                                             // une bosse de 2 eV
-const DEBUT = 3.5, FIN = DEBUT + 12 * CASE;                           // la barrière : 12 cases
-const barriere = (hauteur) => (x) => (x > DEBUT && x <= FIN + 1e-9 ? hauteur : 0);
+// La barrière : 12 cases, entre 3,5125 et 3,8125 nm, bornes exclues, comme la page de l'établi la pose
+// (claude.ai, 31/12/2026). Les bords tombent entre deux cases : aucun arrondi de la machine ne décide.
+const DEBUT = 3.5125, FIN = 3.8125;
+const barriere = (hauteur) => (x) => (x > DEBUT && x < FIN ? hauteur : 0);
 
 describe("les électrons un par un, derrière deux fentes", () => {
   it("l'onde prévoit des franges, la bille non ; elles ont la même enveloppe", () => {
@@ -89,7 +91,8 @@ describe("l'onde de matière sur une chaîne de cases : Schrödinger pas à pas"
       const ch = chaine(CASES, CASE, barriere(hauteur));
       expect([...ch.V].filter((v) => v > 0)).toHaveLength(12);
       const y = avancer(ch, paquet(ch, DEPART, LARGEUR, K), 5.5), passee = 100 * partADroite(ch, y, FIN);
-      // Mesuré ici : 85,47 %, 27,37 % et 2,46 % (claude.ai : 85,44 % pour le premier, la barrière posée ailleurs).
+      // Mesuré ici : 85,44 %, 27,37 % et 2,46 %, comme claude.ai. (Le 85,47 % de la première tranche venait de
+      // la mesure : 152 × 0,025 vaut 3,8000000000000003 en machine, et la dernière case de la barrière était comptée.)
       expect(Math.abs(passee - pasAPas), hauteur + " eV : " + passee).toBeLessThan(0.05);
       // La formule exacte, moyennée sur les énergies que la bosse contient.
       const formule = 100 * transmissionBosse(K, LARGEUR, hauteur, 12 * CASE);

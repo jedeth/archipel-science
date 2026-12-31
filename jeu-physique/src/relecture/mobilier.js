@@ -107,12 +107,19 @@ const ECRAN_DE_LA_VUE = {
 
 /**
   L'item que le filet du § 4.1 commente : l'écran où l'on est, ou l'étape qu'on joue.
-  Reçoit : { ecran, dansUnEpisode, vue, accueilDuJour } — l'état d'App.svelte.
+  Reçoit : { ecran, dansUnEpisode, vue, accueilDuJour } — l'état d'App.svelte ; et « etabli », la clé
+           de l'établi à l'écran (« canon »), ou null.
   Renvoie : « etape:ep1 » DANS UN ÉPISODE (le jeu range le nom de l'étape dans « ecran » :
             commenter là, c'est commenter l'étape, pas un écran), « ecran:portes » ailleurs,
             ou NULL sur un écran qu'on n'a pas nommé.
 */
-export function itemDeLEcran({ ecran, dansUnEpisode, vue, accueilDuJour = false }) {
+export function itemDeLEcran({ ecran, dansUnEpisode, vue, accueilDuJour = false, etabli = null }) {
+  // L'ÉTABLI DES MODÈLES (31/12/2026) : un seul écran du jeu pour trois établis. La remarque doit dire
+  // lequel : « ecran:etabli-canon ». Sur le sommaire, « ecran:etabli ». Le serveur accepte déjà cette
+  // forme (commun/items.js, FORME_D_UN_NOM) ; il n'en connaît pas le titre, et écrira la clé brute.
+  if (dansUnEpisode && ecran === "etabli") {
+    return typeof etabli === "string" && /^[a-z]{1,40}$/.test(etabli) ? `ecran:etabli-${etabli}` : "ecran:etabli";
+  }
   if (dansUnEpisode && typeof ecran === "string" && ecran !== "" && ecran !== "accueil") {
     return `etape:${ecran}`;
   }

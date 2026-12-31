@@ -5,7 +5,9 @@
      three.js, ni un autre dossier du jeu, ni Node). On peut les lire, les essayer et les réutiliser seuls.
      Les fichiers d'essais (*.test.js) font exception pour deux choses seulement : vitest, et le vrai Giac
      des essais (lib/giac-pour-les-essais.js).
-  2. Aucun écran du jeu ne les importe encore : cette tranche ne change rien à l'écran.
+  2. SEUL src/etabli/ LES IMPORTE (31/12/2026, les établis à l'écran), et dans ce dossier, seules les
+     LECTURES (lecture-*.js) : ni un texte, ni un dessin, ni une vue. Les modules .js de src/etabli/
+     n'importent que ../physique/ et leurs voisins ; aucune vue ne contient de calcul pas à pas.
   3. UN SEUL CALCUL PAS À PAS : la formule de Runge-Kutta n'est écrite que dans pas-a-pas.js, et les trois
      noyaux l'importent. Le calcul ne change pas, seule la loi change.
 */
@@ -16,6 +18,7 @@ import { fileURLToPath } from "node:url";
 
 const ICI = fileURLToPath(new URL(".", import.meta.url));
 const SRC = join(ICI, "..");
+const ETABLI = join(SRC, "etabli") + "/";
 const lire = (chemin) => readFileSync(chemin, "utf8");
 /** Ce qu'un fichier importe : les « from "…" », les « import "…" » et les « import("…") ». */
 const sansCommentaires = (texte) => texte.replace(/\/\*[\s\S]*?\*\/|^\s*\/\/[^\n]*/gm, "");
@@ -47,11 +50,44 @@ describe("les frontières du dossier physique/", () => {
       expect(["vitest", "../lib/giac-pour-les-essais.js"].includes(i) || i.startsWith("node:"), f + " importe " + i).toBe(true);
     }
   });
-  it("aucun écran du jeu n'importe encore les noyaux", () => {
-    const dehors = tousLesFichiers(SRC).filter((c) => !c.startsWith(ICI));
+  it("seul src/etabli/ importe les noyaux", () => {
+    const dehors = tousLesFichiers(SRC).filter((c) => !c.startsWith(ICI) && !c.startsWith(ETABLI));
     expect(dehors.length).toBeGreaterThan(300);
     const fautifs = dehors.filter((c) => imports(lire(c)).some((i) => /(^|\/)physique\//.test(i))).map((c) => relative(SRC, c));
     expect(fautifs).toEqual([]);
+  });
+});
+
+describe("les frontières du dossier etabli/ : les seuls écrans qui lisent les noyaux", () => {
+  const tous = readdirSync(ETABLI);
+  const MODULES = tous.filter((f) => f.endsWith(".js") && !f.endsWith(".test.js"));
+  const VUES = tous.filter((f) => f.endsWith(".svelte"));
+  const versLesNoyaux = (f) => imports(lire(join(ETABLI, f))).filter((i) => /(^|\/)physique\//.test(i));
+  it("le dossier porte ses quatre sortes de fichiers : les textes, les lectures, les dessins, les vues", () => {
+    for (const sorte of ["contenu", "lecture", "dessin"]) expect(MODULES.filter((f) => f.startsWith(sorte + "-")).sort(), sorte).toEqual(["canon", "electrons", "onde"].map((e) => sorte + "-" + e + ".js"));
+    expect(VUES).toEqual(expect.arrayContaining(["Etabli.svelte", "EtabliCanon.svelte", "EtabliOnde.svelte", "EtabliElectrons.svelte", "Cadre.svelte"]));
+  });
+  it("ses modules .js n'importent que ../physique/ et leurs voisins", () => {
+    for (const f of MODULES) for (const i of imports(lire(join(ETABLI, f)))) {
+      expect(i, f + " importe " + i).toMatch(/^(\.\/[a-z-]+\.js|\.\.\/physique\/[a-z-]+\.js)$/);
+      expect(i.startsWith("./") ? MODULES : NOYAUX, f + " importe " + i).toContain(i.replace(/^.*\//, ""));
+    }
+  });
+  it("seules les lectures importent un noyau, et chacune le sien", () => {
+    for (const f of MODULES) expect(versLesNoyaux(f), f).toEqual(f.startsWith("lecture-") ? ["../physique/" + f.slice("lecture-".length)] : []);
+    for (const f of VUES) expect(versLesNoyaux(f), f).toEqual([]);
+  });
+  it("les textes sont des données : un contenu n'importe rien", () => {
+    for (const f of MODULES.filter((m) => m.startsWith("contenu-"))) expect(imports(lire(join(ETABLI, f))), f).toEqual([]);
+  });
+  it("aucune vue ni aucun dessin ne contient de calcul pas à pas", () => {
+    const PAS = /\bunPas\b|pas-a-pas|2\s*\*\s*k2|runge|rk4/i;
+    for (const f of [...VUES, ...MODULES.filter((m) => !m.startsWith("lecture-"))]) expect(sansCommentaires(lire(join(ETABLI, f))).replace(/<!--[\s\S]*?-->/g, ""), f).not.toMatch(PAS);
+    // Une lecture ne refait pas le calcul non plus : elle le demande à son noyau.
+    for (const f of MODULES.filter((m) => m.startsWith("lecture-"))) expect(sansCommentaires(lire(join(ETABLI, f))), f).not.toMatch(PAS);
+  });
+  it("aucune vue ne nomme une fonction d'un noyau : elle passe par la lecture", () => {
+    for (const f of VUES) expect(imports(lire(join(ETABLI, f))).filter((i) => i.startsWith("../") && !/^\.\.\/(composants|relecture)\//.test(i)), f).toEqual([]);
   });
 });
 
