@@ -24,6 +24,7 @@
   import Marches from "./Marches.svelte";
   import Demontre from "./Demontre.svelte";
   import { ELECTRONS, SCENES, TIRS, MODELES, TENSION, ANGLE, DECORS, DEPART, DIT, LIBELLES } from "./contenu-electrons.js";
+  import { voirLaScene } from "./voir.js";
   import { hasard, envoyer, lireLaScene1, noterLaLecture, relever, lireLaScene2, preparerLaScene3, avancerLaScene3, estFinie, lireLaScene3, dessinDeLaScene3, PAS_CALME } from "./lecture-electrons.js";
   import { dessinerLesImpacts, dessinerLeMontage, dessinerLesReleves, dessinerLOndeDeMatiere } from "./dessin-electrons.js";
   import { calme } from "./calme.js";
@@ -132,7 +133,7 @@
     <Choix nom={LIBELLES.decor} options={DECORS} valeur={decor} auChoisir={choisirLeDecor} />
     <Choix nom={lu3.nomDuChoix} options={lu3.options} valeur={choix[decor]} auChoisir={choisirDansLeDecor} />
     <div class="lancer c2">
-      <button type="button" class="bouton-principal" onclick={basculer}>{bouton}</button>
+      <button type="button" class="bouton-principal" onclick={(e) => { if (!joue) voirLaScene(e.currentTarget); basculer(); }}>{bouton}</button>
       <button type="button" class="bouton-secondaire" onclick={rafraichir}>{LIBELLES.depart}</button>
     </div>
   {/if}
