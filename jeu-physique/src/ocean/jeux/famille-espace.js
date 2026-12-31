@@ -77,12 +77,22 @@ export function dessinDEspace(m, tour, penche, cx = 100, cy = 92) {
     for (let i = 0; i < n; i++) { if (sorte === "tirets" && i % 2) continue; const A = vu(au(i / n)), B = vu(au((i + 1) / n)); poser(au((i + .5) / n), `<path style="fill:none;stroke-linecap:round;stroke:${coul};stroke-width:${ep}" d="M${A.X} ${A.Y}L${B.X} ${B.Y}"/>`); }
     if (sorte === "fleche") { const A = vu(a), B = vu(b), l = Math.hypot(B.X - A.X, B.Y - A.Y); if (l > 9) { const u = (B.X - A.X) / l, v = (B.Y - A.Y) / l, t = 5 + ep; poser(b, `<path fill="${coul}" d="M${r1(B.X + u * 3)} ${r1(B.Y + v * 3)}L${r1(B.X - u * t - v * t * .6)} ${r1(B.Y - v * t + u * t * .6)}L${r1(B.X - u * t + v * t * .6)} ${r1(B.Y - v * t - u * t * .6)}Z"/>`); } }
   }
-  for (const [q, coul, nom, dx, dy, r, taille] of m.points) { const v = vu(q); if (r !== 0) devant += `<circle style="stroke:#141210;stroke-width:2" fill="${coul}" cx="${v.X}" cy="${v.Y}" r="${r ?? 4.5}"/>`; if (nom) devant += `<text class="s" style="font-size:${taille ?? 14}px;fill:${coul === "#f2b705" || coul === "#fffaf0" ? "#141210" : coul}" x="${r1(v.X + dx)}" y="${r1(v.Y + dy)}">${nom}</text>`; }
+  for (const [q, coul, nom, dx, dy, r, taille] of m.points) { const v = vu(q); if (r !== 0) devant += `<circle style="stroke:#141210;stroke-width:2" fill="${coul}" cx="${v.X}" cy="${v.Y}" r="${r ?? 4.5}"/>`; if (nom) devant += `<text class="s" style="font-size:${taille ?? 14}px;fill:${coul === "#f2b705" || coul === "#fffaf0" ? "#141210" : coul}" x="${r1(v.X + dx)}" y="${r1(Math.max(v.Y + dy, hautDUneLettre(taille ?? 14)))}">${nom}</text>`; }
   let boule = "", tour2 = "";
   if (m.rayon) boule = `<circle cx="${cx}" cy="${cy}" r="${r1(k * m.rayon)}" fill="#cfe0f5" opacity=".75" stroke="#141210" stroke-width="3"/>`;
   if (m.cercle) for (let i = 0; i < 60; i++) { const q = (t) => { const a = t * Math.PI / 30; return [m.cercle.r * Math.cos(a), m.cercle.r * Math.sin(a), m.cercle.z]; }, A = vu(q(i)), B = vu(q(i + 1)), cache = A.prof + B.prof > 0; if (cache && i % 2) continue; tour2 += `<path style="fill:none;stroke-linecap:round;stroke:#c62828;stroke-width:${cache ? 2 : 4}" d="M${A.X} ${A.Y}L${B.X} ${B.Y}"/>`; }
   const plan = face ? `<path d="M${face.pts.map((q) => { const v = vu(q); return v.X + " " + v.Y; }).join("L")}Z" fill="#f2b705" opacity=".62"${face.bord === false ? "" : ' stroke="#141210" stroke-width="2.5" stroke-linejoin="round"'}/>` : "";
   return boule + fond + plan + tour2 + devant;
+}
+
+/**
+ * Le plus haut qu'une lettre peut être posée (sa ligne de pied) sans toucher le bord du cadre : sa hauteur
+ * de capitale, et 4 unités de marge (31 décembre 2026 : le « z » d'intersections-dans-l-espace touchait le
+ * bord à l'ouverture). Une lettre retenue ainsi s'écarte un peu de son point ; elle reste lisible.
+ */
+export const MARGE_DES_LETTRES = 4;
+export function hautDUneLettre(taille) {
+  return Math.round((taille * 0.73 + MARGE_DES_LETTRES) * 10) / 10;
 }
 
 /** La figure d'une notion, vue sous un angle : l'intérieur de [data-maille]. */

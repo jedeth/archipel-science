@@ -130,6 +130,8 @@ function prerequisDe(etape) {
 export const CYCLES = ["C2", "C3", "C4", "2de", "1re", "Tle", "TleX", "U1", "U2", "U3"];
 const CYCLE_DE_LA_CLASSE = { CP: "C2", CE1: "C2", CE2: "C2", CM1: "C3", CM2: "C3", "6e": "C3", "5e": "C4", "4e": "C4", "3e": "C4", "2nde": "2de", "2de": "2de", "1re": "1re", Tle: "Tle" };
 export const cycleDeLaClasse = (classe) => CYCLE_DE_LA_CLASSE[classe] ?? "C3";
+// Les classes que l'appli connaît, de la plus jeune à la plus haute (« 2nde » et « 2de » : la même).
+export const CLASSES = Object.keys(CYCLE_DE_LA_CLASSE);
 
 // Une notion est acquise si une étape traversée la touche, si elle est d'un cycle antérieur à celui de
 // l'enfant, ou si aucune étape jouable ne la touche (le jeu ne l'enseigne pas).

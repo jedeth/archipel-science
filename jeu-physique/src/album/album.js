@@ -32,7 +32,7 @@
   la première et la terminale n'ont pas de parcours : elles prennent les cartes par le CYCLE de leur notion
   (31 décembre 2026 ; sans cela, 296 cartes validées n'étaient à lire pour personne).
   PLUS LOIN QUE MA CLASSE. plusLoinQueMaClasse(classe, lecture) donne les cartes des classes d'après, par
-  classe puis par île : la curiosité n'est pas limitée par le niveau, la classe reste ce qu'on voit d'abord.
+  classe puis par île : la classe reste ce qu'on voit d'abord. Elle ne s'ouvre qu'à partir de la 4e.
 
   Rien ici ne change la progression : on la lit.
 */
@@ -42,7 +42,7 @@ import { rangeesDeLIle, ileToutEnBriques, estUneBrique } from "../ocean/brique.j
 import { SANS_LECTURE, cartesDeNotionVisibles } from "../ocean/carte-de-notion.js";
 import { avantTout } from "../notions/notions.js";
 import { trousDuParcours } from "../parcours/index.js";
-import { CYCLES, cycleDeLaClasse, parcoursDeLaClasse } from "../seance/aujourdhui.js";
+import { CLASSES, CYCLES, cycleDeLaClasse, parcoursDeLaClasse } from "../seance/aujourdhui.js";
 import { NOTIONS } from "../notions/notions.js";
 
 /**
@@ -161,9 +161,14 @@ export function aLire(classe, lecture = SANS_LECTURE) {
  * Reçoit : la classe, ou null ; la lecture.
  * Renvoie : [{ cle, nom, iles: [{ cle, nom, couleur, cartes }] }], de la seconde à la terminale ; une liste
  *           vide pour qui n'a pas de classe (« À lire » lui montre déjà tout) et pour la terminale.
+ * AVANT LA 4e, RIEN (31 décembre 2026, décidé par Jérôme) : un élève de CE2 n'a pas à trouver les 322 cartes
+ * du lycée. La règle porte sur la CLASSE, pas sur le cycle : la 5e et la 4e sont dans le même.
+ * Une classe inconnue vaut une classe d'avant la 4e.
  */
+const PLUS_LOIN_A_PARTIR_DE = "4e";
 export function plusLoinQueMaClasse(classe, lecture = SANS_LECTURE) {
   if (classe === null) return [];
+  if (CLASSES.indexOf(classe) < CLASSES.indexOf(PLUS_LOIN_A_PARTIR_DE)) return [];
   const deLaClasse = estDeLaClasse(classe);
   const rang = CYCLES.indexOf(cycleDeLaClasse(classe));
   const cartes = cartesDeNotionVisibles(lecture).filter((carte) => !lecture.lues.includes(carte.notion) && !deLaClasse(carte));

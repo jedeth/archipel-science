@@ -16,6 +16,7 @@ import { briqueDeLaCarte, briqueDeLaNotion, rangeesDeLIle, voisine } from "./bri
 import { ILE, cartesDeLIle, cartesGagnees } from "./ocean.js";
 import { NOTIONS } from "../notions/notions.js";
 import { monAlbum, aLire, plusLoinQueMaClasse } from "../album/album.js";
+import { CLASSES } from "../seance/aujourdhui.js";
 import { cartesDuJour } from "../revision/boite.js";
 import { cartesLues } from "../lib/journal.js";
 
@@ -334,13 +335,28 @@ describe("dans l'album", () => {
         cartesDe(...LOTS_DES_CARTES_DE_NOTION.filter((lot) => lot.startsWith("terminale-chimie-"))).length]);
   });
 
+  it("« Plus loin que ma classe » ne s'ouvre qu'à partir de la 4e (31 décembre 2026)", () => {
+    // Le primaire, la 6e et la 5e : rien, donc la partie est cachée. La 5e et la 4e sont dans le même cycle :
+    // la règle porte sur la classe.
+    for (const classe of ["CP", "CE1", "CE2", "CM1", "CM2", "6e", "5e"]) expect(plusLoinQueMaClasse(classe), classe).toEqual([]);
+    expect(plusLoinQueMaClasse("classe inconnue")).toEqual([]);
+    expect(plusLoinQueMaClasse("4e")).toHaveLength(3);
+    // « À lire » ne change pas : avant le lycée, la classe n'a pas de carte de notion à elle.
+    for (const classe of ["CE2", "5e", "4e"]) expect(aLire(classe), classe).toEqual([]);
+    // La liste des classes est celle de la séance, dans l'ordre.
+    expect(CLASSES.indexOf("5e")).toBeLessThan(CLASSES.indexOf("4e"));
+    expect(CLASSES.slice(0, 5)).toEqual(["CP", "CE1", "CE2", "CM1", "CM2"]);
+  });
+
   it("« Plus loin que ma classe » : les classes d'après, par classe puis par île, jamais celles de la classe", () => {
     const classes = (classe, lecture) => plusLoinQueMaClasse(classe, lecture).map((c) => [c.nom, combien(c.iles)]);
     expect(classes("2nde")).toEqual([["Première", PREMIERE.length], ["Terminale", TERMINALE.length]]);
     expect(classes("1re")).toEqual([["Terminale", TERMINALE.length]]);
     expect(classes("Tle")).toEqual([]);
-    // Avant le lycée, tout le lycée est plus loin : la curiosité n'est pas limitée par le niveau.
-    for (const classe of ["CE2", "4e"]) expect(classes(classe), classe).toEqual([["Seconde", SECONDE.length], ["Première", PREMIERE.length], ["Terminale", TERMINALE.length]]);
+    // En 4e et en 3e, tout le lycée est plus loin.
+    for (const classe of ["4e", "3e"]) expect(classes(classe), classe).toEqual([["Seconde", 26], ["Première", 127], ["Terminale", 169]]);
+    expect([SECONDE.length, PREMIERE.length, TERMINALE.length]).toEqual([26, 127, 169]);
+    expect(classes("2nde")).toEqual([["Première", 127], ["Terminale", 169]]);
     // Sans classe, « À lire » montre déjà tout.
     expect(classes(null, PARENT)).toEqual([]);
     // Une carte n'est jamais aux deux endroits, et une carte lue n'est à aucun.
