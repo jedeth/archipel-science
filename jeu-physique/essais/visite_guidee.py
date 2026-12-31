@@ -234,6 +234,91 @@ try:
         verifier("l'avis a disparu : il n'a plus rien à dire", page.locator("#avis:not([hidden])").count() == 0)
         contexte.close()
 
+        print("10. RIEN NE SE POSE SUR LE BANDEAU, ET LE BANDEAU NE MASQUE AUCUN BOUTON")
+        # Commentaire de Jérôme (31/12/2026, compte « test », écran 1440 × 731) : « Commenter l'écran »
+        # masquait « Suivant ». Le pas 3 mesurait la marge du jeu ; un élément FIXE ne la suit pas.
+        CHEVAUCHEMENTS = """() => {
+          const b = document.querySelector('section.visite').getBoundingClientRect();
+          const trouves = [];
+          for (const e of document.querySelectorAll('#app *, body > *')) {
+            if (e.closest('section.visite')) continue;
+            const s = getComputedStyle(e);
+            if (s.position !== 'fixed' && s.position !== 'sticky') continue;
+            if (s.visibility === 'hidden' || e.classList.contains('bande-systeme')) continue;
+            const r = e.getBoundingClientRect();
+            if (r.width === 0 || r.height === 0) continue;
+            const l = Math.min(r.right, b.right) - Math.max(r.left, b.left);
+            const h = Math.min(r.bottom, b.bottom) - Math.max(r.top, b.top);
+            if (l > 1 && h > 1) trouves.push((e.className || e.tagName) + ' : ' + Math.round(h) + ' px');
+          }
+          return trouves;
+        }"""
+        SUIVANT_TOUCHABLE = """() => {
+          const bouton = document.querySelector('section.visite .action');
+          const r = bouton.getBoundingClientRect();
+          return [0.1, 0.5, 0.9].every((x) => [0.2, 0.5, 0.8].every((y) =>
+            bouton.contains(document.elementFromPoint(r.left + r.width * x, r.top + r.height * y))));
+        }"""
+        # Le bouton « Commenter » contre les boutons posés dans un élément fixe ou collant (la salle
+        # d'arcade, la fiche de la carte, la question de l'appareil).
+        SOUS_LE_CRAYON = """() => {
+          const f = document.querySelector('button.filet').getBoundingClientRect();
+          return [...document.querySelectorAll('button, a')].filter((e) => {
+            if (e.matches('.filet') || e.closest('section.visite')) return false;
+            let p = e; while (p && !['fixed', 'sticky'].includes(getComputedStyle(p).position)) p = p.parentElement;
+            const r = e.getBoundingClientRect();
+            return p && r.width > 0 && Math.min(r.right, f.right) - Math.max(r.left, f.left) > 1
+              && Math.min(r.bottom, f.bottom) - Math.max(r.top, f.top) > 1;
+          }).map((e) => e.innerText.trim().slice(0, 40));
+        }"""
+        contexte, page = entrer("demo-eleve-essai")
+        for largeur, hauteur in ((1440, 731), (384, 694)):
+            page.set_viewport_size({"width": largeur, "height": hauteur})
+            page.locator("button.visite-au-choix").click()
+            page.locator("ul.menu-des-visites button", has_text="Le tour du propriétaire").click()
+            page.wait_for_selector("section.visite")
+            for arret in range(1, 5):
+                page.wait_for_timeout(500)
+                ou = f"{largeur} px, arrêt {arret}"
+                verifier(f"{ou} : le bouton « Commenter » est là", page.locator("button.filet").count() == 1)
+                verifier(f"{ou} : le bouton d'action est touchable partout", page.evaluate(SUIVANT_TOUCHABLE))
+                recouvre = page.evaluate(CHEVAUCHEMENTS)
+                verifier(f"{ou} : aucun élément fixe sur ou sous le bandeau", recouvre == [], recouvre)
+                masque = page.evaluate(SOUS_LE_CRAYON)
+                verifier(f"{ou} : « Commenter » ne masque aucun bouton fixe", masque == [], masque)
+                page.screenshot(path=str(CAPTURES / f"visite-flottants-{largeur}-{arret}.png"))
+                if arret < 4:
+                    page.keyboard.press("ArrowRight")
+            page.keyboard.press("Escape")
+            page.wait_for_timeout(300)
+            # Au second tour, la question de l'appareil a reçu sa réponse : on voit ce qu'elle cachait.
+            if page.locator("section.question").count() == 1:
+                page.locator("section.question button", has_text="Non").click(timeout=3000)
+        # Un écran d'exercice : la visite conduit le vrai jeu, on peut y entrer pendant qu'elle court.
+        page.locator("button.visite-au-choix").click()
+        page.locator("ul.menu-des-visites button", has_text="Le tour du propriétaire").click()
+        page.wait_for_selector("section.visite")
+        page.get_by_text("Ma séance", exact=True).first.click()
+        page.wait_for_timeout(1000)
+        page.screenshot(path=str(CAPTURES / "visite-flottants-seance.png"))
+        recouvre = page.evaluate(CHEVAUCHEMENTS)
+        verifier("en séance : aucun élément fixe sur ou sous le bandeau", recouvre == [], recouvre)
+        # Le repère n'a pas de pavé : la pastille ronde y flotte.
+        page.goto(JEU + "#portes"); page.reload(); page.wait_for_timeout(1000)
+        page.locator("button.visite-au-choix").click()
+        page.locator("ul.menu-des-visites button", has_text="Le tour du propriétaire").click()
+        page.locator("button", has_text="Le repère").last.click()
+        page.wait_for_selector("button.pastille", timeout=5000)
+        recouvre = page.evaluate(CHEVAUCHEMENTS)
+        verifier("la pastille de la calculatrice est au-dessus du bandeau", recouvre == [], recouvre)
+        page.locator("[data-outil-calculatrice]").first.click(timeout=3000)
+        page.wait_for_selector("section.tiroir-calculatrice:not([hidden])")
+        page.wait_for_timeout(300)
+        recouvre = page.evaluate(CHEVAUCHEMENTS)
+        verifier("le tiroir de la calculatrice s'arrête au-dessus du bandeau", recouvre == [], recouvre)
+        page.screenshot(path=str(CAPTURES / "visite-flottants-calculatrice.png"))
+        contexte.close()
+
         verifier("aucune erreur de page", erreurs == [], erreurs[:3])
         nav.close()
 finally:

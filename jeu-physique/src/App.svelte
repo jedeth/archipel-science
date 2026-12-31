@@ -711,7 +711,7 @@
     position: fixed;
     /* Entre les deux barres d'Android, collé au bord droit. */
     top: calc(env(safe-area-inset-top) + 4px);
-    bottom: calc(env(safe-area-inset-bottom) + 4px);
+    bottom: calc(max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px)) + 4px);
     right: 2px;
     width: 5px;
     border-radius: 3px;
@@ -768,7 +768,8 @@
      visite court, Visite.svelte mesure sa propre hauteur et la pose ici ; le jeu s'arrête donc
      juste au-dessus. Une hauteur écrite en dur mentirait dès qu'une phrase passe sur trois lignes,
      et c'est justement sur un téléphone étroit que cela arriverait. Hors visite, la variable vaut
-     0px et rien ne change. :global parce que #app est la boîte de la page, hors de ce composant. */
+     0px et rien ne change. UN ÉLÉMENT FIXÉ EN BAS NE SUIT PAS CETTE MARGE : il lit lui-même la
+     variable dans son « bottom » (31/12/2026), et le banc visite_guidee.py, pas 10, le mesure. :global parce que #app est la boîte de la page, hors de ce composant. */
   :global(#app) {
     padding-bottom: var(--hauteur-de-la-visite, 0px);
   }

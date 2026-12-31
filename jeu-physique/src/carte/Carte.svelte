@@ -509,7 +509,7 @@
       <!-- Dans l'APK, ou le jeu ouvert seul : pas de bouton, on dit où l'île se joue. -->
       <p class="ailleurs">Cette île se joue dans l'appli de la famille.</p>
     {:else}
-      <button class="bouton-principal" onclick={() => auChoisir(choix)}>{fiche.bouton}</button>
+      <button class="bouton-principal" data-coin-bas-droit onclick={() => auChoisir(choix)}>{fiche.bouton}</button>
     {/if}
 
     <!-- La légende. Sur un téléphone, la place manque : elle n'apparaît que sur écran large. -->
@@ -720,7 +720,7 @@
   /* ---- La fiche ---- */
   .fiche {
     position: sticky;           /* elle reste collée en bas de l'écran pendant que la carte défile */
-    bottom: 0;
+    bottom: var(--hauteur-de-la-visite, 0px);   /* au-dessus d'une visite guidée */
     display: flex;
     flex-direction: column;
     gap: 8px;

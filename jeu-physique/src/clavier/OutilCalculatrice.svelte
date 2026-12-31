@@ -103,7 +103,7 @@
   .pastille {
     position: fixed;
     left: 12px;
-    bottom: calc(env(safe-area-inset-bottom) + 12px);
+    bottom: calc(max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px)) + 12px);   /* au-dessus d'une visite guidée */
     z-index: 8;                   /* au-dessus des bandes d'Android (5) et de l'ascenseur (6), sous la fiche d'origine (10) */
     display: inline-flex;
     align-items: center;
@@ -125,7 +125,7 @@
     position: fixed;
     left: 0;
     right: 0;
-    bottom: 0;
+    bottom: var(--hauteur-de-la-visite, 0px);   /* au-dessus d'une visite guidée */
     z-index: 9;
     max-width: 520px;
     max-height: 75vh;

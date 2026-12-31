@@ -145,8 +145,10 @@ try:
         # La version du changement porte un INSTANT (audit du 30/12/2026), et il est très postérieur
         # à l'assemblage du jeu qu'on fait tourner : c'est ce qui doit déclencher l'avertissement.
         # Sans instant, phraseDeLaVersion se tait — deux commits ne s'ordonnent pas (étape 7 bis).
-        lignes.append(json.dumps({**premier, "id": "reponse01", "quand": "2026-12-31T10:00:00.000Z",
-                                  "recu": "2026-12-31T10:00:01.000Z", "sorte": "change", "etiquette": None,
+        # L'heure de la réponse se calcule : écrite en dur (« 31/12, 10 h »), elle passait AVANT le
+        # commentaire dès que le banc tournait plus tard, et le fil n'attendait plus personne.
+        MAINTENANT = time.strftime("%Y-%m-%dT%H:%M:%S.999Z", time.gmtime())
+        lignes.append(json.dumps({**premier, "id": "reponse01", "quand": MAINTENANT, "recu": MAINTENANT, "sorte": "change", "etiquette": None,
                                   "texte": "Marge du bas portée à 24 px.", "repond_a": premier["id"],
                                   "contexte": {"version": {"date": "31/12", "commit": "abc1234",
                                                            "instant": "2099-01-01T00:00:00.000Z"}}}))

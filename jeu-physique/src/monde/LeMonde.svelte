@@ -90,7 +90,7 @@
        (Carte.svelte) ; de loin, elle est ici, en bas à droite, et une marge laisse défiler l'océan au-delà. -->
   {#if auArcade !== null && zoom === "loin"}
     <div class="marge-arcade" aria-hidden="true"></div>
-    <button type="button" class="arcade" onclick={auArcade} data-vers-l-arcade>
+    <button type="button" class="arcade" onclick={auArcade} data-vers-l-arcade data-coin-bas-droit>
       <svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 2 L16 12 L21 17 L14.5 15.5 L12 21 L9.5 15.5 L3 17 L8 12 Z" fill="currentColor" /></svg>
       <span>Salle d'arcade</span>
     </button>
@@ -100,7 +100,7 @@
 <style>
   /* La pastille de la salle d'arcade : posée sur le monde, en bas à droite, au-dessus de la bande opaque
      d'Android (safe-area). La calculatrice, en bas à gauche, ne vit que dans les écrans de jeu. */
-  .arcade { position: fixed; right: 16px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 20; display: inline-flex; align-items: center; gap: 8px;
+  .arcade { position: fixed; right: 16px; bottom: calc(16px + max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px))); z-index: 20; display: inline-flex; align-items: center; gap: 8px;
     min-height: 48px; padding: 0 16px; border: 2px solid #101a33; border-radius: 24px; background: #233a6b; color: #ffe27a;
     font: inherit; font-size: 15px; font-weight: 800; box-shadow: 0 3px 10px rgba(0, 0, 0, .25); cursor: pointer; }
   .arcade span { color: #fff; }

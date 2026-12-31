@@ -34,7 +34,9 @@
   .filet {
     position: fixed;
     right: 12px;
-    bottom: calc(12px + env(safe-area-inset-bottom));
+    /* Pendant une visite guidée, au-dessus de son bandeau : posée dessus, elle masquait « Suivant »
+       (commentaire de Jérôme, 31/12/2026). Hors visite, la variable vaut 0px. */
+    bottom: calc(12px + max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px)));
     z-index: 90;
     min-height: 44px;
     display: flex;
@@ -49,6 +51,12 @@
     font-size: 0.85rem;
     cursor: pointer;
     opacity: 0.8;
+  }
+
+  /* Un bouton du jeu occupe parfois le même coin (« Salle d'arcade » sur l'océan, « Jouer » sur la
+     carte) : il porte data-coin-bas-droit, et on se pose au-dessus de lui. */
+  :global(body:has([data-coin-bas-droit])) .filet {
+    bottom: calc(76px + max(env(safe-area-inset-bottom), var(--hauteur-de-la-visite, 0px)));
   }
 
   .filet:hover,
