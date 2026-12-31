@@ -59,7 +59,7 @@ os.makedirs(os.path.join(DATA, "progression"), exist_ok=True)
 with open(os.path.join(DATA, "progression", "zoe.json"), "w", encoding="utf-8") as f:
     json.dump({"version": 2, "modifieLe": "2026-12-20T10:00:00.000Z", "serie": 0, "competences": {}, "historique": [], "sessions": [], "niveauxOuverts": [1], "validees": {}}, f)
 
-ENV = dict(os.environ, COMPTES_EN_PLUS=json.dumps([{"identifiant": "tom", "motDePasse": "tom12345", "classe": "Tle"}]))
+ENV = dict(os.environ, COMPTES_EN_PLUS=json.dumps([{"identifiant": "tom", "motDePasse": "tom12345", "classe": "Tle"}, {"identifiant": "lili", "motDePasse": "lili12345", "classe": "CE2"}, {"identifiant": "noa", "motDePasse": "noa12345", "classe": "5e"}]))
 serveur = subprocess.Popen([NODE, str(ESSAIS / "serveur_hors_ligne.mjs"), DATA, PORT], env=ENV, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, encoding="utf-8")
 assert "prêt" in serveur.stdout.readline()
 CAPTURES.mkdir(exist_ok=True)
@@ -173,7 +173,16 @@ try:
             album(pg)
             note(de_la_classe(pg) == [] and pg.locator(".vers-a-lire").count() == 0 and plus_loin(pg) == [["2de", len(SECONDE)], ["1re", len(PREMIERE)], ["Tle", len(TERMINALE)]], f"leo (4e) : rien à lire de sa classe, tout le lycée plus loin {plus_loin(pg)}")
             note(not pg.locator("details[data-plus-loin]").evaluate("e => e.open") and not deborde(pg), "repliée, sans déborder")
+            pg.locator("details[data-plus-loin]").scroll_into_view_if_needed(); pg.wait_for_timeout(300)
+            pg.screenshot(path=str(CAPTURES / "plus-loin-4e.png"))
             ctx.close()
+            # (31/12/2026) « Plus loin que ma classe » ne s'ouvre qu'à partir de la 4e : la règle porte sur la classe.
+            for nom, classe in (("lili", "CE2"), ("pia", "6e"), ("noa", "5e")):
+                ctx, pg = eleve(nom)
+                album(pg)
+                note(pg.locator("details[data-plus-loin]").count() == 0 and plus_loin(pg) == [] and de_la_classe(pg) == [] and "Plus loin que ma classe" not in pg.locator("body").inner_text() and not deborde(pg), f"{nom} ({classe}) : pas de « Plus loin que ma classe », rien du lycée dans son album")
+                if nom == "lili": pg.screenshot(path=str(CAPTURES / "plus-loin-ce2.png"), full_page=True)
+                ctx.close()
 
             print("2. UNE CARTE EN RELECTURE (au vol)")
             EN_RELECTURE = "barycentre"

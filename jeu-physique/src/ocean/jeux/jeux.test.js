@@ -458,6 +458,23 @@ describe("les calculs sont ceux que la carte annonce", () => {
   });
 });
 
+describe("les lettres d'une figure de l'espace gardent 4 unités de marge en haut (31 décembre 2026)", () => {
+  const lettres = (m, tour, penche) => [...espace.dessinDeLaFigure(m, tour, penche).matchAll(/<text[^>]*\sy="([-\d.]+)"[^>]*>([^<]*)</g)].map((t) => [t[2], Number(t[1])]);
+  it("à l'ouverture, et sous tous les angles", () => {
+    expect(espace.hautDUneLettre(14)).toBe(14.2);          // la hauteur du « z » du dessin fixe corrigé
+    for (const [notion, m] of Object.entries(MAILLES_DE_NOTION)) {
+      if (m.type !== "espace") continue;
+      for (const [nom, y] of lettres(m, m.vue[0], m.vue[1])) expect(y, notion + " « " + nom + " » à l'ouverture").toBeGreaterThanOrEqual(14.2);
+      for (let tour = 0; tour < 6.3; tour += 0.7) for (const penche of [-0.2, 0.6, 1.5]) for (const [nom, y] of lettres(m, tour, penche)) expect(y, notion + " « " + nom + " »").toBeGreaterThanOrEqual(11);
+    }
+  });
+  it("le « z » d'intersections-dans-l-espace : 14,2 sur la figure qui tourne comme sur le dessin fixe", () => {
+    const m = MAILLES_DE_NOTION["intersections-dans-l-espace"];
+    expect(lettres(m, m.vue[0], m.vue[1]).find(([nom]) => nom === "z")[1]).toBe(14.2);
+    expect(DESSINS_DE_NOTION["intersections-dans-l-espace"]).toMatch(/y="14\.2"[^>]*>z</);
+  });
+});
+
 describe("le branchement", () => {
   it("le cadre du dessin joué coupe la bande des boutons dessinés", () => {
     expect(cadreDuJeu('<g data-choix="a"><rect x="4" y="160" width="60" height="32"/><text>un</text></g>')).toBe("0 0 320 158");
