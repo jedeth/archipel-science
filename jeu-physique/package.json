@@ -28,7 +28,7 @@
     "katex": "^0.19.1",
     "mathlive": "0.111.4",
     "matter-js": "^0.20.0",
-    "three": "0.187.0"
+    "three": "0.188.0"
   },
   "devDependencies": {
     "@sveltejs/vite-plugin-svelte": "^7.3.1",
