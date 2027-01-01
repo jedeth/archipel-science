@@ -22,8 +22,8 @@
   "author": "",
   "license": "GPL-3.0-or-later",
   "dependencies": {
-    "@capacitor/android": "^8.6.3",
-    "@capacitor/cli": "^8.6.3",
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/cli": "^8.7.2",
     "@capacitor/core": "^8.6.3",
     "katex": "^0.19.1",
     "mathlive": "0.111.4",
